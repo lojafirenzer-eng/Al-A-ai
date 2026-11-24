@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #f6f7f9;          /* Cinza muito claro estilo Seller Center */
+  --bg-primary: #f6f7f9;
+  --bg-surface: #ffffff;         /* Branco puro para cards, tabelas e menus */
+  --bg-subtle: #f9fafb;          /* Superfície secundária sutil */
+  --bg-dark: #111827;            /* Preto grafite Mansory */
+  --bg-dark-surface: #1f2937;
+  --border-subtle: #e5e7eb;      /* Borda discreta 1px */
+  --text-primary: #111827;       /* Grafite de alta legibilidade */
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --brand-primary: #111827;      /* Grafite principal Mansory */
+  --brand-secondary: #1f2937;
+  --brand-accent: #059669;       /* Esmeralda Mansory */
+  --brand-accent-hover: #047857;
+  --brand-accent-soft: #ecfdf5;
+}
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-comu-navy: #111827;
+  --color-comu-white: #f6f7f9;
+  --color-comu-cyan: #059669;
+  --color-comu-cyan-dark: #047857;
+  --color-comu-petrol: #1f2937;
+
+  --color-mansory-bg: #f6f7f9;
+  --color-mansory-surface: #ffffff;
+  --color-mansory-border: #e5e7eb;
+  --color-mansory-ink: #111827;
+  --color-mansory-muted: #4b5563;
+  --color-mansory-blue: #1f2937;
+  --color-mansory-blue-dark: #111827;
+  --color-mansory-pink: #059669;
+  --color-mansory-pink-dark: #047857;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Safe-area helpers for smartphones with notches & home indicators */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.mb-mobile-nav {
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .mb-mobile-nav {
+    padding-bottom: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

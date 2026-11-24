@@ -1,0 +1,6 @@
+{
+  "name": "Mansary — AI Creator Rewards & TikTok Shop Agency",
+  "description": "Plataforma Mansary que conecta lojistas do TikTok Shop a criadores de vídeos com IA e transmissões ao vivo, com Pontuação do Criador, Moedas de Criador, Classificação de Lojas e Carteira de Campanhas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

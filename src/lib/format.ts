@@ -1,0 +1,110 @@
+export function safeHttpHref(raw: string | null | undefined): string {
+  const s = String(raw || '').trim();
+  if (!s) return '#';
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+    return '#';
+  } catch {
+    return '#';
+  }
+}
+
+export function formatBRL(value: number | null | undefined): string {
+  const num = Number(value ?? 0);
+  return num.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+export function formatDateBR(dateStr: string | null | undefined): string {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr.includes('T') ? dateStr : `${dateStr}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString('pt-BR');
+}
+
+export function formatDateTimeBR(dateStr: string | null | undefined): string {
+  if (!dateStr) return '—';
+  const normalized = dateStr.includes('T') ? dateStr : dateStr.replace(' ', 'T') + 'Z';
+  const d = new Date(normalized);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return d.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function getNextVideoRewardRate(approvedCount: number): number {
+  const nextIdx = approvedCount + 1;
+  if (nextIdx <= 9) return 1.0;
+  if (nextIdx <= 19) return 1.5;
+  return 2.0;
+}
+
+export const CREATOR_STATUS_LABELS: Record<string, { label: string; tone: string }> = {
+  cadastro_incompleto: {
+    label: 'Cadastro incompleto',
+    tone: 'bg-slate-100 text-slate-700 border-slate-200',
+  },
+  aguardando_analise: {
+    label: 'Aguardando análise',
+    tone: 'bg-amber-50 text-amber-800 border-amber-200',
+  },
+  em_revisao: {
+    label: 'Em revisão',
+    tone: 'bg-blue-50 text-blue-800 border-blue-200',
+  },
+  aprovado: {
+    label: 'Aprovado',
+    tone: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  },
+  reprovado: {
+    label: 'Reprovado',
+    tone: 'bg-red-50 text-red-800 border-red-200',
+  },
+  suspenso: {
+    label: 'Suspenso',
+    tone: 'bg-red-100 text-red-900 border-red-300',
+  },
+};
+
+export const CREATOR_CATEGORY_LABELS: Record<string, string> = {
+  produtor_ia: 'Produtor IA',
+  creator_afiliado: 'Creator afiliado',
+  creator_verificado: 'Creator verificado',
+};
+
+export const VIDEO_STATUS_LABELS: Record<string, { label: string; tone: string }> = {
+  enviado: { label: 'Enviado', tone: 'bg-slate-100 text-slate-700 border-slate-200' },
+  em_analise: { label: 'Em análise', tone: 'bg-amber-50 text-amber-800 border-amber-200' },
+  aprovado: { label: 'Aprovado', tone: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  reprovado: { label: 'Reprovado', tone: 'bg-red-50 text-red-800 border-red-200' },
+  aguardando_correcao: {
+    label: 'Aguardando correção',
+    tone: 'bg-amber-50 text-amber-900 border-amber-300',
+  },
+  em_contestacao: {
+    label: 'Em contestação',
+    tone: 'bg-blue-50 text-blue-800 border-blue-200',
+  },
+};
+
+export const TX_STATUS_LABELS: Record<string, { label: string; tone: string }> = {
+  pendente: { label: 'Pendente', tone: 'text-amber-700' },
+  em_validacao: { label: 'Em validação', tone: 'text-amber-700' },
+  aprovado: { label: 'Aprovado', tone: 'text-emerald-700' },
+  disponivel_pagamento: { label: 'Disponível para pagamento', tone: 'text-emerald-700' },
+  processando: { label: 'Processando', tone: 'text-blue-700' },
+  pago: { label: 'Pago', tone: 'text-slate-700' },
+  bloqueado_analise: { label: 'Bloqueado para análise', tone: 'text-red-700' },
+  estornado: { label: 'Estornado', tone: 'text-red-700' },
+};

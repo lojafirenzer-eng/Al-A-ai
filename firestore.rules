@@ -1,0 +1,1382 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // 1. GLOBAL DEFAULT-DENY SAFETY NET
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // 2. CORE AUTH & PRIMITIVE HELPERS
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Bootstrapped Admin account (requires email_verified == true to prevent spoofing)
+    function isBootstrapAdmin() {
+      return isVerifiedEmail()
+        && request.auth.token.email == 'aloacaicolinas@gmail.com';
+    }
+
+    function isOwner(uid) {
+      return isVerifiedEmail() && request.auth.uid == uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalBoundedString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+
+    function isBoundedStringList(val, maxItems) {
+      return val is list
+        && val.size() <= maxItems
+        && (val.size() == 0 || (val[0] is string && val[0].size() <= 300));
+    }
+
+    function isOptionalBoundedStringList(data, key, maxItems) {
+      return !(key in data) || isBoundedStringList(data[key], maxItems);
+    }
+
+    function isBoundedMapList(val, maxItems) {
+      return val is list
+        && val.size() <= maxItems
+        && (val.size() == 0 || val[0] is map);
+    }
+
+    function isEmptyOrTikTokHttpsUrl(val) {
+      return val is string
+        && (
+          val == ''
+          || (
+            val.size() >= 12
+            && val.size() <= 600
+            && val.matches('^https://([a-zA-Z0-9\\-]+\\.)*(tiktok\\.com|tiktokv\\.com)(/.*|\\?.*)?$')
+          )
+        );
+    }
+
+    function ownsStoreIfPresent(storeId) {
+      return !exists(/databases/$(database)/documents/stores/$(storeId))
+        || get(/databases/$(database)/documents/stores/$(storeId)).data.ownerUid == request.auth.uid;
+    }
+
+    // =========================================================================
+    // 3. ENTITY VALIDATION BLUEPRINTS (ANTI-UPDATE-GAP)
+    // =========================================================================
+    function isValidCreatorProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'name', 'tiktokHandle', 'followers', 'niches', 'aiTools',
+          'referralCode', 'tier', 'verificationStatus', 'strikes',
+          'availableForSamples', 'whatsappOptIn', 'validVideosTotal',
+          'dailyVideosToday', 'dailyPointsToday', 'gmvTotalBrl',
+          'onboardingPending', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'name', 'tiktokHandle', 'tiktokUrl', 'followers',
+          'sampleVideoLinks', 'inTiktokShop', 'hasAffiliateAccess', 'proofFileName',
+          'niches', 'aiTools', 'portfolioUrl', 'referralCode', 'referredByCode',
+          'tier', 'verificationStatus', 'rejectionReason', 'strikes',
+          'availableForSamples', 'whatsappOptIn', 'validVideosTotal',
+          'dailyVideosToday', 'dailyPointsToday', 'gmvTotalBrl',
+          'onboardingPending', 'onboardingFocus', 'onboardingObjectives',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && isBoundedString(data.name, 2, 120)
+        && isBoundedString(data.tiktokHandle, 2, 80)
+        && isOptionalBoundedString(data, 'tiktokUrl', 300)
+        && data.followers is number && data.followers >= 0 && data.followers <= 500000000
+        && isOptionalBoundedStringList(data, 'sampleVideoLinks', 5)
+        && isOptionalBool(data, 'inTiktokShop')
+        && isOptionalBool(data, 'hasAffiliateAccess')
+        && isOptionalBoundedString(data, 'proofFileName', 200)
+        && isBoundedStringList(data.niches, 10)
+        && isBoundedStringList(data.aiTools, 12)
+        && isOptionalBoundedString(data, 'portfolioUrl', 300)
+        && isBoundedString(data.referralCode, 3, 32)
+        && isOptionalBoundedString(data, 'referredByCode', 32)
+        && data.tier in ['Produtor IA', 'Creator Afiliado', 'Creator Verificado']
+        && data.verificationStatus in ['Em verificação pela equipe', 'Aprovado', 'Recusado']
+        && isOptionalBoundedString(data, 'rejectionReason', 300)
+        && data.strikes is number && data.strikes >= 0 && data.strikes <= 50
+        && data.availableForSamples is bool
+        && data.whatsappOptIn is bool
+        && data.validVideosTotal is number && data.validVideosTotal >= 0 && data.validVideosTotal <= 100000
+        && data.dailyVideosToday is number && data.dailyVideosToday >= 0 && data.dailyVideosToday <= 500
+        && data.dailyPointsToday is number && data.dailyPointsToday >= 0 && data.dailyPointsToday <= 100000
+        && data.gmvTotalBrl is number && data.gmvTotalBrl >= 0 && data.gmvTotalBrl <= 100000000
+        && data.onboardingPending is bool
+        && isOptionalBoundedString(data, 'onboardingFocus', 200)
+        && isOptionalBoundedString(data, 'onboardingObjectives', 600)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateContact(data) {
+      return data.keys().hasAll(['uid', 'email', 'whatsapp', 'uf', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'email', 'whatsapp', 'cpf', 'uf', 'pixType', 'pixKey',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && isBoundedString(data.email, 3, 160)
+        && isBoundedString(data.whatsapp, 0, 40)
+        && isOptionalBoundedString(data, 'cpf', 24)
+        && isBoundedString(data.uf, 0, 4)
+        && isOptionalBoundedString(data, 'pixType', 24)
+        && isOptionalBoundedString(data, 'pixKey', 160)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVideoSubmission(data) {
+      return data.keys().hasAll([
+          'id', 'creatorUid', 'creatorName', 'productId', 'productName',
+          'tiktokUrl', 'canonicalUrl', 'linkLockId', 'status',
+          'qualityScore', 'creditsAwarded', 'dailyPointsAwarded',
+          'feedback', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'creatorUid', 'creatorName', 'storeId', 'productId', 'productName',
+          'tiktokUrl', 'canonicalUrl', 'linkLockId', 'fileName', 'status',
+          'qualityScore', 'creditsAwarded', 'dailyPointsAwarded', 'feedback',
+          'reviewedByEmail', 'reviewedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.creatorUid)
+        && isBoundedString(data.creatorName, 1, 120)
+        && isOptionalBoundedString(data, 'storeId', 128)
+        && isBoundedString(data.productId, 1, 128)
+        && isBoundedString(data.productName, 1, 200)
+        && isBoundedString(data.tiktokUrl, 10, 600)
+        && isBoundedString(data.canonicalUrl, 10, 600)
+        && isValidId(data.linkLockId)
+        && isOptionalBoundedString(data, 'fileName', 200)
+        && data.status in ['revisao_humana', 'aprovado', 'reprovado', 'strike']
+        && data.qualityScore is number && data.qualityScore >= 0 && data.qualityScore <= 100
+        && data.creditsAwarded is number && data.creditsAwarded >= 0 && data.creditsAwarded <= 5000
+        && data.dailyPointsAwarded is number && data.dailyPointsAwarded >= 0 && data.dailyPointsAwarded <= 5000
+        && isBoundedString(data.feedback, 0, 600)
+        && isOptionalBoundedString(data, 'reviewedByEmail', 160)
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVideoLinkLock(data) {
+      return data.keys().hasAll(['creatorUid', 'videoSubmissionId', 'canonicalUrl', 'createdAt'])
+        && data.keys().hasOnly(['creatorUid', 'videoSubmissionId', 'canonicalUrl', 'createdAt'])
+        && isValidId(data.creatorUid)
+        && isValidId(data.videoSubmissionId)
+        && isBoundedString(data.canonicalUrl, 10, 600)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCreatorScore(data) {
+      return data.keys().hasAll([
+          'creatorUid', 'overallScore', 'levelId', 'videoQuality',
+          'consistency', 'commercial', 'compliance', 'liveQuality',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'creatorUid', 'overallScore', 'levelId', 'videoQuality',
+          'consistency', 'commercial', 'compliance', 'liveQuality',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.creatorUid)
+        && data.overallScore is number && data.overallScore >= 0 && data.overallScore <= 1000
+        && data.levelId in ['bronze', 'prata', 'ouro', 'diamante']
+        && data.videoQuality is number && data.videoQuality >= 0 && data.videoQuality <= 100
+        && data.consistency is number && data.consistency >= 0 && data.consistency <= 100
+        && data.commercial is number && data.commercial >= 0 && data.commercial <= 100
+        && data.compliance is number && data.compliance >= 0 && data.compliance <= 100
+        && data.liveQuality is number && data.liveQuality >= 0 && data.liveQuality <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidScoreEvent(data) {
+      return data.keys().hasAll([
+          'creatorUid', 'creatorName', 'indicatorKey', 'delta', 'reason',
+          'source', 'contestationStatus', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'creatorUid', 'creatorName', 'indicatorKey', 'delta', 'reason',
+          'source', 'contestationStatus', 'contestationReason',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.creatorUid)
+        && isBoundedString(data.creatorName, 1, 120)
+        && data.indicatorKey in ['videoQuality', 'consistency', 'commercial', 'compliance', 'liveQuality']
+        && data.delta is number && data.delta >= -100 && data.delta <= 100
+        && isBoundedString(data.reason, 2, 400)
+        && data.source in ['video', 'live', 'strike', 'seller_review', 'admin']
+        && data.contestationStatus in ['none', 'pendente', 'deferida', 'mantida']
+        && isOptionalBoundedString(data, 'contestationReason', 400)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCreatorWallet(data) {
+      return data.keys().hasAll([
+          'creatorUid', 'creditBalanceCC', 'walletVideosBrl',
+          'walletReferralsLivesBrl', 'totalWithdrawnBrl',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'creatorUid', 'creditBalanceCC', 'walletVideosBrl',
+          'walletReferralsLivesBrl', 'totalWithdrawnBrl',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.creatorUid)
+        && data.creditBalanceCC is number && data.creditBalanceCC >= 0 && data.creditBalanceCC <= 10000000
+        && data.walletVideosBrl is number && data.walletVideosBrl >= 0 && data.walletVideosBrl <= 10000000
+        && data.walletReferralsLivesBrl is number && data.walletReferralsLivesBrl >= 0 && data.walletReferralsLivesBrl <= 10000000
+        && data.totalWithdrawnBrl is number && data.totalWithdrawnBrl >= 0 && data.totalWithdrawnBrl <= 10000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWalletTransaction(data) {
+      return data.keys().hasAll([
+          'creatorUid', 'kind', 'type', 'amount', 'description', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'creatorUid', 'kind', 'type', 'amount', 'description',
+          'referenceId', 'status', 'createdAt'
+        ])
+        && isValidId(data.creatorUid)
+        && data.kind in ['CC', 'BRL']
+        && isBoundedString(data.type, 2, 40)
+        && data.amount is number && data.amount >= -1000000 && data.amount <= 1000000
+        && isBoundedString(data.description, 2, 300)
+        && isOptionalBoundedString(data, 'referenceId', 128)
+        && data.status in ['creditado', 'reservado', 'devolvido', 'resgatado', 'estornado', 'solicitado', 'pago']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRealStore(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'name', 'category', 'planId', 'tiktokShopUrl',
+          'avgCommissionPct', 'agencyFeePct', 'creatorNetCommissionPct',
+          'sampleStockTotal', 'minScoreRequired', 'acceptsAiVideos', 'acceptsLives',
+          'verificationStatus', 'active', 'isSponsoredHighlight',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'name', 'tiktokHandle', 'category', 'planId',
+          'tiktokShopUrl', 'description', 'bannerImageUrl',
+          'avgCommissionPct', 'agencyFeePct', 'creatorNetCommissionPct',
+          'sampleStockTotal', 'minScoreRequired', 'acceptsAiVideos', 'acceptsLives',
+          'verificationStatus', 'rejectionReason', 'operationFocus', 'operationObjectives',
+          'active', 'isSponsoredHighlight', 'reviewedByEmail', 'reviewedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isBoundedString(data.name, 2, 160)
+        && isOptionalBoundedString(data, 'tiktokHandle', 80)
+        && isBoundedString(data.category, 2, 80)
+        && data.planId in ['starter', 'standard', 'pro', 'enterprise']
+        && isBoundedString(data.tiktokShopUrl, 10, 600)
+        && isOptionalBoundedString(data, 'description', 600)
+        && isOptionalBoundedString(data, 'bannerImageUrl', 600)
+        && data.avgCommissionPct is number && data.avgCommissionPct >= 1 && data.avgCommissionPct <= 60
+        && data.agencyFeePct is number && data.agencyFeePct >= 0 && data.agencyFeePct <= 20
+        && data.creatorNetCommissionPct is number && data.creatorNetCommissionPct >= 0 && data.creatorNetCommissionPct <= 60
+        && data.sampleStockTotal is number && data.sampleStockTotal >= 0 && data.sampleStockTotal <= 100000
+        && data.minScoreRequired is number && data.minScoreRequired >= 0 && data.minScoreRequired <= 1000
+        && data.acceptsAiVideos is bool
+        && data.acceptsLives is bool
+        && data.verificationStatus in ['Em verificação pela equipe', 'Aprovada', 'Recusada', 'Suspensa']
+        && isOptionalBoundedString(data, 'rejectionReason', 400)
+        && isOptionalBoundedString(data, 'operationFocus', 200)
+        && isOptionalBoundedString(data, 'operationObjectives', 600)
+        && data.active is bool
+        && data.isSponsoredHighlight is bool
+        && isOptionalBoundedString(data, 'reviewedByEmail', 160)
+        && (!('reviewedAt' in data) || data.reviewedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStorePrivateContact(data) {
+      return data.keys().hasAll([
+          'storeId', 'ownerUid', 'cnpj', 'contactName', 'contactEmail',
+          'contactWhatsapp', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'storeId', 'ownerUid', 'cnpj', 'contactName', 'contactEmail',
+          'contactWhatsapp', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.storeId)
+        && isValidId(data.ownerUid)
+        && isBoundedString(data.cnpj, 11, 24)
+        && isBoundedString(data.contactName, 2, 120)
+        && isBoundedString(data.contactEmail, 3, 160)
+        && isBoundedString(data.contactWhatsapp, 8, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRealProduct(data) {
+      return data.keys().hasAll([
+          'id', 'storeId', 'ownerUid', 'name', 'sellerName', 'category',
+          'priceBrl', 'tiktokShopUrl', 'affiliateLink',
+          'baseCommissionPct', 'elevatedCommissionPct',
+          'dailyLimit', 'targetValidVideos', 'validVideosCount',
+          'upgraded15Confirmed', 'minScoreRequired', 'samplesAvailable',
+          'acceptsAiVideos', 'acceptsLives', 'active',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'storeId', 'ownerUid', 'name', 'sellerName', 'category',
+          'priceBrl', 'imageUrl', 'description', 'tiktokShopUrl',
+          'canonicalUrl', 'tiktokProductId', 'affiliateLink',
+          'baseCommissionPct', 'elevatedCommissionPct',
+          'dailyLimit', 'targetValidVideos', 'validVideosCount',
+          'upgraded15Confirmed', 'minScoreRequired', 'samplesAvailable',
+          'acceptsAiVideos', 'acceptsLives', 'extractionStatus',
+          'active', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.storeId)
+        && isValidId(data.ownerUid)
+        && isBoundedString(data.name, 2, 220)
+        && isBoundedString(data.sellerName, 2, 160)
+        && isBoundedString(data.category, 2, 80)
+        && data.priceBrl is number && data.priceBrl >= 0 && data.priceBrl <= 500000
+        && isOptionalBoundedString(data, 'imageUrl', 600)
+        && isOptionalBoundedString(data, 'description', 800)
+        && isBoundedString(data.tiktokShopUrl, 10, 600)
+        && isOptionalBoundedString(data, 'canonicalUrl', 600)
+        && isOptionalBoundedString(data, 'tiktokProductId', 80)
+        && isBoundedString(data.affiliateLink, 10, 600)
+        && data.baseCommissionPct is number && data.baseCommissionPct >= 1 && data.baseCommissionPct <= 60
+        && data.elevatedCommissionPct is number && data.elevatedCommissionPct >= 1 && data.elevatedCommissionPct <= 60
+        && data.dailyLimit is number && data.dailyLimit >= 1 && data.dailyLimit <= 500
+        && data.targetValidVideos is number && data.targetValidVideos >= 1 && data.targetValidVideos <= 1000
+        && data.validVideosCount is number && data.validVideosCount >= 0 && data.validVideosCount <= 100000
+        && data.upgraded15Confirmed is bool
+        && data.minScoreRequired is number && data.minScoreRequired >= 0 && data.minScoreRequired <= 1000
+        && data.samplesAvailable is number && data.samplesAvailable >= 0 && data.samplesAvailable <= 100000
+        && data.acceptsAiVideos is bool
+        && data.acceptsLives is bool
+        && (!('extractionStatus' in data) || data.extractionStatus in ['extracted', 'partial', 'captcha_protected', 'manual'])
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminAuditLog(data) {
+      return data.keys().hasAll(['actorEmail', 'action', 'details', 'createdAt'])
+        && data.keys().hasOnly(['actorEmail', 'action', 'details', 'targetId', 'createdAt'])
+        && isBoundedString(data.actorEmail, 3, 160)
+        && isBoundedString(data.action, 2, 160)
+        && isBoundedString(data.details, 2, 600)
+        && isOptionalBoundedString(data, 'targetId', 128)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCommissionCampaign(data) {
+      return data.keys().hasAll([
+          'id', 'operationId', 'storeId', 'storeName', 'ownerUid', 'productId', 'productName',
+          'campaignName', 'collaborationMode', 'targetScope', 'targetCreatorIds', 'targetCreatorNames',
+          'currentCommissionPct', 'desiredCommissionPct', 'startDate', 'endDate', 'commercialRules',
+          'officialLink', 'internalStatus', 'externalStatusConfirmed', 'confirmationSource',
+          'creatorVisible', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'operationId', 'storeId', 'storeName', 'ownerUid', 'productId', 'productName',
+          'campaignName', 'collaborationMode', 'targetScope', 'targetCreatorIds', 'targetCreatorNames',
+          'currentCommissionPct', 'desiredCommissionPct', 'startDate', 'endDate', 'commercialRules',
+          'officialLink', 'externalId', 'internalStatus', 'externalStatusConfirmed',
+          'confirmedBy', 'confirmedAt', 'confirmationEvidence', 'confirmationSource',
+          'creatorVisible', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.operationId)
+        && isBoundedString(data.storeId, 1, 128)
+        && isBoundedString(data.storeName, 1, 160)
+        && isValidId(data.ownerUid)
+        && isBoundedString(data.productId, 1, 128)
+        && isBoundedString(data.productName, 1, 220)
+        && isBoundedString(data.campaignName, 2, 200)
+        && data.collaborationMode in ['Target Collaboration', 'Open Collaboration']
+        && data.targetScope in ['specific_creators', 'eligible_group']
+        && isBoundedStringList(data.targetCreatorIds, 40)
+        && isBoundedStringList(data.targetCreatorNames, 40)
+        && data.currentCommissionPct is number && data.currentCommissionPct >= 0 && data.currentCommissionPct <= 80
+        && data.desiredCommissionPct is number && data.desiredCommissionPct >= 1 && data.desiredCommissionPct <= 80
+        && isBoundedString(data.startDate, 0, 32)
+        && isBoundedString(data.endDate, 0, 32)
+        && isBoundedString(data.commercialRules, 0, 1000)
+        && isEmptyOrTikTokHttpsUrl(data.officialLink)
+        && isOptionalBoundedString(data, 'externalId', 128)
+        && data.internalStatus in [
+          'Rascunho',
+          'Aguardando configuração no TikTok',
+          'Link recebido',
+          'Convite enviado',
+          'Aguardando aceite do Creator',
+          'Comissão confirmada',
+          'Expirada',
+          'Cancelada',
+          'Erro de validação'
+        ]
+        && data.externalStatusConfirmed in [
+          'Não configurado no TikTok',
+          'Configuração pendente de confirmação',
+          'Colaboração ativa e comissão confirmada',
+          'Expirada no TikTok',
+          'Cancelada no TikTok',
+          'Divergência detectada'
+        ]
+        && isOptionalBoundedString(data, 'confirmedBy', 160)
+        && isOptionalBoundedString(data, 'confirmedAt', 64)
+        && isOptionalBoundedString(data, 'confirmationEvidence', 400)
+        && data.confirmationSource in ['pending', 'seller_manual', 'tiktok_official_api']
+        && data.creatorVisible is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOfficialCoupon(data) {
+      return data.keys().hasAll([
+          'id', 'operationId', 'storeId', 'storeName', 'ownerUid', 'couponName',
+          'eligibleProducts', 'discountType', 'discountValue', 'minPurchaseBrl',
+          'availableQuantity', 'validUntil', 'officialLink', 'internalStatus',
+          'externalStatusConfirmed', 'creatorVisible', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'operationId', 'storeId', 'storeName', 'ownerUid', 'couponName',
+          'eligibleProducts', 'discountType', 'discountValue', 'minPurchaseBrl',
+          'availableQuantity', 'validUntil', 'officialLink', 'couponCodeRef', 'externalId',
+          'internalStatus', 'externalStatusConfirmed', 'confirmedBy', 'confirmedAt',
+          'confirmationEvidence', 'creatorVisible', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.operationId)
+        && isBoundedString(data.storeId, 1, 128)
+        && isBoundedString(data.storeName, 1, 160)
+        && isValidId(data.ownerUid)
+        && isBoundedString(data.couponName, 2, 200)
+        && isBoundedString(data.eligibleProducts, 2, 400)
+        && data.discountType in ['percentual', 'valor_fixo']
+        && data.discountValue is number && data.discountValue > 0 && data.discountValue <= 50000
+        && data.minPurchaseBrl is number && data.minPurchaseBrl >= 0 && data.minPurchaseBrl <= 500000
+        && data.availableQuantity is number && data.availableQuantity >= 0 && data.availableQuantity <= 1000000
+        && isBoundedString(data.validUntil, 0, 32)
+        && isEmptyOrTikTokHttpsUrl(data.officialLink)
+        && isOptionalBoundedString(data, 'couponCodeRef', 80)
+        && isOptionalBoundedString(data, 'externalId', 128)
+        && data.internalStatus in [
+          'Rascunho',
+          'Aguardando configuração no TikTok',
+          'Link recebido',
+          'Disponível para Creators',
+          'Expirado',
+          'Cancelado',
+          'Erro de validação'
+        ]
+        && data.externalStatusConfirmed in [
+          'Não confirmado no TikTok',
+          'Cupom confirmado no TikTok Shop',
+          'Expirado no TikTok',
+          'Cancelado no TikTok',
+          'Divergência detectada'
+        ]
+        && isOptionalBoundedString(data, 'confirmedBy', 160)
+        && isOptionalBoundedString(data, 'confirmedAt', 64)
+        && isOptionalBoundedString(data, 'confirmationEvidence', 400)
+        && data.creatorVisible is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSampleCampaign(data) {
+      return data.keys().hasAll([
+          'id', 'operationId', 'storeId', 'storeName', 'ownerUid', 'productId', 'productName',
+          'commissionPct', 'sampleQuantity', 'eligibleCreatorsScope', 'minScoreRequired',
+          'deadline', 'rules', 'collaborationMode', 'approvalMode', 'officialLink',
+          'internalStatus', 'externalStatusConfirmed', 'requests', 'creatorVisible',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'operationId', 'storeId', 'storeName', 'ownerUid', 'productId', 'productName',
+          'productImageUrl', 'productDescription', 'commissionPct', 'sampleQuantity',
+          'eligibleCreatorsScope', 'minScoreRequired', 'deadline', 'rules',
+          'collaborationMode', 'approvalMode', 'officialLink', 'externalId',
+          'internalStatus', 'externalStatusConfirmed', 'confirmedBy', 'confirmedAt',
+          'confirmationEvidence', 'requests', 'creatorVisible', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.operationId)
+        && isBoundedString(data.storeId, 1, 128)
+        && isBoundedString(data.storeName, 1, 160)
+        && isValidId(data.ownerUid)
+        && isBoundedString(data.productId, 1, 128)
+        && isBoundedString(data.productName, 2, 220)
+        && isOptionalBoundedString(data, 'productImageUrl', 600)
+        && isOptionalBoundedString(data, 'productDescription', 800)
+        && data.commissionPct is number && data.commissionPct >= 0 && data.commissionPct <= 80
+        && data.sampleQuantity is number && data.sampleQuantity >= 0 && data.sampleQuantity <= 100000
+        && isBoundedString(data.eligibleCreatorsScope, 1, 200)
+        && data.minScoreRequired is number && data.minScoreRequired >= 0 && data.minScoreRequired <= 1000
+        && isBoundedString(data.deadline, 0, 32)
+        && isBoundedString(data.rules, 0, 1000)
+        && data.collaborationMode in ['Open Collaboration', 'Target Collaboration']
+        && data.approvalMode in ['manual', 'automatic']
+        && isEmptyOrTikTokHttpsUrl(data.officialLink)
+        && isOptionalBoundedString(data, 'externalId', 128)
+        && data.internalStatus in [
+          'Rascunho',
+          'Aguardando configuração no TikTok',
+          'Link recebido',
+          'Disponível para solicitação no TikTok',
+          'Encerrada',
+          'Cancelada',
+          'Erro de validação'
+        ]
+        && data.externalStatusConfirmed in [
+          'Não configurado no TikTok',
+          'Free Samples habilitado e confirmado',
+          'Esgotada no TikTok',
+          'Cancelada no TikTok',
+          'Divergência detectada'
+        ]
+        && isOptionalBoundedString(data, 'confirmedBy', 160)
+        && isOptionalBoundedString(data, 'confirmedAt', 64)
+        && isOptionalBoundedString(data, 'confirmationEvidence', 400)
+        && isBoundedMapList(data.requests, 60)
+        && data.creatorVisible is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExternalOperation(data) {
+      return data.keys().hasAll([
+          'id', 'storeId', 'storeName', 'ownerUid', 'operationType', 'referenceId',
+          'referenceTitle', 'officialLink', 'internalStatus', 'externalStatusConfirmed',
+          'divergenceFlag', 'confirmationSource', 'creatorVisible', 'history',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'externalId', 'storeId', 'storeName', 'ownerUid', 'productId', 'productName',
+          'creatorId', 'creatorName', 'operationType', 'referenceId', 'referenceTitle',
+          'officialLink', 'internalStatus', 'externalStatusConfirmed', 'divergenceFlag',
+          'divergenceNote', 'confirmedBy', 'confirmationEvidence', 'confirmationSource',
+          'creatorVisible', 'history', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isOptionalBoundedString(data, 'externalId', 128)
+        && isBoundedString(data.storeId, 1, 128)
+        && isBoundedString(data.storeName, 1, 160)
+        && isValidId(data.ownerUid)
+        && isOptionalBoundedString(data, 'productId', 128)
+        && isOptionalBoundedString(data, 'productName', 220)
+        && isOptionalBoundedString(data, 'creatorId', 128)
+        && isOptionalBoundedString(data, 'creatorName', 160)
+        && data.operationType in ['comissao', 'cupom', 'amostra', 'pedido_amostra']
+        && isBoundedString(data.referenceId, 1, 128)
+        && isBoundedString(data.referenceTitle, 2, 220)
+        && isEmptyOrTikTokHttpsUrl(data.officialLink)
+        && isBoundedString(data.internalStatus, 2, 120)
+        && isBoundedString(data.externalStatusConfirmed, 2, 120)
+        && data.divergenceFlag is bool
+        && isOptionalBoundedString(data, 'divergenceNote', 500)
+        && isOptionalBoundedString(data, 'confirmedBy', 160)
+        && isOptionalBoundedString(data, 'confirmationEvidence', 400)
+        && data.confirmationSource in ['pending', 'seller_manual', 'tiktok_official_api']
+        && data.creatorVisible is bool
+        && isBoundedMapList(data.history, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // 4. COLLECTION RULES
+    // =========================================================================
+
+    // --- CREATORS (Operational profile — zero PII) ---
+    match /creators/{creatorId} {
+      allow get: if isValidId(creatorId)
+        && (isOwner(creatorId) || isBootstrapAdmin());
+
+      allow list: if isBootstrapAdmin()
+        || (isVerifiedEmail() && resource.data.uid == request.auth.uid);
+
+      allow create: if isVerifiedEmail()
+        && isValidId(creatorId)
+        && isValidCreatorProfile(incoming())
+        && incoming().uid == creatorId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isBootstrapAdmin() || (
+            creatorId == request.auth.uid
+            && incoming().verificationStatus == 'Em verificação pela equipe'
+            && incoming().tier == 'Produtor IA'
+            && incoming().strikes == 0
+            && incoming().validVideosTotal == 0
+            && incoming().dailyVideosToday == 0
+            && incoming().dailyPointsToday == 0
+            && incoming().gmvTotalBrl == 0
+          )
+        );
+
+      allow update: if isVerifiedEmail()
+        && isValidId(creatorId)
+        && isValidCreatorProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isBootstrapAdmin() || (
+            creatorId == request.auth.uid
+            && incoming().verificationStatus == existing().verificationStatus
+            && incoming().tier == existing().tier
+            && incoming().strikes == existing().strikes
+            && incoming().validVideosTotal == existing().validVideosTotal
+            && incoming().dailyVideosToday == existing().dailyVideosToday
+            && incoming().dailyPointsToday == existing().dailyPointsToday
+            && incoming().gmvTotalBrl == existing().gmvTotalBrl
+            && incoming().referralCode == existing().referralCode
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'tiktokHandle', 'tiktokUrl', 'followers',
+              'sampleVideoLinks', 'inTiktokShop', 'hasAffiliateAccess', 'proofFileName',
+              'niches', 'aiTools', 'portfolioUrl', 'referredByCode',
+              'availableForSamples', 'whatsappOptIn', 'onboardingPending',
+              'onboardingFocus', 'onboardingObjectives', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isBootstrapAdmin() && isValidId(creatorId);
+
+      // --- ISOLATED CREATOR PII SUBCOLLECTION (CPF, WhatsApp, Email, Pix) ---
+      match /private/contact {
+        allow get: if isValidId(creatorId)
+          && (isOwner(creatorId) || isBootstrapAdmin());
+
+        allow list: if false;
+
+        allow create: if isVerifiedEmail()
+          && isValidId(creatorId)
+          && isValidPrivateContact(incoming())
+          && incoming().uid == creatorId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (
+            isBootstrapAdmin() || (
+              creatorId == request.auth.uid
+              && existsAfter(/databases/$(database)/documents/creators/$(creatorId))
+              && getAfter(/databases/$(database)/documents/creators/$(creatorId)).data.uid == request.auth.uid
+            )
+          );
+
+        allow update: if isVerifiedEmail()
+          && isValidId(creatorId)
+          && isValidPrivateContact(incoming())
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isBootstrapAdmin() || (
+              creatorId == request.auth.uid
+              && exists(/databases/$(database)/documents/creators/$(creatorId))
+              && get(/databases/$(database)/documents/creators/$(creatorId)).data.uid == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'email', 'whatsapp', 'cpf', 'uf', 'pixType', 'pixKey', 'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isBootstrapAdmin() && isValidId(creatorId);
+      }
+    }
+
+    // --- VIDEO SUBMISSIONS (Creator submits -> Admin manually approves/rejects) ---
+    match /videoSubmissions/{videoId} {
+      allow get: if isValidId(videoId)
+        && (isBootstrapAdmin() || (isVerifiedEmail() && existing().creatorUid == request.auth.uid));
+
+      allow list: if isBootstrapAdmin()
+        || (isVerifiedEmail() && resource.data.creatorUid == request.auth.uid);
+
+      allow create: if isVerifiedEmail()
+        && isValidId(videoId)
+        && isValidVideoSubmission(incoming())
+        && incoming().id == videoId
+        && incoming().creatorUid == request.auth.uid
+        && incoming().status == 'revisao_humana'
+        && incoming().qualityScore == 0
+        && incoming().creditsAwarded == 0
+        && incoming().dailyPointsAwarded == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/creators/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/videoLinkLocks/$(incoming().linkLockId))
+        && getAfter(/databases/$(database)/documents/videoLinkLocks/$(incoming().linkLockId)).data.videoSubmissionId == videoId
+        && getAfter(/databases/$(database)/documents/videoLinkLocks/$(incoming().linkLockId)).data.creatorUid == request.auth.uid;
+
+      allow update: if isBootstrapAdmin()
+        && isValidId(videoId)
+        && isValidVideoSubmission(incoming())
+        && incoming().id == existing().id
+        && incoming().creatorUid == existing().creatorUid
+        && incoming().linkLockId == existing().linkLockId
+        && incoming().canonicalUrl == existing().canonicalUrl
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'qualityScore', 'creditsAwarded', 'dailyPointsAwarded',
+          'feedback', 'reviewedByEmail', 'reviewedAt', 'updatedAt'
+        ]);
+
+      allow delete: if isBootstrapAdmin() && isValidId(videoId);
+    }
+
+    // --- GLOBAL ANTI-DUPLICATION VIDEO LINK LOCKS ---
+    match /videoLinkLocks/{lockId} {
+      allow get: if isValidId(lockId) && isVerifiedEmail();
+      allow list: if isBootstrapAdmin();
+
+      allow create: if isVerifiedEmail()
+        && isValidId(lockId)
+        && isValidVideoLinkLock(incoming())
+        && incoming().creatorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/creators/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/videoSubmissions/$(incoming().videoSubmissionId))
+        && getAfter(/databases/$(database)/documents/videoSubmissions/$(incoming().videoSubmissionId)).data.linkLockId == lockId;
+
+      allow update: if false;
+      allow delete: if isBootstrapAdmin() && isValidId(lockId);
+    }
+
+    // --- CREATOR SCORES (Admin-controlled progression, owner-readable) ---
+    match /creatorScores/{creatorId} {
+      allow get: if isValidId(creatorId)
+        && (isOwner(creatorId) || isBootstrapAdmin());
+
+      allow list: if isBootstrapAdmin()
+        || (isVerifiedEmail() && resource.data.creatorUid == request.auth.uid);
+
+      allow create: if isVerifiedEmail()
+        && isValidId(creatorId)
+        && isValidCreatorScore(incoming())
+        && incoming().creatorUid == creatorId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isBootstrapAdmin() || (
+            creatorId == request.auth.uid
+            && incoming().overallScore == 500
+            && incoming().levelId == 'prata'
+            && incoming().videoQuality == 50
+            && incoming().consistency == 50
+            && incoming().commercial == 50
+            && incoming().compliance == 100
+            && incoming().liveQuality == 50
+            && existsAfter(/databases/$(database)/documents/creators/$(creatorId))
+          )
+        );
+
+      allow update: if isBootstrapAdmin()
+        && isValidId(creatorId)
+        && isValidCreatorScore(incoming())
+        && incoming().creatorUid == existing().creatorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'overallScore', 'levelId', 'videoQuality', 'consistency',
+          'commercial', 'compliance', 'liveQuality', 'updatedAt'
+        ]);
+
+      allow delete: if isBootstrapAdmin() && isValidId(creatorId);
+    }
+
+    // --- SCORE EVENTS & CONTESTATIONS ---
+    match /scoreEvents/{eventId} {
+      allow get: if isValidId(eventId)
+        && (isBootstrapAdmin() || (isVerifiedEmail() && existing().creatorUid == request.auth.uid));
+
+      allow list: if isBootstrapAdmin()
+        || (isVerifiedEmail() && resource.data.creatorUid == request.auth.uid);
+
+      allow create: if isBootstrapAdmin()
+        && isValidId(eventId)
+        && isValidScoreEvent(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedEmail()
+        && isValidId(eventId)
+        && isValidScoreEvent(incoming())
+        && incoming().creatorUid == existing().creatorUid
+        && incoming().creatorName == existing().creatorName
+        && incoming().indicatorKey == existing().indicatorKey
+        && incoming().delta == existing().delta
+        && incoming().reason == existing().reason
+        && incoming().source == existing().source
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isBootstrapAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'contestationStatus', 'contestationReason', 'updatedAt'
+            ])
+          ) || (
+            existing().creatorUid == request.auth.uid
+            && existing().delta < 0
+            && existing().contestationStatus == 'none'
+            && incoming().contestationStatus == 'pendente'
+            && 'contestationReason' in incoming()
+            && incoming().contestationReason.size() >= 5
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'contestationStatus', 'contestationReason', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isBootstrapAdmin() && isValidId(eventId);
+    }
+
+    // --- CREATOR WALLETS (Strictly Admin-credited, owner-readable) ---
+    match /creatorWallets/{creatorId} {
+      allow get: if isValidId(creatorId)
+        && (isOwner(creatorId) || isBootstrapAdmin());
+
+      allow list: if isBootstrapAdmin()
+        || (isVerifiedEmail() && resource.data.creatorUid == request.auth.uid);
+
+      allow create: if isVerifiedEmail()
+        && isValidId(creatorId)
+        && isValidCreatorWallet(incoming())
+        && incoming().creatorUid == creatorId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isBootstrapAdmin() || (
+            creatorId == request.auth.uid
+            && incoming().creditBalanceCC == 0
+            && incoming().walletVideosBrl == 0
+            && incoming().walletReferralsLivesBrl == 0
+            && incoming().totalWithdrawnBrl == 0
+            && existsAfter(/databases/$(database)/documents/creators/$(creatorId))
+          )
+        );
+
+      allow update: if isBootstrapAdmin()
+        && isValidId(creatorId)
+        && isValidCreatorWallet(incoming())
+        && incoming().creatorUid == existing().creatorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'creditBalanceCC', 'walletVideosBrl', 'walletReferralsLivesBrl',
+          'totalWithdrawnBrl', 'updatedAt'
+        ]);
+
+      allow delete: if isBootstrapAdmin() && isValidId(creatorId);
+    }
+
+    // --- WALLET TRANSACTIONS (Immutable ledger; Admin creates) ---
+    match /walletTransactions/{txId} {
+      allow get: if isValidId(txId)
+        && (isBootstrapAdmin() || (isVerifiedEmail() && existing().creatorUid == request.auth.uid));
+
+      allow list: if isBootstrapAdmin()
+        || (isVerifiedEmail() && resource.data.creatorUid == request.auth.uid);
+
+      allow create: if isBootstrapAdmin()
+        && isValidId(txId)
+        && isValidWalletTransaction(incoming())
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isBootstrapAdmin() && isValidId(txId);
+    }
+
+    // --- REAL TIKTOK SHOP STORES (Seller creates -> Admin approves CNPJ & store) ---
+    match /stores/{storeId} {
+      allow get: if isValidId(storeId)
+        && (
+          isBootstrapAdmin()
+          || (
+            isVerifiedEmail()
+            && (
+              existing().ownerUid == request.auth.uid
+              || (existing().verificationStatus == 'Aprovada' && existing().active == true)
+            )
+          )
+        );
+
+      allow list: if isBootstrapAdmin()
+        || (
+          isVerifiedEmail()
+          && (
+            resource.data.ownerUid == request.auth.uid
+            || (resource.data.verificationStatus == 'Aprovada' && resource.data.active == true)
+          )
+        );
+
+      allow create: if isVerifiedEmail()
+        && isValidId(storeId)
+        && isValidRealStore(incoming())
+        && incoming().id == storeId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isBootstrapAdmin() || (
+            incoming().ownerUid == request.auth.uid
+            && incoming().verificationStatus == 'Em verificação pela equipe'
+            && incoming().active == false
+            && incoming().isSponsoredHighlight == false
+          )
+        );
+
+      allow update: if isVerifiedEmail()
+        && isValidId(storeId)
+        && isValidRealStore(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isBootstrapAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'tiktokHandle', 'category', 'planId', 'tiktokShopUrl',
+              'description', 'bannerImageUrl', 'avgCommissionPct', 'agencyFeePct',
+              'creatorNetCommissionPct', 'sampleStockTotal', 'minScoreRequired',
+              'acceptsAiVideos', 'acceptsLives', 'verificationStatus', 'rejectionReason',
+              'operationFocus', 'operationObjectives', 'active', 'isSponsoredHighlight',
+              'reviewedByEmail', 'reviewedAt', 'updatedAt'
+            ])
+          ) || (
+            existing().ownerUid == request.auth.uid
+            && existing().verificationStatus != 'Suspensa'
+            && incoming().verificationStatus == existing().verificationStatus
+            && incoming().active == existing().active
+            && incoming().isSponsoredHighlight == existing().isSponsoredHighlight
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'tiktokHandle', 'category', 'planId', 'tiktokShopUrl',
+              'description', 'bannerImageUrl', 'avgCommissionPct', 'agencyFeePct',
+              'creatorNetCommissionPct', 'sampleStockTotal', 'minScoreRequired',
+              'acceptsAiVideos', 'acceptsLives', 'operationFocus', 'operationObjectives',
+              'updatedAt'
+            ])
+          ) || (
+            existing().ownerUid == request.auth.uid
+            && existing().verificationStatus == 'Recusada'
+            && incoming().verificationStatus == 'Em verificação pela equipe'
+            && incoming().active == false
+            && incoming().isSponsoredHighlight == false
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'tiktokHandle', 'category', 'planId', 'tiktokShopUrl',
+              'description', 'bannerImageUrl', 'avgCommissionPct', 'agencyFeePct',
+              'creatorNetCommissionPct', 'sampleStockTotal', 'minScoreRequired',
+              'acceptsAiVideos', 'acceptsLives', 'operationFocus', 'operationObjectives',
+              'verificationStatus', 'rejectionReason', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isBootstrapAdmin() && isValidId(storeId);
+
+      // --- ISOLATED SELLER PII SUBCOLLECTION (CNPJ, Responsável, E-mail, WhatsApp) ---
+      match /private/contact {
+        allow get: if isValidId(storeId)
+          && (
+            isBootstrapAdmin() || (
+              isVerifiedEmail()
+              && exists(/databases/$(database)/documents/stores/$(storeId))
+              && get(/databases/$(database)/documents/stores/$(storeId)).data.ownerUid == request.auth.uid
+            )
+          );
+
+        allow list: if false;
+
+        allow create: if isVerifiedEmail()
+          && isValidId(storeId)
+          && isValidStorePrivateContact(incoming())
+          && incoming().storeId == storeId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (
+            isBootstrapAdmin() || (
+              incoming().ownerUid == request.auth.uid
+              && existsAfter(/databases/$(database)/documents/stores/$(storeId))
+              && getAfter(/databases/$(database)/documents/stores/$(storeId)).data.ownerUid == request.auth.uid
+            )
+          );
+
+        allow update: if isVerifiedEmail()
+          && isValidId(storeId)
+          && isValidStorePrivateContact(incoming())
+          && incoming().storeId == existing().storeId
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isBootstrapAdmin() || (
+              existing().ownerUid == request.auth.uid
+              && exists(/databases/$(database)/documents/stores/$(storeId))
+              && get(/databases/$(database)/documents/stores/$(storeId)).data.ownerUid == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'cnpj', 'contactName', 'contactEmail', 'contactWhatsapp', 'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isBootstrapAdmin() && isValidId(storeId);
+      }
+    }
+
+    // --- REAL TIKTOK SHOP PRODUCTS (Only Approved Store Owners or Admin may create/update) ---
+    match /products/{productId} {
+      allow get: if isValidId(productId)
+        && (
+          isBootstrapAdmin()
+          || (
+            isVerifiedEmail()
+            && (existing().ownerUid == request.auth.uid || existing().active == true)
+          )
+        );
+
+      allow list: if isBootstrapAdmin()
+        || (
+          isVerifiedEmail()
+          && (resource.data.ownerUid == request.auth.uid || resource.data.active == true)
+        );
+
+      allow create: if isVerifiedEmail()
+        && isValidId(productId)
+        && isValidRealProduct(incoming())
+        && incoming().id == productId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isBootstrapAdmin() || (
+            incoming().ownerUid == request.auth.uid
+            && incoming().validVideosCount == 0
+            && incoming().upgraded15Confirmed == false
+            && exists(/databases/$(database)/documents/stores/$(incoming().storeId))
+            && get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.ownerUid == request.auth.uid
+            && get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.verificationStatus == 'Aprovada'
+            && get(/databases/$(database)/documents/stores/$(incoming().storeId)).data.active == true
+          )
+        );
+
+      allow update: if isVerifiedEmail()
+        && isValidId(productId)
+        && isValidRealProduct(incoming())
+        && incoming().id == existing().id
+        && incoming().storeId == existing().storeId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isBootstrapAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'sellerName', 'category', 'priceBrl', 'imageUrl', 'description',
+              'tiktokShopUrl', 'canonicalUrl', 'tiktokProductId', 'affiliateLink',
+              'baseCommissionPct', 'elevatedCommissionPct', 'dailyLimit',
+              'targetValidVideos', 'validVideosCount', 'upgraded15Confirmed',
+              'minScoreRequired', 'samplesAvailable', 'acceptsAiVideos', 'acceptsLives',
+              'extractionStatus', 'active', 'updatedAt'
+            ])
+          ) || (
+            existing().ownerUid == request.auth.uid
+            && exists(/databases/$(database)/documents/stores/$(existing().storeId))
+            && get(/databases/$(database)/documents/stores/$(existing().storeId)).data.ownerUid == request.auth.uid
+            && get(/databases/$(database)/documents/stores/$(existing().storeId)).data.verificationStatus == 'Aprovada'
+            && incoming().validVideosCount == existing().validVideosCount
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'category', 'priceBrl', 'imageUrl', 'description',
+              'tiktokShopUrl', 'canonicalUrl', 'affiliateLink',
+              'baseCommissionPct', 'elevatedCommissionPct', 'dailyLimit',
+              'targetValidVideos', 'upgraded15Confirmed', 'minScoreRequired',
+              'samplesAvailable', 'acceptsAiVideos', 'acceptsLives',
+              'active', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(productId)
+        && (
+          isBootstrapAdmin()
+          || (isVerifiedEmail() && existing().ownerUid == request.auth.uid)
+        );
+    }
+
+    // --- COMMISSION CAMPAIGNS (Strictly Seller-Owned; Admin read-only audit) ---
+    match /commissionCampaigns/{campaignId} {
+      allow get: if isValidId(campaignId)
+        && (
+          isBootstrapAdmin()
+          || (
+            isVerifiedEmail()
+            && (existing().ownerUid == request.auth.uid || existing().creatorVisible == true)
+          )
+        );
+
+      allow list: if isBootstrapAdmin()
+        || (
+          isVerifiedEmail()
+          && (resource.data.ownerUid == request.auth.uid || resource.data.creatorVisible == true)
+        );
+
+      allow create: if isVerifiedEmail()
+        && isValidId(campaignId)
+        && isValidCommissionCampaign(incoming())
+        && incoming().id == campaignId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsStoreIfPresent(incoming().storeId)
+        && existsAfter(/databases/$(database)/documents/externalOperations/$(incoming().operationId))
+        && getAfter(/databases/$(database)/documents/externalOperations/$(incoming().operationId)).data.ownerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/externalOperations/$(incoming().operationId)).data.referenceId == campaignId;
+
+      // Only the owning Seller may update external commission campaign state/links/confirmations
+      allow update: if isVerifiedEmail()
+        && isValidId(campaignId)
+        && isValidCommissionCampaign(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().operationId == existing().operationId
+        && incoming().storeId == existing().storeId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'campaignName', 'collaborationMode', 'targetScope', 'targetCreatorIds',
+          'targetCreatorNames', 'currentCommissionPct', 'desiredCommissionPct',
+          'startDate', 'endDate', 'commercialRules', 'officialLink', 'externalId',
+          'internalStatus', 'externalStatusConfirmed', 'confirmedBy', 'confirmedAt',
+          'confirmationEvidence', 'confirmationSource', 'creatorVisible', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedEmail()
+        && isValidId(campaignId)
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    // --- OFFICIAL TIKTOK SHOP COUPONS (Strictly Seller-Owned; Admin read-only audit) ---
+    match /officialCoupons/{couponId} {
+      allow get: if isValidId(couponId)
+        && (
+          isBootstrapAdmin()
+          || (
+            isVerifiedEmail()
+            && (existing().ownerUid == request.auth.uid || existing().creatorVisible == true)
+          )
+        );
+
+      allow list: if isBootstrapAdmin()
+        || (
+          isVerifiedEmail()
+          && (resource.data.ownerUid == request.auth.uid || resource.data.creatorVisible == true)
+        );
+
+      allow create: if isVerifiedEmail()
+        && isValidId(couponId)
+        && isValidOfficialCoupon(incoming())
+        && incoming().id == couponId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsStoreIfPresent(incoming().storeId)
+        && existsAfter(/databases/$(database)/documents/externalOperations/$(incoming().operationId))
+        && getAfter(/databases/$(database)/documents/externalOperations/$(incoming().operationId)).data.ownerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/externalOperations/$(incoming().operationId)).data.referenceId == couponId;
+
+      allow update: if isVerifiedEmail()
+        && isValidId(couponId)
+        && isValidOfficialCoupon(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().operationId == existing().operationId
+        && incoming().storeId == existing().storeId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'couponName', 'eligibleProducts', 'discountType', 'discountValue',
+          'minPurchaseBrl', 'availableQuantity', 'validUntil', 'officialLink',
+          'couponCodeRef', 'externalId', 'internalStatus', 'externalStatusConfirmed',
+          'confirmedBy', 'confirmedAt', 'confirmationEvidence', 'creatorVisible', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedEmail()
+        && isValidId(couponId)
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    // --- OFFICIAL TIKTOK SHOP FREE SAMPLE CAMPAIGNS (Strictly Seller-Owned) ---
+    match /sampleCampaigns/{campaignId} {
+      allow get: if isValidId(campaignId)
+        && (
+          isBootstrapAdmin()
+          || (
+            isVerifiedEmail()
+            && (existing().ownerUid == request.auth.uid || existing().creatorVisible == true)
+          )
+        );
+
+      allow list: if isBootstrapAdmin()
+        || (
+          isVerifiedEmail()
+          && (resource.data.ownerUid == request.auth.uid || resource.data.creatorVisible == true)
+        );
+
+      allow create: if isVerifiedEmail()
+        && isValidId(campaignId)
+        && isValidSampleCampaign(incoming())
+        && incoming().id == campaignId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsStoreIfPresent(incoming().storeId)
+        && existsAfter(/databases/$(database)/documents/externalOperations/$(incoming().operationId))
+        && getAfter(/databases/$(database)/documents/externalOperations/$(incoming().operationId)).data.ownerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/externalOperations/$(incoming().operationId)).data.referenceId == campaignId;
+
+      allow update: if isVerifiedEmail()
+        && isValidId(campaignId)
+        && isValidSampleCampaign(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().operationId == existing().operationId
+        && incoming().storeId == existing().storeId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'productName', 'productImageUrl', 'productDescription', 'commissionPct',
+          'sampleQuantity', 'eligibleCreatorsScope', 'minScoreRequired', 'deadline',
+          'rules', 'collaborationMode', 'approvalMode', 'officialLink', 'externalId',
+          'internalStatus', 'externalStatusConfirmed', 'confirmedBy', 'confirmedAt',
+          'confirmationEvidence', 'requests', 'creatorVisible', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedEmail()
+        && isValidId(campaignId)
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    // --- CENTRAL EXTERNAL OPERATIONS TRACKER (Seller owns config; Admin audit/divergence only) ---
+    match /externalOperations/{operationId} {
+      allow get: if isValidId(operationId)
+        && (
+          isBootstrapAdmin()
+          || (
+            isVerifiedEmail()
+            && (existing().ownerUid == request.auth.uid || existing().creatorVisible == true)
+          )
+        );
+
+      allow list: if isBootstrapAdmin()
+        || (
+          isVerifiedEmail()
+          && (resource.data.ownerUid == request.auth.uid || resource.data.creatorVisible == true)
+        );
+
+      allow create: if isVerifiedEmail()
+        && isValidId(operationId)
+        && isValidExternalOperation(incoming())
+        && incoming().id == operationId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsStoreIfPresent(incoming().storeId);
+
+      allow update: if isVerifiedEmail()
+        && isValidId(operationId)
+        && isValidExternalOperation(incoming())
+        && incoming().id == existing().id
+        && incoming().storeId == existing().storeId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().operationType == existing().operationType
+        && incoming().referenceId == existing().referenceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Owning Seller updates links, internal status, external confirmed status, and history
+          (
+            existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'externalId', 'productId', 'productName', 'creatorId', 'creatorName',
+              'referenceTitle', 'officialLink', 'internalStatus', 'externalStatusConfirmed',
+              'divergenceFlag', 'divergenceNote', 'confirmedBy', 'confirmationEvidence',
+              'confirmationSource', 'creatorVisible', 'history', 'updatedAt'
+            ])
+          ) ||
+          // Tier 2: Admin may ONLY flag/resolve divergence notes for audit — NEVER modify Seller store config
+          (
+            isBootstrapAdmin()
+            && existing().ownerUid != request.auth.uid
+            && incoming().officialLink == existing().officialLink
+            && incoming().internalStatus == existing().internalStatus
+            && incoming().externalStatusConfirmed == existing().externalStatusConfirmed
+            && incoming().confirmationSource == existing().confirmationSource
+            && incoming().creatorVisible == existing().creatorVisible
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'divergenceFlag', 'divergenceNote', 'history', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedEmail()
+        && isValidId(operationId)
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    // --- IMMUTABLE ADMIN AUDIT LOGS ---
+    match /adminAuditLogs/{logId} {
+      allow get: if isBootstrapAdmin() && isValidId(logId);
+      allow list: if isBootstrapAdmin();
+      allow create: if isBootstrapAdmin()
+        && isValidId(logId)
+        && isValidAdminAuditLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

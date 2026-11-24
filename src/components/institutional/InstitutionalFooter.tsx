@@ -1,0 +1,289 @@
+import { useState } from 'react';
+import { Check, ExternalLink, Settings2, X } from 'lucide-react';
+import { InstitutionalRoute, SocialLinksConfig } from './mansoryData.ts';
+import { MansoryWordmark } from './MansoryMark.tsx';
+
+interface InstitutionalFooterProps {
+  socialLinks: SocialLinksConfig;
+  onUpdateSocialLinks: (next: SocialLinksConfig) => void;
+  onNavigate: (route: InstitutionalRoute) => void;
+  onOpenPlatform: (mode?: 'creator' | 'seller' | 'admin') => void;
+}
+
+const SOCIAL_NETWORKS: Array<{
+  key: keyof SocialLinksConfig;
+  label: string;
+  placeholder: string;
+}> = [
+  { key: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/sua_conta' },
+  { key: 'tiktok', label: 'TikTok', placeholder: 'https://tiktok.com/@sua_conta' },
+  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/company/mansory' },
+  { key: 'youtube', label: 'YouTube', placeholder: 'https://youtube.com/@sua_conta' },
+];
+
+export function InstitutionalFooter({
+  socialLinks,
+  onUpdateSocialLinks,
+  onNavigate,
+  onOpenPlatform,
+}: InstitutionalFooterProps) {
+  const [configOpen, setConfigOpen] = useState(false);
+  const [draft, setDraft] = useState<SocialLinksConfig>(socialLinks);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const openConfig = () => {
+    setDraft(socialLinks);
+    setConfigOpen(true);
+    setNotice(null);
+  };
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    onUpdateSocialLinks({
+      instagram: draft.instagram.trim(),
+      tiktok: draft.tiktok.trim(),
+      linkedin: draft.linkedin.trim(),
+      youtube: draft.youtube.trim(),
+    });
+    setConfigOpen(false);
+    setNotice('Links das redes sociais atualizados.');
+  };
+
+  return (
+    <footer className="bg-[#18191C] text-white border-t border-white/10">
+      <div className="mx-auto max-w-[1240px] px-4 pb-8 pt-14 sm:px-6 lg:px-8 lg:pt-20">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
+          {/* Brand Block */}
+          <div className="md:col-span-5 space-y-5">
+            <button
+              type="button"
+              onClick={() => onNavigate('para-creators')}
+              className="inline-flex text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EC1C79]"
+              aria-label="MANSORY CO — Para Criadores"
+            >
+              <MansoryWordmark tone="light" size="md" />
+            </button>
+            <p className="font-display text-2xl sm:text-[1.7rem] font-semibold tracking-[-0.03em] leading-[1.2] text-white max-w-sm">
+              Criação. Comércio. Crescimento.
+            </p>
+            <p className="text-sm text-[#F6F5F0]/75 leading-relaxed max-w-sm">
+              Você cria. Sua marca cresce. A operação acompanha.
+            </p>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => onOpenPlatform('creator')}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/25 px-4 py-2 text-xs font-bold text-white hover:border-[#EC1C79] hover:bg-[#EC1C79] transition-colors whitespace-nowrap shrink-0"
+              >
+                Acessar Plataforma Mansory
+              </button>
+            </div>
+          </div>
+
+          {/* Column 1: Institutional Links */}
+          <div className="md:col-span-3 space-y-4">
+            <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-[#F6F5F0]/55">
+              Navegação
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#F6F5F0]/85">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('para-creators')}
+                  className="hover:text-[#EC1C79] hover:underline underline-offset-4 transition-colors"
+                >
+                  Para Criadores
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('para-marcas')}
+                  className="hover:text-[#EC1C79] hover:underline underline-offset-4 transition-colors"
+                >
+                  Para Marcas
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('ecossistema')}
+                  className="hover:text-[#EC1C79] hover:underline underline-offset-4 transition-colors"
+                >
+                  Ecossistema
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('sobre')}
+                  className="hover:text-[#EC1C79] hover:underline underline-offset-4 transition-colors"
+                >
+                  Sobre
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('contato')}
+                  className="hover:text-[#EC1C79] hover:underline underline-offset-4 transition-colors"
+                >
+                  Contato
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 2: Legal & Configurable Socials */}
+          <div className="md:col-span-4 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-[#F6F5F0]/55">
+                Redes & Conformidade
+              </h3>
+              <button
+                type="button"
+                onClick={openConfig}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F6F5F0]/80 hover:text-[#EC1C79] transition-colors whitespace-nowrap shrink-0"
+              >
+                <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Configurar redes
+              </button>
+            </div>
+
+            <ul className="space-y-2.5 text-sm text-[#F6F5F0]/85">
+              {SOCIAL_NETWORKS.map((net) => {
+                const url = socialLinks[net.key];
+                const hasValidUrl = /^https?:\/\//i.test(url);
+                return (
+                  <li key={net.key}>
+                    {hasValidUrl ? (
+                      <a
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 hover:text-[#EC1C79] hover:underline underline-offset-4 transition-colors"
+                      >
+                        <span>{net.label}</span>
+                        <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={openConfig}
+                        className="inline-flex items-center gap-2 text-[#F6F5F0]/60 hover:text-[#EC1C79] transition-colors"
+                      >
+                        <span>{net.label}</span>
+                        <span className="text-xs text-[#F6F5F0]/40">· link configurável</span>
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+
+              <li className="pt-2 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('privacidade')}
+                  className="hover:text-[#EC1C79] hover:underline underline-offset-4 transition-colors"
+                >
+                  Privacidade
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('termos')}
+                  className="hover:text-[#EC1C79] hover:underline underline-offset-4 transition-colors"
+                >
+                  Termos de Uso
+                </button>
+              </li>
+            </ul>
+
+            {notice && (
+              <p className="text-xs text-[#F6F5F0] flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-[#EC1C79]" aria-hidden="true" />
+                {notice}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-[#F6F5F0]/55 sm:flex-row sm:items-center sm:justify-between">
+          <span>© 2026 MANSORY CO. Todos os direitos reservados.</span>
+          <span>Conectamos marcas e criadores para transformar conteúdo em vendas.</span>
+        </div>
+      </div>
+
+      {/* Configurable Social Links Drawer/Modal */}
+      {configOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="social-config-title"
+        >
+          <div className="w-full max-w-md rounded-xl border border-white/15 bg-[#18191C] p-6 text-white shadow-2xl">
+            <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+              <div>
+                <h2 id="social-config-title" className="font-display text-lg font-semibold">
+                  Links de Redes Sociais
+                </h2>
+                <p className="mt-0.5 text-xs text-[#F6F5F0]/65">
+                  Informe apenas URLs oficiais da Mansory. Campos vazios permanecem sem link ativo.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfigOpen(false)}
+                className="rounded-lg p-1.5 text-[#F6F5F0]/65 hover:bg-white/10 hover:text-white"
+                aria-label="Fechar"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSave} className="mt-5 space-y-4">
+              {SOCIAL_NETWORKS.map((net) => (
+                <div key={net.key} className="space-y-1.5">
+                  <label
+                    htmlFor={`social-${net.key}`}
+                    className="block text-xs font-medium text-[#F6F5F0]/85"
+                  >
+                    {net.label}
+                  </label>
+                  <input
+                    id={`social-${net.key}`}
+                    type="url"
+                    value={draft[net.key]}
+                    onChange={(e) =>
+                      setDraft((prev) => ({ ...prev, [net.key]: e.target.value }))
+                    }
+                    placeholder={net.placeholder}
+                    className="w-full rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-[#F6F5F0]/35 focus:border-[#0B4F9F] focus:outline-none"
+                  />
+                </div>
+              ))}
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setConfigOpen(false)}
+                  className="min-h-[40px] rounded-lg border border-white/20 px-4 py-2 text-xs font-medium text-[#F6F5F0]/85 hover:bg-white/5 whitespace-nowrap shrink-0"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[40px] rounded-lg bg-[#EC1C79] px-4 py-2 text-xs font-bold text-white hover:bg-[#C81464] whitespace-nowrap shrink-0"
+                >
+                  Salvar links
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </footer>
+  );
+}
