@@ -83,27 +83,27 @@ export function getNextVideoRewardRate(approvedCount: number): number {
 export const CREATOR_STATUS_LABELS: Record<string, { label: string; tone: string }> = {
   cadastro_incompleto: {
     label: 'Cadastro incompleto',
-    tone: 'bg-slate-100 text-slate-700 border-slate-200',
+    tone: 'bg-gray-100 text-[#111111] border-gray-200',
   },
   aguardando_analise: {
     label: 'Aguardando análise',
-    tone: 'bg-amber-50 text-amber-800 border-amber-200',
+    tone: 'bg-[#F8F2FC] text-[#70219A] border-[#EEDCFA]',
   },
   em_revisao: {
     label: 'Em revisão',
-    tone: 'bg-blue-50 text-blue-800 border-blue-200',
+    tone: 'bg-[#EEDCFA] text-[#70219A] border-[#C45BFA]',
   },
   aprovado: {
     label: 'Aprovado',
-    tone: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    tone: 'bg-[#A82BEF] text-white border-[#A82BEF]',
   },
   reprovado: {
     label: 'Reprovado',
-    tone: 'bg-red-50 text-red-800 border-red-200',
+    tone: 'bg-[#111111] text-white border-[#111111]',
   },
   suspenso: {
     label: 'Suspenso',
-    tone: 'bg-red-100 text-red-900 border-red-300',
+    tone: 'bg-[#111111] text-[#EEDCFA] border-[#70219A]',
   },
 };
 
@@ -114,27 +114,27 @@ export const CREATOR_CATEGORY_LABELS: Record<string, string> = {
 };
 
 export const VIDEO_STATUS_LABELS: Record<string, { label: string; tone: string }> = {
-  enviado: { label: 'Enviado', tone: 'bg-slate-100 text-slate-700 border-slate-200' },
-  em_analise: { label: 'Em análise', tone: 'bg-amber-50 text-amber-800 border-amber-200' },
-  aprovado: { label: 'Aprovado', tone: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-  reprovado: { label: 'Reprovado', tone: 'bg-red-50 text-red-800 border-red-200' },
+  enviado: { label: 'Enviado', tone: 'bg-gray-100 text-[#111111] border-gray-200' },
+  em_analise: { label: 'Em análise', tone: 'bg-[#F8F2FC] text-[#70219A] border-[#EEDCFA]' },
+  aprovado: { label: 'Aprovado', tone: 'bg-[#A82BEF] text-white border-[#A82BEF]' },
+  reprovado: { label: 'Reprovado', tone: 'bg-[#111111] text-white border-[#111111]' },
   aguardando_correcao: {
     label: 'Aguardando correção',
-    tone: 'bg-amber-50 text-amber-900 border-amber-300',
+    tone: 'bg-[#EEDCFA] text-[#70219A] border-[#C45BFA]',
   },
   em_contestacao: {
     label: 'Em contestação',
-    tone: 'bg-blue-50 text-blue-800 border-blue-200',
+    tone: 'bg-[#F8F2FC] text-[#70219A] border-[#C45BFA]',
   },
 };
 
 export const TX_STATUS_LABELS: Record<string, { label: string; tone: string }> = {
-  pendente: { label: 'Pendente', tone: 'text-amber-700' },
-  em_validacao: { label: 'Em validação', tone: 'text-amber-700' },
-  aprovado: { label: 'Aprovado', tone: 'text-emerald-700' },
-  disponivel_pagamento: { label: 'Disponível para pagamento', tone: 'text-emerald-700' },
-  processando: { label: 'Processando', tone: 'text-blue-700' },
-  pago: { label: 'Pago', tone: 'text-slate-700' },
-  bloqueado_analise: { label: 'Bloqueado para análise', tone: 'text-red-700' },
-  estornado: { label: 'Estornado', tone: 'text-red-700' },
+  pendente: { label: 'Pendente', tone: 'text-[#70219A]' },
+  em_validacao: { label: 'Em validação', tone: 'text-[#70219A]' },
+  aprovado: { label: 'Aprovado', tone: 'text-[#A82BEF]' },
+  disponivel_pagamento: { label: 'Disponível para pagamento', tone: 'text-[#A82BEF]' },
+  processando: { label: 'Processando', tone: 'text-[#70219A]' },
+  pago: { label: 'Pago', tone: 'text-[#111111]' },
+  bloqueado_analise: { label: 'Bloqueado para análise', tone: 'text-[#111111]' },
+  estornado: { label: 'Estornado', tone: 'text-[#70219A]' },
 };

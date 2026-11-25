@@ -1,5 +1,3 @@
-import { useEffect, useRef } from 'react';
-import { useReducedMotion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { SellerPlanDefinition } from '../../state/types.ts';
 import {
@@ -42,28 +40,10 @@ export function InstitutionalSubpages({
   onOpenPlatform,
   onSubmitLead,
   contactFormType,
-  onChangeContactFormType,
-  scrollToCreatorsFormNonce = 0,
 }: InstitutionalSubpagesProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const creatorsRegistrationRef = useRef<HTMLElement | null>(null);
-
   const scrollToCreatorsRegistration = () => {
-    onChangeContactFormType?.('creator');
-    creatorsRegistrationRef.current?.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    });
+    onRequestRegistration('creator');
   };
-
-  useEffect(() => {
-    if (route !== 'para-creators' || !scrollToCreatorsFormNonce) return;
-    const timer = window.setTimeout(() => {
-      creatorsRegistrationRef.current?.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      });
-    }, 60);
-    return () => window.clearTimeout(timer);
-  }, [route, scrollToCreatorsFormNonce, prefersReducedMotion]);
 
   const goToBrandContact = () => {
     onRequestRegistration('marca');
@@ -71,16 +51,16 @@ export function InstitutionalSubpages({
 
   if (route === 'fazer-parte') {
     return (
-      <div className="bg-[#FAFAFA] text-[#0F1016]">
+      <div className="bg-[#FFFFFF] text-[#111111]">
         <section className="py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                 FAZER PARTE DA MANSORY
               </p>
-              <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[3.5rem]">
+              <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#111111] text-balance sm:text-[3.5rem]">
                 Escolha como você quer{' '}
-                <span className="inline-block rounded-2xl bg-[#0B1530]/10 px-3 py-0.5 text-[#0B1530]">
+                <span className="inline-block rounded-2xl bg-[#F8F2FC] border border-[#EEDCFA] px-3 py-0.5 text-[#70219A]">
                   crescer com a gente.
                 </span>
               </h1>
@@ -91,26 +71,26 @@ export function InstitutionalSubpages({
             </div>
 
             <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
-              {/* Option 1: Quero ser Criador (Midnight Dark Blue Showcase) */}
-              <article className="relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#0B1530] via-[#10204A] to-[#060C1E] text-white shadow-xl">
+              {/* Option 1: Quero ser Criador (Vibrant Purple Gradient Showcase) */}
+              <article className="relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#70219A] via-[#A82BEF] to-[#C45BFA] text-white shadow-xl shadow-[#A82BEF]/20">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-20 -right-16 h-60 w-60 rounded-full bg-[#38BDF8]/20 blur-3xl"
+                  className="pointer-events-none absolute -top-20 -right-16 h-60 w-60 rounded-full bg-white/15 blur-3xl"
                 />
                 <div className="relative z-10 p-8 sm:p-10">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#38BDF8]">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#EEDCFA]">
                     01 — PARA CRIADORES DE CONTEÚDO
                   </p>
                   <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] sm:text-[2.25rem]">
                     Quero ser Criador
                   </h2>
-                  <p className="mt-4 text-sm leading-relaxed text-white/80 sm:text-base">
+                  <p className="mt-4 text-sm leading-relaxed text-white/85 sm:text-base">
                     Divulgue produtos de lojas parceiras, receba amostras grátis, produza vídeos e
                     lives no TikTok Shop, acumule Moedas de Criador e receba suas bonificações via
                     Pix.
                   </p>
 
-                  <ul className="mt-6 space-y-2.5 border-t border-white/15 pt-5 text-sm text-white/95">
+                  <ul className="mt-6 space-y-2.5 border-t border-white/20 pt-5 text-sm text-white/95">
                     <li>+ Cadastro 100% gratuito para criadores</li>
                     <li>+ Campanhas de vídeos curtos e vendas ao vivo</li>
                     <li>+ Cupons, amostras grátis e premiações diárias</li>
@@ -120,7 +100,7 @@ export function InstitutionalSubpages({
                     <button
                       type="button"
                       onClick={() => onRequestRegistration('creator')}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#38BDF8] px-6 py-3 text-sm font-bold text-[#060C1E] shadow-lg hover:bg-[#7DD3FC] transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#70219A] shadow-lg hover:bg-[#F8F2FC] transition-colors whitespace-nowrap shrink-0"
                     >
                       Quero ser Criador
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -128,7 +108,7 @@ export function InstitutionalSubpages({
                     <button
                       type="button"
                       onClick={() => onOpenPlatform('creator')}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/30 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-colors whitespace-nowrap shrink-0"
                     >
                       Entrar no Portal do Criador
                     </button>
@@ -144,14 +124,14 @@ export function InstitutionalSubpages({
                 </div>
               </article>
 
-              {/* Option 2: Quero crescer com a Mansory (Deep Night Showcase) */}
-              <article className="relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-[#060C1E] text-white shadow-xl">
+              {/* Option 2: Quero crescer com a Mansory (Sleek Black Showcase) */}
+              <article className="relative flex flex-col justify-between overflow-hidden rounded-[2rem] bg-[#111111] text-white shadow-xl">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-20 -right-16 h-60 w-60 rounded-full bg-[#1E3A8A]/35 blur-3xl"
+                  className="pointer-events-none absolute -top-20 -right-16 h-60 w-60 rounded-full bg-[#A82BEF]/25 blur-3xl"
                 />
                 <div className="relative z-10 p-8 sm:p-10">
-                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#38BDF8]">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C45BFA]">
                     02 — PARA MARCAS E LOJISTAS
                   </p>
                   <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] sm:text-[2.25rem]">
@@ -172,7 +152,7 @@ export function InstitutionalSubpages({
                     <button
                       type="button"
                       onClick={goToBrandContact}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#060C1E] shadow-lg hover:bg-[#38BDF8] transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#A82BEF] px-6 py-3 text-sm font-bold text-white shadow-lg hover:bg-[#70219A] transition-colors whitespace-nowrap shrink-0"
                     >
                       Quero crescer com a Mansory
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -198,12 +178,12 @@ export function InstitutionalSubpages({
             </div>
 
             {/* Authenticated Platform Access Strip */}
-            <div className="mt-10 rounded-[2rem] border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="mt-10 rounded-[2rem] border border-[#EEDCFA] bg-white p-6 shadow-sm sm:p-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                   ACESSO RÁPIDO À PLATAFORMA
                 </p>
-                <p className="mt-1 font-display text-lg font-bold text-[#0F1016]">
+                <p className="mt-1 font-display text-lg font-bold text-[#111111]">
                   Já tem conta cadastrada na Mansory?
                 </p>
                 <p className="text-sm text-[#4A4B57]">
@@ -214,21 +194,21 @@ export function InstitutionalSubpages({
                 <button
                   type="button"
                   onClick={() => onOpenPlatform('creator')}
-                  className="min-h-[42px] rounded-full border border-[#E2E8F0] bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-[#0F1016] hover:border-[#0B1530] hover:text-[#0B1530] transition-colors whitespace-nowrap"
+                  className="min-h-[42px] rounded-full border border-[#EEDCFA] bg-white px-4 py-2 text-xs font-semibold text-[#111111] hover:border-[#C45BFA] hover:bg-[#F8F2FC] transition-colors whitespace-nowrap"
                 >
                   Portal do Criador
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenPlatform('seller')}
-                  className="min-h-[42px] rounded-full border border-[#E2E8F0] bg-[#FAFAFA] px-4 py-2 text-xs font-semibold text-[#0F1016] hover:border-[#0B1530] hover:text-[#0B1530] transition-colors whitespace-nowrap"
+                  className="min-h-[42px] rounded-full border border-[#EEDCFA] bg-white px-4 py-2 text-xs font-semibold text-[#111111] hover:border-[#C45BFA] hover:bg-[#F8F2FC] transition-colors whitespace-nowrap"
                 >
                   Portal do Lojista
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenPlatform('admin')}
-                  className="min-h-[42px] rounded-full bg-[#0B1530] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132652] transition-colors whitespace-nowrap"
+                  className="min-h-[42px] rounded-full bg-[#A82BEF] px-5 py-2 text-xs font-semibold text-white hover:bg-[#70219A] transition-colors whitespace-nowrap"
                 >
                   Painel Administrativo
                 </button>
@@ -242,17 +222,17 @@ export function InstitutionalSubpages({
 
   if (route === 'para-creators') {
     return (
-      <div className="bg-[#FAFAFA] text-[#0F1016]">
+      <div className="bg-[#FFFFFF] text-[#111111]">
         <section className="py-12 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-6">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                   PARA CRIADORES
                 </p>
-                <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[3.4rem]">
+                <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#111111] text-balance sm:text-[3.4rem]">
                   Transforme seus vídeos em{' '}
-                  <span className="inline-block rounded-2xl bg-[#0B1530]/10 px-3 py-0.5 text-[#0B1530]">
+                  <span className="inline-block rounded-2xl bg-[#F8F2FC] border border-[#EEDCFA] px-3 py-0.5 text-[#70219A]">
                     vendas reais no TikTok Shop.
                   </span>
                 </h1>
@@ -265,7 +245,7 @@ export function InstitutionalSubpages({
                   <button
                     type="button"
                     onClick={scrollToCreatorsRegistration}
-                    className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-[#0B1530]/25 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap shrink-0"
+                    className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-[#A82BEF] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-all whitespace-nowrap shrink-0"
                   >
                     Quero me cadastrar como Criador
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -273,7 +253,7 @@ export function InstitutionalSubpages({
                   <button
                     type="button"
                     onClick={() => onOpenPlatform('creator')}
-                    className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-6 py-3 text-sm font-semibold text-[#0F1016] hover:border-[#0B1530]/40 hover:bg-[#F1F5FA] transition-all whitespace-nowrap shrink-0"
+                    className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-[#EEDCFA] bg-white px-6 py-3 text-sm font-semibold text-[#111111] hover:border-[#C45BFA] hover:bg-[#F8F2FC] transition-all whitespace-nowrap shrink-0"
                   >
                     Já tenho conta
                   </button>
@@ -281,7 +261,7 @@ export function InstitutionalSubpages({
               </div>
 
               <div className="lg:col-span-6 grid grid-cols-2 gap-4 items-start">
-                <div className="h-64 sm:h-80 overflow-hidden rounded-[2rem] border border-[#E2E8F0] bg-white shadow-lg shadow-black/[0.04]">
+                <div className="h-64 sm:h-80 overflow-hidden rounded-[2rem] border border-[#EEDCFA] bg-white shadow-lg shadow-[#A82BEF]/[0.06]">
                   <EditorialImage
                     src={MANSORY_IMAGES.heroCreatorFilming}
                     alt="Criadora produzindo vídeo para campanha"
@@ -290,7 +270,7 @@ export function InstitutionalSubpages({
                     priority
                   />
                 </div>
-                <div className="mt-10 h-64 sm:h-80 overflow-hidden rounded-[2rem] border border-[#E2E8F0] bg-white shadow-lg shadow-black/[0.04]">
+                <div className="mt-10 h-64 sm:h-80 overflow-hidden rounded-[2rem] border border-[#EEDCFA] bg-white shadow-lg shadow-[#A82BEF]/[0.06]">
                   <EditorialImage
                     src={MANSORY_IMAGES.creatorLeadPortrait}
                     alt="Retrato de criadora parceira Mansory"
@@ -303,24 +283,24 @@ export function InstitutionalSubpages({
             </div>
 
             {/* 10 Benefits */}
-            <div className="mt-16 border-t border-[#E2E8F0] pt-14">
+            <div className="mt-16 border-t border-[#EEDCFA] pt-14">
               <div className="max-w-2xl">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                   BENEFÍCIOS DA REDE
                 </p>
-                <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-[#0F1016]">
+                <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-[#111111]">
                   O que você encontra na Mansory
                 </h2>
               </div>
 
-              <div className="mt-8 rounded-[2rem] border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-9">
+              <div className="mt-8 rounded-[2rem] border border-[#EEDCFA] bg-white p-6 shadow-sm sm:p-9">
                 <ul className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
                   {CREATOR_BENEFITS.map((benefit, idx) => (
                     <li
                       key={benefit}
-                      className="flex items-start gap-4 border-b border-[#F1F5FA] py-4 text-base text-[#0F1016] last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
+                      className="flex items-start gap-4 border-b border-[#F8F2FC] py-4 text-base text-[#111111] last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
                     >
-                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0B1530]/10 font-mono text-xs font-bold text-[#0B1530] tabular-nums">
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F8F2FC] border border-[#EEDCFA] font-mono text-xs font-bold text-[#70219A] tabular-nums">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <span className="pt-0.5">{benefit}</span>
@@ -332,9 +312,9 @@ export function InstitutionalSubpages({
 
             {/* Transparent Mechanics */}
             <div className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="rounded-[2rem] border border-[#E2E8F0] bg-white p-7 shadow-sm">
-                <p className="font-mono text-xs font-bold text-[#0B1530]">01 · MOEDAS DE CRIADOR</p>
-                <h3 className="mt-3 font-display text-xl font-bold text-[#0F1016]">
+              <div className="rounded-[2rem] border border-[#EEDCFA] bg-white p-7 shadow-sm">
+                <p className="font-mono text-xs font-bold text-[#70219A]">01 · MOEDAS DE CRIADOR</p>
+                <h3 className="mt-3 font-display text-xl font-bold text-[#111111]">
                   Ganhe créditos a cada entrega
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#4A4B57]">
@@ -342,28 +322,28 @@ export function InstitutionalSubpages({
                   trocar por cupons, disputas e resgate de amostras grátis.
                 </p>
               </div>
-              <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0B1530] to-[#060C1E] p-7 text-white shadow-lg shadow-[#0B1530]/20">
+              <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#70219A] via-[#A82BEF] to-[#C45BFA] p-7 text-white shadow-lg shadow-[#A82BEF]/25">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-[#38BDF8]/20 blur-2xl"
+                  className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-white/15 blur-2xl"
                 />
-                <p className="relative z-10 font-mono text-xs font-bold text-[#38BDF8]">
+                <p className="relative z-10 font-mono text-xs font-bold text-[#EEDCFA]">
                   02 · PONTUAÇÃO DO CRIADOR
                 </p>
                 <h3 className="relative z-10 mt-3 font-display text-xl font-bold">
                   Crescimento por desempenho real
                 </h3>
-                <p className="relative z-10 mt-2.5 text-sm leading-relaxed text-white/85">
+                <p className="relative z-10 mt-2.5 text-sm leading-relaxed text-white/90">
                   Sua Pontuação do Criador reflete qualidade, constância e cumprimento das regras —
                   não pode ser comprada e destrava campanhas com comissões maiores.
                 </p>
               </div>
-              <div className="relative overflow-hidden rounded-[2rem] bg-[#060C1E] p-7 text-white shadow-lg">
+              <div className="relative overflow-hidden rounded-[2rem] bg-[#111111] p-7 text-white shadow-lg">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full bg-[#38BDF8]/18 blur-2xl"
+                  className="pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full bg-[#A82BEF]/25 blur-2xl"
                 />
-                <p className="relative z-10 font-mono text-xs font-bold text-[#38BDF8]">
+                <p className="relative z-10 font-mono text-xs font-bold text-[#C45BFA]">
                   03 · VENDAS AO VIVO
                 </p>
                 <h3 className="relative z-10 mt-3 font-display text-xl font-bold">
@@ -381,26 +361,25 @@ export function InstitutionalSubpages({
         {/* CADASTRO OFICIAL UNIFICADO NA MESMA PÁGINA PARA CRIADORES */}
         <section
           id="cadastro-oficial"
-          ref={creatorsRegistrationRef}
           aria-labelledby="creators-next-step-title"
-          className="relative overflow-hidden border-t border-[#E2E8F0] bg-white py-16 sm:py-24"
+          className="relative overflow-hidden border-t border-[#EEDCFA] bg-[#F8F2FC]/45 py-16 sm:py-24"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 h-96 w-96 rounded-full bg-[#0B1530]/[0.05] blur-3xl"
+            className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 h-96 w-96 rounded-full bg-[#A82BEF]/[0.06] blur-3xl"
           />
           <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                   CADASTRO OFICIAL
                 </p>
                 <h2
                   id="creators-next-step-title"
-                  className="mt-3 font-display text-3xl font-bold leading-[1.08] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[2.65rem]"
+                  className="mt-3 font-display text-3xl font-bold leading-[1.08] tracking-[-0.04em] text-[#111111] text-balance sm:text-[2.65rem]"
                 >
                   Vamos dar o{' '}
-                  <span className="inline-block rounded-2xl bg-[#38BDF8]/25 px-2.5 py-0.5 text-[#0B1530]">
+                  <span className="inline-block rounded-2xl bg-[#EEDCFA] px-2.5 py-0.5 text-[#70219A]">
                     próximo passo.
                   </span>
                 </h2>
@@ -408,8 +387,8 @@ export function InstitutionalSubpages({
                   Preencha o formulário ao lado para entrar na triagem de criadores da Mansory ou
                   solicitar o diagnóstico comercial da sua marca no TikTok Shop.
                 </p>
-                <div className="mt-6 rounded-2xl border border-[#E2E8F0] bg-[#F1F5FA]/70 p-5 space-y-2 text-sm text-[#4A4B57]">
-                  <p className="font-semibold text-[#0F1016]">
+                <div className="mt-6 rounded-2xl border border-[#EEDCFA] bg-white p-5 space-y-2 text-sm text-[#4A4B57]">
+                  <p className="font-semibold text-[#111111]">
                     Triagem transparente e retorno direto no WhatsApp.
                   </p>
                   <p>
@@ -420,11 +399,73 @@ export function InstitutionalSubpages({
               </div>
 
               <div className="lg:col-span-7">
-                <InstitutionalContactForm
-                  initialType={contactFormType}
-                  onSubmitLead={onSubmitLead}
-                  onEnterPlatform={(mode) => onOpenPlatform(mode)}
-                />
+                <div className="rounded-[2rem] border border-[#EEDCFA] bg-white p-7 sm:p-9 shadow-sm space-y-6">
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
+                      Página exclusiva de cadastro
+                    </p>
+                    <h3 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#111111]">
+                      Comece seu cadastro em poucos minutos
+                    </h3>
+                    <p className="text-sm leading-relaxed text-[#4A4B57]">
+                      Escolha o seu perfil para abrir nossa página dedicada de cadastro guiado em 3
+                      passos simples.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button
+                      type="button"
+                      onClick={() => onRequestRegistration('creator')}
+                      className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-[#70219A] via-[#A82BEF] to-[#C45BFA] p-5 text-left text-white shadow-md shadow-[#A82BEF]/20 hover:opacity-95 transition-all"
+                    >
+                      <div className="space-y-1.5">
+                        <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold">
+                          Para criadores
+                        </span>
+                        <p className="font-display text-lg font-bold">Quero ser Criador</p>
+                        <p className="text-xs text-white/85 leading-relaxed">
+                          Cadastre seu TikTok, informe seu nicho e entre na rede de campanhas.
+                        </p>
+                      </div>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold">
+                        Abrir cadastro
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onRequestRegistration('marca')}
+                      className="group flex flex-col justify-between rounded-2xl border border-[#EEDCFA] bg-[#F8F2FC]/60 p-5 text-left text-[#111111] hover:border-[#A82BEF] hover:bg-[#F8F2FC] transition-all"
+                    >
+                      <div className="space-y-1.5">
+                        <span className="inline-block rounded-full border border-[#EEDCFA] bg-white px-3 py-1 text-[11px] font-semibold text-[#70219A]">
+                          Para marcas e lojas
+                        </span>
+                        <p className="font-display text-lg font-bold">Cadastrar minha Marca</p>
+                        <p className="text-xs text-[#4A4B57] leading-relaxed">
+                          Conecte sua loja no TikTok Shop com criadores qualificados.
+                        </p>
+                      </div>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#70219A]">
+                        Abrir cadastro
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEDCFA] pt-4 text-xs text-[#6E7080]">
+                    <span>Já possui cadastro aprovado na Mansory?</span>
+                    <button
+                      type="button"
+                      onClick={() => onOpenPlatform('creator')}
+                      className="font-bold text-[#70219A] hover:underline"
+                    >
+                      Acessar minha conta
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -435,17 +476,17 @@ export function InstitutionalSubpages({
 
   if (route === 'para-marcas') {
     return (
-      <div className="bg-[#FAFAFA] text-[#0F1016]">
+      <div className="bg-[#FFFFFF] text-[#111111]">
         <section className="py-12 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-6">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                   PARA MARCAS E LOJISTAS
                 </p>
-                <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[3.3rem]">
+                <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#111111] text-balance sm:text-[3.3rem]">
                   Sua marca precisa de mais do que alcance.{' '}
-                  <span className="text-[#0B1530]">Precisa de pedidos todos os dias.</span>
+                  <span className="text-[#A82BEF]">Precisa de pedidos todos os dias.</span>
                 </h1>
                 <p className="mt-5 text-base leading-relaxed text-[#4A4B57] sm:text-lg">
                   Estruturamos sua loja no TikTok Shop, conectamos seus produtos a criadores
@@ -455,7 +496,7 @@ export function InstitutionalSubpages({
                   <button
                     type="button"
                     onClick={goToBrandContact}
-                    className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-[#0B1530]/25 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap shrink-0"
+                    className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-[#A82BEF] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-all whitespace-nowrap shrink-0"
                   >
                     Quero crescer com a Mansory
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -463,14 +504,14 @@ export function InstitutionalSubpages({
                   <button
                     type="button"
                     onClick={() => onOpenPlatform('seller')}
-                    className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-6 py-3 text-sm font-semibold text-[#0F1016] hover:border-[#0B1530]/40 hover:bg-[#F1F5FA] transition-all whitespace-nowrap shrink-0"
+                    className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-[#EEDCFA] bg-white px-6 py-3 text-sm font-semibold text-[#111111] hover:border-[#C45BFA] hover:bg-[#F8F2FC] transition-all whitespace-nowrap shrink-0"
                   >
                     Entrar no Portal do Lojista
                   </button>
                 </div>
               </div>
 
-              <div className="lg:col-span-6 overflow-hidden rounded-[2rem] border border-[#E2E8F0] bg-white shadow-lg shadow-black/[0.04] h-72 sm:h-[380px]">
+              <div className="lg:col-span-6 overflow-hidden rounded-[2rem] border border-[#EEDCFA] bg-white shadow-lg shadow-[#A82BEF]/[0.06] h-72 sm:h-[380px]">
                 <EditorialImage
                   src={MANSORY_IMAGES.brandBeautyShowcase}
                   alt="Produtos de marca preparados para campanhas no TikTok Shop"
@@ -481,24 +522,24 @@ export function InstitutionalSubpages({
             </div>
 
             {/* 11 Brand Solutions */}
-            <div className="mt-16 border-t border-[#E2E8F0] pt-14">
+            <div className="mt-16 border-t border-[#EEDCFA] pt-14">
               <div className="max-w-2xl">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                   ESCOPO OPERACIONAL
                 </p>
-                <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-[#0F1016]">
+                <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-[#111111]">
                   Soluções completas para estruturar e escalar no TikTok Shop
                 </h2>
               </div>
 
-              <div className="mt-8 rounded-[2rem] border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-9">
+              <div className="mt-8 rounded-[2rem] border border-[#EEDCFA] bg-white p-6 shadow-sm sm:p-9">
                 <ul className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
                   {BRAND_SOLUTIONS.map((sol, idx) => (
                     <li
                       key={sol}
-                      className="flex items-start gap-4 border-b border-[#F1F5FA] py-4 text-base text-[#0F1016] last:border-b-0"
+                      className="flex items-start gap-4 border-b border-[#F8F2FC] py-4 text-base text-[#111111] last:border-b-0"
                     >
-                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0B1530]/10 font-mono text-xs font-bold text-[#0B1530] tabular-nums">
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F8F2FC] border border-[#EEDCFA] font-mono text-xs font-bold text-[#70219A] tabular-nums">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <span className="pt-0.5">{sol}</span>
@@ -509,13 +550,13 @@ export function InstitutionalSubpages({
             </div>
 
             {/* Commercial Plans */}
-            <div className="mt-16 border-t border-[#E2E8F0] pt-14">
+            <div className="mt-16 border-t border-[#EEDCFA] pt-14">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                     PLANOS COMERCIAIS
                   </p>
-                  <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.04em] text-[#0F1016]">
+                  <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.04em] text-[#111111]">
                     Planos sob medida para o momento da sua loja
                   </h2>
                 </div>
@@ -533,14 +574,14 @@ export function InstitutionalSubpages({
                       key={plan.id}
                       className={`relative overflow-hidden flex flex-col justify-between rounded-[2rem] p-6 ${
                         isFeatured
-                          ? 'bg-gradient-to-b from-[#0B1530] to-[#060C1E] text-white shadow-xl shadow-[#0B1530]/25'
-                          : 'border border-[#E2E8F0] bg-white text-[#0F1016] shadow-sm'
+                          ? 'bg-gradient-to-br from-[#70219A] via-[#A82BEF] to-[#C45BFA] text-white shadow-xl shadow-[#A82BEF]/25'
+                          : 'border border-[#EEDCFA] bg-white text-[#111111] shadow-sm'
                       }`}
                     >
                       <div>
                         <p
                           className={`text-xs font-bold uppercase tracking-[0.12em] ${
-                            isFeatured ? 'text-[#38BDF8]' : 'text-[#0B1530]'
+                            isFeatured ? 'text-[#EEDCFA]' : 'text-[#70219A]'
                           }`}
                         >
                           {plan.rankingExposure}
@@ -548,7 +589,7 @@ export function InstitutionalSubpages({
                         <h3 className="mt-2 font-display text-xl font-bold">{plan.name}</h3>
                         <p
                           className={`mt-2 text-xs leading-relaxed ${
-                            isFeatured ? 'text-white/75' : 'text-[#4A4B57]'
+                            isFeatured ? 'text-white/85' : 'text-[#4A4B57]'
                           }`}
                         >
                           {plan.tagline}
@@ -567,7 +608,7 @@ export function InstitutionalSubpages({
                             <li key={h} className="flex items-start gap-2">
                               <Check
                                 className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${
-                                  isFeatured ? 'text-[#38BDF8]' : 'text-[#0B1530]'
+                                  isFeatured ? 'text-[#EEDCFA]' : 'text-[#A82BEF]'
                                 }`}
                                 aria-hidden="true"
                               />
@@ -582,8 +623,8 @@ export function InstitutionalSubpages({
                         onClick={goToBrandContact}
                         className={`mt-6 min-h-[44px] w-full rounded-full px-4 py-2.5 text-xs font-bold transition-all whitespace-nowrap ${
                           isFeatured
-                            ? 'bg-[#38BDF8] text-[#060C1E] hover:bg-[#7DD3FC]'
-                            : 'bg-[#0B1530] text-white hover:bg-[#132652]'
+                            ? 'bg-white text-[#70219A] hover:bg-[#F8F2FC]'
+                            : 'bg-[#A82BEF] text-white hover:bg-[#70219A]'
                         }`}
                       >
                         Solicitar proposta
@@ -601,16 +642,16 @@ export function InstitutionalSubpages({
 
   if (route === 'ecossistema') {
     return (
-      <div className="bg-[#FAFAFA] text-[#0F1016]">
+      <div className="bg-[#FFFFFF] text-[#111111]">
         <section className="py-12 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                 NOSSO ECOSSISTEMA
               </p>
-              <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[3.5rem]">
+              <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#111111] text-balance sm:text-[3.5rem]">
                 Mais do que uma agência.{' '}
-                <span className="inline-block rounded-2xl bg-[#0B1530]/10 px-3 py-0.5 text-[#0B1530]">
+                <span className="inline-block rounded-2xl bg-[#F8F2FC] border border-[#EEDCFA] px-3 py-0.5 text-[#70219A]">
                   Uma estrutura completa de vendas.
                 </span>
               </h1>
@@ -626,17 +667,19 @@ export function InstitutionalSubpages({
                   key={pillar.index}
                   className={`rounded-[2rem] p-8 ${
                     pillar.tone === 'ink'
-                      ? 'bg-[#060C1E] text-white shadow-lg'
+                      ? 'bg-[#111111] text-white shadow-lg'
                       : pillar.tone === 'teal-soft'
-                      ? 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] text-white shadow-lg shadow-[#0B1530]/20'
-                      : 'border border-[#E2E8F0] bg-white text-[#0F1016] shadow-sm'
+                      ? 'bg-gradient-to-br from-[#70219A] via-[#A82BEF] to-[#C45BFA] text-white shadow-lg shadow-[#A82BEF]/25'
+                      : 'border border-[#EEDCFA] bg-white text-[#111111] shadow-sm'
                   }`}
                 >
                   <span
                     className={`font-mono text-xs font-bold tracking-[0.08em] tabular-nums ${
-                      pillar.tone === 'ink' || pillar.tone === 'teal-soft'
-                        ? 'text-[#38BDF8]'
-                        : 'text-[#0B1530]'
+                      pillar.tone === 'ink'
+                        ? 'text-[#C45BFA]'
+                        : pillar.tone === 'teal-soft'
+                        ? 'text-[#EEDCFA]'
+                        : 'text-[#70219A]'
                     }`}
                   >
                     {pillar.index} — {pillar.tag}
@@ -647,7 +690,7 @@ export function InstitutionalSubpages({
                   <p
                     className={`mt-3 text-sm leading-relaxed sm:text-base ${
                       pillar.tone === 'ink' || pillar.tone === 'teal-soft'
-                        ? 'text-white/80'
+                        ? 'text-white/85'
                         : 'text-[#4A4B57]'
                     }`}
                   >
@@ -658,20 +701,20 @@ export function InstitutionalSubpages({
             </div>
 
             {/* Workflow */}
-            <div className="mt-16 border-t border-[#E2E8F0] pt-14">
-              <h2 className="font-display text-3xl font-bold tracking-[-0.04em] text-[#0F1016]">
+            <div className="mt-16 border-t border-[#EEDCFA] pt-14">
+              <h2 className="font-display text-3xl font-bold tracking-[-0.04em] text-[#111111]">
                 Da conexão ao resultado.
               </h2>
               <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {HOW_IT_WORKS_STEPS.map((item) => (
                   <div
                     key={item.step}
-                    className="rounded-3xl border border-[#E2E8F0] bg-white p-6 space-y-3 shadow-sm"
+                    className="rounded-3xl border border-[#EEDCFA] bg-white p-6 space-y-3 shadow-sm"
                   >
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0B1530]/10 font-mono text-xs font-bold text-[#0B1530] tabular-nums">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F8F2FC] border border-[#EEDCFA] font-mono text-xs font-bold text-[#70219A] tabular-nums">
                       {item.step}
                     </span>
-                    <h3 className="font-display text-xl font-bold text-[#0F1016]">{item.title}</h3>
+                    <h3 className="font-display text-xl font-bold text-[#111111]">{item.title}</h3>
                     <p className="text-sm text-[#4A4B57] leading-relaxed">{item.description}</p>
                   </div>
                 ))}
@@ -679,13 +722,13 @@ export function InstitutionalSubpages({
             </div>
 
             {/* Platform Modules */}
-            <div className="mt-16 rounded-[2rem] border border-[#0B1530]/15 bg-gradient-to-br from-[#0B1530]/[0.04] via-white to-white p-8 shadow-sm sm:p-10">
+            <div className="mt-16 rounded-[2rem] border border-[#EEDCFA] bg-gradient-to-br from-[#F8F2FC] via-white to-white p-8 shadow-sm sm:p-10">
               <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-xl">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                     AMBIENTE DIGITAL MANSORY
                   </p>
-                  <h2 className="mt-2 font-display text-2xl font-bold text-[#0F1016] sm:text-3xl">
+                  <h2 className="mt-2 font-display text-2xl font-bold text-[#111111] sm:text-3xl">
                     Tecnologia para conectar oportunidades.
                   </h2>
                   <p className="mt-2 text-sm text-[#4A4B57]">
@@ -696,17 +739,17 @@ export function InstitutionalSubpages({
                 <button
                   type="button"
                   onClick={() => onOpenPlatform('creator')}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#0B1530]/25 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#A82BEF] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-all whitespace-nowrap shrink-0"
                 >
                   Conheça a plataforma
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <ul className="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-5 border-t border-[#E2E8F0] pt-6 text-sm">
+              <ul className="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-5 border-t border-[#EEDCFA] pt-6 text-sm">
                 {PLATFORM_MODULES.map((m) => (
-                  <li key={m} className="py-1.5 text-[#0F1016]">
-                    <span className="font-mono font-bold text-[#0B1530] mr-2">+</span>
+                  <li key={m} className="py-1.5 text-[#111111]">
+                    <span className="font-mono font-bold text-[#A82BEF] mr-2">+</span>
                     {m}
                   </li>
                 ))}
@@ -720,21 +763,21 @@ export function InstitutionalSubpages({
 
   if (route === 'sobre') {
     return (
-      <div className="bg-[#FAFAFA] text-[#0F1016]">
+      <div className="bg-[#FFFFFF] text-[#111111]">
         <section className="py-12 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                   SOBRE A MANSORY CO
                 </p>
-                <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[3.5rem]">
+                <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#111111] text-balance sm:text-[3.5rem]">
                   Acreditamos no poder de{' '}
-                  <span className="inline-block rounded-2xl bg-[#0B1530]/10 px-3 py-0.5 text-[#0B1530]">
+                  <span className="inline-block rounded-2xl bg-[#F8F2FC] border border-[#EEDCFA] px-3 py-0.5 text-[#70219A]">
                     quem cria.
                   </span>
                 </h1>
-                <p className="mt-5 text-lg font-semibold text-[#0F1016]">
+                <p className="mt-5 text-lg font-semibold text-[#111111]">
                   Conectamos marcas e criadores para transformar conteúdo em vendas.
                 </p>
                 <div className="mt-6 space-y-4 text-base leading-relaxed text-[#4A4B57]">
@@ -742,17 +785,17 @@ export function InstitutionalSubpages({
                     <p key={p}>{p}</p>
                   ))}
                 </div>
-                <p className="mt-6 inline-flex items-center gap-2.5 text-sm font-semibold text-[#0F1016]">
+                <p className="mt-6 inline-flex items-center gap-2.5 text-sm font-semibold text-[#111111]">
                   <MansoryGeometricMark
                     className="h-5 w-5"
-                    strokeColor="#0F1016"
-                    accentColor="#0B1530"
+                    strokeColor="#111111"
+                    accentColor="#A82BEF"
                   />
                   Você cria. Sua marca cresce. A operação acompanha.
                 </p>
               </div>
 
-              <div className="lg:col-span-5 overflow-hidden rounded-[2rem] border border-[#E2E8F0] bg-white shadow-lg shadow-black/[0.04] h-80 sm:h-[420px]">
+              <div className="lg:col-span-5 overflow-hidden rounded-[2rem] border border-[#EEDCFA] bg-white shadow-lg shadow-[#A82BEF]/[0.06] h-80 sm:h-[420px]">
                 <EditorialImage
                   src={MANSORY_IMAGES.editorialCollab}
                   alt="Criadora em estúdio minimalista apresentando linha de cuidados da pele"
@@ -774,17 +817,17 @@ export function InstitutionalSubpages({
 
   if (route === 'contato') {
     return (
-      <div className="bg-[#FAFAFA] text-[#0F1016]">
+      <div className="bg-[#FFFFFF] text-[#111111]">
         <section className="py-12 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
                   ATENDIMENTO MANSORY
                 </p>
-                <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[3.1rem]">
+                <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#111111] text-balance sm:text-[3.1rem]">
                   Fale direto com a{' '}
-                  <span className="inline-block rounded-2xl bg-[#0B1530]/10 px-3 py-0.5 text-[#0B1530]">
+                  <span className="inline-block rounded-2xl bg-[#F8F2FC] border border-[#EEDCFA] px-3 py-0.5 text-[#70219A]">
                     nossa equipe.
                   </span>
                 </h1>
@@ -793,16 +836,16 @@ export function InstitutionalSubpages({
                   enviar seu cadastro completo para entrar na rede de criadores.
                 </p>
 
-                <div className="mt-8 space-y-4 rounded-3xl border border-[#E2E8F0] bg-white p-6 text-sm shadow-sm">
+                <div className="mt-8 space-y-4 rounded-3xl border border-[#EEDCFA] bg-white p-6 text-sm shadow-sm">
                   <div>
-                    <p className="font-semibold text-[#0F1016]">Para Marcas e Lojistas</p>
+                    <p className="font-semibold text-[#111111]">Para Marcas e Lojistas</p>
                     <p className="mt-1 text-[#4A4B57]">
                       Diagnóstico de catálogo, conexão com criadores aprovados, vídeos que vendem e
                       estratégia de lives.
                     </p>
                   </div>
-                  <div className="border-t border-[#F1F5FA] pt-4">
-                    <p className="font-semibold text-[#0F1016]">Para Criadores</p>
+                  <div className="border-t border-[#EEDCFA] pt-4">
+                    <p className="font-semibold text-[#111111]">Para Criadores</p>
                     <p className="mt-1 text-[#4A4B57]">
                       Cadastro gratuito com triagem dedicada, amostras grátis, Moedas de Criador e
                       recompensas via Pix.
@@ -815,7 +858,7 @@ export function InstitutionalSubpages({
                 <InstitutionalContactForm
                   initialType={contactFormType}
                   onSubmitLead={onSubmitLead}
-                  onEnterPlatform={(mode) => onOpenPlatform(mode)}
+                  onOpenRegistration={onRequestRegistration}
                 />
               </div>
             </div>
@@ -827,19 +870,19 @@ export function InstitutionalSubpages({
 
   // Privacidade & Termos de Uso
   return (
-    <div className="bg-[#FAFAFA] text-[#0F1016]">
+    <div className="bg-[#FFFFFF] text-[#111111]">
       <section className="py-12 sm:py-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[2rem] border border-[#E2E8F0] bg-white p-7 shadow-sm sm:p-10">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
+          <div className="rounded-[2rem] border border-[#EEDCFA] bg-white p-7 shadow-sm sm:p-10">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
               GOVERNANÇA E CONFORMIDADE
             </p>
-            <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-[#0F1016] sm:text-[2.75rem]">
+            <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-[#111111] sm:text-[2.75rem]">
               {route === 'privacidade'
                 ? 'Política de Privacidade (LGPD)'
                 : 'Termos de Uso MANSORY CO'}
             </h1>
-            <div className="mt-8 space-y-6 border-t border-[#E2E8F0] pt-8 text-sm leading-relaxed text-[#4A4B57] sm:text-base">
+            <div className="mt-8 space-y-6 border-t border-[#EEDCFA] pt-8 text-sm leading-relaxed text-[#4A4B57] sm:text-base">
               {route === 'privacidade' ? (
                 <>
                   <p>
@@ -882,7 +925,7 @@ export function InstitutionalSubpages({
               <button
                 type="button"
                 onClick={() => onNavigate('para-creators')}
-                className="min-h-[44px] rounded-full border border-[#E2E8F0] bg-[#FAFAFA] px-5 py-2.5 text-xs font-semibold text-[#0F1016] hover:border-[#0B1530] hover:text-[#0B1530] transition-colors"
+                className="min-h-[44px] rounded-full border border-[#EEDCFA] bg-white px-5 py-2.5 text-xs font-semibold text-[#111111] hover:border-[#C45BFA] hover:bg-[#F8F2FC] transition-colors"
               >
                 Voltar para Para Criadores
               </button>

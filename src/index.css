@@ -1,27 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #fafafa;          /* Off-white editorial limpo */
-  --bg-primary: #fafafa;
+  --bg-canvas: #ffffff;          /* Branco predominante */
+  --bg-primary: #ffffff;
   --bg-surface: #ffffff;         /* Branco puro para cards, tabelas e menus */
-  --bg-subtle: #f3f4f6;          /* Superfície neutra clara (estados discretos / esgotado) */
-  --bg-dark: #111111;            /* Grafite sólido escuro para ações primárias */
-  --bg-dark-surface: #18181b;
-  --bg-navy-deep: #111111;
-  --border-subtle: #efefef;      /* Divisória sutil 1px */
-  --border-control: #d1d5db;     /* Borda fina para botões secundários e inputs */
-  --text-primary: #18181b;       /* Grafite profundo (nunca preto puro #000000) */
-  --text-secondary: #52525b;     /* Cinza neutro para descrições e subtítulos */
-  --text-muted: #71717a;         /* Metadados discretos */
+  --bg-subtle: #f8f2fc;          /* Fundo lilás quase branco para destaques suaves */
+  --bg-dark: #111111;            /* Preto preservado */
+  --bg-dark-surface: #111111;
+  --bg-navy-deep: #70219a;       /* Roxo profundo */
+  --border-subtle: #eedcfa;      /* Bordas discretas em lilás suave */
+  --border-control: #eedcfa;     /* Borda lilás suave para botões secundários e inputs */
+  --text-primary: #111111;       /* Preto forte preservado */
+  --text-secondary: #4a4b57;     /* Cinza escuro neutro para descrições */
+  --text-muted: #6e7080;         /* Metadados discretos */
   --text-strikethrough: #8e8e93; /* Preço anterior riscado */
-  --brand-primary: #111111;
-  --brand-primary-dark: #111111;
-  --brand-primary-hover: #27272a;
-  --brand-primary-deep: #18181b;
-  --brand-secondary: #18181b;
-  --brand-accent: #18181b;
-  --brand-accent-hover: #27272a;
-  --brand-accent-soft: #f4f4f5;
+  --brand-primary: #a82bef;      /* Roxo principal */
+  --brand-primary-dark: #70219a; /* Roxo profundo */
+  --brand-primary-hover: #70219a;
+  --brand-primary-deep: #70219a;
+  --brand-secondary: #c45bfa;    /* Lilás vibrante */
+  --brand-accent: #c45bfa;
+  --brand-accent-hover: #a82bef;
+  --brand-accent-soft: #eedcfa;  /* Lilás suave */
+  --brand-surface-soft: #f8f2fc; /* Fundo lilás quase branco */
   --radius-control: 8px;
 }
 
@@ -30,23 +31,23 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-comu-navy: #111111;
-  --color-comu-white: #fafafa;
-  --color-comu-cyan: #18181b;
-  --color-comu-cyan-dark: #111111;
-  --color-comu-petrol: #18181b;
+  --color-comu-navy: #70219a;
+  --color-comu-white: #ffffff;
+  --color-comu-cyan: #a82bef;
+  --color-comu-cyan-dark: #70219a;
+  --color-comu-petrol: #70219a;
 
-  --color-mansory-bg: #fafafa;
+  --color-mansory-bg: #ffffff;
   --color-mansory-surface: #ffffff;
-  --color-mansory-secondary: #f3f4f6;
-  --color-mansory-border: #efefef;
-  --color-mansory-ink: #18181b;
+  --color-mansory-secondary: #f8f2fc;
+  --color-mansory-border: #eedcfa;
+  --color-mansory-ink: #111111;
   --color-mansory-muted: #52525b;
-  --color-mansory-blue: #111111;
-  --color-mansory-blue-dark: #18181b;
-  --color-mansory-pink: #111111;
-  --color-mansory-pink-dark: #18181b;
-  --color-mansory-lime: #52525b;
+  --color-mansory-blue: #a82bef;
+  --color-mansory-blue-dark: #70219a;
+  --color-mansory-pink: #c45bfa;
+  --color-mansory-pink-dark: #70219a;
+  --color-mansory-lime: #c45bfa;
 }
 
 @layer base {

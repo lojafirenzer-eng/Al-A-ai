@@ -24,6 +24,11 @@ const MansoryInstitutionalSite = lazy(() =>
     default: m.MansoryInstitutionalSite,
   }))
 );
+const RegistrationPage = lazy(() =>
+  import('./components/RegistrationPage.tsx').then((m) => ({
+    default: m.RegistrationPage,
+  }))
+);
 const CreatorModeView = lazy(() =>
   import('./components/CreatorModeView.tsx').then((m) => ({ default: m.CreatorModeView }))
 );
@@ -37,13 +42,13 @@ const AdminModeView = lazy(() =>
 function ViewLoadingFallback() {
   return (
     <div className="mx-auto max-w-[1280px] p-6 space-y-4">
-      <div className="h-8 w-56 animate-pulse rounded-xl bg-[#E2E8F0]" />
+      <div className="h-8 w-56 animate-pulse rounded-xl bg-[#EEDCFA]" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[1, 2, 3, 4].map((n) => (
-          <div key={n} className="h-24 animate-pulse rounded-2xl bg-white border border-[#E2E8F0]" />
+          <div key={n} className="h-24 animate-pulse rounded-2xl bg-white border border-[#EEDCFA]" />
         ))}
       </div>
-      <div className="h-64 animate-pulse rounded-2xl bg-white border border-[#E2E8F0]" />
+      <div className="h-64 animate-pulse rounded-2xl bg-white border border-[#EEDCFA]" />
     </div>
   );
 }
@@ -70,14 +75,17 @@ function WorkspaceShell() {
     clearToast,
   } = useCreatorRewardsStore();
 
-  const [surface, setSurface] = useState<'institutional' | 'platform'>('institutional');
-  const [externalRegistrationRequest, setExternalRegistrationRequest] = useState<{
-    type: 'marca' | 'creator';
-    nonce: number;
-  } | null>(null);
+  const [surface, setSurface] = useState<'institutional' | 'registration' | 'platform'>(
+    'institutional'
+  );
+  const [registrationConfig, setRegistrationConfig] = useState<{
+    type: 'creator' | 'marca';
+    initialStep: 1 | 2;
+  }>({ type: 'creator', initialStep: 1 });
 
   const hasSellerRole = production.myStores.length > 0 || Boolean(brandOnboardingDraft);
   const hasCreatorRole = hasRealCreatorProfile;
+  const isCreatorOnboardingPending = Boolean(production.myCreatorProfile?.onboardingPending);
 
   const resolveAuthorizedMode = (requested?: AppMode): AppMode => {
     if (isAdmin) {
@@ -104,15 +112,81 @@ function WorkspaceShell() {
     }
   }, [authReady, isAdmin, state.mode, hasSellerRole, hasCreatorRole]);
 
+  // Redirect unregistered or incomplete non-admin users away from Dashboard to the dedicated Registration page
+  useEffect(() => {
+    if (surface !== 'platform' || !authReady || isAdmin || demoMode) return;
+    if (!user) {
+      setRegistrationConfig({
+        type: state.mode === 'seller' ? 'marca' : 'creator',
+        initialStep: 1,
+      });
+      setSurface('registration');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    if (state.mode === 'creator' && (!hasCreatorRole || isCreatorOnboardingPending)) {
+      setRegistrationConfig({ type: 'creator', initialStep: 2 });
+      setSurface('registration');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    if (state.mode === 'seller' && !hasSellerRole) {
+      setRegistrationConfig({ type: 'marca', initialStep: 2 });
+      setSurface('registration');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [
+    surface,
+    authReady,
+    isAdmin,
+    demoMode,
+    user,
+    state.mode,
+    hasCreatorRole,
+    hasSellerRole,
+    isCreatorOnboardingPending,
+  ]);
+
   const adminModes: Array<{ id: AppMode; label: string }> = [
     { id: 'creator', label: 'Criador' },
     { id: 'seller', label: 'Lojista' },
     { id: 'admin', label: 'Admin' },
   ];
 
+  const handleOpenRegistration = (
+    type: 'creator' | 'marca' = 'creator',
+    initialStep: 1 | 2 = 1
+  ) => {
+    setRegistrationConfig({ type, initialStep });
+    setSurface('registration');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   const handleOpenPlatform = (mode?: AppMode) => {
     const targetMode = resolveAuthorizedMode(mode);
+
+    if (!isAdmin && !demoMode) {
+      if (!user) {
+        handleOpenRegistration(targetMode === 'seller' ? 'marca' : 'creator', 1);
+        return;
+      }
+      if (targetMode === 'creator' && (!hasCreatorRole || isCreatorOnboardingPending)) {
+        handleOpenRegistration('creator', 2);
+        return;
+      }
+      if (targetMode === 'seller' && !hasSellerRole) {
+        handleOpenRegistration('marca', 2);
+        return;
+      }
+    }
+
     setMode(targetMode);
+    setSurface('platform');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleCompleteRegistrationToPlatform = (mode: 'creator' | 'seller') => {
+    setMode(mode);
     setSurface('platform');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -123,11 +197,7 @@ function WorkspaceShell() {
   };
 
   const handleGoToOfficialRegistration = (type: 'marca' | 'creator' = 'creator') => {
-    setSurface('institutional');
-    setExternalRegistrationRequest((prev) => ({
-      type,
-      nonce: (prev?.nonce ?? 0) + 1,
-    }));
+    handleOpenRegistration(type, user ? 2 : 1);
   };
 
   return (
@@ -137,20 +207,27 @@ function WorkspaceShell() {
           <MansoryInstitutionalSite
             sellerPlans={state.sellerPlans}
             onOpenPlatform={handleOpenPlatform}
-            externalRegistrationRequest={externalRegistrationRequest}
+            onOpenRegistration={(type) => handleOpenRegistration(type, 1)}
+          />
+        ) : surface === 'registration' ? (
+          <RegistrationPage
+            initialType={registrationConfig.type}
+            initialStep={registrationConfig.initialStep}
+            onBackToSite={handleReturnToSite}
+            onCompleteToPlatform={handleCompleteRegistrationToPlatform}
           />
         ) : (
-          <div className="min-h-screen bg-[#FAFAFA] text-[#0F1016]">
+          <div className="min-h-screen bg-[#FFFFFF] text-[#111111]">
             {/* Top Environment Switcher Header — Exclusive to Admin accounts */}
             {isAdmin && (
-              <header className="sticky top-0 z-30 h-14 border-b border-[#E2E8F0] bg-white/90 backdrop-blur-xl pt-safe">
+              <header className="sticky top-0 z-30 h-14 border-b border-[#EEDCFA] bg-white/95 backdrop-blur-xl pt-safe">
                 <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-5">
                   {/* Zone 1: Back + Mansory Wordmark */}
                   <div className="flex items-center gap-2 min-w-0">
                     <button
                       type="button"
                       onClick={handleReturnToSite}
-                      className="inline-flex h-10 w-10 sm:w-auto sm:px-3 items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white text-xs font-medium text-[#4A4B57] hover:bg-[#F1F5FA] hover:text-[#0F1016] transition-colors shrink-0"
+                      className="inline-flex h-10 w-10 sm:w-auto sm:px-3 items-center justify-center gap-1.5 rounded-full border border-[#EEDCFA] bg-white text-xs font-medium text-[#4A4B57] hover:bg-[#F8F2FC] hover:text-[#111111] transition-colors shrink-0"
                       title="Voltar para o site institucional"
                       aria-label="Voltar para o site institucional"
                     >
@@ -159,17 +236,17 @@ function WorkspaceShell() {
                     </button>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#060C1E] text-[#38BDF8]">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#A82BEF] text-white shadow-sm shadow-[#A82BEF]/25">
                         <Sparkles className="h-4 w-4" aria-hidden="true" />
                       </div>
-                      <span className="font-display text-sm font-bold tracking-tight text-[#0F1016] whitespace-nowrap">
+                      <span className="font-display text-sm font-bold tracking-tight text-[#111111] whitespace-nowrap">
                         Mansory
                       </span>
                     </div>
                   </div>
 
                   {/* Zone 2: Admin 3-Environment Switcher */}
-                  <div className="flex items-center rounded-full border border-[#E2E8F0] bg-[#F1F5FA] p-0.5">
+                  <div className="flex items-center rounded-full border border-[#EEDCFA] bg-[#F8F2FC] p-0.5">
                     {adminModes.map((m) => (
                       <button
                         key={m.id}
@@ -177,8 +254,8 @@ function WorkspaceShell() {
                         onClick={() => setMode(m.id)}
                         className={`min-h-[34px] rounded-full px-3 sm:px-4 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                           state.mode === m.id
-                            ? 'bg-[#0F1016] text-white shadow-xs'
-                            : 'text-[#4A4B57] hover:text-[#0F1016]'
+                            ? 'bg-[#A82BEF] text-white shadow-xs'
+                            : 'text-[#4A4B57] hover:text-[#111111]'
                         }`}
                       >
                         {m.label}
@@ -198,8 +275,8 @@ function WorkspaceShell() {
                       }
                       className={`hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
                         demoMode
-                          ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                          : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                          ? 'border-[#C45BFA] bg-[#EEDCFA] text-[#70219A] hover:bg-[#EEDCFA]/80'
+                          : 'border-[#EEDCFA] bg-[#F8F2FC] text-[#70219A] hover:bg-[#EEDCFA]'
                       }`}
                     >
                       {demoMode ? (
@@ -209,7 +286,7 @@ function WorkspaceShell() {
                         </>
                       ) : (
                         <>
-                          <ShieldCheck className="h-3.5 w-3.5" />
+                          <ShieldCheck className="h-3.5 w-3.5 text-[#A82BEF]" />
                           Produção Real
                         </>
                       )}
@@ -220,7 +297,7 @@ function WorkspaceShell() {
                         type="button"
                         disabled={authBusy}
                         onClick={() => void signInWithGoogle()}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-3.5 sm:px-4 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap disabled:opacity-60"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#A82BEF] px-3.5 sm:px-4 text-xs font-semibold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-all whitespace-nowrap disabled:opacity-60"
                       >
                         <LogIn className="h-3.5 w-3.5" />
                         <span>{authBusy ? 'Entrando...' : 'Entrar Google'}</span>
@@ -231,7 +308,7 @@ function WorkspaceShell() {
                           <button
                             type="button"
                             onClick={() => handleGoToOfficialRegistration('creator')}
-                            className="hidden md:inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-3.5 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap"
+                            className="hidden md:inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#A82BEF] px-3.5 text-xs font-semibold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-all whitespace-nowrap"
                           >
                             <UserPlus className="h-3.5 w-3.5" />
                             Cadastro Criador
@@ -241,7 +318,7 @@ function WorkspaceShell() {
                           type="button"
                           onClick={() => void logout()}
                           title={`Sair (${user.email || 'conta'})`}
-                          className="inline-flex h-10 sm:w-auto sm:px-3 items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-2.5 text-xs font-medium text-[#4A4B57] hover:bg-[#F1F5FA] hover:text-[#0F1016] transition-colors"
+                          className="inline-flex h-10 sm:w-auto sm:px-3 items-center justify-center gap-1.5 rounded-full border border-[#EEDCFA] bg-white px-2.5 text-xs font-medium text-[#4A4B57] hover:bg-[#F8F2FC] hover:text-[#111111] transition-colors"
                         >
                           <span className="hidden lg:inline max-w-[120px] truncate text-[#4A4B57]">
                             {user.displayName?.split(' ')[0] || user.email?.split('@')[0]}
@@ -257,7 +334,7 @@ function WorkspaceShell() {
 
             {/* Explicit Banner when Admin activates isolated Demo/Test Mode */}
             {isAdmin && demoMode && (
-              <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
+              <div className="border-b border-[#EEDCFA] bg-[#F8F2FC] px-4 py-2 text-xs text-[#70219A]">
                 <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">
                     <strong>Modo Teste ativo:</strong> você está visualizando dados de simulação.
@@ -266,7 +343,7 @@ function WorkspaceShell() {
                   <button
                     type="button"
                     onClick={() => setDemoMode(false)}
-                    className="rounded-lg bg-amber-900 px-3 py-1 font-semibold text-white hover:bg-amber-950"
+                    className="rounded-full bg-[#A82BEF] px-3.5 py-1 font-semibold text-white hover:bg-[#70219A] transition-colors"
                   >
                     Voltar para Produção Real
                   </button>
@@ -281,7 +358,12 @@ function WorkspaceShell() {
                 onReturnToSite={handleReturnToSite}
               />
             )}
-            {state.mode === 'seller' && <SellerModeView onReturnToSite={handleReturnToSite} />}
+            {state.mode === 'seller' && (
+              <SellerModeView
+                onGoToOfficialRegistration={() => handleGoToOfficialRegistration('marca')}
+                onReturnToSite={handleReturnToSite}
+              />
+            )}
             {state.mode === 'admin' && isAdmin && <AdminModeView />}
           </div>
         )}
@@ -289,14 +371,14 @@ function WorkspaceShell() {
 
       {/* Toast Notification (Positioned above mobile bottom nav) */}
       {toast && (
-        <div className="fixed bottom-20 left-3 right-3 z-50 sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-md rounded-2xl border border-white/10 bg-[#0D0D12] px-4 py-3 text-xs font-medium text-white shadow-2xl flex items-center justify-between gap-3">
+        <div className="fixed bottom-20 left-3 right-3 z-50 sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-md rounded-2xl border border-white/10 bg-[#111111] px-4 py-3 text-xs font-medium text-white shadow-2xl flex items-center justify-between gap-3">
           <span
             className={
               toast.tone === 'error'
-                ? 'text-red-300'
+                ? 'text-[#EEDCFA]'
                 : toast.tone === 'success'
-                ? 'text-[#38BDF8]'
-                : 'text-white/85'
+                ? 'text-[#C45BFA]'
+                : 'text-white/90'
             }
           >
             {toast.text}

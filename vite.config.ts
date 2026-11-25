@@ -25,8 +25,8 @@ export default defineConfig(() => {
           short_name: 'Mansory',
           description:
             'Plataforma brasileira de criadores, marcas, campanhas e amostras grátis no TikTok Shop.',
-          theme_color: '#0B1530',
-          background_color: '#FAFAFA',
+          theme_color: '#A82BEF',
+          background_color: '#FFFFFF',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',
@@ -119,6 +119,7 @@ export default defineConfig(() => {
       },
     },
     server: {
+      allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

@@ -47,34 +47,34 @@ export function TikTokExternalOffersPanel({
   return (
     <div className="space-y-5">
       {/* Transparency Banner */}
-      <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+      <div className="rounded-xl border border-[#EEDCFA] bg-white p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-700">
-              <ShieldCheck className="h-4 w-4" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#70219A]">
+              <ShieldCheck className="h-4 w-4 text-[#A82BEF]" />
               Operações Oficiais TikTok Shop
             </div>
-            <h2 className="text-base font-bold text-gray-900">
+            <h2 className="text-base font-bold text-[#111111]">
               Amostras Grátis, Comissões e Cupons Oficiais das Lojas
             </h2>
-            <p className="text-xs text-gray-600 max-w-3xl">
+            <p className="text-xs text-[#4A4B57] max-w-3xl">
               Todas as solicitações de amostra, aceites de comissão e uso de cupons oficiais
-              acontecem diretamente na sua conta oficial do <strong>TikTok Shop</strong> pelos links
+              acontecem diretamente na sua conta oficial do <strong className="text-[#111111]">TikTok Shop</strong> pelos links
               cadastrados e confirmados pelos lojistas.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-gray-100 p-1 shrink-0">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#F8F2FC] border border-[#EEDCFA] p-1 shrink-0">
             <button
               type="button"
               onClick={() => setSubTab('samples')}
               className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                 subTab === 'samples'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-[#70219A] shadow-xs'
+                  : 'text-[#4A4B57] hover:text-[#111111]'
               }`}
             >
-              <Gift className="h-3.5 w-3.5 text-emerald-600" />
+              <Gift className="h-3.5 w-3.5 text-[#A82BEF]" />
               Amostras Grátis ({visibleSamples.length})
             </button>
             <button
@@ -82,11 +82,11 @@ export function TikTokExternalOffersPanel({
               onClick={() => setSubTab('commissions')}
               className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                 subTab === 'commissions'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-[#70219A] shadow-xs'
+                  : 'text-[#4A4B57] hover:text-[#111111]'
               }`}
             >
-              <Percent className="h-3.5 w-3.5 text-emerald-600" />
+              <Percent className="h-3.5 w-3.5 text-[#A82BEF]" />
               Comissões ({visibleCommissions.length})
             </button>
             <button
@@ -94,11 +94,11 @@ export function TikTokExternalOffersPanel({
               onClick={() => setSubTab('coupons')}
               className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                 subTab === 'coupons'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-[#70219A] shadow-xs'
+                  : 'text-[#4A4B57] hover:text-[#111111]'
               }`}
             >
-              <Ticket className="h-3.5 w-3.5 text-emerald-600" />
+              <Ticket className="h-3.5 w-3.5 text-[#A82BEF]" />
               Cupons Oficiais ({visibleCoupons.length})
             </button>
           </div>
@@ -129,17 +129,17 @@ export function TikTokExternalOffersPanel({
                 return (
                   <div
                     key={camp.id}
-                    className="rounded-xl border border-gray-200 bg-white p-5 flex flex-col justify-between gap-4"
+                    className="rounded-xl border border-[#EEDCFA] bg-white p-5 flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start gap-3.5">
                         <img
                           src={camp.productImageUrl}
                           alt={camp.productName}
-                          className={`h-16 w-16 rounded-xl border border-gray-200 object-cover shrink-0 ${getDashboardImageObjectPosition(camp.productImageUrl)}`}
+                          className={`h-16 w-16 rounded-xl border border-[#EEDCFA] object-cover shrink-0 ${getDashboardImageObjectPosition(camp.productImageUrl)}`}
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="text-[11px] font-semibold text-emerald-700">
+                          <p className="text-[11px] font-semibold text-[#70219A]">
                             {camp.storeName} ·{' '}
                             {camp.collaborationMode === 'Target Collaboration'
                               ? 'Colaboração Direcionada'
@@ -147,66 +147,66 @@ export function TikTokExternalOffersPanel({
                               ? 'Colaboração Aberta'
                               : camp.collaborationMode}
                           </p>
-                          <h3 className="mt-0.5 text-base font-bold text-gray-900 leading-snug">
+                          <h3 className="mt-0.5 text-base font-bold text-[#111111] leading-snug">
                             {camp.productName}
                           </h3>
-                          <p className="mt-1 text-xs text-gray-600 line-clamp-2">
+                          <p className="mt-1 text-xs text-[#4A4B57] line-clamp-2">
                             {camp.productDescription}
                           </p>
                         </div>
                       </div>
 
                       {/* Key Commercial Metrics */}
-                      <dl className="grid grid-cols-3 gap-2 rounded-lg border border-gray-100 bg-gray-50 p-3 text-xs">
+                      <dl className="grid grid-cols-3 gap-2 rounded-lg border border-[#EEDCFA] bg-[#F8F2FC] p-3 text-xs">
                         <div>
-                          <dt className="text-[10px] font-semibold uppercase text-gray-500">
+                          <dt className="text-[10px] font-semibold uppercase text-[#6E7080]">
                             Comissão
                           </dt>
-                          <dd className="mt-0.5 font-mono text-sm font-bold text-emerald-700 tabular-nums">
+                          <dd className="mt-0.5 font-mono text-sm font-bold text-[#70219A] tabular-nums">
                             {camp.commissionPct}%
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[10px] font-semibold uppercase text-gray-500">
+                          <dt className="text-[10px] font-semibold uppercase text-[#6E7080]">
                             Amostras
                           </dt>
-                          <dd className="mt-0.5 font-mono text-sm font-bold text-gray-900 tabular-nums">
+                          <dd className="mt-0.5 font-mono text-sm font-bold text-[#111111] tabular-nums">
                             {camp.sampleQuantity} un.
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[10px] font-semibold uppercase text-gray-500">
+                          <dt className="text-[10px] font-semibold uppercase text-[#6E7080]">
                             Prazo
                           </dt>
-                          <dd className="mt-0.5 font-mono text-xs font-bold text-gray-900 tabular-nums">
+                          <dd className="mt-0.5 font-mono text-xs font-bold text-[#111111] tabular-nums">
                             {formatDateBR(camp.deadline)}
                           </dd>
                         </div>
                       </dl>
 
                       {/* Requirements & Dual Status */}
-                      <div className="space-y-1.5 text-xs text-gray-600">
+                      <div className="space-y-1.5 text-xs text-[#4A4B57]">
                         <p>
-                          <span className="font-semibold text-gray-800">Requisitos:</span>{' '}
+                          <span className="font-semibold text-[#111111]">Requisitos:</span>{' '}
                           {camp.eligibleCreatorsScope}
                           {camp.minScoreRequired > 0
                             ? ` (Pontuação mín. ${camp.minScoreRequired} pts · sua pontuação: ${activeCreatorScore})`
                             : ''}
                         </p>
                         <p>
-                          <span className="font-semibold text-gray-800">Regras:</span> {camp.rules}
+                          <span className="font-semibold text-[#111111]">Regras:</span> {camp.rules}
                         </p>
                         <p>
-                          <span className="font-semibold text-gray-800">Aprovação no TikTok:</span>{' '}
+                          <span className="font-semibold text-[#111111]">Aprovação no TikTok:</span>{' '}
                           {camp.approvalMode === 'manual'
                             ? 'Aprovação manual pelo lojista no TikTok Seller Center'
                             : 'Aprovação automática configurada no TikTok Shop'}
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-2 rounded-lg border border-gray-100 bg-gray-50/70 p-2.5 text-[11px] sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-2 rounded-lg border border-[#EEDCFA] bg-[#F8F2FC]/60 p-2.5 text-[11px] sm:grid-cols-2">
                         <div>
-                          <p className="text-[10px] font-semibold uppercase text-gray-500">
+                          <p className="text-[10px] font-semibold uppercase text-[#6E7080]">
                             Status Mansory
                           </p>
                           <StatusText
@@ -219,7 +219,7 @@ export function TikTokExternalOffersPanel({
                           />
                         </div>
                         <div>
-                          <p className="text-[10px] font-semibold uppercase text-gray-500">
+                          <p className="text-[10px] font-semibold uppercase text-[#6E7080]">
                             Status TikTok Shop
                           </p>
                           <StatusText
@@ -230,14 +230,14 @@ export function TikTokExternalOffersPanel({
                       </div>
 
                       {myRequests.length > 0 && (
-                        <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 text-xs space-y-1">
-                          <p className="font-semibold text-emerald-950 flex items-center gap-1.5">
-                            <Truck className="h-3.5 w-3.5" />
+                        <div className="rounded-lg border border-[#EEDCFA] bg-[#F8F2FC] p-3 text-xs space-y-1">
+                          <p className="font-semibold text-[#70219A] flex items-center gap-1.5">
+                            <Truck className="h-3.5 w-3.5 text-[#A82BEF]" />
                             Seu acompanhamento confirmado pelo lojista
                           </p>
                           {myRequests.map((req) => (
-                            <div key={req.requestId} className="text-[11px] text-emerald-900">
-                              <strong>{SAMPLE_STATUS_LABEL[req.status] || req.status}</strong>
+                            <div key={req.requestId} className="text-[11px] text-[#4A4B57]">
+                              <strong className="text-[#111111]">{SAMPLE_STATUS_LABEL[req.status] || req.status}</strong>
                               {req.externalOrderId ? ` · Pedido ${req.externalOrderId}` : ''}
                               {req.trackingRef ? ` · Rastreio ${req.trackingRef}` : ''} ·{' '}
                               {formatDateTimeBR(req.confirmedAt)}
@@ -256,8 +256,8 @@ export function TikTokExternalOffersPanel({
                           rel="noopener noreferrer"
                           className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold tracking-wide transition ${
                             meetsScore
-                              ? 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530]'
-                              : 'bg-[#0F1016] text-white hover:bg-[#132652]'
+                              ? 'bg-[#A82BEF] text-white shadow-sm shadow-[#A82BEF]/20 hover:bg-[#70219A]'
+                              : 'bg-[#111111] text-white hover:bg-[#70219A]'
                           }`}
                         >
                           SOLICITAR AMOSTRA NO TIKTOK SHOP
@@ -267,13 +267,13 @@ export function TikTokExternalOffersPanel({
                         <button
                           type="button"
                           disabled
-                          className="min-h-[44px] w-full rounded-lg bg-gray-100 px-4 py-2.5 text-xs font-semibold text-gray-400 cursor-not-allowed"
+                          className="min-h-[44px] w-full rounded-lg bg-[#F8F2FC] px-4 py-2.5 text-xs font-semibold text-[#6E7080] cursor-not-allowed"
                         >
                           Aguardando link oficial do lojista
                         </button>
                       )}
                       {!meetsScore && (
-                        <p className="text-[11px] text-amber-700">
+                        <p className="text-[11px] text-[#70219A]">
                           Atenção: o lojista recomenda Pontuação ≥ {camp.minScoreRequired} pts para
                           aprovação desta amostra.
                         </p>
@@ -303,12 +303,12 @@ export function TikTokExternalOffersPanel({
                 return (
                   <div
                     key={camp.id}
-                    className="rounded-xl border border-gray-200 bg-white p-5 flex flex-col justify-between gap-4"
+                    className="rounded-xl border border-[#EEDCFA] bg-white p-5 flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-[11px] font-semibold text-emerald-700">
+                          <p className="text-[11px] font-semibold text-[#70219A]">
                             {camp.storeName} ·{' '}
                             {camp.collaborationMode === 'Target Collaboration'
                               ? 'Colaboração Direcionada'
@@ -316,26 +316,26 @@ export function TikTokExternalOffersPanel({
                               ? 'Colaboração Aberta'
                               : camp.collaborationMode}
                           </p>
-                          <h3 className="mt-0.5 text-base font-bold text-gray-900">
+                          <h3 className="mt-0.5 text-base font-bold text-[#111111]">
                             {camp.campaignName}
                           </h3>
-                          <p className="text-xs text-gray-600 mt-0.5">{camp.productName}</p>
+                          <p className="text-xs text-[#4A4B57] mt-0.5">{camp.productName}</p>
                         </div>
-                        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-right shrink-0">
-                          <p className="text-[10px] font-semibold uppercase text-emerald-800">
+                        <div className="rounded-lg border border-[#EEDCFA] bg-[#F8F2FC] px-3 py-1.5 text-right shrink-0">
+                          <p className="text-[10px] font-semibold uppercase text-[#70219A]">
                             Comissão
                           </p>
-                          <p className="font-mono text-sm font-bold text-emerald-900 tabular-nums">
+                          <p className="font-mono text-sm font-bold text-[#A82BEF] tabular-nums">
                             {camp.currentCommissionPct}% → {camp.desiredCommissionPct}%
                           </p>
                         </div>
                       </div>
 
-                      <p className="text-xs text-gray-600">{camp.commercialRules}</p>
+                      <p className="text-xs text-[#4A4B57]">{camp.commercialRules}</p>
 
-                      <div className="grid grid-cols-1 gap-2 rounded-lg border border-gray-100 bg-gray-50 p-3 text-[11px] sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-2 rounded-lg border border-[#EEDCFA] bg-[#F8F2FC]/60 p-3 text-[11px] sm:grid-cols-2">
                         <div>
-                          <p className="text-[10px] font-semibold uppercase text-gray-500">
+                          <p className="text-[10px] font-semibold uppercase text-[#6E7080]">
                             Status Mansory
                           </p>
                           <StatusText
@@ -344,7 +344,7 @@ export function TikTokExternalOffersPanel({
                           />
                         </div>
                         <div>
-                          <p className="text-[10px] font-semibold uppercase text-gray-500">
+                          <p className="text-[10px] font-semibold uppercase text-[#6E7080]">
                             Status TikTok Shop
                           </p>
                           <StatusText
@@ -354,7 +354,7 @@ export function TikTokExternalOffersPanel({
                         </div>
                       </div>
 
-                      <p className="text-[11px] text-gray-500 font-mono">
+                      <p className="text-[11px] text-[#6E7080] font-mono">
                         Período: {formatDateBR(camp.startDate)} → {formatDateBR(camp.endDate)}
                       </p>
                     </div>
@@ -364,16 +364,16 @@ export function TikTokExternalOffersPanel({
                         href={safeHttpHref(camp.officialLink)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#111827] px-4 py-2 text-xs font-semibold text-white hover:bg-gray-800"
+                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#A82BEF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#70219A] transition-colors"
                       >
                         Abrir Colaboração Oficial no TikTok Shop
-                        <ExternalLink className="h-3.5 w-3.5 text-emerald-400" />
+                        <ExternalLink className="h-3.5 w-3.5 text-[#EEDCFA]" />
                       </a>
                     ) : (
                       <button
                         type="button"
                         disabled
-                        className="min-h-[42px] w-full rounded-lg bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-400 cursor-not-allowed"
+                        className="min-h-[42px] w-full rounded-lg bg-[#F8F2FC] px-4 py-2 text-xs font-semibold text-[#6E7080] cursor-not-allowed"
                       >
                         Aguardando link oficial do lojista
                       </button>
@@ -402,29 +402,29 @@ export function TikTokExternalOffersPanel({
                 return (
                   <div
                     key={cpn.id}
-                    className="rounded-xl border border-gray-200 bg-white p-5 flex flex-col justify-between gap-4"
+                    className="rounded-xl border border-[#EEDCFA] bg-white p-5 flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-[11px] font-semibold text-emerald-700">
+                          <p className="text-[11px] font-semibold text-[#70219A]">
                             {cpn.storeName}
                           </p>
-                          <h3 className="mt-0.5 text-base font-bold text-gray-900">
+                          <h3 className="mt-0.5 text-base font-bold text-[#111111]">
                             {cpn.couponName}
                           </h3>
                         </div>
-                        <span className="font-mono text-base font-bold text-emerald-700 tabular-nums shrink-0">
+                        <span className="font-mono text-base font-bold text-[#A82BEF] tabular-nums shrink-0">
                           {cpn.discountType === 'percentual'
                             ? `${cpn.discountValue}% OFF`
                             : `${formatBRL(cpn.discountValue)} OFF`}
                         </span>
                       </div>
 
-                      <dl className="space-y-1.5 text-xs text-gray-600">
+                      <dl className="space-y-1.5 text-xs text-[#4A4B57]">
                         <div className="flex justify-between">
                           <dt>Compra mínima:</dt>
-                          <dd className="font-mono font-semibold text-gray-900 tabular-nums">
+                          <dd className="font-mono font-semibold text-[#111111] tabular-nums">
                             {formatBRL(cpn.minPurchaseBrl)}
                           </dd>
                         </div>
@@ -438,17 +438,17 @@ export function TikTokExternalOffersPanel({
                         </div>
                       </dl>
 
-                      <p className="text-xs text-gray-600">
-                        <span className="font-semibold text-gray-800">Elegível:</span>{' '}
+                      <p className="text-xs text-[#4A4B57]">
+                        <span className="font-semibold text-[#111111]">Elegível:</span>{' '}
                         {cpn.eligibleProducts}
                       </p>
 
-                      <div className="rounded-lg border border-gray-100 bg-gray-50 p-2.5 text-[11px] space-y-1">
+                      <div className="rounded-lg border border-[#EEDCFA] bg-[#F8F2FC]/60 p-2.5 text-[11px] space-y-1">
                         <StatusText
                           tone={confirmed ? 'success' : 'warning'}
                           label={cpn.externalStatusConfirmed}
                         />
-                        <p className="text-gray-500">
+                        <p className="text-[#6E7080]">
                           Cupom configurado e validado diretamente na conta TikTok Shop da loja.
                         </p>
                       </div>
@@ -459,15 +459,15 @@ export function TikTokExternalOffersPanel({
                         <button
                           type="button"
                           onClick={() => copyRef(cpn.couponCodeRef!)}
-                          className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 text-xs font-mono font-bold text-gray-900 hover:bg-gray-100"
+                          className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-[#EEDCFA] bg-[#F8F2FC] px-3 text-xs font-mono font-bold text-[#111111] hover:bg-[#EEDCFA]/60"
                         >
                           {copiedCode === cpn.couponCodeRef ? (
                             <>
-                              <Check className="h-3.5 w-3.5 text-emerald-600" /> Código copiado
+                              <Check className="h-3.5 w-3.5 text-[#A82BEF]" /> Código copiado
                             </>
                           ) : (
                             <>
-                              <Copy className="h-3.5 w-3.5 text-gray-500" /> {cpn.couponCodeRef}
+                              <Copy className="h-3.5 w-3.5 text-[#70219A]" /> {cpn.couponCodeRef}
                             </>
                           )}
                         </button>
@@ -477,10 +477,10 @@ export function TikTokExternalOffersPanel({
                           href={safeHttpHref(cpn.officialLink)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-lg bg-[#111827] px-3 text-xs font-semibold text-white hover:bg-gray-800"
+                          className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full bg-[#111111] px-3 text-xs font-semibold text-white hover:bg-[#70219A] transition-colors"
                         >
                           Acessar Recurso Oficial no TikTok Shop
-                          <ExternalLink className="h-3.5 w-3.5 text-emerald-400" />
+                          <ExternalLink className="h-3.5 w-3.5 text-[#C45BFA]" />
                         </a>
                       )}
                     </div>

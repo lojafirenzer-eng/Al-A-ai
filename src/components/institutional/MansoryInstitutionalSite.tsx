@@ -16,7 +16,7 @@ import { InstitutionalSubpages } from './InstitutionalSubpages.tsx';
 interface MansoryInstitutionalSiteProps {
   sellerPlans: SellerPlanDefinition[];
   onOpenPlatform: (mode?: 'creator' | 'seller' | 'admin') => void;
-  externalRegistrationRequest?: { type: 'marca' | 'creator'; nonce: number } | null;
+  onOpenRegistration: (type: 'creator' | 'marca') => void;
 }
 
 function loadJsonStorage<T>(key: string, fallback: T): T {
@@ -32,11 +32,10 @@ function loadJsonStorage<T>(key: string, fallback: T): T {
 export function MansoryInstitutionalSite({
   sellerPlans,
   onOpenPlatform,
-  externalRegistrationRequest,
+  onOpenRegistration,
 }: MansoryInstitutionalSiteProps) {
   const [activeRoute, setActiveRoute] = useState<Exclude<InstitutionalRoute, 'inicio'>>('para-creators');
-  const [contactFormType, setContactFormType] = useState<'marca' | 'creator'>('creator');
-  const [scrollToCreatorsFormNonce, setScrollToCreatorsFormNonce] = useState(0);
+  const [contactFormType, setContactFormType] = useState<'marca' | 'creator'>('marca');
 
   const [metrics, setMetrics] = useState<InstitutionalMetricItem[]>(() =>
     loadJsonStorage<InstitutionalMetricItem[]>(
@@ -83,19 +82,6 @@ export function MansoryInstitutionalSite({
     }
   }, [leads]);
 
-  useEffect(() => {
-    if (!externalRegistrationRequest) return;
-    if (externalRegistrationRequest.type === 'marca') {
-      setContactFormType('marca');
-      setActiveRoute('contato');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    setContactFormType('creator');
-    setActiveRoute('para-creators');
-    setScrollToCreatorsFormNonce((n) => n + 1);
-  }, [externalRegistrationRequest]);
-
   const handleNavigate = (route: InstitutionalRoute) => {
     const normalizedRoute: Exclude<InstitutionalRoute, 'inicio'> =
       route === 'inicio' ? 'para-creators' : route;
@@ -107,15 +93,7 @@ export function MansoryInstitutionalSite({
   };
 
   const handleRequestRegistration = (type: 'marca' | 'creator') => {
-    if (type === 'marca') {
-      setContactFormType('marca');
-      setActiveRoute('contato');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    setContactFormType('creator');
-    setActiveRoute('para-creators');
-    setScrollToCreatorsFormNonce((n) => n + 1);
+    onOpenRegistration(type);
   };
 
   const handleSubmitLead = (record: InstitutionalLeadRecord) => {
@@ -123,16 +101,17 @@ export function MansoryInstitutionalSite({
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#FAFAFA] text-[#0F1016] overflow-x-clip">
-      {/* Subtle Midnight Dark Blue ambient top radial glow */}
+    <div className="relative min-h-screen flex flex-col bg-[#FFFFFF] text-[#111111] overflow-x-clip">
+      {/* Subtle Purple ambient top radial glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[420px] w-[780px] max-w-full rounded-full bg-[#0B1530]/[0.06] blur-[120px]"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[420px] w-[780px] max-w-full rounded-full bg-[#A82BEF]/[0.07] blur-[120px]"
       />
       <InstitutionalHeader
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
         onOpenPlatform={onOpenPlatform}
+        onOpenRegistration={() => onOpenRegistration('creator')}
       />
 
       <main className="relative z-10 flex-1">
@@ -147,7 +126,6 @@ export function MansoryInstitutionalSite({
           onSubmitLead={handleSubmitLead}
           contactFormType={contactFormType}
           onChangeContactFormType={setContactFormType}
-          scrollToCreatorsFormNonce={scrollToCreatorsFormNonce}
         />
       </main>
 

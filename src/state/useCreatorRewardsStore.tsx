@@ -140,7 +140,7 @@ export interface QuickCreatorInput {
 }
 
 export interface CompleteCreatorOnboardingInput {
-  cpf: string;
+  cpf?: string;
   uf: string;
   tiktokHandle: string;
   tiktokUrl: string;
@@ -148,10 +148,10 @@ export interface CompleteCreatorOnboardingInput {
   sampleVideoLinks: string[];
   inTiktokShop: boolean;
   hasAffiliateAccess: boolean;
-  proofFileName: string;
-  aiTools: string[];
+  proofFileName?: string;
+  aiTools?: string[];
   niches: string[];
-  portfolioUrl: string;
+  portfolioUrl?: string;
   referredByCode?: string;
   whatsappOptIn: boolean;
 }
@@ -1494,7 +1494,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           whatsapp: cleanWhatsapp,
           cpf: step2?.cpf?.trim() || '',
           uf: step2?.uf || 'SP',
-          pixType: step2?.pixType || 'CPF',
+          pixType: step2?.pixType || undefined,
           pixKey: step2?.pixKey?.trim() || '',
           followers: step2 ? Number(step2.followers || 0) : 0,
           sampleVideoLinks: cleanSampleLinks,
@@ -1502,8 +1502,8 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           hasAffiliateAccess: step2 ? step2.hasAffiliateAccess : false,
           proofFileName: step2?.proofFileName?.trim() || '',
           referredByCode: step2?.referredByCode?.trim().toUpperCase() || '',
-          niches: step2?.niches && step2.niches.length > 0 ? step2.niches : undefined,
-          aiTools: step2?.aiTools && step2.aiTools.length > 0 ? step2.aiTools : undefined,
+          niches: step2?.niches && step2.niches.length > 0 ? step2.niches : [],
+          aiTools: step2?.aiTools && step2.aiTools.length > 0 ? step2.aiTools : [],
           portfolioUrl: step2?.portfolioUrl?.trim() || '',
           whatsappOptIn: step2 ? step2.whatsappOptIn : true,
           onboardingPending: !step2,
@@ -1568,7 +1568,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       whatsapp: cleanWhatsapp,
       cpf: step2?.cpf?.trim() || '',
       uf: step2?.uf || 'SP',
-      pixType: step2?.pixType || 'CPF',
+      pixType: step2?.pixType,
       pixKey: step2?.pixKey?.trim() || '',
       tiktokHandle: cleanHandle,
       tiktokUrl: step2?.tiktokUrl?.trim() || `https://www.tiktok.com/@${slugHandle}`,
@@ -1628,12 +1628,10 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     creatorId: string,
     input: CompleteCreatorOnboardingInput
   ): ActionResult {
-    const cleanCpf = input.cpf.trim();
-    if (!cleanCpf) {
-      const msg = 'Informe seu CPF para concluir o cadastro.';
-      notify(msg, 'error');
-      return { ok: false, message: msg };
-    }
+    const cleanCpf = (input.cpf || '').trim();
+    const cleanAiTools = input.aiTools ?? [];
+    const cleanPortfolio = (input.portfolioUrl || '').trim();
+    const cleanProof = (input.proofFileName || '').trim();
 
     const cleanHandle = input.tiktokHandle.startsWith('@')
       ? input.tiktokHandle.trim()
@@ -1653,10 +1651,10 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
             sampleVideoLinks: sampleLinks,
             inTiktokShop: input.inTiktokShop,
             hasAffiliateAccess: input.hasAffiliateAccess,
-            proofFileName: input.proofFileName || 'comprovante_enviado.png',
-            aiTools: input.aiTools,
+            proofFileName: cleanProof,
+            aiTools: cleanAiTools,
             niches: input.niches,
-            portfolioUrl: input.portfolioUrl.trim(),
+            portfolioUrl: cleanPortfolio,
             referredByCode: refCode,
             whatsappOptIn: input.whatsappOptIn,
             availableForSamples: true,
@@ -1675,11 +1673,11 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
             sampleVideoLinks: sampleLinks,
             inTiktokShop: input.inTiktokShop,
             hasAffiliateAccess: input.hasAffiliateAccess,
-            proofFileName: input.proofFileName || 'comprovante_enviado.png',
+            proofFileName: cleanProof,
             referredByCode: refCode,
-            aiTools: input.aiTools,
+            aiTools: cleanAiTools,
             niches: input.niches,
-            portfolioUrl: input.portfolioUrl.trim(),
+            portfolioUrl: cleanPortfolio,
             whatsappOptIn: input.whatsappOptIn,
             onboardingPending: false,
           });
@@ -1699,13 +1697,15 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       };
     }
 
-    const duplicateCpf = state.creators.some(
-      (c) => c.id !== creatorId && c.cpf.trim() !== '' && c.cpf.trim() === cleanCpf
-    );
-    if (duplicateCpf) {
-      const msg = 'CPF já cadastrado na plataforma. Contate o suporte para revisão.';
-      notify(msg, 'error');
-      return { ok: false, message: msg };
+    if (cleanCpf) {
+      const duplicateCpf = state.creators.some(
+        (c) => c.id !== creatorId && c.cpf.trim() !== '' && c.cpf.trim() === cleanCpf
+      );
+      if (duplicateCpf) {
+        const msg = 'CPF já cadastrado na plataforma. Contate o suporte para revisão.';
+        notify(msg, 'error');
+        return { ok: false, message: msg };
+      }
     }
 
     const targetCreator = state.creators.find((c) => c.id === creatorId);
@@ -1724,10 +1724,10 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         sampleVideoLinks: input.sampleVideoLinks.filter((l) => l.trim().length > 0),
         inTiktokShop: input.inTiktokShop,
         hasAffiliateAccess: input.hasAffiliateAccess,
-        proofFileName: input.proofFileName || 'comprovante_enviado.png',
-        aiTools: input.aiTools,
+        proofFileName: cleanProof,
+        aiTools: cleanAiTools,
         niches: input.niches,
-        portfolioUrl: input.portfolioUrl.trim(),
+        portfolioUrl: cleanPortfolio,
         referredByCode: refCode,
         whatsappOptIn: input.whatsappOptIn,
         tier: input.inTiktokShop && input.hasAffiliateAccess ? 'Creator Afiliado' : 'Produtor IA',

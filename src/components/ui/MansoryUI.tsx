@@ -98,17 +98,17 @@ export function MansoryAppShell({
 
   return (
     <div
-      className={`flex w-full bg-[#FAFAFA] text-[#0F1016] ${
+      className={`flex w-full bg-[#F8F2FC]/45 text-[#111111] ${
         hasTopBar ? 'min-h-[calc(100vh-3.5rem)]' : 'min-h-screen'
       }`}
     >
       {/* Desktop Collapsible Sidebar (lg+) */}
       <aside
-        className={`hidden lg:flex lg:flex-col lg:shrink-0 border-r border-[#E2E8F0] bg-white transition-[width] duration-200 ${
+        className={`hidden lg:flex lg:flex-col lg:shrink-0 border-r border-[#EEDCFA] bg-white transition-[width] duration-200 ${
           collapsed ? 'w-[72px]' : 'w-[252px]'
         }`}
       >
-        <div className="relative border-b border-[#E2E8F0] px-3 py-3">
+        <div className="relative border-b border-[#EEDCFA] px-3 py-3">
           <div className="flex items-center justify-between gap-1.5">
             {accountMenu ? (
               <button
@@ -117,11 +117,11 @@ export function MansoryAppShell({
                 aria-expanded={accountDropdownOpen}
                 aria-label="Menu da conta"
                 title={collapsed ? `${accountMenu.displayName} · Menu da conta` : undefined}
-                className={`flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-[#F1F5FA] ${
+                className={`flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-[#F8F2FC] ${
                   collapsed ? 'justify-center px-0' : ''
                 }`}
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0B1530] text-xs font-bold text-white">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#A82BEF] text-xs font-bold text-white">
                   {accountMenu.displayName.trim().charAt(0).toUpperCase() || (
                     <User className="h-3.5 w-3.5" />
                   )}
@@ -129,7 +129,7 @@ export function MansoryAppShell({
                 {!collapsed && (
                   <>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold tracking-tight text-[#0F1016]">
+                      <p className="truncate text-xs font-bold tracking-tight text-[#111111]">
                         {profileLabel}
                       </p>
                       <p className="truncate text-[11px] text-[#6E7080]">
@@ -147,7 +147,7 @@ export function MansoryAppShell({
             ) : (
               !collapsed && (
                 <div className="min-w-0 px-0.5">
-                  <p className="truncate text-xs font-bold tracking-tight text-[#0F1016]">
+                  <p className="truncate text-xs font-bold tracking-tight text-[#111111]">
                     {profileLabel}
                   </p>
                   {profileSubtitle && (
@@ -162,7 +162,7 @@ export function MansoryAppShell({
                 setCollapsed((c) => !c);
                 setAccountDropdownOpen(false);
               }}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#6E7080] hover:bg-[#F1F5FA] hover:text-[#0F1016] transition-colors"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#6E7080] hover:bg-[#F8F2FC] hover:text-[#111111] transition-colors"
               title={collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
               aria-label={collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
             >
@@ -181,9 +181,9 @@ export function MansoryAppShell({
                 className="fixed inset-0 z-30"
                 onClick={() => setAccountDropdownOpen(false)}
               />
-              <div className="absolute left-3 right-3 top-[calc(100%+4px)] z-40 min-w-[216px] rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xl shadow-black/10">
-                <div className="border-b border-[#F1F5FA] px-2.5 py-2">
-                  <p className="truncate text-xs font-bold text-[#0F1016]">
+              <div className="absolute left-3 right-3 top-[calc(100%+4px)] z-40 min-w-[216px] rounded-2xl border border-[#EEDCFA] bg-white p-2 shadow-xl shadow-black/10">
+                <div className="border-b border-[#EEDCFA] px-2.5 py-2">
+                  <p className="truncate text-xs font-bold text-[#111111]">
                     {accountMenu.displayName}
                   </p>
                   {accountMenu.email && (
@@ -197,7 +197,7 @@ export function MansoryAppShell({
                       setAccountDropdownOpen(false);
                       accountMenu.onBackToSite();
                     }}
-                    className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[#4A4B57] hover:bg-[#F1F5FA] hover:text-[#0F1016] transition-colors"
+                    className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[#4A4B57] hover:bg-[#F8F2FC] hover:text-[#111111] transition-colors"
                   >
                     <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#6E7080]" />
                     Voltar ao site institucional
@@ -209,7 +209,7 @@ export function MansoryAppShell({
                         setAccountDropdownOpen(false);
                         accountMenu.onLogout?.();
                       }}
-                      className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-rose-700 hover:bg-rose-50 transition-colors"
+                      className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[#70219A] hover:bg-[#F8F2FC] transition-colors"
                     >
                       <LogOut className="h-3.5 w-3.5 shrink-0" />
                       Sair da conta
@@ -222,7 +222,7 @@ export function MansoryAppShell({
                           setAccountDropdownOpen(false);
                           accountMenu.onSignIn?.();
                         }}
-                        className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-[#0B1530] hover:bg-[#F1F5FA] transition-colors"
+                        className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-[#70219A] hover:bg-[#F8F2FC] transition-colors"
                       >
                         <LogIn className="h-3.5 w-3.5 shrink-0" />
                         Entrar com Google
@@ -255,13 +255,13 @@ export function MansoryAppShell({
                       title={collapsed ? item.label : undefined}
                       className={`group flex w-full min-h-[40px] items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
                         active
-                          ? 'bg-[#0B1530]/10 font-semibold text-[#0B1530]'
-                          : 'font-medium text-[#4A4B57] hover:bg-[#F1F5FA] hover:text-[#0F1016]'
+                          ? 'bg-[#F8F2FC] font-semibold text-[#70219A]'
+                          : 'font-medium text-[#4A4B57] hover:bg-[#F8F2FC] hover:text-[#111111]'
                       } ${collapsed ? 'justify-center px-0' : ''}`}
                     >
                       <Icon
                         className={`h-[18px] w-[18px] shrink-0 ${
-                          active ? 'text-[#0B1530]' : 'text-[#6E7080] group-hover:text-[#0F1016]'
+                          active ? 'text-[#A82BEF]' : 'text-[#6E7080] group-hover:text-[#111111]'
                         }`}
                       />
                       {!collapsed && (
@@ -270,7 +270,7 @@ export function MansoryAppShell({
                           {typeof item.badge === 'number' && item.badge > 0 && (
                             <span
                               className={`font-mono text-[11px] font-semibold tabular-nums ${
-                                active ? 'text-[#0B1530]' : 'text-amber-700'
+                                active ? 'text-[#70219A]' : 'text-[#A82BEF]'
                               }`}
                             >
                               {item.badge}
@@ -286,12 +286,12 @@ export function MansoryAppShell({
           ))}
         </nav>
 
-        <div className="border-t border-[#E2E8F0] px-2.5 py-2.5">
+        <div className="border-t border-[#EEDCFA] px-2.5 py-2.5">
           <AppUtilityControls variant={collapsed ? 'sidebar-collapsed' : 'sidebar'} />
         </div>
 
         {!collapsed && sidebarFooter && (
-          <div className="border-t border-[#E2E8F0] p-3">{sidebarFooter}</div>
+          <div className="border-t border-[#EEDCFA] p-3">{sidebarFooter}</div>
         )}
       </aside>
 
@@ -300,14 +300,14 @@ export function MansoryAppShell({
         {/* Contextual Sub-header (Breadcrumb + Right Actions) */}
         {!hideSubHeader && (
           <div
-            className={`sticky z-20 flex min-h-[48px] items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white/90 px-4 py-2 backdrop-blur-xl sm:px-6 ${
+            className={`sticky z-20 flex min-h-[48px] items-center justify-between gap-3 border-b border-[#EEDCFA] bg-white/95 px-4 py-2 backdrop-blur-xl sm:px-6 ${
               hasTopBar ? 'top-14 lg:top-14' : 'top-0 lg:top-0'
             }`}
           >
             <div className="flex min-w-0 items-center gap-2 text-xs text-[#6E7080]">
               <span className="hidden sm:inline font-medium text-[#6E7080]">{profileLabel}</span>
-              <span className="hidden sm:inline text-[#E2E8F0]">/</span>
-              <span className="truncate text-sm font-semibold text-[#0F1016]">
+              <span className="hidden sm:inline text-[#EEDCFA]">/</span>
+              <span className="truncate text-sm font-semibold text-[#111111]">
                 {activeItem?.label || profileLabel}
               </span>
             </div>
@@ -325,7 +325,7 @@ export function MansoryAppShell({
       {/* Mobile Fixed Bottom Navigation Bar (<lg) */}
       <nav
         aria-label="Navegação principal mobile"
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md pb-safe lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#EEDCFA] bg-white/95 backdrop-blur-md pb-safe lg:hidden"
       >
         <div className="grid grid-cols-5 items-center h-[60px]">
           {primaryMobileItems.map((item) => {
@@ -337,13 +337,13 @@ export function MansoryAppShell({
                 type="button"
                 onClick={() => handleSelect(item.id)}
                 className={`relative flex h-full min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
-                  active ? 'text-[#0B1530]' : 'text-[#6E7080] active:text-[#0F1016]'
+                  active ? 'text-[#A82BEF]' : 'text-[#6E7080] active:text-[#111111]'
                 }`}
               >
                 <div className="relative">
                   <Icon className="h-5 w-5" />
                   {typeof item.badge === 'number' && item.badge > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 min-w-[16px] rounded-full bg-amber-600 px-1 text-center font-mono text-[10px] font-bold leading-4 text-white tabular-nums">
+                    <span className="absolute -right-2.5 -top-1.5 min-w-[16px] rounded-full bg-[#A82BEF] px-1 text-center font-mono text-[10px] font-bold leading-4 text-white tabular-nums">
                       {item.badge > 99 ? '99+' : item.badge}
                     </span>
                   )}
@@ -352,7 +352,7 @@ export function MansoryAppShell({
                   {item.shortLabel || item.label}
                 </span>
                 {active && (
-                  <span className="absolute top-0 h-0.5 w-8 rounded-full bg-[#0B1530]" />
+                  <span className="absolute top-0 h-0.5 w-8 rounded-full bg-[#A82BEF]" />
                 )}
               </button>
             );
@@ -363,13 +363,13 @@ export function MansoryAppShell({
             type="button"
             onClick={() => setMoreSheetOpen(true)}
             className={`relative flex h-full min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
-              activeInMore || moreSheetOpen ? 'text-[#0B1530]' : 'text-[#6E7080]'
+              activeInMore || moreSheetOpen ? 'text-[#A82BEF]' : 'text-[#6E7080]'
             }`}
           >
             <MoreHorizontal className="h-5 w-5" />
             <span className="text-[10px] font-semibold tracking-tight">Mais</span>
             {activeInMore && (
-              <span className="absolute top-0 h-0.5 w-8 rounded-full bg-[#0B1530]" />
+              <span className="absolute top-0 h-0.5 w-8 rounded-full bg-[#A82BEF]" />
             )}
           </button>
         </div>
@@ -379,15 +379,15 @@ export function MansoryAppShell({
       {moreSheetOpen && (
         <div className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden">
           <div
-            className="absolute inset-0 bg-[#0D0D12]/60 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#111111]/60 backdrop-blur-[2px]"
             onClick={() => setMoreSheetOpen(false)}
           />
           <div className="relative z-10 max-h-[84vh] w-full overflow-hidden rounded-t-3xl bg-white shadow-2xl pb-safe">
-            <div className="flex flex-col items-center pt-2.5 pb-2 border-b border-[#E2E8F0]">
-              <div className="h-1 w-10 rounded-full bg-[#E2E8F0]" />
+            <div className="flex flex-col items-center pt-2.5 pb-2 border-b border-[#EEDCFA]">
+              <div className="h-1 w-10 rounded-full bg-[#EEDCFA]" />
               <div className="mt-2 flex w-full items-center justify-between px-4">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[#0F1016]">{profileLabel}</p>
+                  <p className="truncate text-sm font-bold text-[#111111]">{profileLabel}</p>
                   {profileSubtitle && (
                     <p className="truncate text-xs text-[#6E7080]">{profileSubtitle}</p>
                   )}
@@ -395,7 +395,7 @@ export function MansoryAppShell({
                 <button
                   type="button"
                   onClick={() => setMoreSheetOpen(false)}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#6E7080] hover:bg-[#F1F5FA]"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#6E7080] hover:bg-[#F8F2FC]"
                   aria-label="Fechar menu"
                 >
                   <X className="h-5 w-5" />
@@ -409,7 +409,7 @@ export function MansoryAppShell({
                       setMoreSheetOpen(false);
                       accountMenu.onBackToSite();
                     }}
-                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#4A4B57] hover:bg-[#F1F5FA]"
+                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#EEDCFA] bg-white px-3 text-xs font-semibold text-[#111111] hover:bg-[#F8F2FC]"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
                     Site institucional
@@ -421,7 +421,7 @@ export function MansoryAppShell({
                         setMoreSheetOpen(false);
                         accountMenu.onLogout?.();
                       }}
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-[#EEDCFA] bg-[#F8F2FC] px-3.5 text-xs font-semibold text-[#70219A] hover:bg-[#EEDCFA]"
                     >
                       <LogOut className="h-3.5 w-3.5" />
                       Sair
@@ -434,7 +434,7 @@ export function MansoryAppShell({
                           setMoreSheetOpen(false);
                           accountMenu.onSignIn?.();
                         }}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full bg-[#0B1530] px-3.5 text-xs font-semibold text-white"
+                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full bg-[#A82BEF] px-3.5 text-xs font-semibold text-white hover:bg-[#70219A]"
                       >
                         <LogIn className="h-3.5 w-3.5" />
                         Entrar
@@ -460,20 +460,20 @@ export function MansoryAppShell({
                           onClick={() => handleSelect(item.id)}
                           className={`flex w-full min-h-[48px] items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm transition-colors ${
                             active
-                              ? 'bg-[#0B1530]/10 font-semibold text-[#0B1530]'
-                              : 'text-[#4A4B57] hover:bg-[#F1F5FA]'
+                              ? 'bg-[#F8F2FC] font-semibold text-[#70219A]'
+                              : 'text-[#4A4B57] hover:bg-[#F8F2FC]'
                           }`}
                         >
                           <span className="flex items-center gap-3 min-w-0">
                             <Icon
                               className={`h-5 w-5 shrink-0 ${
-                                active ? 'text-[#0B1530]' : 'text-[#6E7080]'
+                                active ? 'text-[#A82BEF]' : 'text-[#6E7080]'
                               }`}
                             />
                             <span className="truncate">{item.label}</span>
                           </span>
                           {typeof item.badge === 'number' && item.badge > 0 && (
-                            <span className="font-mono text-xs font-bold text-amber-700 tabular-nums">
+                            <span className="font-mono text-xs font-bold text-[#A82BEF] tabular-nums">
                               {item.badge}
                             </span>
                           )}
@@ -484,12 +484,12 @@ export function MansoryAppShell({
                 </div>
               ))}
 
-              <div className="pt-2 border-t border-[#E2E8F0]">
+              <div className="pt-2 border-t border-[#EEDCFA]">
                 <AppUtilityControls variant="sidebar" />
               </div>
 
               {sidebarFooter && (
-                <div className="pt-2 border-t border-[#E2E8F0]">{sidebarFooter}</div>
+                <div className="pt-2 border-t border-[#EEDCFA]">{sidebarFooter}</div>
               )}
             </div>
           </div>
@@ -513,7 +513,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-xl font-bold tracking-tight text-[#0F1016] sm:text-2xl text-balance">
+        <h1 className="text-xl font-bold tracking-tight text-[#111111] sm:text-2xl text-balance">
           {title}
         </h1>
         {description && (
@@ -545,19 +545,19 @@ export function KpiCard({
 }) {
   const valueTone =
     tone === 'emerald'
-      ? 'text-emerald-700'
+      ? 'text-[#A82BEF]'
       : tone === 'amber'
-      ? 'text-amber-700'
+      ? 'text-[#70219A]'
       : tone === 'red'
-      ? 'text-red-700'
-      : 'text-[#0F1016]';
+      ? 'text-[#70219A]'
+      : 'text-[#111111]';
 
   const Wrapper = onClick ? 'button' : 'div';
   return (
     <Wrapper
       {...(onClick ? { type: 'button' as const, onClick } : {})}
-      className={`w-full rounded-2xl border border-[#E2E8F0] bg-white p-4 text-left transition-colors ${
-        onClick ? 'hover:border-[#0B1530]/35 hover:bg-[#FAFAFA] cursor-pointer min-h-[84px]' : ''
+      className={`w-full rounded-2xl border border-[#EEDCFA] bg-white p-4 text-left shadow-xs transition-colors ${
+        onClick ? 'hover:border-[#C45BFA] hover:bg-[#F8F2FC]/60 cursor-pointer min-h-[84px]' : ''
       }`}
     >
       <p className="text-xs font-medium text-[#6E7080] truncate">{label}</p>
@@ -578,11 +578,11 @@ export function StatusText({
 }) {
   const styles =
     tone === 'success'
-      ? 'text-emerald-700'
+      ? 'text-[#A82BEF]'
       : tone === 'warning'
-      ? 'text-amber-700'
+      ? 'text-[#70219A]'
       : tone === 'danger'
-      ? 'text-red-700'
+      ? 'text-[#111111]'
       : 'text-[#4A4B57]';
 
   const Icon =
@@ -612,8 +612,8 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-[#E2E8F0] bg-white px-6 py-10 text-center">
-      <p className="text-sm font-semibold text-[#0F1016]">{title}</p>
+    <div className="rounded-2xl border border-[#EEDCFA] bg-white px-6 py-10 text-center">
+      <p className="text-sm font-semibold text-[#111111]">{title}</p>
       <p className="mx-auto mt-1 max-w-md text-xs text-[#6E7080]">{description}</p>
       {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>
@@ -703,13 +703,13 @@ export function DataTable<T>({
                     setPage(1);
                   }}
                   placeholder={searchPlaceholder}
-                  className="w-full min-h-[44px] rounded-full border border-[#E2E8F0] bg-white pl-10 pr-4 text-sm text-[#0F1016] placeholder:text-[#6E7080] focus:border-[#0B1530] focus:outline-none transition-colors"
+                  className="w-full min-h-[44px] rounded-full border border-[#EEDCFA] bg-white pl-10 pr-4 text-sm text-[#111111] placeholder:text-[#6E7080] focus:border-[#A82BEF] focus:outline-none transition-colors"
                 />
               </div>
             )}
 
             {filters && filters.length > 0 && onFilterChange && (
-              <div className="flex items-center gap-1 overflow-x-auto rounded-full border border-[#E2E8F0] bg-[#F1F5FA] p-1">
+              <div className="flex items-center gap-1 overflow-x-auto rounded-full border border-[#EEDCFA] bg-[#F8F2FC] p-1">
                 {filters.map((f) => {
                   const active = activeFilter === f.id;
                   return (
@@ -722,13 +722,17 @@ export function DataTable<T>({
                       }}
                       className={`min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                         active
-                          ? 'bg-white text-[#0F1016] shadow-xs'
-                          : 'text-[#4A4B57] hover:text-[#0F1016]'
+                          ? 'bg-[#A82BEF] text-white shadow-xs'
+                          : 'text-[#4A4B57] hover:text-[#111111]'
                       }`}
                     >
                       {f.label}
                       {typeof f.count === 'number' && (
-                        <span className="ml-1.5 font-mono text-[11px] text-[#6E7080] tabular-nums">
+                        <span
+                          className={`ml-1.5 font-mono text-[11px] tabular-nums ${
+                            active ? 'text-[#EEDCFA]' : 'text-[#6E7080]'
+                          }`}
+                        >
                           {f.count}
                         </span>
                       )}
@@ -743,9 +747,9 @@ export function DataTable<T>({
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 space-y-3">
+        <div className="rounded-2xl border border-[#EEDCFA] bg-white p-4 space-y-3">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-11 w-full animate-pulse rounded-xl bg-[#F1F5FA]" />
+            <div key={n} className="h-11 w-full animate-pulse rounded-xl bg-[#F8F2FC]" />
           ))}
         </div>
       ) : paginatedRows.length === 0 ? (
@@ -753,11 +757,11 @@ export function DataTable<T>({
       ) : (
         <>
           {/* Desktop Table (md+) */}
-          <div className="hidden md:block overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
+          <div className="hidden md:block overflow-hidden rounded-2xl border border-[#EEDCFA] bg-white">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] bg-[#FAFAFA] text-[#6E7080]">
+                  <tr className="border-b border-[#EEDCFA] bg-[#F8F2FC]/65 text-[#6E7080]">
                     {columns.map((col) => (
                       <th
                         key={col.key}
@@ -770,12 +774,12 @@ export function DataTable<T>({
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0]/70">
+                <tbody className="divide-y divide-[#EEDCFA]/70">
                   {paginatedRows.map((row) => (
                     <tr
                       key={rowKey(row)}
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
-                      className={`transition-colors hover:bg-[#FAFAFA] ${
+                      className={`transition-colors hover:bg-[#F8F2FC]/55 ${
                         onRowClick ? 'cursor-pointer' : ''
                       }`}
                     >
@@ -802,8 +806,8 @@ export function DataTable<T>({
               <div
                 key={rowKey(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={`rounded-2xl border border-[#E2E8F0] bg-white p-4 ${
-                  onRowClick ? 'cursor-pointer active:bg-[#FAFAFA]' : ''
+                className={`rounded-2xl border border-[#EEDCFA] bg-white p-4 ${
+                  onRowClick ? 'cursor-pointer active:bg-[#F8F2FC]' : ''
                 }`}
               >
                 {renderMobileCard(row)}
@@ -823,19 +827,19 @@ export function DataTable<T>({
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-3.5 font-medium text-[#4A4B57] hover:bg-[#F1F5FA] disabled:opacity-40"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-full border border-[#EEDCFA] bg-white px-3.5 font-medium text-[#111111] hover:bg-[#F8F2FC] disabled:opacity-40"
                 >
                   <ChevronLeft className="h-4 w-4" />
                   <span className="hidden sm:inline">Anterior</span>
                 </button>
-                <span className="px-2 font-mono font-semibold text-[#0F1016] tabular-nums">
+                <span className="px-2 font-mono font-semibold text-[#111111] tabular-nums">
                   {safePage} / {totalPages}
                 </span>
                 <button
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-3.5 font-medium text-[#4A4B57] hover:bg-[#F1F5FA] disabled:opacity-40"
+                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-full border border-[#EEDCFA] bg-white px-3.5 font-medium text-[#111111] hover:bg-[#F8F2FC] disabled:opacity-40"
                 >
                   <span className="hidden sm:inline">Próxima</span>
                   <ChevronRight className="h-4 w-4" />
@@ -869,26 +873,26 @@ export function DetailDrawer({
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end md:flex-row md:justify-end">
       <div
-        className="absolute inset-0 bg-gray-950/50 backdrop-blur-[1px]"
+        className="absolute inset-0 bg-[#111111]/55 backdrop-blur-[1px]"
         onClick={onClose}
       />
 
       {/* Mobile Bottom Sheet / Desktop Right Slide-Over */}
-      <div className="relative z-10 flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl md:h-full md:max-h-none md:max-w-lg md:rounded-none md:border-l md:border-[#E2E8F0]">
+      <div className="relative z-10 flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl md:h-full md:max-h-none md:max-w-lg md:rounded-none md:border-l md:border-[#EEDCFA]">
         {/* Mobile grab handle */}
         <div className="flex justify-center pt-2.5 md:hidden">
-          <div className="h-1 w-10 rounded-full bg-[#E2E8F0]" />
+          <div className="h-1 w-10 rounded-full bg-[#EEDCFA]" />
         </div>
 
-        <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[#EEDCFA] px-5 py-4">
           <div className="min-w-0">
-            <h2 className="text-base font-bold text-[#0F1016] truncate">{title}</h2>
+            <h2 className="text-base font-bold text-[#111111] truncate">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs text-[#6E7080]">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#6E7080] hover:bg-[#F1F5FA] hover:text-[#0F1016]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#6E7080] hover:bg-[#F8F2FC] hover:text-[#111111]"
             aria-label="Fechar detalhes"
           >
             <X className="h-5 w-5" />
@@ -898,7 +902,7 @@ export function DetailDrawer({
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">{children}</div>
 
         {footer && (
-          <div className="border-t border-[#E2E8F0] bg-[#FAFAFA] px-5 py-3.5 pb-safe">
+          <div className="border-t border-[#EEDCFA] bg-[#F8F2FC]/45 px-5 py-3.5 pb-safe">
             {footer}
           </div>
         )}
@@ -934,20 +938,20 @@ export function ConfirmDialog({
 
   const confirmStyle =
     tone === 'danger'
-      ? 'bg-red-600 hover:bg-red-700 text-white'
+      ? 'bg-[#111111] hover:bg-[#70219A] text-white'
       : tone === 'dark'
-      ? 'bg-[#0F1016] hover:bg-[#132652] text-white'
-      : 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] hover:from-[#132652] hover:to-[#0B1530] text-white shadow-sm shadow-[#0B1530]/20';
+      ? 'bg-[#111111] hover:bg-[#70219A] text-white'
+      : 'bg-[#A82BEF] hover:bg-[#70219A] text-white shadow-sm shadow-[#A82BEF]/25';
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div
-        className="absolute inset-0 bg-[#0D0D12]/60 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[#111111]/60 backdrop-blur-[2px]"
         onClick={onCancel}
       />
       <div className="relative z-10 w-full rounded-t-3xl bg-white p-5 shadow-2xl pb-safe sm:max-w-md sm:rounded-3xl sm:p-6">
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#E2E8F0] sm:hidden" />
-        <h3 className="text-base font-bold text-[#0F1016]">{title}</h3>
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#EEDCFA] sm:hidden" />
+        <h3 className="text-base font-bold text-[#111111]">{title}</h3>
         <p className="mt-1.5 text-sm text-[#4A4B57]">{description}</p>
         {children && <div className="mt-4">{children}</div>}
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -955,7 +959,7 @@ export function ConfirmDialog({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="min-h-[46px] rounded-full border border-[#E2E8F0] bg-white px-5 py-2.5 text-sm font-semibold text-[#4A4B57] hover:bg-[#F1F5FA] disabled:opacity-50"
+            className="min-h-[46px] rounded-full border border-[#EEDCFA] bg-white px-5 py-2.5 text-sm font-semibold text-[#111111] hover:bg-[#F8F2FC] disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -993,10 +997,10 @@ export function StepChecklist({
   const nextStep = steps.find((s) => !s.done);
 
   return (
-    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 space-y-4">
+    <div className="rounded-2xl border border-[#EEDCFA] bg-white p-4 sm:p-5 space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-bold text-[#0F1016]">{title}</p>
+          <p className="text-sm font-bold text-[#111111]">{title}</p>
           <p className="mt-0.5 text-xs text-[#6E7080] tabular-nums">
             {completed} de {steps.length} etapas concluídas
           </p>
@@ -1005,7 +1009,7 @@ export function StepChecklist({
           <button
             type="button"
             onClick={nextStep.onAction}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#A82BEF] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-all whitespace-nowrap shrink-0"
           >
             Próxima etapa: {nextStep.actionLabel}
           </button>
@@ -1022,19 +1026,19 @@ export function StepChecklist({
               onClick={step.onAction}
               className={`flex min-h-[48px] items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors ${
                 step.done
-                  ? 'border-emerald-200 bg-emerald-50/60 text-emerald-900'
+                  ? 'border-[#EEDCFA] bg-[#F8F2FC] text-[#70219A]'
                   : isNext
-                  ? 'border-[#060C1E] bg-[#060C1E] text-white'
-                  : 'border-[#E2E8F0] bg-[#FAFAFA] text-[#4A4B57] hover:bg-[#F1F5FA]'
+                  ? 'border-[#A82BEF] bg-[#A82BEF] text-white'
+                  : 'border-[#EEDCFA] bg-white text-[#4A4B57] hover:bg-[#F8F2FC]'
               }`}
             >
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold ${
                   step.done
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-[#A82BEF] text-white'
                     : isNext
-                    ? 'bg-[#38BDF8] text-[#060C1E]'
-                    : 'bg-[#E2E8F0] text-[#4A4B57]'
+                    ? 'bg-white text-[#70219A]'
+                    : 'bg-[#EEDCFA] text-[#70219A]'
                 }`}
               >
                 {step.done ? '✓' : step.number}
@@ -1052,16 +1056,16 @@ export function StepChecklist({
  * Standardized button hierarchy tokens (Principal / Secundária / Contextual / Destrutiva)
  */
 export const BTN_PRIMARY =
-  'inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-[#A82BEF] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-all whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
 
 export const BTN_SECONDARY =
-  'inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-[#EEDCFA] bg-white px-4 py-2 text-xs font-semibold text-[#111111] hover:bg-[#F8F2FC] hover:border-[#C45BFA] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
 
 export const BTN_CONTEXTUAL =
-  'inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-[#0F1016] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#132652] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#70219A] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
 
 export const BTN_DESTRUCTIVE =
-  'inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-[#C45BFA] bg-[#F8F2FC] px-4 py-2 text-xs font-semibold text-[#70219A] hover:bg-[#EEDCFA] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
 
 export interface ConsolidatedStatusNoticeProps {
   tone: 'emerald' | 'warning' | 'neutral';
@@ -1091,16 +1095,16 @@ export function ConsolidatedStatusNotice({
 }: ConsolidatedStatusNoticeProps) {
   const containerStyles =
     tone === 'warning'
-      ? 'border-amber-200 bg-amber-50/75'
+      ? 'border-[#C45BFA] bg-[#F8F2FC]'
       : tone === 'emerald'
-      ? 'border-emerald-200 bg-emerald-50/60'
-      : 'border-[#E2E8F0] bg-white';
+      ? 'border-[#EEDCFA] bg-[#F8F2FC]'
+      : 'border-[#EEDCFA] bg-white';
 
   const labelColor =
     tone === 'warning'
-      ? 'text-amber-800'
+      ? 'text-[#70219A]'
       : tone === 'emerald'
-      ? 'text-emerald-800'
+      ? 'text-[#A82BEF]'
       : 'text-[#6E7080]';
 
   const Icon = tone === 'warning' ? Clock : tone === 'emerald' ? CheckCircle2 : AlertCircle;
@@ -1114,19 +1118,19 @@ export function ConsolidatedStatusNotice({
             <p className={`text-[11px] font-bold uppercase tracking-wide ${labelColor}`}>
               {statusLabel}
             </p>
-            <p className="text-sm font-semibold text-[#0F1016]">{title}</p>
+            <p className="text-sm font-semibold text-[#111111]">{title}</p>
             {description && <p className="text-xs text-[#4A4B57] leading-relaxed">{description}</p>}
 
             {((completedItems && completedItems.length > 0) ||
               (pendingItems && pendingItems.length > 0)) && (
               <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                 {completedItems && completedItems.length > 0 && (
-                  <span className="text-emerald-800">
+                  <span className="text-[#70219A]">
                     <strong>Concluído:</strong> {completedItems.join(' · ')}
                   </span>
                 )}
                 {pendingItems && pendingItems.length > 0 && (
-                  <span className="text-amber-900">
+                  <span className="text-[#111111]">
                     <strong>Pendente:</strong> {pendingItems.join(' · ')}
                   </span>
                 )}
@@ -1140,7 +1144,7 @@ export function ConsolidatedStatusNotice({
             type="button"
             disabled={actionDisabled}
             onClick={onAction}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-[#0F1016] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132652] transition-colors whitespace-nowrap disabled:opacity-50"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-[#A82BEF] px-5 py-2 text-xs font-semibold text-white hover:bg-[#70219A] transition-colors whitespace-nowrap disabled:opacity-50"
           >
             {actionLabel}
           </button>

@@ -190,10 +190,10 @@ export async function registerRealCreatorInFirestore(params: {
     inTiktokShop: params.inTiktokShop ?? true,
     hasAffiliateAccess: params.hasAffiliateAccess ?? false,
     proofFileName: clampString(params.proofFileName, 200),
-    niches: (params.niches && params.niches.length > 0 ? params.niches : ['Beleza & Skincare'])
+    niches: (params.niches && params.niches.length > 0 ? params.niches : [])
       .slice(0, 10)
       .map((s) => clampString(s, 80)),
-    aiTools: (params.aiTools && params.aiTools.length > 0 ? params.aiTools : ['CapCut IA'])
+    aiTools: (params.aiTools && params.aiTools.length > 0 ? params.aiTools : [])
       .slice(0, 12)
       .map((s) => clampString(s, 80)),
     portfolioUrl: clampString(params.portfolioUrl, 300),
@@ -219,10 +219,10 @@ export async function registerRealCreatorInFirestore(params: {
     uid,
     email: clampString(params.email, 160),
     whatsapp: clampString(params.whatsapp, 40),
-    cpf: clampString(params.cpf, 24),
+    cpf: clampString(params.cpf || '', 24),
     uf: clampString(params.uf || 'SP', 4),
-    pixType: clampString(params.pixType || 'CPF', 24),
-    pixKey: clampString(params.pixKey, 160),
+    pixType: clampString(params.pixType || '', 24),
+    pixKey: clampString(params.pixKey || '', 160),
     createdAt: now,
     updatedAt: now,
   };

@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft,
   Check,
   Coins,
   Copy,
   ExternalLink,
   Gift,
   LayoutDashboard,
-  LogIn,
-  LogOut,
   MessageSquare,
   Radio,
   ShieldCheck,
@@ -27,7 +24,6 @@ import { LiveRewardsTab } from './creator/LiveRewardsTab.tsx';
 import { RankingChallengesTab, RankingHubSection } from './creator/RankingChallengesTab.tsx';
 import { StoreRankingTab, StoresHubSection } from './creator/StoreRankingTab.tsx';
 import { LegalModal } from './LegalModal.tsx';
-import { CompleteCreatorOnboardingModal } from './CompleteOnboardingModals.tsx';
 import { CommunityGroupsGrid, CreatorTriageGateView } from './creator/CreatorTriageGateView.tsx';
 import {
   ConsolidatedStatusNotice,
@@ -96,7 +92,6 @@ export function CreatorModeView({
   }>({ section: 'coupons', nonce: 0 });
 
   const [legalOpen, setLegalOpen] = useState(false);
-  const [completeOnboardingOpen, setCompleteOnboardingOpen] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState<VideoSubmission | null>(null);
   const [videoStatusFilter, setVideoStatusFilter] = useState<string>('all');
 
@@ -227,136 +222,49 @@ export function CreatorModeView({
 
   const totalCashWallet = state.walletVideosBrl + state.walletReferralsLivesBrl;
 
-  // Mandatory full-registration gate before accessing the Creator Dashboard (non-admin)
-  if (!isAdmin && !demoMode) {
-    if (!user) {
-      return (
-        <div className="min-h-screen bg-[#FAFAFA] px-4 py-12 flex items-center justify-center">
-          <div className="w-full max-w-md rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-xl shadow-black/[0.04] space-y-5 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0B1530] text-[#38BDF8]">
-              <ShieldCheck className="h-6 w-6" />
-            </div>
-            <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[#0B1530]">Portal do Criador</p>
-              <h1 className="font-display text-xl font-bold text-[#0F1016]">
-                Conecte sua conta para acessar
-              </h1>
-              <p className="text-xs leading-relaxed text-[#4A4B57]">
-                Entre com sua conta Google ou conclua seu cadastro oficial de Criador Mansory para
-                liberar o painel.
-              </p>
-            </div>
-            <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={() => void signInWithGoogle()}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 text-xs font-semibold text-white shadow-md shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
-              >
-                <LogIn className="h-4 w-4" />
-                Entrar com Google
-              </button>
-              {onGoToOfficialRegistration && (
-                <button
-                  type="button"
-                  onClick={onGoToOfficialRegistration}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#E2E8F0] bg-white px-5 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
-                >
-                  Fazer cadastro oficial de Criador
-                </button>
-              )}
-              {onReturnToSite && (
-                <button
-                  type="button"
-                  onClick={onReturnToSite}
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 text-xs font-medium text-[#6E7080] hover:text-[#0F1016]"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Voltar ao site institucional
-                </button>
-              )}
-            </div>
+  const needsExternalRegistration =
+    !isAdmin && !demoMode && (!user || !hasRealCreatorProfile || Boolean(activeCreator.onboardingPending));
+
+  useEffect(() => {
+    if (needsExternalRegistration && onGoToOfficialRegistration) {
+      onGoToOfficialRegistration();
+    }
+  }, [needsExternalRegistration, onGoToOfficialRegistration]);
+
+  if (needsExternalRegistration) {
+    return (
+      <div className="min-h-screen bg-white px-4 py-12 flex items-center justify-center">
+        <div className="w-full max-w-sm text-center space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F8F2FC] text-[#A82BEF] border border-[#EEDCFA]">
+            <ShieldCheck className="h-6 w-6" />
           </div>
+          <p className="text-sm font-semibold text-[#111111]">
+            Redirecionando para a página de cadastro...
+          </p>
+          {onGoToOfficialRegistration && (
+            <button
+              type="button"
+              onClick={onGoToOfficialRegistration}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#A82BEF] px-5 text-xs font-semibold text-white hover:bg-[#70219A] transition-colors"
+            >
+              Ir para o cadastro
+            </button>
+          )}
         </div>
-      );
-    }
+      </div>
+    );
+  }
 
-    if (!hasRealCreatorProfile) {
-      return (
-        <div className="min-h-screen bg-[#FAFAFA] px-4 py-12 flex items-center justify-center">
-          <div className="w-full max-w-md rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-xl shadow-black/[0.04] space-y-5 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0B1530] text-[#38BDF8]">
-              <ShieldCheck className="h-6 w-6" />
-            </div>
-            <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-[#0B1530]">Cadastro obrigatório</p>
-              <h1 className="font-display text-xl font-bold text-[#0F1016]">
-                Finalize seu cadastro completo de Criador
-              </h1>
-              <p className="text-xs leading-relaxed text-[#4A4B57]">
-                Sua conta Google (<strong className="text-[#0F1016]">{user.email}</strong>) ainda
-                não possui um cadastro completo de Criador. Conclua o formulário oficial para
-                entrar no painel e iniciar a triagem.
-              </p>
-            </div>
-            <div className="space-y-2.5">
-              {onGoToOfficialRegistration && (
-                <button
-                  type="button"
-                  onClick={onGoToOfficialRegistration}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 text-xs font-semibold text-white shadow-md shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
-                >
-                  Ir para o cadastro completo
-                </button>
-              )}
-              <div className="flex items-center justify-center gap-3 pt-1">
-                {onReturnToSite && (
-                  <button
-                    type="button"
-                    onClick={onReturnToSite}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E2E8F0] px-4 text-xs font-semibold text-[#4A4B57] hover:bg-[#F1F5FA]"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                    Site
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void logout()}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E2E8F0] px-4 text-xs font-semibold text-rose-700 hover:bg-rose-50"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Sair
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    if (activeCreator.onboardingPending) {
-      return (
-        <CompleteCreatorOnboardingModal
-          open={true}
-          mode="mandatory_page"
-          creator={activeCreator}
-          onClose={() => {}}
-          onBackToSite={onReturnToSite}
-          onLogout={() => void logout()}
-        />
-      );
-    }
-
-    if (activeCreator.verificationStatus !== 'Aprovado') {
-      return (
-        <CreatorTriageGateView
-          creator={activeCreator}
-          communityConfig={communityConfig}
-          onReturnToSite={onReturnToSite}
-          onLogout={() => void logout()}
-        />
-      );
-    }
+  // Creators who completed registration wait in the dedicated triage screen until Admin approval
+  if (!isAdmin && !demoMode && activeCreator.verificationStatus !== 'Aprovado') {
+    return (
+      <CreatorTriageGateView
+        creator={activeCreator}
+        communityConfig={communityConfig}
+        onReturnToSite={onReturnToSite}
+        onLogout={() => void logout()}
+      />
+    );
   }
 
   return (
@@ -450,12 +358,12 @@ export function CreatorModeView({
             return (
               <ConsolidatedStatusNotice
                 tone="warning"
-                statusLabel="Pendência de Cadastro · Etapa 2 de 2"
+                statusLabel="Pendência de Cadastro"
                 title={`Conclua os dados complementares de ${activeCreator.tiktokHandle}`}
                 completedItems={['Etapa 1 preenchida']}
-                pendingItems={['CPF e UF', 'Vídeos de exemplo', 'Ferramentas IA e LGPD']}
-                actionLabel="Concluir cadastro"
-                onAction={() => setCompleteOnboardingOpen(true)}
+                pendingItems={['Perfil TikTok e nicho', 'Vídeo de avaliação']}
+                actionLabel="Ir para página de cadastro"
+                onAction={() => onGoToOfficialRegistration?.()}
               />
             );
           }
@@ -972,13 +880,13 @@ export function CreatorModeView({
                     Dados atualizados!
                   </span>
                 )}
-                {activeCreator.onboardingPending && (
+                {activeCreator.onboardingPending && onGoToOfficialRegistration && (
                   <button
                     type="button"
-                    onClick={() => setCompleteOnboardingOpen(true)}
+                    onClick={onGoToOfficialRegistration}
                     className="min-h-[44px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
                   >
-                    Concluir restante do cadastro
+                    Ir para página de cadastro
                   </button>
                 )}
               </div>
@@ -1057,11 +965,6 @@ export function CreatorModeView({
       </DetailDrawer>
 
       <LegalModal open={legalOpen} onClose={() => setLegalOpen(false)} />
-      <CompleteCreatorOnboardingModal
-        open={completeOnboardingOpen}
-        creator={activeCreator}
-        onClose={() => setCompleteOnboardingOpen(false)}
-      />
     </>
   );
 }

@@ -13,18 +13,18 @@ export function CreatorScoreEmblem({ levelId, size = 'md' }: EmblemProps) {
       <svg viewBox="0 0 48 48" className={`${dims} shrink-0`} aria-label="Emblema Bronze">
         <defs>
           <linearGradient id="bronzeGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#d97706" />
-            <stop offset="100%" stopColor="#92400e" />
+            <stop offset="0%" stopColor="#EEDCFA" />
+            <stop offset="100%" stopColor="#C45BFA" />
           </linearGradient>
         </defs>
         <path
           d="M24 4L40 12V24C40 34 33 41 24 44C15 41 8 34 8 24V12L24 4Z"
           fill="url(#bronzeGrad)"
-          stroke="#fef3c7"
+          stroke="#F8F2FC"
           strokeWidth="2"
         />
-        <circle cx="24" cy="23" r="7" fill="#fef3c7" fillOpacity="0.22" />
-        <path d="M24 17L26 21.5L31 22L27.2 25.3L28.3 30L24 27.4L19.7 30L20.8 25.3L17 22L22 21.5L24 17Z" fill="#fef3c7" />
+        <circle cx="24" cy="23" r="7" fill="#FFFFFF" fillOpacity="0.35" />
+        <path d="M24 17L26 21.5L31 22L27.2 25.3L28.3 30L24 27.4L19.7 30L20.8 25.3L17 22L22 21.5L24 17Z" fill="#70219A" />
       </svg>
     );
   }
@@ -34,18 +34,18 @@ export function CreatorScoreEmblem({ levelId, size = 'md' }: EmblemProps) {
       <svg viewBox="0 0 48 48" className={`${dims} shrink-0`} aria-label="Emblema Prata">
         <defs>
           <linearGradient id="prataGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#e2e8f0" />
-            <stop offset="100%" stopColor="#64748b" />
+            <stop offset="0%" stopColor="#C45BFA" />
+            <stop offset="100%" stopColor="#A82BEF" />
           </linearGradient>
         </defs>
         <path
           d="M24 4L41 11V24C41 34.5 33.5 41.5 24 44.5C14.5 41.5 7 34.5 7 24V11L24 4Z"
           fill="url(#prataGrad)"
-          stroke="#f8fafc"
+          stroke="#EEDCFA"
           strokeWidth="2"
         />
-        <polygon points="24,13 31,24 24,35 17,24" fill="#ffffff" fillOpacity="0.88" />
-        <polygon points="24,17 28,24 24,31 20,24" fill="#475569" />
+        <polygon points="24,13 31,24 24,35 17,24" fill="#FFFFFF" fillOpacity="0.92" />
+        <polygon points="24,17 28,24 24,31 20,24" fill="#70219A" />
       </svg>
     );
   }
@@ -55,22 +55,22 @@ export function CreatorScoreEmblem({ levelId, size = 'md' }: EmblemProps) {
       <svg viewBox="0 0 48 48" className={`${dims} shrink-0`} aria-label="Emblema Ouro">
         <defs>
           <linearGradient id="ouroGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fde047" />
-            <stop offset="100%" stopColor="#ca8a04" />
+            <stop offset="0%" stopColor="#A82BEF" />
+            <stop offset="100%" stopColor="#70219A" />
           </linearGradient>
         </defs>
         <path
           d="M24 3L42 11V24C42 35 34 42 24 45C14 42 6 35 6 24V11L24 3Z"
           fill="url(#ouroGrad)"
-          stroke="#fef9c3"
+          stroke="#EEDCFA"
           strokeWidth="2"
         />
         <path
           d="M15 29L17 19L24 23L31 19L33 29H15Z"
-          fill="#ffffff"
-          fillOpacity="0.92"
+          fill="#FFFFFF"
+          fillOpacity="0.95"
         />
-        <rect x="15" y="31" width="18" height="3" rx="1.5" fill="#fef9c3" />
+        <rect x="15" y="31" width="18" height="3" rx="1.5" fill="#EEDCFA" />
       </svg>
     );
   }
@@ -79,19 +79,19 @@ export function CreatorScoreEmblem({ levelId, size = 'md' }: EmblemProps) {
     <svg viewBox="0 0 48 48" className={`${dims} shrink-0`} aria-label="Emblema Diamante">
       <defs>
         <linearGradient id="diamanteGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="55%" stopColor="#6366f1" />
-          <stop offset="100%" stopColor="#312e81" />
+          <stop offset="0%" stopColor="#C45BFA" />
+          <stop offset="50%" stopColor="#70219A" />
+          <stop offset="100%" stopColor="#111111" />
         </linearGradient>
       </defs>
       <path
         d="M24 3L42 11V24C42 35 34 42 24 45C14 42 6 35 6 24V11L24 3Z"
         fill="url(#diamanteGrad)"
-        stroke="#e0f2fe"
+        stroke="#EEDCFA"
         strokeWidth="2"
       />
-      <polygon points="16,18 32,18 36,24 24,36 12,24" fill="#e0f2fe" fillOpacity="0.92" />
-      <polygon points="19,18 29,18 24,34" fill="#38bdf8" fillOpacity="0.55" />
+      <polygon points="16,18 32,18 36,24 24,36 12,24" fill="#F8F2FC" fillOpacity="0.95" />
+      <polygon points="19,18 29,18 24,34" fill="#C45BFA" fillOpacity="0.65" />
     </svg>
   );
 }

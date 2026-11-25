@@ -24,7 +24,6 @@ import {
   DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY,
 } from '../lib/dashboardMedia.ts';
 import { CreatorScoreEmblem } from './CreatorScoreEmblem.tsx';
-import { CompleteBrandOnboardingModal } from './CompleteOnboardingModals.tsx';
 import {
   SellerCampaignWalletTab,
   SellerCreatorMatchingTab,
@@ -58,10 +57,14 @@ type SellerTabId =
   | 'plans';
 
 interface SellerModeViewProps {
+  onGoToOfficialRegistration?: () => void;
   onReturnToSite?: () => void;
 }
 
-export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
+export function SellerModeView({
+  onGoToOfficialRegistration,
+  onReturnToSite,
+}: SellerModeViewProps = {}) {
   const { user, isAdmin, signInWithGoogle, logout } = useFirebaseAuth();
   const {
     state,
@@ -87,7 +90,6 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
       setSubTab('tiktok_import');
     }
   }, [brandOnboardingDraft]);
-  const [completeBrandOpen, setCompleteBrandOpen] = useState(false);
   const [campaignsSection, setCampaignsSection] = useState<'tiktok_official' | 'mansory_cc'>(
     'tiktok_official'
   );
@@ -454,12 +456,12 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
         {activeSellerStore.onboardingPending && (
           <ConsolidatedStatusNotice
             tone="warning"
-            statusLabel="Pendência de cadastro da marca · Etapa 2 de 2"
+            statusLabel="Pendência de cadastro da marca"
             title={`Conclua os dados de ${activeSellerStore.name} para ativar vitrine e campanhas`}
             completedItems={['Acesso ao Portal do Lojista liberado']}
-            pendingItems={['CNPJ e categoria', 'Link TikTok Shop', 'Comissão média e amostras']}
-            actionLabel="Concluir cadastro da marca"
-            onAction={() => setCompleteBrandOpen(true)}
+            pendingItems={['Dados da marca', 'Link TikTok Shop', 'Catálogo de produtos']}
+            actionLabel="Ir para página de cadastro"
+            onAction={() => onGoToOfficialRegistration?.()}
           />
         )}
 
@@ -1730,12 +1732,6 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
         description={confirmAction?.description || ''}
         confirmLabel={confirmAction?.confirmLabel || 'Confirmar'}
         tone={confirmAction?.tone || 'emerald'}
-      />
-
-      <CompleteBrandOnboardingModal
-        open={completeBrandOpen}
-        store={activeSellerStore}
-        onClose={() => setCompleteBrandOpen(false)}
       />
     </>
   );
