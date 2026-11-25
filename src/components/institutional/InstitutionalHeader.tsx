@@ -32,22 +32,22 @@ export function InstitutionalHeader({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-3 z-40 px-3 sm:px-6 lg:px-8 pt-2">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-black/[0.08] bg-white/85 px-4 py-2 shadow-lg shadow-black/[0.05] backdrop-blur-xl sm:px-5">
         {/* Zone 1: Brand wordmark */}
         <button
           type="button"
           onClick={() => handleSelect('para-creators')}
-          className="inline-flex min-h-[40px] items-center text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600 shrink-0"
+          className="inline-flex min-h-[40px] items-center text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B1530] shrink-0"
           aria-label="MANSORY CO — Para Criadores"
         >
-          <MansoryWordmark tone="dark" />
+          <MansoryWordmark tone="dark" showMark />
         </button>
 
         {/* Zone 2: Desktop Navigation */}
         <nav
           aria-label="Navegação principal"
-          className="hidden lg:flex items-center gap-6 xl:gap-7"
+          className="hidden lg:flex items-center gap-1"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeRoute === item.id;
@@ -56,41 +56,35 @@ export function InstitutionalHeader({
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`group relative py-2 text-[0.875rem] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600 ${
+                className={`rounded-full px-3.5 py-2 text-[0.84rem] whitespace-nowrap shrink-0 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1530] ${
                   isActive
-                    ? 'font-semibold text-emerald-700'
-                    : 'font-medium text-gray-800 hover:text-emerald-700'
+                    ? 'bg-[#0B1530]/10 font-semibold text-[#0B1530]'
+                    : 'font-medium text-[#4A4B57] hover:bg-[#F1F5FA] hover:text-[#0B1530]'
                 }`}
               >
                 {item.label}
-                <span
-                  aria-hidden="true"
-                  className={`absolute bottom-0.5 left-0 h-[2px] bg-emerald-600 transition-all duration-200 ${
-                    isActive ? 'w-full' : 'w-0 group-hover:w-full'
-                  }`}
-                />
               </button>
             );
           })}
         </nav>
 
         {/* Zone 3: Direct Auth / Platform CTA + Mobile Toggle */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {!user ? (
             <button
               type="button"
               onClick={() => signInWithGoogle()}
-              className="hidden md:inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50 transition-colors whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-1.5 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] hover:border-[#0B1530]/30 transition-all whitespace-nowrap shrink-0"
             >
-              <LogIn className="h-3.5 w-3.5 text-emerald-700" />
+              <LogIn className="h-3.5 w-3.5 text-[#0B1530]" />
               Entrar com Google
             </button>
           ) : (
             onOpenPlatform && (
               <button
                 type="button"
-                onClick={() => onOpenPlatform('creator')}
-                className="hidden md:inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors whitespace-nowrap shrink-0"
+                onClick={() => onOpenPlatform()}
+                className="hidden md:inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#0B1530]/20 bg-[#0B1530]/10 px-4 py-1.5 text-xs font-semibold text-[#0B1530] hover:bg-[#0B1530]/15 transition-all whitespace-nowrap shrink-0"
               >
                 Acessar Plataforma
               </button>
@@ -100,10 +94,10 @@ export function InstitutionalHeader({
           <button
             type="button"
             onClick={() => handleSelect('fazer-parte')}
-            className={`hidden sm:inline-flex min-h-[40px] items-center justify-center rounded-lg px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
+            className={`hidden sm:inline-flex min-h-[38px] items-center justify-center rounded-full px-5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1530] ${
               activeRoute === 'fazer-parte'
-                ? 'bg-emerald-700 text-white'
-                : 'bg-gray-900 text-white hover:bg-emerald-700'
+                ? 'bg-[#060C1E] text-white shadow-md shadow-[#0B1530]/25'
+                : 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] text-white shadow-md shadow-[#0B1530]/25 hover:from-[#132652] hover:to-[#0B1530]'
             }`}
           >
             Fazer parte
@@ -115,7 +109,7 @@ export function InstitutionalHeader({
             aria-expanded={mobileOpen}
             aria-controls="mansory-mobile-nav"
             aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-900 hover:border-emerald-600 hover:text-emerald-700 lg:hidden focus-visible:outline-2 focus-visible:outline-emerald-600"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#0F1016] hover:border-[#0B1530] hover:text-[#0B1530] lg:hidden focus-visible:outline-2 focus-visible:outline-[#0B1530]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -127,9 +121,9 @@ export function InstitutionalHeader({
         <nav
           id="mansory-mobile-nav"
           aria-label="Navegação mobile"
-          className="border-t border-gray-200 bg-white px-4 pb-6 pt-3 lg:hidden"
+          className="mx-auto mt-2 max-w-6xl rounded-3xl border border-black/[0.08] bg-white/95 p-5 shadow-xl shadow-black/10 backdrop-blur-xl lg:hidden"
         >
-          <div className="flex flex-col divide-y divide-gray-100">
+          <div className="flex flex-col divide-y divide-[#F1F5FA]">
             {NAV_ITEMS.map((item) => {
               const isActive = activeRoute === item.id;
               return (
@@ -139,12 +133,12 @@ export function InstitutionalHeader({
                   onClick={() => handleSelect(item.id)}
                   className={`flex min-h-[46px] items-center justify-between text-left text-base transition-colors ${
                     isActive
-                      ? 'font-semibold text-emerald-700'
-                      : 'font-medium text-gray-900 hover:text-emerald-700'
+                      ? 'font-semibold text-[#0B1530]'
+                      : 'font-medium text-[#0F1016] hover:text-[#132652]'
                   }`}
                 >
                   <span>{item.label}</span>
-                  {isActive && <span className="text-xs font-semibold text-emerald-700">Atual</span>}
+                  {isActive && <span className="text-xs font-semibold text-[#0B1530]">Atual</span>}
                 </button>
               );
             })}
@@ -153,7 +147,7 @@ export function InstitutionalHeader({
             <button
               type="button"
               onClick={() => handleSelect('fazer-parte')}
-              className="flex min-h-[48px] w-full items-center justify-center rounded-lg bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
+              className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-3 text-sm font-bold text-white shadow-md shadow-[#0B1530]/25 hover:from-[#132652] hover:to-[#0B1530] transition-all"
             >
               Fazer parte
             </button>
@@ -164,9 +158,9 @@ export function InstitutionalHeader({
                   setMobileOpen(false);
                   signInWithGoogle();
                 }}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-5 py-3 text-sm font-semibold text-gray-900 hover:bg-gray-100 transition-colors"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F1F5FA] px-5 py-3 text-sm font-semibold text-[#0F1016] hover:bg-[#E2E8F0] transition-colors"
               >
-                <LogIn className="h-4 w-4 text-emerald-700" />
+                <LogIn className="h-4 w-4 text-[#0B1530]" />
                 Entrar com Google
               </button>
             ) : (
@@ -175,9 +169,9 @@ export function InstitutionalHeader({
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
-                    onOpenPlatform('creator');
+                    onOpenPlatform();
                   }}
-                  className="flex min-h-[48px] w-full items-center justify-center rounded-lg border border-gray-900 bg-gray-900 px-5 py-3 text-sm font-semibold text-white hover:bg-gray-800 transition-colors"
+                  className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#060C1E] px-5 py-3 text-sm font-semibold text-white hover:bg-[#132652] transition-colors"
                 >
                   Acessar Plataforma
                 </button>

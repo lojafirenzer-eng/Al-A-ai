@@ -271,14 +271,14 @@ export function AdminMarketplaceEconomyControls() {
             <button
               type="button"
               onClick={() => updateDailyTop3Config(dailyCfg)}
-              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              className="rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
             >
               Salvar Regras do Pódio Diário
             </button>
             <button
               type="button"
               onClick={closeDailyTop3}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+              className="rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
             >
               Executar Fechamento do Pódio Diário Agora
             </button>
@@ -656,7 +656,7 @@ export function AdminMarketplaceEconomyControls() {
             />
             <button
               type="submit"
-              className="col-span-2 inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
+              className="col-span-2 inline-flex items-center justify-center gap-1 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2 font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
             >
               <PlusCircle className="h-3.5 w-3.5" /> Publicar Campanha de Amostra
             </button>

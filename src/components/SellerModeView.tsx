@@ -17,6 +17,7 @@ import {
 import { computeCreatorScore, getScoreLevel } from '../state/scoreEngine.ts';
 import { CreatorRecord, LiveBoostRequest, ProductItem } from '../state/types.ts';
 import { useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
+import { useFirebaseAuth } from '../state/FirebaseAuthContext.tsx';
 import { formatBRL, safeHttpHref } from '../lib/format.ts';
 import { CreatorScoreEmblem } from './CreatorScoreEmblem.tsx';
 import { CompleteBrandOnboardingModal } from './CompleteOnboardingModals.tsx';
@@ -52,13 +53,17 @@ type SellerTabId =
   | 'wallet'
   | 'plans';
 
-export function SellerModeView() {
+interface SellerModeViewProps {
+  onReturnToSite?: () => void;
+}
+
+export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
+  const { user, isAdmin, signInWithGoogle, logout } = useFirebaseAuth();
   const {
     state,
     brandOnboardingDraft,
     activeSellerStore,
     activeSellerPlan,
-    setActiveSellerStoreId,
     createVideoCampaign,
     updateProductMinScore,
     createCouponOffer,
@@ -392,21 +397,6 @@ export function SellerModeView() {
     setLcpTitle('');
   }
 
-  const storeSelectorControl = (
-    <select
-      aria-label="Selecionar loja ativa"
-      value={activeSellerStore.id}
-      onChange={(e) => setActiveSellerStoreId(e.target.value)}
-      className="min-h-[38px] max-w-[170px] sm:max-w-[230px] truncate rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-900 focus:border-emerald-600 focus:outline-none"
-    >
-      {state.stores.map((s) => (
-        <option key={s.id} value={s.id}>
-          {s.isRealRegistered ? `[Real] ${s.name}` : s.name}
-        </option>
-      ))}
-    </select>
-  );
-
   return (
     <>
       <MansoryAppShell
@@ -415,24 +405,40 @@ export function SellerModeView() {
         navGroups={navGroups}
         activeTab={subTab}
         onSelectTab={(id) => setSubTab(id as SellerTabId)}
-        headerRight={storeSelectorControl}
+        hasTopBar={isAdmin}
+        hideSubHeader={true}
+        accountMenu={
+          !isAdmin && onReturnToSite
+            ? {
+                displayName:
+                  activeSellerStore.isRealRegistered
+                    ? activeSellerStore.name
+                    : user?.displayName || 'Lojista Mansory',
+                email: user?.email || activeSellerStore.contactEmail || undefined,
+                isAuthenticated: Boolean(user),
+                onBackToSite: onReturnToSite,
+                onSignIn: () => void signInWithGoogle(),
+                onLogout: () => void logout(),
+              }
+            : undefined
+        }
         sidebarFooter={
           <div className="space-y-2.5 text-xs">
-            <div className="flex items-center justify-between text-gray-500">
+            <div className="flex items-center justify-between text-[#6E7080]">
               <span>Carteira Segregada</span>
-              <Wallet className="h-3.5 w-3.5 text-emerald-600" />
+              <Wallet className="h-3.5 w-3.5 text-[#0B1530]" />
             </div>
-            <p className="font-mono text-base font-bold tabular-nums text-gray-900">
+            <p className="font-mono text-base font-bold tabular-nums text-[#0F1016]">
               {formatBRL(state.campaignWalletBalanceBrl)}
             </p>
-            <p className="text-[11px] text-gray-500">
-              Plano <strong className="text-gray-800">{activeSellerPlan.name}</strong> · Taxa{' '}
+            <p className="text-[11px] text-[#6E7080]">
+              Plano <strong className="text-[#0F1016]">{activeSellerPlan.name}</strong> · Taxa{' '}
               <span className="font-mono">{activeSellerPlan.rechargeFeePct}%</span>
             </p>
             <button
               type="button"
               onClick={() => setSubTab('wallet')}
-              className="w-full min-h-[38px] rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors"
+              className="w-full min-h-[38px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
             >
               Recarregar carteira
             </button>
@@ -464,7 +470,7 @@ export function SellerModeView() {
                     href={safeHttpHref(activeSellerStore.tiktokShopUrl)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
                   >
                     Loja no TikTok Shop <ExternalLink className="h-3.5 w-3.5" />
                   </a>
@@ -474,7 +480,7 @@ export function SellerModeView() {
                 <button
                   type="button"
                   onClick={() => setSubTab('tiktok_import')}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
                 >
                   <Link2 className="h-4 w-4" />
                   Importar Produto TikTok
@@ -524,22 +530,22 @@ export function SellerModeView() {
 
             {/* Operational Priority Cards */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <section className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
+              <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-gray-900">
+                  <h2 className="text-sm font-bold text-[#0F1016]">
                     Pendências de Campanhas & Amostras
                   </h2>
                   <button
                     type="button"
                     onClick={() => setSubTab('campaigns')}
-                    className="text-xs font-semibold text-emerald-700 hover:underline"
+                    className="text-xs font-semibold text-[#0B1530] hover:underline"
                   >
                     Abrir tudo
                   </button>
                 </div>
 
                 {readyFor15Products.length === 0 && openAuctions.length === 0 ? (
-                  <p className="text-xs text-gray-500 py-3">
+                  <p className="text-xs text-[#6E7080] py-3">
                     Nenhuma evolução de comissão para 15% ou leilão pendente no momento.
                   </p>
                 ) : (
@@ -547,11 +553,11 @@ export function SellerModeView() {
                     {readyFor15Products.map((p) => (
                       <div
                         key={p.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0B1530]/20 bg-[#0B1530]/[0.04] p-3 text-xs"
                       >
                         <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 truncate">{p.name}</p>
-                          <p className="text-gray-600">
+                          <p className="font-semibold text-[#0F1016] truncate">{p.name}</p>
+                          <p className="text-[#4A4B57]">
                             Meta atingida: {p.validVideosCount}/{p.targetValidVideos} vídeos válidos
                           </p>
                         </div>
@@ -562,7 +568,7 @@ export function SellerModeView() {
                             setCampaignsSection('tiktok_official');
                             setSubTab('campaigns');
                           }}
-                          className="min-h-[38px] rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700 shrink-0"
+                          className="min-h-[38px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-1.5 font-semibold text-white hover:from-[#132652] hover:to-[#0B1530] shrink-0"
                         >
                           Configurar {p.elevatedCommissionPct}% no TikTok
                         </button>
@@ -571,18 +577,18 @@ export function SellerModeView() {
                     {openAuctions.slice(0, 3).map((opp) => (
                       <div
                         key={opp.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 p-3 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] p-3 text-xs"
                       >
                         <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 truncate">{opp.productName}</p>
-                          <p className="text-gray-500">
+                          <p className="font-semibold text-[#0F1016] truncate">{opp.productName}</p>
+                          <p className="text-[#6E7080]">
                             Leilão aberto · {opp.bids.length} lance(s) · {opp.unitsRemaining} un.
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setSubTab('campaigns')}
-                          className="min-h-[38px] rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-800 hover:bg-gray-50 shrink-0"
+                          className="min-h-[38px] rounded-full border border-[#E2E8F0] bg-white px-4 py-1.5 font-semibold text-[#0F1016] hover:bg-[#F1F5FA] shrink-0"
                         >
                           Gerenciar leilão
                         </button>
@@ -592,41 +598,41 @@ export function SellerModeView() {
                 )}
               </section>
 
-              <section className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
-                <h2 className="text-sm font-bold text-gray-900">
+              <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
+                <h2 className="text-sm font-bold text-[#0F1016]">
                   Impulsos ao Vivo & Diretório de Criadores
                 </h2>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-lg border border-gray-200 bg-gray-50 p-3.5">
-                    <p className="text-gray-500">Pedidos de Impulso Live</p>
-                    <p className="mt-1 font-mono text-xl font-bold text-gray-900">
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5">
+                    <p className="text-[#6E7080]">Pedidos de Impulso Live</p>
+                    <p className="mt-1 font-mono text-xl font-bold text-[#0F1016]">
                       {pendingBoostsCount}
                     </p>
                     <button
                       type="button"
                       onClick={() => setSubTab('lives')}
-                      className="mt-2 font-semibold text-emerald-700 hover:underline"
+                      className="mt-2 font-semibold text-[#0B1530] hover:underline"
                     >
                       Analisar pedidos →
                     </button>
                   </div>
-                  <div className="rounded-lg border border-gray-200 bg-gray-50 p-3.5">
-                    <p className="text-gray-500">Criadores elegíveis</p>
-                    <p className="mt-1 font-mono text-xl font-bold text-gray-900">
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5">
+                    <p className="text-[#6E7080]">Criadores elegíveis</p>
+                    <p className="mt-1 font-mono text-xl font-bold text-[#0F1016]">
                       {state.creators.length}
                     </p>
                     <button
                       type="button"
                       onClick={() => setSubTab('creators')}
-                      className="mt-2 font-semibold text-emerald-700 hover:underline"
+                      className="mt-2 font-semibold text-[#0B1530] hover:underline"
                     >
                       Filtrar e avaliar →
                     </button>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-gray-500 leading-relaxed">
+                <p className="text-[11px] text-[#6E7080] leading-relaxed">
                   Importante: o cadastro de novos criadores é feito diretamente pelos próprios criadores no Portal do Criador e revisado pela Administração Mansory.
                 </p>
               </section>
@@ -690,14 +696,14 @@ export function SellerModeView() {
                     <button
                       type="button"
                       onClick={() => setShowCpnForm((v) => !v)}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA]"
                     >
                       <PlusCircle className="h-4 w-4" /> Cupom CC
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowSmpForm((v) => !v)}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA]"
                     >
                       <PlusCircle className="h-4 w-4" /> Amostra CC
                     </button>
@@ -709,7 +715,7 @@ export function SellerModeView() {
                   <button
                     type="button"
                     onClick={() => setShowCampForm((v) => !v)}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
                   >
                     <PlusCircle className="h-4 w-4" /> Nova Campanha de Vídeo
                   </button>
@@ -718,14 +724,14 @@ export function SellerModeView() {
             />
 
             {/* Clear Separation: Official TikTok Shop Flow vs Internal Mansory CC Benefits */}
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-white p-1.5 w-fit">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F1F5FA] p-1 w-fit">
               <button
                 type="button"
                 onClick={() => setCampaignsSection('tiktok_official')}
-                className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition ${
                   campaignsSection === 'tiktok_official'
-                    ? 'bg-[#111827] text-white'
-                    : 'text-gray-700 hover:bg-gray-50'
+                    ? 'bg-[#0F1016] text-white shadow-xs'
+                    : 'text-[#4A4B57] hover:text-[#0F1016]'
                 }`}
               >
                 Operações Oficiais TikTok Shop ({state.commissionCampaigns.length + state.officialCoupons.length + state.sampleCampaigns.length})
@@ -733,10 +739,10 @@ export function SellerModeView() {
               <button
                 type="button"
                 onClick={() => setCampaignsSection('mansory_cc')}
-                className={`min-h-[40px] rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition ${
                   campaignsSection === 'mansory_cc'
-                    ? 'bg-[#111827] text-white'
-                    : 'text-gray-700 hover:bg-gray-50'
+                    ? 'bg-[#0F1016] text-white shadow-xs'
+                    : 'text-[#4A4B57] hover:text-[#0F1016]'
                 }`}
               >
                 Benefícios Internos Mansory · Moedas CC ({state.products.length})
@@ -778,7 +784,7 @@ export function SellerModeView() {
                       value={campName}
                       onChange={(e) => setCampName(e.target.value)}
                       placeholder="Ex.: Sérum Vitamina C 15%"
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm focus:border-[#0B1530] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -787,7 +793,7 @@ export function SellerModeView() {
                       type="text"
                       value={campCategory}
                       onChange={(e) => setCampCategory(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm focus:border-[#0B1530] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -798,7 +804,7 @@ export function SellerModeView() {
                       step="0.01"
                       value={campPrice}
                       onChange={(e) => setCampPrice(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm focus:border-emerald-600 focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 font-mono text-sm focus:border-[#0B1530] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -810,7 +816,7 @@ export function SellerModeView() {
                       inputMode="numeric"
                       value={campTargetVideos}
                       onChange={(e) => setCampTargetVideos(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm focus:border-emerald-600 focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 font-mono text-sm focus:border-[#0B1530] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -822,7 +828,7 @@ export function SellerModeView() {
                       inputMode="numeric"
                       value={campMinScore}
                       onChange={(e) => setCampMinScore(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm focus:border-emerald-600 focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 font-mono text-sm focus:border-[#0B1530] focus:outline-none"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -834,13 +840,13 @@ export function SellerModeView() {
                       inputMode="url"
                       value={campLink}
                       onChange={(e) => setCampLink(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm focus:border-[#0B1530] focus:outline-none"
                     />
                   </div>
                   <div className="flex items-end">
                     <button
                       type="submit"
-                      className="min-h-[44px] w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                      className="min-h-[44px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
                     >
                       Publicar Campanha
                     </button>
@@ -972,7 +978,7 @@ export function SellerModeView() {
                   <div className="flex items-end">
                     <button
                       type="submit"
-                      className="min-h-[44px] w-full rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                      className="min-h-[44px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
                     >
                       Publicar
                     </button>
@@ -1038,7 +1044,7 @@ export function SellerModeView() {
                             setPrefillCommissionProductId(p.id);
                             setCampaignsSection('tiktok_official');
                           }}
-                          className="min-h-[36px] rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                          className="min-h-[36px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-3.5 py-1 text-xs font-semibold text-white hover:from-[#132652] hover:to-[#0B1530]"
                         >
                           Configurar {p.elevatedCommissionPct}% no TikTok
                         </button>
@@ -1060,17 +1066,17 @@ export function SellerModeView() {
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-gray-900">{p.name}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-sm font-bold text-[#0F1016]">{p.name}</p>
+                        <p className="text-xs text-[#6E7080]">
                           {p.sellerName} · {formatBRL(p.priceBrl)}
                         </p>
                       </div>
-                      <span className="font-mono text-xs font-bold text-gray-900 shrink-0">
+                      <span className="font-mono text-xs font-bold text-[#0F1016] shrink-0">
                         {p.validVideosCount}/{p.targetValidVideos} víd.
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-100">
-                      <span className="text-xs text-gray-500 font-mono">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E2E8F0]">
+                      <span className="text-xs text-[#6E7080] font-mono">
                         Score ≥ {p.minScoreRequired} pts
                       </span>
                       {p.upgraded15Confirmed ? (
@@ -1082,7 +1088,7 @@ export function SellerModeView() {
                             setPrefillCommissionProductId(p.id);
                             setCampaignsSection('tiktok_official');
                           }}
-                          className="min-h-[40px] rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white"
+                          className="min-h-[40px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-1.5 text-xs font-semibold text-white"
                         >
                           Configurar {p.elevatedCommissionPct}% no TikTok
                         </button>
@@ -1096,10 +1102,10 @@ export function SellerModeView() {
             />
 
             {/* Active Auctions Control */}
-            <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
               <div className="flex items-center gap-2">
-                <Gavel className="h-4 w-4 text-emerald-700" />
-                <h2 className="text-sm font-bold text-gray-900">
+                <Gavel className="h-4 w-4 text-[#0B1530]" />
+                <h2 className="text-sm font-bold text-[#0F1016]">
                   Leilões de Amostras (Seleção Ponderada 40/30/20/10)
                 </h2>
               </div>
@@ -1109,11 +1115,11 @@ export function SellerModeView() {
                   .map((opp) => (
                     <div
                       key={opp.id}
-                      className="rounded-xl border border-gray-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
+                      className="rounded-xl border border-[#E2E8F0] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
                     >
                       <div>
-                        <p className="text-sm font-bold text-gray-900">{opp.productName}</p>
-                        <div className="text-gray-500 mt-0.5 flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-bold text-[#0F1016]">{opp.productName}</p>
+                        <div className="text-[#6E7080] mt-0.5 flex flex-wrap items-center gap-2">
                           <span>
                             {opp.bids.length} lance(s) · {opp.unitsRemaining}/{opp.unitsTotal} un
                           </span>
@@ -1135,7 +1141,7 @@ export function SellerModeView() {
                               onConfirm: () => selectSampleAuctionWinners(opp.id),
                             })
                           }
-                          className="min-h-[42px] rounded-lg bg-gray-900 px-4 py-2 font-semibold text-white hover:bg-gray-800 shrink-0"
+                          className="min-h-[42px] rounded-full bg-[#0F1016] px-5 py-2 font-semibold text-white hover:bg-[#132652] transition-colors shrink-0"
                         >
                           Selecionar vencedores e devolver moedas
                         </button>
@@ -1240,7 +1246,7 @@ export function SellerModeView() {
                 <div className="flex items-end">
                   <button
                     type="submit"
-                    className="min-h-[44px] w-full rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                    className="min-h-[44px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
                   >
                     Publicar Campanha ao Vivo
                   </button>
@@ -1325,7 +1331,7 @@ export function SellerModeView() {
                                 boostNote
                               )
                             }
-                            className="flex-1 min-h-[42px] rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
+                            className="flex-1 min-h-[42px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-1.5 font-semibold text-white hover:from-[#132652] hover:to-[#0B1530]"
                           >
                             Aprovar
                           </button>
@@ -1470,7 +1476,7 @@ export function SellerModeView() {
                     type="checkbox"
                     checked={availFilter}
                     onChange={(e) => setAvailFilter(e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300 text-emerald-600"
+                    className="h-4 w-4 rounded border-[#E2E8F0] accent-[#0B1530]"
                   />
                   <span className="text-gray-700 font-medium">Disponível p/ amostras</span>
                 </label>
@@ -1615,7 +1621,7 @@ export function SellerModeView() {
               <button
                 type="button"
                 onClick={() => setReviewCreator(null)}
-                className="min-h-[44px] rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                className="min-h-[44px] rounded-full border border-[#E2E8F0] bg-white px-5 py-2 text-sm font-semibold text-[#4A4B57] hover:bg-[#F1F5FA]"
               >
                 Cancelar
               </button>
@@ -1632,7 +1638,7 @@ export function SellerModeView() {
                   setReviewCreator(null);
                   setReviewComment('');
                 }}
-                className="min-h-[44px] rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                className="min-h-[44px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
               >
                 Confirmar Avaliação
               </button>
@@ -1701,7 +1707,7 @@ export function SellerModeView() {
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
                 placeholder="Descreva a qualidade do vídeo, cumprimento do roteiro e prazos..."
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+                className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
               />
             </div>
           </div>

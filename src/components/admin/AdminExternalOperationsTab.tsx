@@ -665,7 +665,7 @@ export function AdminExternalOperationsTab() {
                     type="button"
                     disabled={busy}
                     onClick={() => void handleToggleDivergence(true)}
-                    className="min-h-[40px] flex-1 rounded-lg bg-red-600 px-3 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                    className="min-h-[40px] flex-1 rounded-full bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-60 transition-colors"
                   >
                     Sinalizar Divergência ao Seller
                   </button>
@@ -674,7 +674,7 @@ export function AdminExternalOperationsTab() {
                     type="button"
                     disabled={busy}
                     onClick={() => void handleToggleDivergence(false)}
-                    className="min-h-[40px] flex-1 rounded-lg bg-emerald-600 px-3 py-2 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                    className="min-h-[40px] flex-1 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2 font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 transition-all"
                   >
                     Encerrar Sinalização de Divergência
                   </button>

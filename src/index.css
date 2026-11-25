@@ -1,21 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f6f7f9;          /* Cinza muito claro estilo Seller Center */
-  --bg-primary: #f6f7f9;
+  --bg-canvas: #fafafa;          /* Off-white limpo */
+  --bg-primary: #fafafa;
   --bg-surface: #ffffff;         /* Branco puro para cards, tabelas e menus */
-  --bg-subtle: #f9fafb;          /* Superfície secundária sutil */
-  --bg-dark: #111827;            /* Preto grafite Mansory */
-  --bg-dark-surface: #1f2937;
-  --border-subtle: #e5e7eb;      /* Borda discreta 1px */
-  --text-primary: #111827;       /* Grafite de alta legibilidade */
-  --text-secondary: #4b5563;
-  --text-muted: #6b7280;
-  --brand-primary: #111827;      /* Grafite principal Mansory */
-  --brand-secondary: #1f2937;
-  --brand-accent: #059669;       /* Esmeralda Mansory */
-  --brand-accent-hover: #047857;
-  --brand-accent-soft: #ecfdf5;
+  --bg-subtle: #f1f5fa;          /* Superfície secundária azul-acinzentada suave */
+  --bg-dark: #060c1e;            /* Azul noite profundo */
+  --bg-dark-surface: #0b1530;
+  --bg-navy-deep: #0b1530;       /* Azul noite para blocos de conversão */
+  --border-subtle: #e2e8f0;      /* Borda sutil 1px */
+  --text-primary: #0f1016;       /* Tinta escura de alto contraste */
+  --text-secondary: #4a4b57;
+  --text-muted: #6e7080;
+  --brand-primary: #0b1530;      /* Azul noite primário */
+  --brand-primary-dark: #060c1e;
+  --brand-primary-hover: #132652;
+  --brand-primary-deep: #060c1e;
+  --brand-secondary: #0f1016;
+  --brand-accent: #38bdf8;       /* Azul claro luminoso para destaques em fundo escuro */
+  --brand-accent-hover: #7dd3fc;
+  --brand-accent-soft: #edf4ff;
 }
 
 @theme {
@@ -23,21 +27,23 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-comu-navy: #111827;
-  --color-comu-white: #f6f7f9;
-  --color-comu-cyan: #059669;
-  --color-comu-cyan-dark: #047857;
-  --color-comu-petrol: #1f2937;
+  --color-comu-navy: #060c1e;
+  --color-comu-white: #fafafa;
+  --color-comu-cyan: #0b1530;
+  --color-comu-cyan-dark: #060c1e;
+  --color-comu-petrol: #0b1530;
 
-  --color-mansory-bg: #f6f7f9;
+  --color-mansory-bg: #fafafa;
   --color-mansory-surface: #ffffff;
-  --color-mansory-border: #e5e7eb;
-  --color-mansory-ink: #111827;
-  --color-mansory-muted: #4b5563;
-  --color-mansory-blue: #1f2937;
-  --color-mansory-blue-dark: #111827;
-  --color-mansory-pink: #059669;
-  --color-mansory-pink-dark: #047857;
+  --color-mansory-secondary: #f1f5fa;
+  --color-mansory-border: #e2e8f0;
+  --color-mansory-ink: #0f1016;
+  --color-mansory-muted: #4a4b57;
+  --color-mansory-blue: #0b1530;
+  --color-mansory-blue-dark: #060c1e;
+  --color-mansory-pink: #0b1530;
+  --color-mansory-pink-dark: #060c1e;
+  --color-mansory-lime: #38bdf8;
 }
 
 @layer base {
@@ -45,7 +51,7 @@
   body {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 6rem;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     overflow-x: clip;

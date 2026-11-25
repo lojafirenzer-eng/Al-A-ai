@@ -182,24 +182,24 @@ export function AdminModeView() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-[calc(100vh-3.5rem)] bg-[#F6F7F9] flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-xs space-y-5">
+      <div className="min-h-[calc(100vh-3.5rem)] bg-[#FAFAFA] flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-xl space-y-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#111827] text-emerald-400 shrink-0">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#060C1E] text-[#38BDF8] shrink-0">
               <Lock className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-base font-bold text-gray-900">Acesso Administrativo Restrito</h1>
-              <p className="text-xs text-gray-500">
+              <h1 className="text-base font-bold text-[#0F1016]">Acesso Administrativo Restrito</h1>
+              <p className="text-xs text-[#6E7080]">
                 Somente a conta autorizada pode acessar a gestão global.
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5 text-xs text-gray-600 space-y-1.5">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5 text-xs text-[#4A4B57] space-y-1.5">
             <p>
               Conta administradora autorizada:{' '}
-              <span className="font-mono font-semibold text-gray-900">{adminEmail}</span>
+              <span className="font-mono font-semibold text-[#0F1016]">{adminEmail}</span>
             </p>
             {user && (
               <p>
@@ -215,7 +215,7 @@ export function AdminModeView() {
                 type="button"
                 disabled={authBusy}
                 onClick={() => void signInWithGoogle()}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all disabled:opacity-60"
               >
                 <LogIn className="h-4 w-4" />
                 {authBusy ? 'Conectando...' : 'Entrar com Google (Admin)'}
@@ -228,9 +228,9 @@ export function AdminModeView() {
                   await logout();
                   await signInWithGoogle();
                 }}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#111827] px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-60"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0F1016] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#132652] transition-colors disabled:opacity-60"
               >
-                <LogIn className="h-4 w-4 text-emerald-400" />
+                <LogIn className="h-4 w-4 text-[#38BDF8]" />
                 Trocar para conta administradora
               </button>
             )}
@@ -434,19 +434,19 @@ export function AdminModeView() {
           <button
             type="button"
             onClick={() => setAuditOpen(true)}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3.5 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
           >
-            <History className="h-4 w-4 text-emerald-600" />
+            <History className="h-4 w-4 text-[#0B1530]" />
             <span className="hidden sm:inline">Auditoria</span>
-            <span className="font-mono text-[11px] text-gray-500 tabular-nums">
+            <span className="font-mono text-[11px] text-[#6E7080] tabular-nums">
               ({state.auditLogs.length})
             </span>
           </button>
         }
         sidebarFooter={
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-2 text-xs">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-3 space-y-2 text-xs">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-gray-800">
+              <span className="font-semibold text-[#0F1016]">
                 {demoMode ? 'Modo Teste' : 'Produção Real'}
               </span>
               {demoMode ? (
@@ -455,7 +455,7 @@ export function AdminModeView() {
                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
               )}
             </div>
-            <p className="text-[11px] text-gray-500 leading-snug">
+            <p className="text-[11px] text-[#6E7080] leading-snug">
               {demoMode
                 ? 'Dados fictícios isolados do banco real.'
                 : 'Conectado ao Firestore em tempo real.'}
@@ -463,7 +463,7 @@ export function AdminModeView() {
             <button
               type="button"
               onClick={() => setDemoMode(!demoMode)}
-              className="w-full min-h-[38px] rounded-lg border border-gray-300 bg-white px-2.5 text-xs font-semibold text-gray-800 hover:bg-gray-100"
+              className="w-full min-h-[38px] rounded-full border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
             >
               {demoMode ? 'Ir para Produção Real' : 'Ativar Modo Teste'}
             </button>
@@ -480,7 +480,7 @@ export function AdminModeView() {
                 <button
                   type="button"
                   onClick={() => setTab('videos')}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
                 >
                   <Eye className="h-4 w-4" />
                   Revisar vídeos ({reviewQueueVideos.length})
@@ -557,42 +557,42 @@ export function AdminModeView() {
 
             {/* Priority Pending Queues */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
+              <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-gray-900">
+                  <h2 className="text-sm font-bold text-[#0F1016]">
                     Vídeos aguardando aprovação ({reviewQueueVideos.length})
                   </h2>
                   {reviewQueueVideos.length > 4 && (
                     <button
                       type="button"
                       onClick={() => setTab('videos')}
-                      className="text-xs font-semibold text-emerald-700 hover:underline whitespace-nowrap"
+                      className="text-xs font-semibold text-[#0B1530] hover:underline whitespace-nowrap"
                     >
                       Ver todos ({reviewQueueVideos.length})
                     </button>
                   )}
                 </div>
                 {reviewQueueVideos.length === 0 ? (
-                  <p className="text-xs text-gray-500 py-4">
+                  <p className="text-xs text-[#6E7080] py-4">
                     Nenhum vídeo pendente no momento.
                   </p>
                 ) : (
-                  <div className="divide-y divide-gray-100">
+                  <div className="divide-y divide-[#E2E8F0]/70">
                     {reviewQueueVideos.slice(0, 4).map((v) => (
                       <div
                         key={v.id}
                         className="flex items-center justify-between gap-3 py-3 text-xs"
                       >
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-gray-900">
+                          <p className="truncate font-semibold text-[#0F1016]">
                             {v.creatorName} · {v.productName}
                           </p>
-                          <p className="truncate text-gray-500">{formatDateTimeBR(v.createdAt)}</p>
+                          <p className="truncate text-[#6E7080]">{formatDateTimeBR(v.createdAt)}</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => openVideoDrawer(v)}
-                          className="min-h-[38px] rounded-lg bg-[#111827] px-3 font-semibold text-white hover:bg-gray-800 shrink-0"
+                          className="min-h-[38px] rounded-full bg-[#0F1016] px-4 font-semibold text-white hover:bg-[#132652] transition-colors shrink-0"
                         >
                           Revisar
                         </button>
@@ -602,44 +602,44 @@ export function AdminModeView() {
                 )}
               </div>
 
-              <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
+              <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-gray-900">
+                  <h2 className="text-sm font-bold text-[#0F1016]">
                     Criadores em triagem ({pendingCreators.length})
                   </h2>
                   {pendingCreators.length > 4 && (
                     <button
                       type="button"
                       onClick={() => setTab('triage')}
-                      className="text-xs font-semibold text-emerald-700 hover:underline whitespace-nowrap"
+                      className="text-xs font-semibold text-[#0B1530] hover:underline whitespace-nowrap"
                     >
                       Ver todos ({pendingCreators.length})
                     </button>
                   )}
                 </div>
                 {pendingCreators.length === 0 ? (
-                  <p className="text-xs text-gray-500 py-4">
+                  <p className="text-xs text-[#6E7080] py-4">
                     Todos os cadastros atuais já foram revisados.
                   </p>
                 ) : (
-                  <div className="divide-y divide-gray-100">
+                  <div className="divide-y divide-[#E2E8F0]/70">
                     {pendingCreators.slice(0, 4).map((c) => (
                       <div
                         key={c.id}
                         className="flex items-center justify-between gap-3 py-3 text-xs"
                       >
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-gray-900">
-                            {c.name} <span className="font-normal text-gray-500">{c.tiktokHandle}</span>
+                          <p className="truncate font-semibold text-[#0F1016]">
+                            {c.name} <span className="font-normal text-[#6E7080]">{c.tiktokHandle}</span>
                           </p>
-                          <p className="truncate text-gray-500">
+                          <p className="truncate text-[#6E7080]">
                             {c.followers.toLocaleString('pt-BR')} seguidores · {c.tier}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => void openCreatorDrawer(c)}
-                          className="min-h-[38px] rounded-lg border border-gray-300 bg-white px-3 font-semibold text-gray-800 hover:bg-gray-50 shrink-0"
+                          className="min-h-[38px] rounded-full border border-[#E2E8F0] bg-white px-4 font-semibold text-[#0F1016] hover:bg-[#F1F5FA] shrink-0"
                         >
                           Inspecionar
                         </button>
@@ -844,7 +844,7 @@ export function AdminModeView() {
                                 <button
                                   type="button"
                                   onClick={() => advanceReferralProgress(r.id, 10)}
-                                  className="min-h-[34px] rounded-lg bg-emerald-600 px-2.5 font-semibold text-white hover:bg-emerald-700"
+                                  className="min-h-[34px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-3 font-semibold text-white hover:from-[#132652] hover:to-[#0B1530]"
                                 >
                                   +10 vídeos
                                 </button>
@@ -929,7 +929,7 @@ export function AdminModeView() {
                       href={safeHttpHref(v.tiktokUrl)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline max-w-[220px] truncate"
+                      className="inline-flex items-center gap-1 font-medium text-[#0B1530] hover:underline max-w-[220px] truncate"
                     >
                       <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                       <span className="truncate">{v.tiktokUrl}</span>
@@ -965,7 +965,7 @@ export function AdminModeView() {
                   header: 'Nota / CC',
                   align: 'right',
                   render: (v) => (
-                    <span className="font-mono text-gray-800 tabular-nums">
+                    <span className="font-mono text-[#0F1016] tabular-nums">
                       {v.qualityScore > 0 ? `${v.qualityScore}/100` : '—'} · +{v.creditsAwarded} CC
                     </span>
                   ),
@@ -978,10 +978,10 @@ export function AdminModeView() {
                     <button
                       type="button"
                       onClick={() => openVideoDrawer(v)}
-                      className={`min-h-[36px] rounded-lg px-3 text-xs font-semibold ${
+                      className={`min-h-[36px] rounded-full px-4 text-xs font-semibold transition-all ${
                         v.status === 'revisao_humana'
-                          ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                          : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                          ? 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] text-white hover:from-[#132652] hover:to-[#0B1530]'
+                          : 'border border-[#E2E8F0] bg-white text-[#4A4B57] hover:bg-[#F1F5FA]'
                       }`}
                     >
                       {v.status === 'revisao_humana' ? 'Revisar' : 'Detalhes'}
@@ -996,8 +996,8 @@ export function AdminModeView() {
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-gray-900 truncate">{v.productName}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-sm font-bold text-[#0F1016] truncate">{v.productName}</p>
+                        <p className="text-xs text-[#6E7080]">
                           {v.creatorName}
                           {inTriage ? ' · Criador em triagem' : ''}
                         </p>
@@ -1026,15 +1026,15 @@ export function AdminModeView() {
                       href={safeHttpHref(v.tiktokUrl)}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex min-h-[42px] items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-3 text-xs font-medium text-emerald-700"
+                      className="flex min-h-[42px] items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3 text-xs font-medium text-[#0B1530]"
                     >
                       <span className="truncate">{v.tiktokUrl}</span>
                       <ExternalLink className="h-4 w-4 shrink-0 ml-2" />
                     </a>
 
-                    <div className="flex items-center justify-between text-[11px] text-gray-500">
+                    <div className="flex items-center justify-between text-[11px] text-[#6E7080]">
                       <span>{formatDateTimeBR(v.createdAt)}</span>
-                      <span className="font-mono font-semibold text-gray-800 tabular-nums">
+                      <span className="font-mono font-semibold text-[#0F1016] tabular-nums">
                         +{v.creditsAwarded} CC
                       </span>
                     </div>
@@ -1042,7 +1042,7 @@ export function AdminModeView() {
                     <button
                       type="button"
                       onClick={() => openVideoDrawer(v)}
-                      className="w-full min-h-[46px] rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700"
+                      className="w-full min-h-[46px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 text-xs font-semibold text-white hover:from-[#132652] hover:to-[#0B1530]"
                     >
                       {v.status === 'revisao_humana' ? 'Abrir revisão manual' : 'Ver decisão registrada'}
                     </button>
@@ -1084,7 +1084,7 @@ export function AdminModeView() {
                       href={safeHttpHref(lb.liveUrl)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-emerald-700 hover:underline break-all"
+                      className="inline-flex items-center gap-1 text-[#0B1530] hover:underline break-all"
                     >
                       <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                       {lb.liveUrl}
@@ -1095,7 +1095,7 @@ export function AdminModeView() {
                       <button
                         type="button"
                         onClick={() => validateLiveBroadcast(lb.id, true)}
-                        className="min-h-[42px] rounded-xl bg-emerald-600 px-3.5 font-semibold text-white hover:bg-emerald-700"
+                        className="min-h-[42px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 font-semibold text-white hover:from-[#132652] hover:to-[#0B1530]"
                       >
                         Validar (+{state.economyConfig.ccPerValidLive} CC)
                       </button>
@@ -1260,7 +1260,7 @@ export function AdminModeView() {
                 <button
                   type="button"
                   onClick={() => updateScoreLevels(levels)}
-                  className="min-h-[44px] rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700"
+                  className="min-h-[44px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 text-xs font-semibold text-white hover:from-[#132652] hover:to-[#0B1530]"
                 >
                   Salvar Faixas
                 </button>
@@ -1350,7 +1350,7 @@ export function AdminModeView() {
                       <button
                         type="button"
                         onClick={() => resolveScoreContestation(ev.id, true)}
-                        className="min-h-[42px] rounded-xl bg-emerald-600 px-3.5 font-semibold text-white hover:bg-emerald-700"
+                        className="min-h-[42px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 font-semibold text-white hover:from-[#132652] hover:to-[#0B1530]"
                       >
                         Deferir
                       </button>
@@ -1398,7 +1398,7 @@ export function AdminModeView() {
                         <button
                           type="button"
                           onClick={() => resolveClawbackAppeal(a.id, true)}
-                          className="min-h-[40px] rounded-lg bg-emerald-600 px-3.5 font-semibold text-white hover:bg-emerald-700"
+                          className="min-h-[40px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 font-semibold text-white hover:from-[#132652] hover:to-[#0B1530]"
                         >
                           Deferir
                         </button>
@@ -1601,14 +1601,14 @@ export function AdminModeView() {
               <button
                 type="button"
                 onClick={() => setConfirmCreatorAction('approve')}
-                className="flex-1 min-h-[48px] rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
+                className="flex-1 min-h-[48px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530]"
               >
                 Aprovar criador
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmCreatorAction('reject')}
-                className="flex-1 min-h-[48px] rounded-xl border border-red-300 bg-white px-4 text-sm font-semibold text-red-700 hover:bg-red-50"
+                className="flex-1 min-h-[48px] rounded-full border border-red-300 bg-white px-4 text-sm font-semibold text-red-700 hover:bg-red-50"
               >
                 Recusar cadastro
               </button>
@@ -1729,7 +1729,7 @@ export function AdminModeView() {
               <button
                 type="button"
                 onClick={() => setConfirmVideoDecision('aprovar')}
-                className="w-full min-h-[48px] rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
+                className="w-full min-h-[48px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530]"
               >
                 Aprovar vídeo (+{reviewCC} CC · +{reviewDailyPts} pts)
               </button>
@@ -1737,14 +1737,14 @@ export function AdminModeView() {
                 <button
                   type="button"
                   onClick={() => setConfirmVideoDecision('reprovar')}
-                  className="min-h-[46px] rounded-xl border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+                  className="min-h-[46px] rounded-full border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA]"
                 >
                   Reprovar sem strike
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmVideoDecision('strike')}
-                  className="min-h-[46px] rounded-xl bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-700"
+                  className="min-h-[46px] rounded-full bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-700"
                 >
                   Aplicar strike (-12 pts)
                 </button>
@@ -1759,7 +1759,7 @@ export function AdminModeView() {
               href={safeHttpHref(selectedVideo.tiktokUrl)}
               target="_blank"
               rel="noreferrer"
-              className="flex min-h-[48px] items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-900 hover:bg-emerald-100"
+              className="flex min-h-[48px] items-center justify-between gap-2 rounded-2xl border border-[#0B1530]/20 bg-[#0B1530]/[0.06] px-4 text-sm font-semibold text-[#0B1530] hover:bg-[#132652]/10"
             >
               <span className="truncate">Abrir vídeo original no TikTok</span>
               <ExternalLink className="h-4 w-4 shrink-0" />
@@ -1823,7 +1823,7 @@ export function AdminModeView() {
                 value={reviewFeedback}
                 onChange={(e) => setReviewFeedback(e.target.value)}
                 placeholder="Ex.: Excelente demonstração do produto e chamada clara para compra."
-                className="w-full rounded-xl border border-gray-300 p-3 text-sm text-gray-900 focus:border-emerald-600 focus:outline-none"
+                className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
               />
             </div>
           </div>

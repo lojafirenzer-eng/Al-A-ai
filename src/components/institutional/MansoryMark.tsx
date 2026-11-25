@@ -13,8 +13,8 @@ interface MansoryLogoProps {
 
 export function MansoryGeometricMark({
   className = 'h-7 w-7',
-  strokeColor = '#11142E',
-  accentColor = '#00D8B2',
+  strokeColor = '#0F1016',
+  accentColor = '#0B1530',
 }: {
   className?: string;
   strokeColor?: string;
@@ -48,8 +48,8 @@ export function MansoryGeometricMark({
 
 const TEXT_SIZE_CLASSES: Record<'sm' | 'md' | 'lg', string> = {
   sm: 'text-[1rem]',
-  md: 'text-[1.15rem]',
-  lg: 'text-[1.4rem]',
+  md: 'text-[1.12rem]',
+  lg: 'text-[1.38rem]',
 };
 
 export function MansoryWordmark({
@@ -59,10 +59,12 @@ export function MansoryWordmark({
   className = '',
 }: MansoryLogoProps) {
   const isLight = tone === 'light';
-  const textColor = isLight ? 'text-[#FAFAFF]' : 'text-[#11142E]';
-  const boxBorder = isLight ? 'border-[#FAFAFF]' : 'border-[#11142E]';
-  const strokeColor = isLight ? '#FAFAFF' : '#11142E';
-  const accentColor = '#00D8B2';
+  const textColor = isLight ? 'text-white' : 'text-[#0F1016]';
+  const boxStyle = isLight
+    ? 'border-[#38BDF8]/80 bg-[#38BDF8] text-[#060C1E]'
+    : 'border-[#0B1530]/20 bg-[#0B1530]/10 text-[#0B1530]';
+  const strokeColor = isLight ? '#FFFFFF' : '#0F1016';
+  const accentColor = isLight ? '#38BDF8' : '#0B1530';
 
   return (
     <span className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 select-none ${className}`}>
@@ -74,11 +76,11 @@ export function MansoryWordmark({
         />
       )}
       <span
-        className={`inline-flex items-center gap-1.5 font-display font-extrabold tracking-[0.06em] uppercase ${TEXT_SIZE_CLASSES[size]} ${textColor}`}
+        className={`inline-flex items-center gap-1.5 font-display font-extrabold tracking-[-0.02em] uppercase ${TEXT_SIZE_CLASSES[size]} ${textColor}`}
       >
         <span>MANSORY</span>
         <span
-          className={`inline-flex items-center justify-center border-[1.75px] px-1 py-0.5 text-[0.62em] font-extrabold leading-none tracking-[0.08em] ${boxBorder}`}
+          className={`inline-flex items-center justify-center rounded-md border px-1.5 py-0.5 text-[0.6em] font-extrabold leading-none tracking-[0.06em] ${boxStyle}`}
         >
           CO
         </span>
@@ -109,12 +111,12 @@ export function EditorialImage({
   if (failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#092B36] text-[#FAFAFF] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#060C1E] text-white p-6 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
-        <ImageIcon className="h-7 w-7 text-[#00D8B2] mb-2" aria-hidden="true" />
-        <span className="font-display text-xs font-bold uppercase tracking-[0.12em] text-[#FAFAFF]/80">
+        <ImageIcon className="h-7 w-7 text-[#38BDF8] mb-2" aria-hidden="true" />
+        <span className="font-display text-xs font-bold uppercase tracking-[0.12em] text-white/80">
           {fallbackLabel}
         </span>
       </div>
@@ -122,7 +124,7 @@ export function EditorialImage({
   }
 
   return (
-    <div className={`overflow-hidden bg-[#092B36] ${className}`}>
+    <div className={`overflow-hidden bg-[#060C1E] ${className}`}>
       <img
         src={src}
         alt={alt}

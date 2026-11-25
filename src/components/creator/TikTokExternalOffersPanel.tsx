@@ -248,10 +248,10 @@ export function TikTokExternalOffersPanel({
                           href={safeHttpHref(camp.officialLink)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold tracking-wide transition ${
+                          className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold tracking-wide transition ${
                             meetsScore
-                              ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                              : 'bg-gray-900 text-white hover:bg-gray-800'
+                              ? 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530]'
+                              : 'bg-[#0F1016] text-white hover:bg-[#132652]'
                           }`}
                         >
                           SOLICITAR AMOSTRA NO TIKTOK SHOP

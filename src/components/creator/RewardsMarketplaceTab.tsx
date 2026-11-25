@@ -257,10 +257,10 @@ export function RewardsMarketplaceTab({
                     type="button"
                     disabled={!canAfford}
                     onClick={() => redeemCoupon(cpn.id)}
-                    className={`mt-4 w-full rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                    className={`mt-4 w-full rounded-full px-4 py-2.5 text-sm font-semibold transition ${
                       canAfford
-                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                        : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                        ? 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530]'
+                        : 'bg-[#F1F5FA] text-[#6E7080] cursor-not-allowed'
                     }`}
                   >
                     {cpn.quotaRemaining <= 0
@@ -640,13 +640,13 @@ export function RewardsMarketplaceTab({
                         state.creditBalanceCC < opp.costOrMinBidCC
                       }
                       onClick={() => redeemSample(opp.id, opp.costOrMinBidCC)}
-                      className={`flex-1 rounded-lg px-4 py-2 text-xs font-semibold text-white transition ${
+                      className={`flex-1 rounded-full px-4 py-2.5 text-xs font-semibold text-white transition ${
                         scoreBlocked ||
                         limitReached ||
                         opp.unitsRemaining <= 0 ||
                         state.creditBalanceCC < opp.costOrMinBidCC
                           ? 'bg-slate-300 cursor-not-allowed'
-                          : 'bg-emerald-600 hover:bg-emerald-700'
+                          : 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530]'
                       }`}
                     >
                       {scoreBlocked

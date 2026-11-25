@@ -220,6 +220,17 @@ export function InstitutionalContactForm({
     setExistingNotice(null);
 
     const step1Errors = validateStep1();
+
+    // Para Criadores, a Etapa 1 inicia o processo e exige conclusão da Etapa 2 para entrar na dashboard
+    if (leadType === 'creator' && !showStep2) {
+      if (Object.keys(step1Errors).length > 0) {
+        setErrors(step1Errors);
+        return;
+      }
+      handleExpandStep2();
+      return;
+    }
+
     const validation =
       leadType === 'creator' && showStep2 ? validateStep2(step1Errors) : step1Errors;
 
@@ -382,16 +393,16 @@ export function InstitutionalContactForm({
 
   if (submittedRecord) {
     return (
-      <div className="rounded-xl border border-[#0B4F9F]/25 bg-white p-7 sm:p-9">
+      <div className="rounded-[2rem] border border-[#0B1530]/20 bg-white p-7 shadow-xl shadow-[#0B1530]/[0.06] sm:p-9">
         <div className="flex items-start gap-3">
-          <CheckCircle2 className="mt-0.5 h-6 w-6 text-[#0B4F9F] shrink-0" aria-hidden="true" />
+          <CheckCircle2 className="mt-0.5 h-6 w-6 text-[#0B1530] shrink-0" aria-hidden="true" />
           <div className="space-y-3">
-            <h3 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#18191C]">
+            <h3 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#0F1016]">
               Cadastro registrado com sucesso.
             </h3>
-            <p className="text-sm leading-relaxed text-[#585A60]">
+            <p className="text-sm leading-relaxed text-[#4A4B57]">
               Recebemos as informações de{' '}
-              <strong className="font-semibold text-[#18191C]">
+              <strong className="font-semibold text-[#0F1016]">
                 {submittedRecord.organizationOrHandle}
               </strong>{' '}
               ({submittedRecord.type === 'marca' ? 'Operação para Marcas' : 'Rede de Criadores'}).
@@ -403,7 +414,7 @@ export function InstitutionalContactForm({
                   onClick={() =>
                     onEnterPlatform(submittedRecord.type === 'marca' ? 'seller' : 'creator')
                   }
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#EC1C79] px-4 py-2 text-xs font-bold text-white hover:bg-[#C81464] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#0B1530]/25 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap shrink-0"
                 >
                   {submittedRecord.type === 'marca'
                     ? 'Acessar Portal do Lojista'
@@ -414,7 +425,7 @@ export function InstitutionalContactForm({
               <button
                 type="button"
                 onClick={() => setSubmittedRecord(null)}
-                className="min-h-[42px] rounded-lg border-[1.5px] border-[#18191C] px-4 py-2 text-xs font-semibold text-[#18191C] hover:border-[#0B4F9F] hover:text-[#0B4F9F] transition-colors whitespace-nowrap shrink-0"
+                className="min-h-[44px] rounded-full border border-[#E2E8F0] bg-white px-5 py-2.5 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors whitespace-nowrap shrink-0"
               >
                 Voltar ao formulário
               </button>
@@ -426,23 +437,23 @@ export function InstitutionalContactForm({
   }
 
   return (
-    <div className="rounded-xl border border-[#E5E4DF] bg-white p-6 sm:p-8">
+    <div className="rounded-[2rem] border border-[#0B1530]/15 bg-white p-6 shadow-xl shadow-[#0B1530]/[0.05] sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Segmented Type Selector */}
         <div
           role="tablist"
           aria-label="Perfil de atendimento"
-          className="inline-flex rounded-lg bg-[#F6F5F0] p-1 border border-[#E5E4DF]"
+          className="inline-flex rounded-full bg-[#F1F5FA] p-1 border border-[#E2E8F0]"
         >
           <button
             type="button"
             role="tab"
             aria-selected={leadType === 'marca'}
             onClick={() => handleTypeSwitch('marca')}
-            className={`min-h-[40px] rounded-md px-4 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
+            className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
               leadType === 'marca'
-                ? 'bg-[#18191C] text-white'
-                : 'text-[#585A60] hover:text-[#18191C]'
+                ? 'bg-[#0F1016] text-white shadow-sm'
+                : 'text-[#4A4B57] hover:text-[#0F1016]'
             }`}
           >
             Sou uma Marca
@@ -452,38 +463,44 @@ export function InstitutionalContactForm({
             role="tab"
             aria-selected={leadType === 'creator'}
             onClick={() => handleTypeSwitch('creator')}
-            className={`min-h-[40px] rounded-md px-4 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
+            className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
               leadType === 'creator'
-                ? 'bg-[#0B4F9F] text-white'
-                : 'text-[#585A60] hover:text-[#18191C]'
+                ? 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] text-white shadow-sm shadow-[#0B1530]/25'
+                : 'text-[#4A4B57] hover:text-[#0F1016]'
             }`}
           >
             Sou Criador
           </button>
         </div>
 
-        <span className="font-mono text-xs font-medium text-[#0B4F9F] tabular-nums">
-          {leadType === 'creator' && showStep2
-            ? 'Etapa 2 de 2 · Cadastro completo'
-            : 'Etapa 1 de 2 · Acesso imediato'}
+        <span className="font-mono text-xs font-semibold text-[#0B1530] tabular-nums">
+          {leadType === 'marca'
+            ? 'Etapa 1 de 2 · Acesso imediato'
+            : showStep2
+            ? 'Etapa 2 de 2 · Conclusão obrigatória'
+            : 'Etapa 1 de 2 · Início do cadastro'}
         </span>
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-[#585A60]">
-        {leadType === 'creator' && showStep2 ? (
+      <p className="mt-3 text-xs leading-relaxed text-[#4A4B57]">
+        {leadType === 'marca' ? (
           <>
-            Seus dados da Etapa 1 foram preservados abaixo. Complete os campos complementares para
-            entrar no <strong className="font-semibold text-[#18191C]">Portal do Criador</strong>{' '}
-            com o cadastro completo já enviado para triagem.
+            Preencha esta primeira etapa para entrar imediatamente no{' '}
+            <strong className="font-semibold text-[#0F1016]">Portal do Lojista</strong>. O restante
+            do cadastro ficará disponível no seu painel para concluir quando quiser.
+          </>
+        ) : showStep2 ? (
+          <>
+            Seus dados da Etapa 1 foram preservados acima. Conclua os campos complementares abaixo
+            para liberar sua entrada no{' '}
+            <strong className="font-semibold text-[#0F1016]">Portal do Criador</strong> e enviar seu
+            perfil completo para triagem.
           </>
         ) : (
           <>
-            Preencha esta primeira etapa para entrar imediatamente no{' '}
-            <strong className="font-semibold text-[#18191C]">
-              {leadType === 'marca' ? 'Portal do Lojista' : 'Portal do Criador'}
-            </strong>
-            . O restante do cadastro ficará disponível como pendência no seu painel para concluir
-            quando quiser.
+            Preencha seus dados iniciais e avance para a Etapa 2. Para entrar na dashboard do{' '}
+            <strong className="font-semibold text-[#0F1016]">Portal do Criador</strong> e iniciar a
+            triagem, é obrigatório concluir o cadastro completo.
           </>
         )}
       </p>
@@ -492,7 +509,7 @@ export function InstitutionalContactForm({
       {existingNotice && (
         <div
           role="alert"
-          className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-3"
+          className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 space-y-3"
         >
           <div className="flex items-start gap-2.5">
             <AlertCircle className="mt-0.5 h-4 w-4 text-amber-700 shrink-0" aria-hidden="true" />
@@ -508,7 +525,7 @@ export function InstitutionalContactForm({
                 onClick={() =>
                   onEnterPlatform(existingNotice.type === 'marca' ? 'seller' : 'creator')
                 }
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#18191C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B4F9F] transition-colors whitespace-nowrap"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0F1016] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132652] transition-colors whitespace-nowrap"
               >
                 <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                 {existingNotice.type === 'marca'
@@ -523,7 +540,7 @@ export function InstitutionalContactForm({
                   await logout();
                   setExistingNotice(null);
                 }}
-                className="min-h-[38px] rounded-lg border border-amber-400 bg-white px-3.5 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-100 transition-colors whitespace-nowrap"
+                className="min-h-[38px] rounded-full border border-amber-400 bg-white px-4 py-2 text-xs font-semibold text-amber-950 hover:bg-amber-100 transition-colors whitespace-nowrap"
               >
                 Usar outra conta Google
               </button>
@@ -535,7 +552,7 @@ export function InstitutionalContactForm({
       {errors.general && (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-[#EC1C79]/30 bg-[#EC1C79]/5 px-4 py-3 text-xs font-medium text-[#C81464]"
+          className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700"
         >
           {errors.general}
         </div>
@@ -544,7 +561,7 @@ export function InstitutionalContactForm({
       <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="lead-name" className="block text-xs font-semibold text-[#18191C]">
+            <label htmlFor="lead-name" className="block text-xs font-semibold text-[#0F1016]">
               Nome completo
             </label>
             <input
@@ -553,13 +570,13 @@ export function InstitutionalContactForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Seu nome"
-              className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] placeholder:text-[#585A60]/70 focus:border-[#0B4F9F] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] placeholder:text-[#6E7080]/70 focus:border-[#0B1530] focus:bg-white focus:outline-none transition-colors"
             />
-            {errors.name && <p className="mt-1 text-xs font-medium text-[#EC1C79]">{errors.name}</p>}
+            {errors.name && <p className="mt-1 text-xs font-medium text-rose-600">{errors.name}</p>}
           </div>
 
           <div>
-            <label htmlFor="lead-org" className="block text-xs font-semibold text-[#18191C]">
+            <label htmlFor="lead-org" className="block text-xs font-semibold text-[#0F1016]">
               {leadType === 'marca' ? 'Nome da marca ou loja' : 'Perfil no TikTok (@)'}
             </label>
             <input
@@ -568,17 +585,17 @@ export function InstitutionalContactForm({
               value={organizationOrHandle}
               onChange={(e) => setOrganizationOrHandle(e.target.value)}
               placeholder={leadType === 'marca' ? 'Ex.: Marca / Loja Oficial' : 'Ex.: @seuperfil'}
-              className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] placeholder:text-[#585A60]/70 focus:border-[#0B4F9F] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] placeholder:text-[#6E7080]/70 focus:border-[#0B1530] focus:bg-white focus:outline-none transition-colors"
             />
             {errors.organizationOrHandle && (
-              <p className="mt-1 text-xs font-medium text-[#EC1C79]">{errors.organizationOrHandle}</p>
+              <p className="mt-1 text-xs font-medium text-rose-600">{errors.organizationOrHandle}</p>
             )}
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="lead-email" className="block text-xs font-semibold text-[#18191C]">
+            <label htmlFor="lead-email" className="block text-xs font-semibold text-[#0F1016]">
               E-mail
             </label>
             <input
@@ -587,13 +604,13 @@ export function InstitutionalContactForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="voce@empresa.com.br"
-              className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] placeholder:text-[#585A60]/70 focus:border-[#0B4F9F] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] placeholder:text-[#6E7080]/70 focus:border-[#0B1530] focus:bg-white focus:outline-none transition-colors"
             />
-            {errors.email && <p className="mt-1 text-xs font-medium text-[#EC1C79]">{errors.email}</p>}
+            {errors.email && <p className="mt-1 text-xs font-medium text-rose-600">{errors.email}</p>}
           </div>
 
           <div>
-            <label htmlFor="lead-whatsapp" className="block text-xs font-semibold text-[#18191C]">
+            <label htmlFor="lead-whatsapp" className="block text-xs font-semibold text-[#0F1016]">
               WhatsApp com DDD
             </label>
             <input
@@ -602,23 +619,23 @@ export function InstitutionalContactForm({
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
               placeholder="(11) 99999-9999"
-              className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] placeholder:text-[#585A60]/70 focus:border-[#0B4F9F] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] placeholder:text-[#6E7080]/70 focus:border-[#0B1530] focus:bg-white focus:outline-none transition-colors"
             />
             {errors.whatsapp && (
-              <p className="mt-1 text-xs font-medium text-[#EC1C79]">{errors.whatsapp}</p>
+              <p className="mt-1 text-xs font-medium text-rose-600">{errors.whatsapp}</p>
             )}
           </div>
         </div>
 
         <div>
-          <label htmlFor="lead-focus" className="block text-xs font-semibold text-[#18191C]">
+          <label htmlFor="lead-focus" className="block text-xs font-semibold text-[#0F1016]">
             {leadType === 'marca' ? 'Foco da operação' : 'Frente de atuação'}
           </label>
           <select
             id="lead-focus"
             value={focus}
             onChange={(e) => setFocus(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none transition-colors"
           >
             {leadType === 'marca' ? (
               <>
@@ -654,7 +671,7 @@ export function InstitutionalContactForm({
         </div>
 
         <div>
-          <label htmlFor="lead-message" className="block text-xs font-semibold text-[#18191C]">
+          <label htmlFor="lead-message" className="block text-xs font-semibold text-[#0F1016]">
             Contexto e objetivos
           </label>
           <textarea
@@ -667,22 +684,22 @@ export function InstitutionalContactForm({
                 ? 'Conte sobre seu catálogo, momento no TikTok Shop e metas comerciais.'
                 : 'Conte sobre seu nicho de conteúdo, rotina de postagens ou experiência em transmissões ao vivo.'
             }
-            className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] placeholder:text-[#585A60]/70 focus:border-[#0B4F9F] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] placeholder:text-[#6E7080]/70 focus:border-[#0B1530] focus:bg-white focus:outline-none transition-colors"
           />
           {errors.message && (
-            <p className="mt-1 text-xs font-medium text-[#EC1C79]">{errors.message}</p>
+            <p className="mt-1 text-xs font-medium text-rose-600">{errors.message}</p>
           )}
         </div>
 
         {/* ETAPA 2 INLINE EXPANDIDA (SOMENTE QUANDO CRIADOR ESCOLHE CADASTRO COMPLETO AGORA) */}
         {leadType === 'creator' && showStep2 && (
-          <div className="space-y-4 border-t border-[#E5E4DF] pt-5">
+          <div className="space-y-4 border-t border-[#E2E8F0] pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="font-mono text-xs font-semibold text-[#0B4F9F] tabular-nums">
+                <p className="font-mono text-xs font-semibold text-[#0B1530] tabular-nums">
                   Etapa 2 de 2 · Dados complementares para triagem
                 </p>
-                <p className="mt-0.5 text-xs text-[#585A60]">
+                <p className="mt-0.5 text-xs text-[#4A4B57]">
                   Preencha agora para liberar seu perfil completo sem pendências no painel.
                 </p>
               </div>
@@ -692,7 +709,7 @@ export function InstitutionalContactForm({
                   setShowStep2(false);
                   setErrors({});
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#585A60] hover:text-[#18191C] whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#FAFAFA] px-3 py-1 text-xs font-semibold text-[#4A4B57] hover:text-[#0F1016] whitespace-nowrap"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Voltar para entrada rápida
@@ -701,7 +718,7 @@ export function InstitutionalContactForm({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="step2-cpf" className="block text-xs font-semibold text-[#18191C]">
+                <label htmlFor="step2-cpf" className="block text-xs font-semibold text-[#0F1016]">
                   CPF *
                 </label>
                 <input
@@ -710,20 +727,20 @@ export function InstitutionalContactForm({
                   value={cpf}
                   onChange={(e) => setCpf(e.target.value)}
                   placeholder="000.000.000-00"
-                  className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm font-mono text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm font-mono text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
                 />
-                {errors.cpf && <p className="mt-1 text-xs font-medium text-[#EC1C79]">{errors.cpf}</p>}
+                {errors.cpf && <p className="mt-1 text-xs font-medium text-rose-600">{errors.cpf}</p>}
               </div>
 
               <div>
-                <label htmlFor="step2-uf" className="block text-xs font-semibold text-[#18191C]">
+                <label htmlFor="step2-uf" className="block text-xs font-semibold text-[#0F1016]">
                   Estado (UF) *
                 </label>
                 <select
                   id="step2-uf"
                   value={uf}
                   onChange={(e) => setUf(e.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
                 >
                   {BRAZIL_UFS.map((u) => (
                     <option key={u} value={u}>
@@ -736,7 +753,7 @@ export function InstitutionalContactForm({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <label htmlFor="step2-tiktok-url" className="block text-xs font-semibold text-[#18191C]">
+                <label htmlFor="step2-tiktok-url" className="block text-xs font-semibold text-[#0F1016]">
                   Link do perfil no TikTok *
                 </label>
                 <input
@@ -745,15 +762,15 @@ export function InstitutionalContactForm({
                   value={tiktokUrl}
                   onChange={(e) => setTiktokUrl(e.target.value)}
                   placeholder="https://www.tiktok.com/@seuperfil"
-                  className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
                 />
                 {errors.tiktokUrl && (
-                  <p className="mt-1 text-xs font-medium text-[#EC1C79]">{errors.tiktokUrl}</p>
+                  <p className="mt-1 text-xs font-medium text-rose-600">{errors.tiktokUrl}</p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="step2-followers" className="block text-xs font-semibold text-[#18191C]">
+                <label htmlFor="step2-followers" className="block text-xs font-semibold text-[#0F1016]">
                   Seguidores
                 </label>
                 <input
@@ -763,13 +780,13 @@ export function InstitutionalContactForm({
                   value={followers}
                   onChange={(e) => setFollowers(e.target.value)}
                   placeholder="Ex.: 10000"
-                  className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm font-mono tabular-nums text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm font-mono tabular-nums text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="space-y-2.5">
-              <label htmlFor="step2-video-1" className="block text-xs font-semibold text-[#18191C]">
+              <label htmlFor="step2-video-1" className="block text-xs font-semibold text-[#0F1016]">
                 Links de vídeos publicados (mínimo 1 para avaliação) *
               </label>
               <input
@@ -778,10 +795,10 @@ export function InstitutionalContactForm({
                 value={videoLink1}
                 onChange={(e) => setVideoLink1(e.target.value)}
                 placeholder="Vídeo 1 (obrigatório): https://www.tiktok.com/@.../video/..."
-                className="w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
               />
               {errors.videoLink1 && (
-                <p className="text-xs font-medium text-[#EC1C79]">{errors.videoLink1}</p>
+                <p className="text-xs font-medium text-rose-600">{errors.videoLink1}</p>
               )}
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <input
@@ -789,51 +806,51 @@ export function InstitutionalContactForm({
                   value={videoLink2}
                   onChange={(e) => setVideoLink2(e.target.value)}
                   placeholder="Vídeo 2 (opcional)"
-                  className="w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2 text-sm text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
                 />
                 <input
                   type="url"
                   value={videoLink3}
                   onChange={(e) => setVideoLink3(e.target.value)}
                   placeholder="Vídeo 3 (opcional)"
-                  className="w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2 text-sm text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#E5E4DF] bg-[#F6F5F0]/60 p-4 sm:grid-cols-2">
-              <label className="flex items-center gap-2 text-xs font-medium text-[#18191C]">
+            <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F1F5FA]/70 p-4 sm:grid-cols-2">
+              <label className="flex items-center gap-2 text-xs font-medium text-[#0F1016]">
                 <input
                   type="checkbox"
                   checked={inTiktokShop}
                   onChange={(e) => setInTiktokShop(e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-[#0B4F9F]"
+                  className="h-4 w-4 rounded border-[#CBD5E1] accent-[#0B1530]"
                 />
                 Já tenho conta ativa no TikTok Shop
               </label>
-              <label className="flex items-center gap-2 text-xs font-medium text-[#18191C]">
+              <label className="flex items-center gap-2 text-xs font-medium text-[#0F1016]">
                 <input
                   type="checkbox"
                   checked={hasAffiliateAccess}
                   onChange={(e) => setHasAffiliateAccess(e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-[#0B4F9F]"
+                  className="h-4 w-4 rounded border-[#CBD5E1] accent-[#0B1530]"
                 />
                 Acesso à vitrine de afiliados liberado
               </label>
               <div className="sm:col-span-2 flex items-center gap-2 pt-1">
-                <FileCheck2 className="h-4 w-4 text-[#0B4F9F] shrink-0" aria-hidden="true" />
+                <FileCheck2 className="h-4 w-4 text-[#0B1530] shrink-0" aria-hidden="true" />
                 <input
                   type="text"
                   value={proofFileName}
                   onChange={(e) => setProofFileName(e.target.value)}
                   placeholder="Nome ou referência do comprovante da vitrine TikTok Shop (opcional)"
-                  className="w-full rounded-lg border border-[#18191C]/15 bg-white px-3 py-2 text-xs text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs text-[#0F1016] focus:border-[#0B1530] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <p className="text-xs font-semibold text-[#18191C]">Ferramentas de IA que utiliza *</p>
+              <p className="text-xs font-semibold text-[#0F1016]">Ferramentas de IA que utiliza *</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {AI_TOOL_OPTIONS.map((tool) => {
                   const active = aiTools.includes(tool);
@@ -842,10 +859,10 @@ export function InstitutionalContactForm({
                       key={tool}
                       type="button"
                       onClick={() => toggleSelection(aiTools, tool, setAiTools)}
-                      className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-medium transition whitespace-nowrap ${
+                      className={`min-h-[36px] rounded-full border px-3.5 py-1.5 text-xs font-semibold transition whitespace-nowrap ${
                         active
-                          ? 'border-[#18191C] bg-[#18191C] text-white'
-                          : 'border-[#E5E4DF] bg-white text-[#585A60] hover:border-[#18191C]/40 hover:text-[#18191C]'
+                          ? 'border-[#0F1016] bg-[#0F1016] text-white'
+                          : 'border-[#E2E8F0] bg-[#FAFAFA] text-[#4A4B57] hover:border-[#0B1530]/40 hover:text-[#0F1016]'
                       }`}
                     >
                       {tool}
@@ -854,12 +871,12 @@ export function InstitutionalContactForm({
                 })}
               </div>
               {errors.aiTools && (
-                <p className="mt-1 text-xs font-medium text-[#EC1C79]">{errors.aiTools}</p>
+                <p className="mt-1 text-xs font-medium text-rose-600">{errors.aiTools}</p>
               )}
             </div>
 
             <div>
-              <p className="text-xs font-semibold text-[#18191C]">Nichos de conteúdo *</p>
+              <p className="text-xs font-semibold text-[#0F1016]">Nichos de conteúdo *</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {NICHE_OPTIONS.map((niche) => {
                   const active = niches.includes(niche);
@@ -868,10 +885,10 @@ export function InstitutionalContactForm({
                       key={niche}
                       type="button"
                       onClick={() => toggleSelection(niches, niche, setNiches)}
-                      className={`min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-medium transition whitespace-nowrap ${
+                      className={`min-h-[36px] rounded-full border px-3.5 py-1.5 text-xs font-semibold transition whitespace-nowrap ${
                         active
-                          ? 'border-[#0B4F9F] bg-[#0B4F9F] text-white'
-                          : 'border-[#E5E4DF] bg-white text-[#585A60] hover:border-[#0B4F9F]/40 hover:text-[#18191C]'
+                          ? 'border-[#0B1530] bg-[#0B1530] text-white'
+                          : 'border-[#E2E8F0] bg-[#FAFAFA] text-[#4A4B57] hover:border-[#0B1530]/40 hover:text-[#0F1016]'
                       }`}
                     >
                       {niche}
@@ -880,13 +897,13 @@ export function InstitutionalContactForm({
                 })}
               </div>
               {errors.niches && (
-                <p className="mt-1 text-xs font-medium text-[#EC1C79]">{errors.niches}</p>
+                <p className="mt-1 text-xs font-medium text-rose-600">{errors.niches}</p>
               )}
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="step2-pix-type" className="block text-xs font-semibold text-[#18191C]">
+                <label htmlFor="step2-pix-type" className="block text-xs font-semibold text-[#0F1016]">
                   Tipo de chave Pix (opcional)
                 </label>
                 <select
@@ -895,7 +912,7 @@ export function InstitutionalContactForm({
                   onChange={(e) =>
                     setPixType(e.target.value as 'CPF' | 'E-mail' | 'Telefone' | 'Aleatória')
                   }
-                  className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
                 >
                   <option value="CPF">CPF</option>
                   <option value="E-mail">E-mail</option>
@@ -904,7 +921,7 @@ export function InstitutionalContactForm({
                 </select>
               </div>
               <div>
-                <label htmlFor="step2-pix-key" className="block text-xs font-semibold text-[#18191C]">
+                <label htmlFor="step2-pix-key" className="block text-xs font-semibold text-[#0F1016]">
                   Chave Pix (privada · só você e Admin veem)
                 </label>
                 <input
@@ -913,14 +930,14 @@ export function InstitutionalContactForm({
                   value={pixKey}
                   onChange={(e) => setPixKey(e.target.value)}
                   placeholder="Opcional agora"
-                  className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="step2-portfolio" className="block text-xs font-semibold text-[#18191C]">
+                <label htmlFor="step2-portfolio" className="block text-xs font-semibold text-[#0F1016]">
                   Portfólio / Drive (opcional)
                 </label>
                 <input
@@ -929,11 +946,11 @@ export function InstitutionalContactForm({
                   value={portfolioUrl}
                   onChange={(e) => setPortfolioUrl(e.target.value)}
                   placeholder="https://..."
-                  className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="step2-ref" className="block text-xs font-semibold text-[#18191C]">
+                <label htmlFor="step2-ref" className="block text-xs font-semibold text-[#0F1016]">
                   Código de indicação (opcional)
                 </label>
                 <input
@@ -942,27 +959,27 @@ export function InstitutionalContactForm({
                   value={referredByCode}
                   onChange={(e) => setReferredByCode(e.target.value)}
                   placeholder="Ex.: JACK2026"
-                  className="mt-1.5 w-full rounded-lg border border-[#18191C]/20 bg-white px-3.5 py-2.5 text-sm font-mono uppercase text-[#18191C] focus:border-[#0B4F9F] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm font-mono uppercase text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="space-y-2.5 border-t border-[#E5E4DF] pt-4 text-xs text-[#585A60]">
+            <div className="space-y-2.5 border-t border-[#E2E8F0] pt-4 text-xs text-[#4A4B57]">
               <label className="flex items-start gap-2">
                 <input
                   type="checkbox"
                   checked={whatsappOptIn}
                   onChange={(e) => setWhatsappOptIn(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#0B4F9F]"
+                  className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] accent-[#0B1530]"
                 />
                 <span>Autorizo receber avisos de campanhas e amostras pelo WhatsApp.</span>
               </label>
-              <label className="flex items-start gap-2 font-medium text-[#18191C]">
+              <label className="flex items-start gap-2 font-medium text-[#0F1016]">
                 <input
                   type="checkbox"
                   checked={acceptedLgpd}
                   onChange={(e) => setAcceptedLgpd(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-[#0B4F9F]"
+                  className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] accent-[#0B1530]"
                 />
                 <span>
                   Declaro veracidade das informações e aceito a Política de Privacidade (LGPD) e o
@@ -970,20 +987,20 @@ export function InstitutionalContactForm({
                 </span>
               </label>
               {errors.acceptedLgpd && (
-                <p className="text-xs font-medium text-[#EC1C79]">{errors.acceptedLgpd}</p>
+                <p className="text-xs font-medium text-rose-600">{errors.acceptedLgpd}</p>
               )}
             </div>
           </div>
         )}
 
         {/* Quiet authentication context line (zero pills) */}
-        <p className="text-[11px] text-[#585A60]">
+        <p className="text-[11px] text-[#6E7080]">
           {demoMode ? (
             'Modo Teste Admin ativo · O cadastro será registrado em ambiente de simulação.'
           ) : user ? (
             <>
               Conta Google conectada:{' '}
-              <strong className="font-semibold text-[#18191C]">{user.email}</strong>
+              <strong className="font-semibold text-[#0F1016]">{user.email}</strong>
             </>
           ) : (
             'Ao enviar, conectaremos sua conta Google existente para criar seu acesso oficial sem duplicidade.'
@@ -994,7 +1011,7 @@ export function InstitutionalContactForm({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#EC1C79] px-6 py-3 text-sm font-bold text-white hover:bg-[#C81464] transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-[#0B1530]/25 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap shrink-0 disabled:opacity-60"
           >
             {submitting ? (
               <>
@@ -1013,21 +1030,11 @@ export function InstitutionalContactForm({
               </>
             ) : (
               <>
-                Entrar na plataforma como Criador
+                Continuar para Etapa 2 (Cadastro completo)
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </>
             )}
           </button>
-
-          {leadType === 'creator' && !showStep2 && (
-            <button
-              type="button"
-              onClick={handleExpandStep2}
-              className="text-left text-xs font-semibold text-[#0B4F9F] hover:underline underline-offset-4 whitespace-nowrap"
-            >
-              Ou preencher cadastro completo agora →
-            </button>
-          )}
         </div>
       </form>
     </div>

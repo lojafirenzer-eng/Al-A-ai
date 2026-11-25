@@ -641,7 +641,7 @@ export function StoreRankingTab({
                         <button
                           type="button"
                           onClick={() => setInspectStore(st)}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 whitespace-nowrap shrink-0"
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] whitespace-nowrap shrink-0 transition-colors"
                         >
                           <Info className="h-3.5 w-3.5 shrink-0" />
                           Detalhes
@@ -649,7 +649,7 @@ export function StoreRankingTab({
                         <button
                           type="button"
                           onClick={() => openStoreHub(st.id, 'products')}
-                          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors whitespace-nowrap"
+                          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap"
                         >
                           <Store className="h-3.5 w-3.5 shrink-0" />
                           Abrir loja
@@ -773,7 +773,7 @@ export function StoreRankingTab({
                   setInspectStore(null);
                   openStoreHub(id, 'submit');
                 }}
-                className="min-h-[44px] flex-1 rounded-xl border border-gray-200 bg-white px-4 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+                className="min-h-[44px] flex-1 rounded-full border border-[#E2E8F0] bg-white px-4 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
               >
                 Enviar vídeo nesta loja
               </button>
@@ -784,7 +784,7 @@ export function StoreRankingTab({
                   setInspectStore(null);
                   openStoreHub(id, 'products');
                 }}
-                className="min-h-[44px] flex-1 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="min-h-[44px] flex-1 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
               >
                 Ver produtos e roteiros
               </button>
