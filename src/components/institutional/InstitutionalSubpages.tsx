@@ -137,8 +137,9 @@ export function InstitutionalSubpages({
                 <div className="h-56">
                   <EditorialImage
                     src={MANSORY_IMAGES.heroCreatorFilming}
-                    alt="Criador gravando vídeo de produto em estúdio iluminado"
+                    alt="Criadora gravando vídeo de produto em luz natural dourada"
                     className="h-full w-full"
+                    imgClassName="object-[50%_20%]"
                   />
                 </div>
               </article>
@@ -188,8 +189,9 @@ export function InstitutionalSubpages({
                 <div className="h-56">
                   <EditorialImage
                     src={MANSORY_IMAGES.heroLiveStudio}
-                    alt="Estrutura de vendas ao vivo e operação comercial de marca parceira"
+                    alt="Trio de criadoras em estúdio editorial de marca parceira"
                     className="h-full w-full"
+                    imgClassName="object-[50%_20%]"
                   />
                 </div>
               </article>
@@ -282,8 +284,9 @@ export function InstitutionalSubpages({
                 <div className="h-64 sm:h-80 overflow-hidden rounded-[2rem] border border-[#E2E8F0] bg-white shadow-lg shadow-black/[0.04]">
                   <EditorialImage
                     src={MANSORY_IMAGES.heroCreatorFilming}
-                    alt="Criador produzindo vídeo para campanha"
+                    alt="Criadora produzindo vídeo para campanha"
                     className="h-full w-full"
+                    imgClassName="object-[50%_20%]"
                     priority
                   />
                 </div>
@@ -752,8 +755,9 @@ export function InstitutionalSubpages({
               <div className="lg:col-span-5 overflow-hidden rounded-[2rem] border border-[#E2E8F0] bg-white shadow-lg shadow-black/[0.04] h-80 sm:h-[420px]">
                 <EditorialImage
                   src={MANSORY_IMAGES.editorialCollab}
-                  alt="Equipe e criadores nos bastidores da Mansory"
+                  alt="Criadora em estúdio minimalista apresentando linha de cuidados da pele"
                   className="h-full w-full"
+                  imgClassName="object-[50%_20%]"
                   priority
                 />
               </div>

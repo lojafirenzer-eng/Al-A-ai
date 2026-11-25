@@ -17,6 +17,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { AppUtilityControls } from '../pwa/PWAAndNotificationsControls.tsx';
 
 export interface NavGroup {
   label: string;
@@ -285,6 +286,10 @@ export function MansoryAppShell({
           ))}
         </nav>
 
+        <div className="border-t border-[#E2E8F0] px-2.5 py-2.5">
+          <AppUtilityControls variant={collapsed ? 'sidebar-collapsed' : 'sidebar'} />
+        </div>
+
         {!collapsed && sidebarFooter && (
           <div className="border-t border-[#E2E8F0] p-3">{sidebarFooter}</div>
         )}
@@ -478,6 +483,10 @@ export function MansoryAppShell({
                   </div>
                 </div>
               ))}
+
+              <div className="pt-2 border-t border-[#E2E8F0]">
+                <AppUtilityControls variant="sidebar" />
+              </div>
 
               {sidebarFooter && (
                 <div className="pt-2 border-t border-[#E2E8F0]">{sidebarFooter}</div>

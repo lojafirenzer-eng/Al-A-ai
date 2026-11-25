@@ -333,7 +333,7 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
       dailyLimit: Number(campDailyLimit),
       targetValidVideos: Number(campTargetVideos),
       minScoreRequired: Number(campMinScore),
-      imageUrl: '/src/assets/images/product_skincare_serum_1795447378770.jpg',
+      imageUrl: '/src/assets/images/creator_golden_serum_1795619614774.jpg',
     });
     setCampName('');
     setShowCampForm(false);
@@ -362,7 +362,7 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
       productName: smpName,
       sellerName: activeSellerStore.name,
       category: activeSellerStore.category || 'Beleza & Skincare',
-      imageUrl: '/src/assets/images/product_audio_earbuds_1795447379104.jpg',
+      imageUrl: '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg',
       referenceValueBrl: Number(smpValue),
       costOrMinBidCC: Number(smpCostCC),
       shippingBrl: 0,

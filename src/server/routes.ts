@@ -2113,7 +2113,7 @@ function mapRealStoreRow(row: RealStoreRow, productsCount: number) {
     category: row.category || 'Beleza & Skincare',
     planId: validPlans.has(row.plan_id) ? row.plan_id : 'starter',
     bannerImageUrl:
-      row.banner_image_url || '/src/assets/images/store_beauty_showcase_1795456991572.jpg',
+      row.banner_image_url || '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
     description:
       row.description ||
       'Loja oficial cadastrada com link direto do TikTok Shop para campanhas de afiliados e vídeos na Mansory.',
@@ -2180,7 +2180,7 @@ function mapRealProductRow(row: RealProductRow) {
     category: row.category || 'Beleza & Skincare',
     sellerName: row.seller_name,
     priceBrl: Number(row.price_brl || 0),
-    imageUrl: row.image_url || '/src/assets/images/product_skincare_serum_1795447378770.jpg',
+    imageUrl: row.image_url || '/src/assets/images/creator_golden_serum_1795619614774.jpg',
     affiliateLink: row.tiktok_url,
     description: row.description || undefined,
     dailyLimit: Number(row.daily_limit || 3),
@@ -2326,7 +2326,7 @@ apiRouter.post('/tiktok-shop/stores', (req, res) => {
   const contactWhatsapp = String(b.contactWhatsapp || '').trim().slice(0, 40);
   const description = String(b.description || '').trim().slice(0, 800);
   const bannerImageUrl = String(
-    b.bannerImageUrl || '/src/assets/images/store_beauty_showcase_1795456991572.jpg'
+    b.bannerImageUrl || '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg'
   ).trim();
   const planId = ['starter', 'standard', 'pro', 'enterprise'].includes(String(b.planId))
     ? String(b.planId)
@@ -2472,7 +2472,7 @@ apiRouter.post('/tiktok-shop/products', async (req, res) => {
   const category = String(b.category || 'Beleza & Skincare').trim().slice(0, 80);
   const description = String(b.description || '').trim().slice(0, 800);
   const imageUrl = String(
-    b.imageUrl || '/src/assets/images/product_skincare_serum_1795447378770.jpg'
+    b.imageUrl || '/src/assets/images/creator_golden_serum_1795619614774.jpg'
   ).trim();
 
   if (!storeId) {

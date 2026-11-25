@@ -3,6 +3,7 @@ import { LogIn, Menu, X } from 'lucide-react';
 import { InstitutionalRoute } from './mansoryData.ts';
 import { MansoryWordmark } from './MansoryMark.tsx';
 import { useFirebaseAuth } from '../../state/FirebaseAuthContext.tsx';
+import { AppUtilityControls } from '../pwa/PWAAndNotificationsControls.tsx';
 
 interface InstitutionalHeaderProps {
   activeRoute: InstitutionalRoute;
@@ -68,8 +69,9 @@ export function InstitutionalHeader({
           })}
         </nav>
 
-        {/* Zone 3: Direct Auth / Platform CTA + Mobile Toggle */}
+        {/* Zone 3: Notifications, Install App, Auth / Platform CTA + Mobile Toggle */}
         <div className="flex items-center gap-2 shrink-0">
+          <AppUtilityControls variant="header-desktop" />
           {!user ? (
             <button
               type="button"
@@ -177,6 +179,7 @@ export function InstitutionalHeader({
                 </button>
               )
             )}
+            <AppUtilityControls variant="header-mobile" />
           </div>
         </nav>
       )}

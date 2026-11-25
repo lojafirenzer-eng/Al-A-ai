@@ -735,17 +735,17 @@ export async function adminResolveRealContestationInFirestore(
 }
 
 const DEFAULT_BANNER_BY_CATEGORY: Record<string, string> = {
-  'Beleza & Skincare': '/src/assets/images/store_beauty_showcase_1795456991572.jpg',
-  'Tech & Áudio': '/src/assets/images/store_tech_showcase_1795456991426.jpg',
-  'Casa & Cozinha': '/src/assets/images/store_home_showcase_1795456991947.jpg',
-  'Fitness & Hidratação': '/src/assets/images/store_fitness_showcase_1795456991376.jpg',
+  'Beleza & Skincare': '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
+  'Tech & Áudio': '/src/assets/images/editorial_trio_creators_1795619615372.jpg',
+  'Casa & Cozinha': '/src/assets/images/brand_skincare_kit_1795619636870.jpg',
+  'Fitness & Hidratação': '/src/assets/images/brand_studio_serums_1795619640949.jpg',
 };
 
 const DEFAULT_PRODUCT_IMAGE_BY_CATEGORY: Record<string, string> = {
-  'Beleza & Skincare': '/src/assets/images/product_skincare_serum_1795447378770.jpg',
-  'Tech & Áudio': '/src/assets/images/product_audio_earbuds_1795447379104.jpg',
-  'Casa & Cozinha': '/src/assets/images/product_mini_blender_1795447379884.jpg',
-  'Fitness & Hidratação': '/src/assets/images/product_thermal_bottle_1795447380286.jpg',
+  'Beleza & Skincare': '/src/assets/images/creator_golden_serum_1795619614774.jpg',
+  'Tech & Áudio': '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg',
+  'Casa & Cozinha': '/src/assets/images/creator_morning_routine_1795619639109.jpg',
+  'Fitness & Hidratação': '/src/assets/images/creator_bodysplash_ugc_1795619615907.jpg',
 };
 
 function sanitizeAssetOrHttpUrl(raw: string | undefined, fallback: string): string {
@@ -809,7 +809,7 @@ export async function registerRealStoreInFirestore(params: {
   const banner = sanitizeAssetOrHttpUrl(
     params.bannerImageUrl,
     DEFAULT_BANNER_BY_CATEGORY[category] ||
-      '/src/assets/images/store_beauty_showcase_1795456991572.jpg'
+      '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg'
   );
 
   const verificationStatus: StoreVerificationStatus = params.isAdminDirectApprove
@@ -934,7 +934,7 @@ export async function updateRealStoreInFirestore(params: {
     storeUpdate.bannerImageUrl = sanitizeAssetOrHttpUrl(
       params.patch.bannerImageUrl,
       DEFAULT_BANNER_BY_CATEGORY[cat] ||
-        '/src/assets/images/store_beauty_showcase_1795456991572.jpg'
+        '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg'
     );
   }
   if (params.patch.avgCommissionPct !== undefined || params.patch.agencyFeePct !== undefined) {
@@ -1169,7 +1169,7 @@ export async function createRealProductInFirestore(params: {
   const safeImage = sanitizeAssetOrHttpUrl(
     params.imageUrl,
     DEFAULT_PRODUCT_IMAGE_BY_CATEGORY[category] ||
-      '/src/assets/images/product_skincare_serum_1795447378770.jpg'
+      '/src/assets/images/creator_golden_serum_1795619614774.jpg'
   );
   const cleanUrl = clampString(params.tiktokShopUrl, 600);
   const now = serverTimestamp();
@@ -1239,7 +1239,7 @@ export async function updateRealProductInFirestore(
   if (patch.imageUrl !== undefined) {
     updateData.imageUrl = sanitizeAssetOrHttpUrl(
       patch.imageUrl,
-      '/src/assets/images/product_skincare_serum_1795447378770.jpg'
+      '/src/assets/images/creator_golden_serum_1795619614774.jpg'
     );
   }
   if (patch.description !== undefined) updateData.description = clampString(patch.description, 800);
@@ -1880,7 +1880,7 @@ export async function createSampleCampaignInFirestore(params: {
 
   const safeImg = sanitizeAssetOrHttpUrl(
     params.productImageUrl,
-    '/src/assets/images/product_skincare_serum_1795447378770.jpg'
+    '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg'
   );
 
   const batch = writeBatch(db);

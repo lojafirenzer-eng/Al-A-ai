@@ -915,7 +915,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       name: 'Nenhuma loja cadastrada',
       category: 'Beleza & Skincare',
       planId: 'starter',
-      bannerImageUrl: '/src/assets/images/store_beauty_showcase_1795456991572.jpg',
+      bannerImageUrl: '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
       description: 'Cadastre sua loja oficial do TikTok Shop para iniciar a triagem.',
       productsCount: 0,
       activeCampaignsCount: 0,
@@ -1763,7 +1763,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       name: cleanBrand,
       category: 'Em definição',
       planId: 'starter',
-      bannerImageUrl: '/src/assets/images/store_beauty_showcase_1795456991572.jpg',
+      bannerImageUrl: '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
       description:
         input.objectives.trim() ||
         'Operação recém-iniciada na Mansory. Conclua o restante do cadastro da marca.',

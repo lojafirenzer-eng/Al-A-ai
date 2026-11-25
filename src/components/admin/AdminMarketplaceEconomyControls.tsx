@@ -94,7 +94,7 @@ export function AdminMarketplaceEconomyControls() {
       productName: smpName.trim(),
       sellerName: smpSeller,
       category: 'Beleza & Skincare',
-      imageUrl: '/src/assets/images/product_skincare_serum_1795447378770.jpg',
+      imageUrl: '/src/assets/images/brand_skincare_kit_1795619636870.jpg',
       referenceValueBrl: Number(smpRefBrl),
       costOrMinBidCC: Number(smpCostCC),
       shippingBrl: Number(smpShippingBrl),

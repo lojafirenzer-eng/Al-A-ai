@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { CommunityConfig, CreatorRecord } from '../../state/types.ts';
 import { safeHttpHref } from '../../lib/format.ts';
+import { AppUtilityControls } from '../pwa/PWAAndNotificationsControls.tsx';
 
 interface CommunityGroupsGridProps {
   communityConfig: CommunityConfig;
@@ -243,6 +244,18 @@ export function CreatorTriageGateView({
                     <span>Status: Em análise pela equipe</span>
                   </p>
                 </div>
+              </div>
+
+              <div className="border-t border-[#E2E8F0] pt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-0.5">
+                  <p className="text-xs font-semibold text-[#0F1016]">
+                    Receba o aviso direto no celular e salve a Mansory como aplicativo
+                  </p>
+                  <p className="text-xs text-[#6E7080]">
+                    Ative as notificações para ser avisado assim que seu cadastro for aprovado.
+                  </p>
+                </div>
+                <AppUtilityControls variant="triage-card" />
               </div>
             </section>
 

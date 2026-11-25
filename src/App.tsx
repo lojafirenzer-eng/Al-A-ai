@@ -13,6 +13,11 @@ import { AppMode } from './state/types.ts';
 import { FirebaseAuthProvider, useFirebaseAuth } from './state/FirebaseAuthContext.tsx';
 import { CreatorRewardsProvider, useCreatorRewardsStore } from './state/useCreatorRewardsStore.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+import {
+  AppNotificationsProvider,
+  AppNotificationWatcher,
+} from './hooks/useAppNotifications.tsx';
+import { OfflineIndicator } from './components/pwa/PWAAndNotificationsControls.tsx';
 
 const MansoryInstitutionalSite = lazy(() =>
   import('./components/institutional/MansoryInstitutionalSite.tsx').then((m) => ({
@@ -315,7 +320,11 @@ export default function App() {
     <ErrorBoundary>
       <FirebaseAuthProvider>
         <CreatorRewardsProvider>
-          <WorkspaceShell />
+          <AppNotificationsProvider>
+            <AppNotificationWatcher />
+            <WorkspaceShell />
+            <OfflineIndicator />
+          </AppNotificationsProvider>
         </CreatorRewardsProvider>
       </FirebaseAuthProvider>
     </ErrorBoundary>

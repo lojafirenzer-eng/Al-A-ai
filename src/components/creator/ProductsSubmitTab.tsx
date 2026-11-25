@@ -99,7 +99,7 @@ export function ProductCard({
             src={product.imageUrl}
             alt={product.name}
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover object-[50%_22%]"
           />
         </div>
         <div className="flex-1 min-w-0">

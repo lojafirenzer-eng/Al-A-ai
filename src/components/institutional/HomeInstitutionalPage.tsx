@@ -125,8 +125,9 @@ export function HomeInstitutionalPage({
               <figure className="relative h-[260px] overflow-hidden rounded-[2rem] border border-[#E2E8F0] bg-[#F1F5FA] sm:h-[380px]">
                 <EditorialImage
                   src={MANSORY_IMAGES.heroCreatorFilming}
-                  alt="Criador produzindo vídeo de produto em estúdio iluminado para TikTok Shop"
+                  alt="Criadora brasileira gravando conteúdo de skincare em luz natural dourada"
                   className="h-full w-full"
+                  imgClassName="object-[50%_20%]"
                   priority
                 />
                 <div
@@ -141,8 +142,9 @@ export function HomeInstitutionalPage({
               <figure className="relative mt-8 h-[260px] overflow-hidden rounded-[2rem] border border-[#E2E8F0] bg-[#F1F5FA] sm:mt-14 sm:h-[380px]">
                 <EditorialImage
                   src={MANSORY_IMAGES.heroLiveStudio}
-                  alt="Produção de vendas ao vivo e apresentação de marca nos bastidores da Mansory"
+                  alt="Trio de criadoras apresentando produtos de beleza em estúdio editorial da Mansory"
                   className="h-full w-full"
+                  imgClassName="object-[50%_20%]"
                   priority
                 />
                 <div
@@ -237,8 +239,9 @@ export function HomeInstitutionalPage({
               <div className="mt-6 overflow-hidden rounded-2xl h-52 sm:h-68">
                 <EditorialImage
                   src={MANSORY_IMAGES.editorialCollab}
-                  alt="Criadores e equipe estratégica analisando produtos e roteiros em mesa criativa"
+                  alt="Criadora em estúdio minimalista apresentando linha de séruns de marca parceira"
                   className="h-full w-full"
+                  imgClassName="object-[50%_22%]"
                 />
               </div>
             </div>
@@ -611,8 +614,9 @@ export function HomeInstitutionalPage({
                 <div className="h-52 sm:h-60">
                   <EditorialImage
                     src={MANSORY_IMAGES.brandFitnessShowcase}
-                    alt="Curadoria de catálogo e produtos parceiros na plataforma Mansory"
+                    alt="Criadora gravando rotina matinal de cuidados com a pele para campanha Mansory"
                     className="h-full w-full"
+                    imgClassName="object-[50%_20%]"
                   />
                 </div>
                 <div className="p-4">

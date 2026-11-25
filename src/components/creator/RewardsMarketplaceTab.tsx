@@ -357,7 +357,7 @@ export function RewardsMarketplaceTab({
                     src={opp.imageUrl}
                     alt={opp.productName}
                     referrerPolicy="no-referrer"
-                    className="h-36 w-full rounded-lg border border-slate-200 object-cover md:w-44 shrink-0"
+                    className="h-36 w-full rounded-lg border border-slate-200 object-cover object-[50%_22%] md:w-44 shrink-0"
                   />
                   <div className="flex-1 space-y-2">
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -551,7 +551,7 @@ export function RewardsMarketplaceTab({
                       src={opp.imageUrl}
                       alt={opp.productName}
                       referrerPolicy="no-referrer"
-                      className="h-24 w-24 rounded-lg border border-slate-200 object-cover shrink-0"
+                      className="h-24 w-24 rounded-lg border border-slate-200 object-cover object-[50%_22%] shrink-0"
                     />
                     <div className="space-y-1">
                       <p className="text-xs font-medium text-indigo-600">{opp.sellerName}</p>

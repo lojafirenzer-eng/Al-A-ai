@@ -38,13 +38,15 @@ export interface InstitutionalLeadRecord {
 }
 
 export const MANSORY_IMAGES = {
-  heroCreatorFilming: '/src/assets/images/hero_creator_filming_1795459328031.jpg',
-  heroLiveStudio: '/src/assets/images/hero_live_studio_1795459328940.jpg',
-  editorialCollab: '/src/assets/images/editorial_creators_collab_1795459328940.jpg',
-  creatorLeadPortrait: '/src/assets/images/creator_avatar_lead_1795447379318.jpg',
-  brandBeautyShowcase: '/src/assets/images/store_beauty_showcase_1795456991572.jpg',
-  brandFitnessShowcase: '/src/assets/images/store_fitness_showcase_1795456992701.jpg',
-  brandHomeShowcase: '/src/assets/images/store_home_showcase_1795456992253.jpg',
+  heroCreatorFilming: '/src/assets/images/creator_golden_serum_1795619614774.jpg',
+  heroLiveStudio: '/src/assets/images/editorial_trio_creators_1795619615372.jpg',
+  editorialCollab: '/src/assets/images/brand_studio_serums_1795619640949.jpg',
+  creatorLeadPortrait: '/src/assets/images/creator_bodysplash_ugc_1795619615907.jpg',
+  brandBeautyShowcase: '/src/assets/images/brand_skincare_kit_1795619636870.jpg',
+  brandFitnessShowcase: '/src/assets/images/creator_morning_routine_1795619639109.jpg',
+  brandHomeShowcase: '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
+  ugcCreamTube: '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg',
+  creatorHomeUgc: '/src/assets/images/creator_home_ugc_1795619641546.jpg',
 } as const;
 
 export const DEFAULT_METRICS: InstitutionalMetricItem[] = [
