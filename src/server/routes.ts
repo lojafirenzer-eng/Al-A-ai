@@ -2116,7 +2116,7 @@ function mapRealStoreRow(row: RealStoreRow, productsCount: number) {
       row.banner_image_url || '/src/assets/images/store_beauty_showcase_1795456991572.jpg',
     description:
       row.description ||
-      'Loja oficial cadastrada com link direto do TikTok Shop para campanhas de afiliados e vídeos na Mansary.',
+      'Loja oficial cadastrada com link direto do TikTok Shop para campanhas de afiliados e vídeos na Mansory.',
     productsCount,
     activeCampaignsCount: productsCount,
     organicScore: 86,
@@ -2129,7 +2129,7 @@ function mapRealStoreRow(row: RealStoreRow, productsCount: number) {
     acceptsAiVideos: Boolean(row.accepts_ai_videos),
     acceptsLives: Boolean(row.accepts_lives),
     minScoreRequired: Number(row.min_score_required || 0),
-    extraRewardsNote: 'Loja real integrada via link TikTok Shop na rede Mansary.',
+    extraRewardsNote: 'Loja real integrada via link TikTok Shop na rede Mansory.',
     isSponsoredHighlight: false,
     onboardingPending: false,
     isRealRegistered: true,

@@ -183,7 +183,7 @@ export function InstitutionalFooter({
                         className="inline-flex items-center gap-2 text-[#6E7080] hover:text-[#0B1530] transition-colors"
                       >
                         <span>{net.label}</span>
-                        <span className="text-xs text-[#6E7080]/70">· link configurável</span>
+                        <span className="text-xs text-[#6E7080]/70">· em breve</span>
                       </button>
                     )}
                   </li>
@@ -196,7 +196,7 @@ export function InstitutionalFooter({
                   onClick={() => onNavigate('privacidade')}
                   className="hover:text-[#0B1530] hover:underline decoration-[#0B1530] underline-offset-4 transition-colors"
                 >
-                  Privacidade
+                  Política de Privacidade
                 </button>
               </li>
               <li>
@@ -220,8 +220,8 @@ export function InstitutionalFooter({
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-[#E2E8F0] pt-6 text-xs text-[#6E7080] sm:flex-row sm:items-center sm:justify-between">
-          <span>© 2026 MANSORY CO. Todos os direitos reservados.</span>
-          <span>Conectamos marcas e criadores para transformar conteúdo em vendas.</span>
+          <span>© 2026 Mansory. Todos os direitos reservados.</span>
+          <span>Operação brasileira especializada em vendas no TikTok Shop.</span>
         </div>
       </div>
 

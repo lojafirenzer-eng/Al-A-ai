@@ -328,12 +328,17 @@ export function RankingChallengesTab({
                 </div>
                 <p className="mt-1 text-xs text-slate-600">
                   Premiação automática aos 3 criadores que mais postaram vídeos válidos e aprovados
-                  no dia (desempate por pontos diários · fechamento{' '}
-                  <span className="font-mono">{state.dailyTop3Config.timezone}</span> · orçamento:{' '}
+                  no dia (desempate por pontos diários · fechamento às 23h59 no{' '}
+                  <span className="font-semibold text-slate-800">
+                    {state.dailyTop3Config.timezone === 'America/Sao_Paulo'
+                      ? 'Horário de Brasília'
+                      : state.dailyTop3Config.timezone}
+                  </span>{' '}
+                  · orçamento:{' '}
                   <strong className="font-mono tabular-nums text-emerald-700">
                     {formatBRL(state.dailyTop3Config.dailyBudgetBrl)}
                   </strong>
-                  ). Sem solicitação de saque Pix.
+                  ). Sem solicitação de saque via Pix.
                 </p>
               </div>
               <div className="flex items-center gap-3 font-mono text-xs tabular-nums">

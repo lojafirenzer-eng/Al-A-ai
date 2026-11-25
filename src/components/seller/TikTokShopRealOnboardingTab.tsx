@@ -821,7 +821,7 @@ export function TikTokShopRealOnboardingTab() {
             <p className="text-xs text-slate-600 font-mono tabular-nums">
               Divisão líquida configurada:{' '}
               <strong className="text-emerald-700">{creatorNetPreview}% Criador</strong> ·{' '}
-              <strong className="text-slate-900">{storeAgencyFeePct}% Mansary</strong>
+              <strong className="text-slate-900">{storeAgencyFeePct}% Mansory</strong>
             </p>
 
             <div>
@@ -1336,7 +1336,7 @@ export function TikTokShopRealOnboardingTab() {
               ) : (
                 <Package className="h-4 w-4" />
               )}
-              Importar Produto e Publicar no Catálogo Mansary
+              Importar Produto e Publicar no Catálogo Mansory
             </button>
           </form>
         </section>
@@ -1351,7 +1351,7 @@ export function TikTokShopRealOnboardingTab() {
             </h3>
             <p className="text-xs text-slate-500">
               Salvas no banco de dados da plataforma e visíveis automaticamente na Classificação de
-              Lojas Mansary.
+              Lojas Mansory.
             </p>
           </div>
           {realStores.length > 0 && (

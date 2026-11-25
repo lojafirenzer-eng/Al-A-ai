@@ -59,7 +59,7 @@ export function AdminMansaryRevenueTab() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-5">
           <div className="flex items-center justify-between text-xs font-semibold text-indigo-900">
-            <span>Receita Total Mansary (Modelo Híbrido C)</span>
+            <span>Receita Total Mansory (Modelo Híbrido C)</span>
             <DollarSign className="h-4 w-4 text-indigo-700" />
           </div>
           <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-indigo-950">
@@ -105,7 +105,7 @@ export function AdminMansaryRevenueTab() {
       {/* 5 Revenue Streams Breakdown */}
       <div className="rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-sm font-bold text-slate-900 mb-3">
-          5 Fontes de Receita da Mansary (Modelo Híbrido C)
+          5 Fontes de Receita da Mansory (Modelo Híbrido C)
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 text-xs">
           {[
@@ -224,7 +224,7 @@ export function AdminMansaryRevenueTab() {
             onClick={() => recordGrowthServiceFee(Number(serviceFeeAmount), serviceFeeDesc)}
             className="rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
           >
-            Registrar Receita de Serviço Mansary
+            Registrar Receita de Serviço Mansory
           </button>
         </div>
       </div>
@@ -244,7 +244,7 @@ export function AdminMansaryRevenueTab() {
                 <th className="py-2 pr-3 font-semibold">Loja / Categoria</th>
                 <th className="py-2 px-3 font-semibold">Plano</th>
                 <th className="py-2 px-3 font-semibold">Orgânico</th>
-                <th className="py-2 px-3 font-semibold">Divisão (Criador + Mansary)</th>
+                <th className="py-2 px-3 font-semibold">Divisão (Criador + Mansory)</th>
                 <th className="py-2 pl-3 font-semibold">Destaque Patrocinado</th>
               </tr>
             </thead>
@@ -263,7 +263,7 @@ export function AdminMansaryRevenueTab() {
                     >
                       {state.sellerPlans.map((p) => (
                         <option key={p.id} value={p.id}>
-                          {p.name.replace('Mansary ', '')}
+                          {p.name.replace(/^Mans[oa]ry\s+/i, '')}
                         </option>
                       ))}
                     </select>
@@ -289,7 +289,7 @@ export function AdminMansaryRevenueTab() {
                         }
                         className="w-14 rounded border border-slate-300 px-1.5 py-0.5 text-center"
                       />
-                      <span>% Mansary</span>
+                      <span>% Mansory</span>
                     </div>
                   </td>
                   <td className="py-2.5 pl-3">
@@ -322,7 +322,7 @@ export function AdminMansaryRevenueTab() {
       {/* Agency Revenue Ledger */}
       <div className="rounded-xl border border-slate-200 bg-white p-5">
         <h3 className="text-sm font-bold text-slate-900 mb-3">
-          Razão de Receita da Agência Mansary
+          Razão de Receita da Agência Mansory
         </h3>
         <div className="divide-y divide-slate-100 text-xs">
           {state.agencyRevenueLedger.map((entry) => (

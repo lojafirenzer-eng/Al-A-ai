@@ -179,7 +179,7 @@ export function TikTokExternalCampaignsPanel({
   const [showSampleForm, setShowSampleForm] = useState(false);
   const [smpProdId, setSmpProdId] = useState(sellerProducts[0]?.id || '');
   const [smpQty, setSmpQty] = useState('20');
-  const [smpScope, setSmpScope] = useState('Creators aprovados com Score ≥ 550');
+  const [smpScope, setSmpScope] = useState('Criadores aprovados com Pontuação ≥ 550');
   const [smpMinScore, setSmpMinScore] = useState('550');
   const [smpDeadline, setSmpDeadline] = useState(defaultFutureDate(21));
   const [smpRules, setSmpRules] = useState(
@@ -542,9 +542,9 @@ export function TikTokExternalCampaignsPanel({
             </h2>
             <p className="text-xs text-gray-600 max-w-3xl leading-relaxed">
               A Mansory organiza campanhas, registra links oficiais e audita confirmações. As
-              configurações oficiais de comissão, cupons e Free Samples devem ser executadas na sua
+              configurações oficiais de comissão, cupons e Amostras Grátis devem ser executadas na sua
               conta <strong>TikTok Shop Seller / Affiliate Center</strong> e confirmadas aqui pelo
-              Seller responsável.
+              lojista responsável.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -626,7 +626,7 @@ export function TikTokExternalCampaignsPanel({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-gray-900">
-                Campanhas de Aumento de Comissão (Target / Open Collaboration)
+                Campanhas de Aumento de Comissão (Colaboração Direcionada ou Aberta)
               </h3>
               <p className="text-xs text-gray-500">
                 Crie o registro na Mansory, configure a colaboração no TikTok Shop Affiliate Center,
@@ -667,7 +667,7 @@ export function TikTokExternalCampaignsPanel({
                     required
                     value={commName}
                     onChange={(e) => setCommName(e.target.value)}
-                    placeholder="Ex.: Target 18% — Creators Ouro Maio"
+                    placeholder="Ex.: Colaboração Direcionada 18% — Criadores Ouro Maio"
                     className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
                   />
                 </div>
@@ -736,8 +736,8 @@ export function TikTokExternalCampaignsPanel({
                     }
                     className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
                   >
-                    <option value="Target Collaboration">Target Collaboration (Direcionada)</option>
-                    <option value="Open Collaboration">Open Collaboration (Aberta)</option>
+                    <option value="Target Collaboration">Colaboração Direcionada (Target Collaboration)</option>
+                    <option value="Open Collaboration">Colaboração Aberta (Open Collaboration)</option>
                   </select>
                 </div>
                 <div>
@@ -761,7 +761,7 @@ export function TikTokExternalCampaignsPanel({
 
                 <div className="sm:col-span-3">
                   <label className="mb-1 block text-xs font-medium text-gray-700">
-                    Público / Creators da Colaboração
+                    Público / Criadores da Colaboração
                   </label>
                   <select
                     value={commScope}
@@ -770,8 +770,8 @@ export function TikTokExternalCampaignsPanel({
                     }
                     className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
                   >
-                    <option value="specific_creators">Creators específicos</option>
-                    <option value="eligible_group">Grupo elegível de Creators</option>
+                    <option value="specific_creators">Criadores específicos</option>
+                    <option value="eligible_group">Grupo elegível de Criadores</option>
                   </select>
                 </div>
 
@@ -798,7 +798,7 @@ export function TikTokExternalCampaignsPanel({
                 {commScope === 'specific_creators' && state.creators.length > 0 && (
                   <div className="sm:col-span-6">
                     <label className="mb-1.5 block text-xs font-medium text-gray-700">
-                      Selecionar Creators alvo ({commCreatorIds.length} selecionado(s))
+                      Selecionar Criadores alvo ({commCreatorIds.length} selecionado(s))
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {state.creators.slice(0, 12).map((cr) => {
@@ -899,7 +899,7 @@ export function TikTokExternalCampaignsPanel({
           {state.commissionCampaigns.length === 0 ? (
             <EmptyState
               title="Nenhuma campanha de aumento de comissão cadastrada"
-              description="Crie uma campanha assistida, configure a Target Collaboration no TikTok Shop e cole o link oficial para liberar aos Creators."
+              description="Crie uma campanha assistida, configure a Colaboração Direcionada no TikTok Shop e cole o link oficial para liberar aos criadores."
             />
           ) : (
             <div className="space-y-3">
@@ -916,7 +916,13 @@ export function TikTokExternalCampaignsPanel({
                         <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
                           <span className="font-semibold text-gray-800">{camp.storeName}</span>
                           <span>·</span>
-                          <span>{camp.collaborationMode}</span>
+                          <span>
+                            {camp.collaborationMode === 'Target Collaboration'
+                              ? 'Colaboração Direcionada'
+                              : camp.collaborationMode === 'Open Collaboration'
+                              ? 'Colaboração Aberta'
+                              : camp.collaborationMode}
+                          </span>
                           <span>·</span>
                           <span className="font-mono">
                             {formatDateBR(camp.startDate)} → {formatDateBR(camp.endDate)}
@@ -2047,7 +2053,7 @@ export function TikTokExternalCampaignsPanel({
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-[11px] font-medium text-gray-600">
-                      Creator
+                      Criador
                     </label>
                     {state.creators.length > 0 ? (
                       <select
@@ -2071,7 +2077,7 @@ export function TikTokExternalCampaignsPanel({
                         required
                         value={reqCreatorName}
                         onChange={(e) => setReqCreatorName(e.target.value)}
-                        placeholder="Nome / @ do Creator"
+                        placeholder="Nome / @ do Criador"
                         className="min-h-[38px] w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs"
                       />
                     )}
@@ -2120,7 +2126,7 @@ export function TikTokExternalCampaignsPanel({
                   </div>
                   <div>
                     <label className="mb-1 block text-[11px] font-medium text-gray-600">
-                      Responsável (Seller) *
+                      Responsável (Lojista) *
                     </label>
                     <input
                       type="text"
@@ -2139,7 +2145,7 @@ export function TikTokExternalCampaignsPanel({
                       required
                       value={reqEvidence}
                       onChange={(e) => setReqEvidence(e.target.value)}
-                      placeholder="Ex.: Aprovado no Seller Center em Free Samples"
+                      placeholder="Ex.: Aprovado no TikTok Seller Center em Amostras Grátis"
                       className="min-h-[38px] w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs"
                     />
                   </div>

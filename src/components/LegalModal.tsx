@@ -54,10 +54,10 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
               (Nota de Qualidade ≥ 75), transmissões validadas e desafios geram Moedas de Criador (CC) para troca
               exclusiva por cupons, leilão de amostras e resgate de amostras na Central de Recompensas,
               além de premiações diárias automáticas para os criadores que mais postarem vídeos válidos
-              no dia (Pódio Diário). A Carteira de Campanhas Mansary mantém saldos de lojistas
+              no dia (Pódio Diário). A Carteira de Campanhas Mansory mantém saldos de lojistas
               segregados por finalidade sem misturar recursos de recompensas com receita livre da
               agência. Nas Campanhas de Parceiros Afiliados, eventuais divisões de comissão entre
-              Lojista, Criador e Agência Mansary ocorrem mediante autorização explícita.
+              Lojista, Criador e Agência Mansory ocorrem mediante autorização explícita.
             </p>
           </section>
 

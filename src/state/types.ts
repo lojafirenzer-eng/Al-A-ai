@@ -813,3 +813,21 @@ export interface AppState {
   clawbackAppeals: ClawbackAppeal[];
   auditLogs: AuditLogEntry[];
 }
+
+export interface CommunityGroupConfig {
+  id: string;
+  title: string;
+  description: string;
+  url: string;
+  active: boolean;
+}
+
+export interface CommunityConfig {
+  id: 'community';
+  supportWhatsappUrl: string;
+  supportLabel: string;
+  groups: CommunityGroupConfig[];
+  updatedByEmail?: string;
+  updatedAt?: string;
+}
+

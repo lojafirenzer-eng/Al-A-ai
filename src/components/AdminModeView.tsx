@@ -11,6 +11,7 @@ import {
   Link2,
   Lock,
   LogIn,
+  MessageSquare,
   Radio,
   RotateCcw,
   ShieldAlert,
@@ -25,6 +26,7 @@ import { getProgressiveVideoTier, useCreatorRewardsStore } from '../state/useCre
 import { useFirebaseAuth } from '../state/FirebaseAuthContext.tsx';
 import { fetchCreatorPrivateContact } from '../lib/firebaseProductionService.ts';
 import { formatBRL, formatDateTimeBR, safeHttpHref } from '../lib/format.ts';
+import { AdminCommunityConfigPanel } from './admin/AdminCommunityConfigPanel.tsx';
 import { AdminExternalOperationsTab } from './admin/AdminExternalOperationsTab.tsx';
 import { AdminMansaryRevenueTab } from './admin/AdminMansaryRevenueTab.tsx';
 import { AdminMarketplaceEconomyControls } from './admin/AdminMarketplaceEconomyControls.tsx';
@@ -43,6 +45,7 @@ type AdminTab =
   | 'overview'
   | 'external_ops'
   | 'triage'
+  | 'community'
   | 'videos'
   | 'live'
   | 'score'
@@ -364,6 +367,12 @@ export function AdminModeView() {
           mobilePrimary: true,
         },
         {
+          id: 'community',
+          label: 'Comunidade e Grupos',
+          shortLabel: 'Grupos',
+          icon: MessageSquare,
+        },
+        {
           id: 'videos',
           label: 'Aprovação de Vídeos',
           shortLabel: 'Vídeos',
@@ -655,12 +664,15 @@ export function AdminModeView() {
         {/* TAB 0B: CENTRAL DE OPERAÇÕES EXTERNAS TIKTOK SHOP & AUDITORIA */}
         {tab === 'external_ops' && <AdminExternalOperationsTab />}
 
+        {/* TAB 0C: GRUPOS DA COMUNIDADE E SUPORTE WHATSAPP */}
+        {tab === 'community' && <AdminCommunityConfigPanel />}
+
         {/* TAB 1: TRIAGEM DE CRIADORES (PAGINATED TABLE + MOBILE CARDS + PII DRAWER) */}
         {tab === 'triage' && (
           <div className="space-y-6">
             <PageHeader
               title="Triagem e Gestão de Criadores"
-              description="Novos criadores têm acesso imediato para enviar vídeos enquanto aguardam sua validação cadastral."
+              description="Novos criadores permanecem na tela inicial de aguardo com acesso aos grupos da comunidade até que você aprove o cadastro aqui."
             />
 
             <DataTable
@@ -722,7 +734,7 @@ export function AdminModeView() {
                 },
                 {
                   key: 'score',
-                  header: 'Score',
+                  header: 'Pontuação',
                   align: 'right',
                   render: (c) => (
                     <span className="font-mono font-semibold text-gray-900 tabular-nums">
@@ -782,7 +794,7 @@ export function AdminModeView() {
                       />
                     </div>
                     <div className="flex items-center justify-between text-xs text-gray-600 border-t border-gray-100 pt-2.5">
-                      <span className="font-mono tabular-nums">Score: {sc} pts</span>
+                      <span className="font-mono tabular-nums">Pontuação: {sc} pts</span>
                       <span className="font-mono tabular-nums">
                         {c.validVideosTotal} vídeos válidos
                       </span>
@@ -1466,7 +1478,7 @@ export function AdminModeView() {
           <div className="space-y-6">
             <PageHeader
               title="Economia, Pódio Diário e Auditoria"
-              description="Configure regras de Creator Coins, orçamentos de campanhas e elegibilidade diária."
+              description="Configure regras de Moedas de Criador, orçamentos de campanhas e elegibilidade diária (Horário de Brasília)."
               primaryAction={
                 <button
                   type="button"
@@ -1519,7 +1531,7 @@ export function AdminModeView() {
                 },
                 {
                   key: 'score',
-                  header: 'Score / Nível',
+                  header: 'Pontuação / Nível',
                   align: 'right',
                   render: (c) => {
                     const sc = computeCreatorScore(c.scoreIndicators, state.scoreWeights);
@@ -1566,7 +1578,7 @@ export function AdminModeView() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-gray-500">Score: {sc} pts</span>
+                      <span className="text-gray-500">Pontuação: {sc} pts</span>
                       <button
                         type="button"
                         onClick={() => togglePayoutHold(c.id)}
@@ -1620,7 +1632,7 @@ export function AdminModeView() {
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3.5">
               <div>
-                <p className="text-gray-500">Score atual</p>
+                <p className="text-gray-500">Pontuação atual</p>
                 <p className="mt-0.5 font-mono text-base font-bold text-gray-900 tabular-nums">
                   {computeCreatorScore(selectedCreator.scoreIndicators, state.scoreWeights)} pts
                 </p>
@@ -1816,7 +1828,7 @@ export function AdminModeView() {
 
             <div>
               <label className="mb-1 block font-semibold text-gray-700">
-                Feedback para o criador
+                Retorno para o criador
               </label>
               <textarea
                 rows={3}

@@ -23,12 +23,14 @@ import {
   createOfficialCouponInFirestore,
   createRealProductInFirestore,
   createSampleCampaignInFirestore,
+  DEFAULT_COMMUNITY_CONFIG,
   deleteRealProductInFirestore,
   getExistingCreatorSummaryInFirestore,
   getExistingOwnedStoreSummaryInFirestore,
   recordSampleRequestTrackInFirestore,
   registerRealCreatorInFirestore,
   registerRealStoreInFirestore,
+  saveCommunityConfigInFirestore,
   submitRealVideoInFirestore,
   updateCommissionCampaignInFirestore,
   updateOfficialCouponInFirestore,
@@ -47,6 +49,8 @@ import {
   CommissionCampaign,
   CommissionExternalStatusConfirmed,
   CommissionInternalStatus,
+  CommunityConfig,
+  CommunityGroupConfig,
   CouponOffer,
   CreativeAngle,
   CreatorChallenge,
@@ -526,6 +530,12 @@ interface CreatorRewardsContextValue {
     divergenceFlag: boolean,
     divergenceNote: string
   ) => Promise<ActionResult>;
+  communityConfig: CommunityConfig;
+  saveCommunityConfig: (input: {
+    supportWhatsappUrl: string;
+    supportLabel: string;
+    groups: CommunityGroupConfig[];
+  }) => Promise<ActionResult>;
 }
 
 const CreatorRewardsContext = createContext<CreatorRewardsContextValue | null>(null);
@@ -1056,7 +1066,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
             amountCC: r.rewardCC,
             description: `Indicação elegível concluída: ${creator.name} (triagem + missões + ${targetVideos} vídeos · +${r.rewardCC} CC para ambos)`,
             originSource: `Programa Indique e Ganhe · ${r.id}`,
-            budgetSponsor: 'Orçamento de Aquisição Mansary',
+            budgetSponsor: 'Orçamento de Aquisição Mansory',
             idempotencyKey: `ref-release-${r.id}`,
             status: 'creditado',
           });
@@ -1070,7 +1080,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
             amountCC: invCC,
             description: `Bônus de indicado elegível concluído (${targetVideos} vídeos válidos + missões · +${invCC} CC)`,
             originSource: `Programa Indique e Ganhe (Indicado) · ${r.id}`,
-            budgetSponsor: 'Orçamento de Aquisição Mansary',
+            budgetSponsor: 'Orçamento de Aquisição Mansory',
             idempotencyKey: `ref-invited-${r.id}`,
             status: 'creditado',
           });
@@ -1460,12 +1470,14 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         setState((prev) => ({ ...prev, mode: 'creator' }));
         notify(
           step2
-            ? `Cadastro completo salvo, ${cleanName}! Seus dados já estão na fila de triagem do Admin.`
-            : `Bem-vindo(a), ${cleanName}! Acesso liberado ao Portal do Criador. Conclua o restante do cadastro no painel quando quiser.`
+            ? `Cadastro completo enviado, ${cleanName}! Você será notificado no WhatsApp assim que o Admin aprovar seu perfil.`
+            : `Etapa 1 salva, ${cleanName}! Conclua a Etapa 2 para enviar seu cadastro à triagem do Admin.`
         );
         return {
           status: 'created',
-          message: step2 ? 'Cadastro completo salvo com sucesso.' : 'Cadastro inicial salvo com acesso imediato.',
+          message: step2
+            ? 'Cadastro completo enviado para análise do Admin.'
+            : 'Etapa 1 salva. Conclua a Etapa 2 para iniciar a triagem.',
         };
       } catch {
         const msg = 'Não foi possível salvar seu cadastro na nuvem. Tente novamente.';
@@ -1563,9 +1575,9 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     notify(
       step2
         ? `Cadastro completo concluído, ${cleanName}! Bem-vindo(a) ao Portal do Criador.`
-        : `Bem-vindo(a), ${cleanName}! Acesso liberado ao Portal do Criador. Conclua o restante do cadastro no painel.`
+        : `Etapa 1 salva, ${cleanName}! Conclua a Etapa 2 para enviar seu perfil à análise do Admin.`
     );
-    return { status: 'created', message: 'Acesso liberado.' };
+    return { status: 'created', message: 'Cadastro enviado para análise do Admin.' };
   }
 
   function completeCreatorOnboarding(
@@ -2003,7 +2015,14 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     // and mandatory manual Admin review (0 CC / 0 pts until approved)
     if (isProductionLive && user) {
       if (!hasRealCreatorProfile) {
-        const msg = 'Conclua seu cadastro rápido de criador antes de enviar o primeiro vídeo.';
+        const msg = 'Conclua seu cadastro completo de criador antes de enviar vídeos.';
+        notify(msg, 'error');
+        return { ok: false, message: msg };
+      }
+
+      if (!isAdmin && activeCreator.verificationStatus !== 'Aprovado') {
+        const msg =
+          'Seu cadastro ainda está em triagem. O envio de vídeos é liberado somente após a aprovação do Admin.';
         notify(msg, 'error');
         return { ok: false, message: msg };
       }
@@ -3110,7 +3129,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           amountCC: credits,
           description: `Vídeo aprovado na revisão humana (${tierInfo.tierLabel}) — ${video.productName}`,
           originSource: `Revisão Humana Aprovada · ${tierInfo.tierLabel}`,
-          budgetSponsor: `Carteira de Campanhas · ${product?.sellerName || 'Mansary'}`,
+          budgetSponsor: `Carteira de Campanhas · ${product?.sellerName || 'Mansory'}`,
           idempotencyKey: `vid-review-${video.id}`,
           status: 'creditado',
         });
@@ -3988,7 +4007,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     });
 
     notify(
-      `Recarga confirmada! +${netRewardsBrl.toFixed(2)} R$ segregados para recompensas (tarifa Mansary: R$ ${feeBrl.toFixed(2)}).`
+      `Recarga confirmada! +R$ ${netRewardsBrl.toFixed(2)} segregados para recompensas (tarifa Mansory: R$ ${feeBrl.toFixed(2)}).`
     );
     return { ok: true, message: 'Recarga concluída.' };
   }
@@ -4002,7 +4021,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       return { ok: false, message: 'Informe um valor válido.' };
     }
     if (amountBrl > state.campaignWalletBalanceBrl) {
-      const msg = 'Saldo insuficiente na Carteira de Campanhas Mansary para esta alocação.';
+      const msg = 'Saldo insuficiente na Carteira de Campanhas Mansory para esta alocação.';
       notify(msg, 'error');
       return { ok: false, message: msg };
     }
@@ -4134,7 +4153,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         prev,
         prev.mode === 'admin' ? 'Admin' : 'Seller',
         `Configuração de Loja e Divisão: ${st?.name || storeId}`,
-        `Criador ${creatorNetPct}% + Mansary ${agencyFeePct}% · Destaque Patrocinado: ${
+        `Criador ${creatorNetPct}% + Mansory ${agencyFeePct}% · Destaque Patrocinado: ${
           isSponsoredHighlight ? 'Sim' : 'Não'
         }.`
       );
@@ -4170,7 +4189,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       const auditEntry = pushAudit(
         prev,
         'Admin',
-        'Projeção de Receita Mensal de Assinaturas Mansary atualizada',
+        'Projeção de Receita Mensal de Assinaturas Mansory atualizada',
         `${cohort.starterStores} Inicial · ${cohort.standardStores} Padrão · ${cohort.proStores} Profissional · ${cohort.enterpriseStores} Empresarial = R$ ${mrr.toFixed(
           2
         )}/mês.`
@@ -5862,6 +5881,58 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     return { ok: true, message: 'Auditoria atualizada.' };
   }
 
+  const [demoCommunityConfig, setDemoCommunityConfig] = useState<CommunityConfig>(
+    DEFAULT_COMMUNITY_CONFIG
+  );
+
+  const communityConfig: CommunityConfig = demoMode
+    ? demoCommunityConfig
+    : production.communityConfig;
+
+  async function saveCommunityConfig(input: {
+    supportWhatsappUrl: string;
+    supportLabel: string;
+    groups: CommunityGroupConfig[];
+  }): Promise<ActionResult> {
+    if (!isAdmin) {
+      const msg = 'Apenas administradores podem configurar os links da comunidade e suporte.';
+      notify(msg, 'error');
+      return { ok: false, message: msg };
+    }
+
+    if (demoMode) {
+      const next: CommunityConfig = {
+        id: 'community',
+        supportWhatsappUrl: input.supportWhatsappUrl.trim(),
+        supportLabel: input.supportLabel.trim() || DEFAULT_COMMUNITY_CONFIG.supportLabel,
+        groups: input.groups.slice(0, 10),
+        updatedByEmail: user?.email || 'admin@mansory.local',
+        updatedAt: new Date().toISOString(),
+      };
+      setDemoCommunityConfig(next);
+      notify('Links da comunidade atualizados no Modo Teste.');
+      return { ok: true, message: 'Links da comunidade atualizados no Modo Teste.' };
+    }
+
+    try {
+      await saveCommunityConfigInFirestore({
+        adminEmail: user?.email || 'aloacaicolinas@gmail.com',
+        supportWhatsappUrl: input.supportWhatsappUrl,
+        supportLabel: input.supportLabel,
+        groups: input.groups,
+      });
+      notify('Links dos grupos da comunidade e suporte salvos com sucesso.');
+      return { ok: true, message: 'Links da comunidade salvos no Firestore.' };
+    } catch (error) {
+      const msg =
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível salvar os links da comunidade.';
+      notify(msg, 'error');
+      return { ok: false, message: msg };
+    }
+  }
+
   const effectiveTotalCashAvailableBrl = Number(
     (effectiveState.walletVideosBrl + effectiveState.walletReferralsLivesBrl).toFixed(2)
   );
@@ -5956,6 +6027,8 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     updateSampleTikTokCampaign,
     recordSampleTikTokRequest,
     adminFlagOperationDivergence,
+    communityConfig,
+    saveCommunityConfig,
   };
 
   return <CreatorRewardsContext.Provider value={value}>{children}</CreatorRewardsContext.Provider>;

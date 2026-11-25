@@ -315,7 +315,7 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
           mobilePrimary: true,
         },
         { id: 'wallet', label: 'Carteira de Campanhas', shortLabel: 'Carteira', icon: Wallet },
-        { id: 'plans', label: 'Planos Mansary', shortLabel: 'Planos', icon: Crown },
+        { id: 'plans', label: 'Planos Mansory', shortLabel: 'Planos', icon: Crown },
       ],
     },
   ];
@@ -463,7 +463,7 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
           <div className="space-y-6">
             <PageHeader
               title={`Visão Geral — ${activeSellerStore.name}`}
-              description={`Plano ${activeSellerPlan.name} · Tarifa de recarga ${activeSellerPlan.rechargeFeePct}% · Comissão acordada: ${activeSellerStore.creatorNetCommissionPct}% Criador + ${activeSellerStore.agencyFeePct}% Mansary.`}
+              description={`Plano ${activeSellerPlan.name} · Tarifa de recarga ${activeSellerPlan.rechargeFeePct}% · Comissão acordada: ${activeSellerStore.creatorNetCommissionPct}% Criador + ${activeSellerStore.agencyFeePct}% Mansory.`}
               secondaryAction={
                 activeSellerStore.tiktokShopUrl ? (
                   <a
@@ -655,7 +655,7 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
         {subTab === 'plans' && (
           <div className="space-y-4">
             <PageHeader
-              title="Planos Comerciais Mansary"
+              title="Planos Comerciais Mansory"
               description="Compare recursos, taxas de recarga de campanha e divisão de comissão da sua assinatura."
             />
             <SellerPlansTab />
@@ -1023,7 +1023,7 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
                 },
                 {
                   key: 'minScore',
-                  header: 'Score Mín.',
+                  header: 'Pontuação mín.',
                   render: (p) => <span className="font-mono">{p.minScoreRequired} pts</span>,
                 },
                 {
@@ -1077,7 +1077,7 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E2E8F0]">
                       <span className="text-xs text-[#6E7080] font-mono">
-                        Score ≥ {p.minScoreRequired} pts
+                        Pontuação ≥ {p.minScoreRequired} pts
                       </span>
                       {p.upgraded15Confirmed ? (
                         <StatusText tone="success" label="Comissão confirmada no TikTok" />
@@ -1531,7 +1531,7 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
                 },
                 {
                   key: 'score',
-                  header: 'Score',
+                  header: 'Pontuação',
                   render: (c) => {
                     const score = computeCreatorScore(c.scoreIndicators, state.scoreWeights);
                     const level = getScoreLevel(score, state.scoreLevels);
@@ -1612,7 +1612,7 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
         title={reviewCreator ? `Avaliar ${reviewCreator.name}` : 'Avaliar Criador'}
         subtitle={
           reviewCreator
-            ? `${reviewCreator.tiktokHandle} · Impacta o Score do Criador em tempo real`
+            ? `${reviewCreator.tiktokHandle} · Impacta a Pontuação do Criador em tempo real`
             : undefined
         }
         footer={

@@ -17,8 +17,8 @@ export type CreatorOfficialSubTab = 'samples' | 'commissions' | 'coupons';
 
 const SAMPLE_STATUS_LABEL: Record<string, string> = {
   amostra_solicitada: 'Amostra solicitada no TikTok Shop',
-  amostra_aprovada: 'Amostra aprovada pelo Seller',
-  amostra_recusada: 'Solicitação recusada pelo Seller',
+  amostra_aprovada: 'Amostra aprovada pelo Lojista',
+  amostra_recusada: 'Solicitação recusada pelo Lojista',
   aguardando_envio: 'Pedido aguardando envio',
   enviada: 'Pedido enviado',
   concluida: 'Entregue / Concluída',
@@ -59,7 +59,7 @@ export function TikTokExternalOffersPanel({
             <p className="text-xs text-gray-600 max-w-3xl">
               Todas as solicitações de amostra, aceites de comissão e uso de cupons oficiais
               acontecem diretamente na sua conta oficial do <strong>TikTok Shop</strong> pelos links
-              cadastrados e confirmados pelos Sellers.
+              cadastrados e confirmados pelos lojistas.
             </p>
           </div>
 
@@ -109,8 +109,8 @@ export function TikTokExternalOffersPanel({
         <div className="space-y-4">
           {visibleSamples.length === 0 ? (
             <EmptyState
-              title="Nenhuma campanha oficial de Free Samples disponível no momento"
-              description="Assim que um Seller habilitar Free Samples no TikTok Shop e vincular o link oficial, a oferta aparecerá aqui."
+              title="Nenhuma campanha oficial de Amostras Grátis disponível no momento"
+              description="Assim que um lojista habilitar Amostras Grátis no TikTok Shop e vincular o link oficial, a oferta aparecerá aqui."
             />
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -139,7 +139,12 @@ export function TikTokExternalOffersPanel({
                         />
                         <div className="min-w-0 flex-1">
                           <p className="text-[11px] font-semibold text-emerald-700">
-                            {camp.storeName} · {camp.collaborationMode}
+                            {camp.storeName} ·{' '}
+                            {camp.collaborationMode === 'Target Collaboration'
+                              ? 'Colaboração Direcionada'
+                              : camp.collaborationMode === 'Open Collaboration'
+                              ? 'Colaboração Aberta'
+                              : camp.collaborationMode}
                           </p>
                           <h3 className="mt-0.5 text-base font-bold text-gray-900 leading-snug">
                             {camp.productName}
@@ -184,7 +189,7 @@ export function TikTokExternalOffersPanel({
                           <span className="font-semibold text-gray-800">Requisitos:</span>{' '}
                           {camp.eligibleCreatorsScope}
                           {camp.minScoreRequired > 0
-                            ? ` (Score mín. ${camp.minScoreRequired} pts · seu score: ${activeCreatorScore})`
+                            ? ` (Pontuação mín. ${camp.minScoreRequired} pts · sua pontuação: ${activeCreatorScore})`
                             : ''}
                         </p>
                         <p>
@@ -193,7 +198,7 @@ export function TikTokExternalOffersPanel({
                         <p>
                           <span className="font-semibold text-gray-800">Aprovação no TikTok:</span>{' '}
                           {camp.approvalMode === 'manual'
-                            ? 'Aprovação manual pelo Seller no TikTok Seller Center'
+                            ? 'Aprovação manual pelo lojista no TikTok Seller Center'
                             : 'Aprovação automática configurada no TikTok Shop'}
                         </p>
                       </div>
@@ -227,7 +232,7 @@ export function TikTokExternalOffersPanel({
                         <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 text-xs space-y-1">
                           <p className="font-semibold text-emerald-950 flex items-center gap-1.5">
                             <Truck className="h-3.5 w-3.5" />
-                            Seu acompanhamento confirmado pelo Seller
+                            Seu acompanhamento confirmado pelo lojista
                           </p>
                           {myRequests.map((req) => (
                             <div key={req.requestId} className="text-[11px] text-emerald-900">
@@ -263,12 +268,12 @@ export function TikTokExternalOffersPanel({
                           disabled
                           className="min-h-[44px] w-full rounded-lg bg-gray-100 px-4 py-2.5 text-xs font-semibold text-gray-400 cursor-not-allowed"
                         >
-                          Aguardando link oficial do Seller
+                          Aguardando link oficial do lojista
                         </button>
                       )}
                       {!meetsScore && (
                         <p className="text-[11px] text-amber-700">
-                          Atenção: o Seller recomenda Score ≥ {camp.minScoreRequired} pts para
+                          Atenção: o lojista recomenda Pontuação ≥ {camp.minScoreRequired} pts para
                           aprovação desta amostra.
                         </p>
                       )}
@@ -287,7 +292,7 @@ export function TikTokExternalOffersPanel({
           {visibleCommissions.length === 0 ? (
             <EmptyState
               title="Nenhuma campanha oficial de comissão publicada"
-              description="Quando um Seller enviar o link oficial de uma Target ou Open Collaboration do TikTok Shop, ela aparecerá aqui."
+              description="Quando um lojista enviar o link oficial de uma Colaboração Direcionada ou Aberta do TikTok Shop, ela aparecerá aqui."
             />
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -303,7 +308,12 @@ export function TikTokExternalOffersPanel({
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="text-[11px] font-semibold text-emerald-700">
-                            {camp.storeName} · {camp.collaborationMode}
+                            {camp.storeName} ·{' '}
+                            {camp.collaborationMode === 'Target Collaboration'
+                              ? 'Colaboração Direcionada'
+                              : camp.collaborationMode === 'Open Collaboration'
+                              ? 'Colaboração Aberta'
+                              : camp.collaborationMode}
                           </p>
                           <h3 className="mt-0.5 text-base font-bold text-gray-900">
                             {camp.campaignName}
@@ -364,7 +374,7 @@ export function TikTokExternalOffersPanel({
                         disabled
                         className="min-h-[42px] w-full rounded-lg bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-400 cursor-not-allowed"
                       >
-                        Aguardando link oficial do Seller
+                        Aguardando link oficial do lojista
                       </button>
                     )}
                   </div>
@@ -380,8 +390,8 @@ export function TikTokExternalOffersPanel({
         <div className="space-y-4">
           {visibleCoupons.length === 0 ? (
             <EmptyState
-              title="Nenhum cupom oficial TikTok Shop publicado"
-              description="Quando os Sellers registrarem cupons ativos no TikTok Seller Center, os detalhes aparecerão aqui."
+              title="Nenhum cupom oficial do TikTok Shop publicado"
+              description="Quando os lojistas registrarem cupons ativos no TikTok Seller Center, os detalhes aparecerão aqui."
             />
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">

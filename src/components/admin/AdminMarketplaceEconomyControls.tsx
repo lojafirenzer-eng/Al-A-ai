@@ -61,7 +61,7 @@ export function AdminMarketplaceEconomyControls() {
   const [chgTarget, setChgTarget] = useState('5');
   const [chgRewardType, setChgRewardType] = useState<'CC' | 'BRL'>('CC');
   const [chgRewardAmount, setChgRewardAmount] = useState('35');
-  const [chgSponsor, setChgSponsor] = useState('Mansary Rede Criadores');
+  const [chgSponsor, setChgSponsor] = useState('Mansory Rede de Criadores');
 
   const totalBudgetsBrl =
     budgets.couponsBrl +

@@ -211,8 +211,8 @@ export function CompleteCreatorOnboardingModal({
             <div className="flex items-center gap-2 font-semibold text-emerald-800">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               {isMandatoryPage
-                ? 'Etapa 1 salva · Conclua a Etapa 2 abaixo para liberar sua dashboard e entrar em triagem'
-                : 'Etapa 1 já concluída (Acesso liberado)'}
+                ? 'Etapa 1 salva · Conclua a Etapa 2 abaixo para enviar seu cadastro à análise do Admin'
+                : 'Etapa 1 concluída · Complete os dados para análise do Admin'}
             </div>
             <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               <p>

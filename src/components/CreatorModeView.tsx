@@ -28,6 +28,7 @@ import { RankingChallengesTab, RankingHubSection } from './creator/RankingChalle
 import { StoreRankingTab, StoresHubSection } from './creator/StoreRankingTab.tsx';
 import { LegalModal } from './LegalModal.tsx';
 import { CompleteCreatorOnboardingModal } from './CompleteOnboardingModals.tsx';
+import { CommunityGroupsGrid, CreatorTriageGateView } from './creator/CreatorTriageGateView.tsx';
 import {
   ConsolidatedStatusNotice,
   DataTable,
@@ -73,7 +74,7 @@ export function CreatorModeView({
     activeCreatorScore,
     activeCreatorLevel,
     hasRealCreatorProfile,
-    toggleWhatsappGroup,
+    communityConfig,
     updateActiveCreatorProfile,
   } = useCreatorRewardsStore();
 
@@ -199,8 +200,8 @@ export function CreatorModeView({
       items: [
         {
           id: 'ranking',
-          label: 'Score, Ranking e Desafios',
-          shortLabel: 'Score',
+          label: 'Pontuação, Ranking e Desafios',
+          shortLabel: 'Pontuação',
           icon: Trophy,
           mobilePrimary: true,
         },
@@ -294,7 +295,7 @@ export function CreatorModeView({
               <p className="text-xs leading-relaxed text-[#4A4B57]">
                 Sua conta Google (<strong className="text-[#0F1016]">{user.email}</strong>) ainda
                 não possui um cadastro completo de Criador. Conclua o formulário oficial para
-                entrar na dashboard e iniciar a triagem.
+                entrar no painel e iniciar a triagem.
               </p>
             </div>
             <div className="space-y-2.5">
@@ -341,6 +342,17 @@ export function CreatorModeView({
           creator={activeCreator}
           onClose={() => {}}
           onBackToSite={onReturnToSite}
+          onLogout={() => void logout()}
+        />
+      );
+    }
+
+    if (activeCreator.verificationStatus !== 'Aprovado') {
+      return (
+        <CreatorTriageGateView
+          creator={activeCreator}
+          communityConfig={communityConfig}
+          onReturnToSite={onReturnToSite}
           onLogout={() => void logout()}
         />
       );
@@ -440,26 +452,10 @@ export function CreatorModeView({
                 tone="warning"
                 statusLabel="Pendência de Cadastro · Etapa 2 de 2"
                 title={`Conclua os dados complementares de ${activeCreator.tiktokHandle}`}
-                completedItems={['Acesso ao painel liberado', 'Envio de vídeos ativo']}
+                completedItems={['Etapa 1 preenchida']}
                 pendingItems={['CPF e UF', 'Vídeos de exemplo', 'Ferramentas IA e LGPD']}
                 actionLabel="Concluir cadastro"
                 onAction={() => setCompleteOnboardingOpen(true)}
-              />
-            );
-          }
-
-          if (
-            hasRealCreatorProfile &&
-            activeCreator.verificationStatus === 'Em verificação pela equipe' &&
-            !demoMode
-          ) {
-            return (
-              <ConsolidatedStatusNotice
-                tone="warning"
-                statusLabel="Triagem em andamento · Acesso liberado"
-                title="Você já pode explorar lojas e enviar links de vídeos enquanto revisamos seu cadastro"
-                completedItems={['Conta Google conectada', 'Cadastro enviado']}
-                pendingItems={['Aprovação da triagem pelo Admin']}
               />
             );
           }
@@ -494,7 +490,7 @@ export function CreatorModeView({
                 onClick={() => navigateTo('marketplace')}
               />
               <KpiCard
-                label="Score do Criador"
+                label="Pontuação do Criador"
                 value={`${activeCreatorScore} pts`}
                 hint={`${activeCreatorLevel.name} · ${dailyLeaderRank > 0 ? `#${dailyLeaderRank} hoje` : 'Em classificação'}`}
                 onClick={() => navigateTo('score')}
@@ -830,52 +826,32 @@ export function CreatorModeView({
           <div className="space-y-6">
             <PageHeader
               title="Comunidade e Regras"
-              description="Gerencie sua participação nos canais oficiais de WhatsApp e consulte as diretrizes de revisão manual e proteção do Score."
+              description="Gerencie sua participação nos canais oficiais de WhatsApp e consulte as diretrizes de revisão manual e proteção da Pontuação."
             />
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {[
-                {
-                  id: 'avisos',
-                  title: 'Avisos Gerais e Pódio Diário',
-                  desc: 'Fechamentos diários, atualizações das Moedas de Criador e novos desafios.',
-                },
-                {
-                  id: 'briefings',
-                  title: 'Diretrizes e Produtos em Alta',
-                  desc: 'Alertas imediatos de produtos próximos da meta 15% e novos ângulos de roteiro.',
-                },
-                {
-                  id: 'lives',
-                  title: 'Clube ao Vivo e Impulso ao Vivo',
-                  desc: 'Convites de transmissões patrocinadas e mentorias de conversão ao vivo.',
-                },
-              ].map((grp) => {
-                const joined = state.whatsappGroupsJoined.includes(grp.id);
-                return (
-                  <div
-                    key={grp.id}
-                    className="rounded-2xl border border-[#E2E8F0] bg-white p-5 flex flex-col justify-between"
-                  >
-                    <div>
-                      <h3 className="text-sm font-bold text-[#0F1016]">{grp.title}</h3>
-                      <p className="mt-1 text-xs text-[#4A4B57]">{grp.desc}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => toggleWhatsappGroup(grp.id)}
-                      className={`mt-4 min-h-[42px] w-full rounded-full px-4 py-2 text-xs font-semibold transition ${
-                        joined
-                          ? 'border border-[#0B1530]/30 bg-[#0B1530]/10 text-[#0B1530]'
-                          : 'bg-[#0F1016] text-white hover:bg-[#132652]'
-                      }`}
-                    >
-                      {joined ? 'Participando (Clique para sair)' : 'Entrar no grupo'}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+            <CommunityGroupsGrid communityConfig={communityConfig} />
+
+            {safeHttpHref(communityConfig.supportWhatsappUrl) && (
+              <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-sm font-bold text-[#0F1016]">
+                    Atendimento e Suporte Mansory
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[#4A4B57]">
+                    Precisa falar diretamente com a equipe? Acesse nosso canal oficial no WhatsApp.
+                  </p>
+                </div>
+                <a
+                  href={safeHttpHref(communityConfig.supportWhatsappUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0B1530] px-5 text-xs font-semibold text-white hover:bg-[#132652] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>{communityConfig.supportLabel || 'Falar com o Suporte no WhatsApp'}</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            )}
 
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -898,7 +874,7 @@ export function CreatorModeView({
                   • <strong>Proteção contra links duplicados:</strong> Cada link do TikTok é normalizado e bloqueado globalmente contra reenvio repetido.
                 </li>
                 <li>
-                  • <strong>Sistema de 3 Infrações:</strong> Penalizações de cumprimento podem ser contestadas na aba Score com análise em até 5 dias úteis.
+                  • <strong>Sistema de 3 Infrações:</strong> Penalizações de cumprimento podem ser contestadas na aba Pontuação com análise em até 5 dias úteis.
                 </li>
               </ul>
             </div>

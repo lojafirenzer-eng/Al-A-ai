@@ -24,7 +24,7 @@ export function SellerPlansTab() {
       <div className="rounded-xl border border-gray-200 bg-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-5">
         <div className="max-w-2xl space-y-2">
           <p className="text-xs font-semibold text-emerald-700">
-            Mansary · Modelo Híbrido (Assinatura + Comissão de Agência + Campanhas)
+            Mansory · Modelo Híbrido (Assinatura + Comissão de Agência + Campanhas)
           </p>
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 text-balance">
             Sua loja merece estar entre as marcas mais desejadas pelos criadores.
@@ -117,7 +117,7 @@ export function SellerPlansTab() {
       {/* Comparison Matrix */}
       <div className="rounded-xl border border-slate-200 bg-white p-5">
         <h3 className="text-sm font-bold text-slate-900 mb-3">
-          Comparativo Operacional de Planos Mansary
+          Comparativo Operacional de Planos Mansory
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -126,7 +126,7 @@ export function SellerPlansTab() {
                 <th className="py-2 pr-4 font-semibold">Funcionalidade</th>
                 {state.sellerPlans.map((p) => (
                   <th key={p.id} className="py-2 px-3 font-semibold">
-                    {p.name.replace('Mansary ', '')}
+                    {p.name.replace(/^Mans[oa]ry\s+/i, '')}
                   </th>
                 ))}
               </tr>
@@ -214,7 +214,7 @@ export function SellerCampaignWalletTab() {
             {formatBRL(state.campaignWalletBalanceBrl)}
           </p>
           <p className="mt-1 text-[11px] text-emerald-800">
-            Conta segregada exclusiva para criadores — não se mistura à receita livre da Mansary.
+            Conta segregada exclusiva para criadores — não se mistura à receita livre da Mansory.
           </p>
         </div>
 
@@ -245,7 +245,7 @@ export function SellerCampaignWalletTab() {
           <div className="flex items-center gap-2">
             <Coins className="h-4 w-4 text-emerald-600" />
             <h3 className="text-sm font-bold text-slate-900">
-              Recarregar Carteira de Campanhas Mansary
+              Recarregar Carteira de Campanhas Mansory
             </h3>
           </div>
 
@@ -364,7 +364,7 @@ export function SellerCampaignWalletTab() {
       {/* Segregated Ledger */}
       <div className="rounded-xl border border-slate-200 bg-white p-5">
         <h3 className="text-sm font-bold text-slate-900 mb-3">
-          Extrato Auditável da Carteira de Campanhas Mansary
+          Extrato Auditável da Carteira de Campanhas Mansory
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -372,7 +372,7 @@ export function SellerCampaignWalletTab() {
               <tr className="border-b border-slate-200 text-slate-500">
                 <th className="py-2 pr-3 font-semibold">Finalidade</th>
                 <th className="py-2 px-3 font-semibold">Bruto</th>
-                <th className="py-2 px-3 font-semibold">Tarifa Mansary</th>
+                <th className="py-2 px-3 font-semibold">Tarifa Mansory</th>
                 <th className="py-2 px-3 font-semibold">Líquido Segregado</th>
                 <th className="py-2 pl-3 font-semibold">Data</th>
               </tr>

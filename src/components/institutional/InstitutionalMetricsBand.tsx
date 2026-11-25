@@ -129,11 +129,11 @@ export function InstitutionalMetricsBand({
             <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-end sm:justify-between">
               <div className="max-w-2xl">
                 <p className="font-display text-2xl font-semibold tracking-[-0.03em] text-white sm:text-[1.75rem] leading-snug">
-                  Números publicados apenas após validação oficial da operação.
+                  Transparência em cada etapa da operação.
                 </p>
                 <p className="mt-1.5 text-sm text-white/70">
-                  Os campos de Criadores na rede, Marcas atendidas, Vídeos produzidos, Campanhas
-                  realizadas e Vendas geradas permanecem ocultos até o preenchimento de dados reais.
+                  Publicamos aqui apenas resultados consolidados e auditados da rede — envolvendo
+                  criadores ativos, marcas parceiras, vídeos aprovados, campanhas e vendas geradas.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/75 shrink-0">
@@ -145,7 +145,7 @@ export function InstitutionalMetricsBand({
                 <span aria-hidden="true" className="text-[#38BDF8]">·</span>
                 <span>Campanhas</span>
                 <span aria-hidden="true" className="text-[#38BDF8]">·</span>
-                <span>Vendas</span>
+                <span>Vendas (R$)</span>
               </div>
             </div>
           )}

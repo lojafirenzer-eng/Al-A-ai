@@ -23,6 +23,8 @@ import {
   CommissionCampaign,
   CommissionExternalStatusConfirmed,
   CommissionInternalStatus,
+  CommunityConfig,
+  CommunityGroupConfig,
   CreatorRecord,
   CreatorTier,
   ExternalConfirmationSource,
@@ -2218,3 +2220,146 @@ export async function adminFlagExternalOperationDivergenceInFirestore(params: {
     handleFirestoreError(error, OperationType.UPDATE, `externalOperations/${params.operationId}`);
   }
 }
+
+export const DEFAULT_COMMUNITY_CONFIG: CommunityConfig = {
+  id: 'community',
+  supportWhatsappUrl: '',
+  supportLabel: 'Falar com o Suporte no WhatsApp',
+  groups: [
+    {
+      id: 'avisos',
+      title: 'Avisos Gerais e Triagem',
+      description: 'Comunicados oficiais da equipe Mansory, novidades da rede e suporte para novos criadores.',
+      url: '',
+      active: true,
+    },
+    {
+      id: 'briefings',
+      title: 'Diretrizes e Produtos em Alta',
+      description: 'Alertas de campanhas, produtos com comissão elevada e orientações de roteiro.',
+      url: '',
+      active: true,
+    },
+    {
+      id: 'lives',
+      title: 'Clube ao Vivo e Comunidade',
+      description: 'Espaço de troca com outros criadores, convites de lives e avisos de eventos.',
+      url: '',
+      active: true,
+    },
+  ],
+};
+
+export function normalizeCommunityGroupUrl(raw: string): { valid: boolean; url: string; reason?: string } {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return { valid: true, url: '' };
+  let candidate = trimmed;
+  if (!/^https?:\/\//i.test(candidate)) {
+    candidate = `https://${candidate}`;
+  }
+  if (/^http:\/\//i.test(candidate)) {
+    candidate = candidate.replace(/^http:\/\//i, 'https://');
+  }
+  if (candidate.length < 10 || candidate.length > 400 || /\s/.test(candidate)) {
+    return { valid: false, url: '', reason: 'Informe um link HTTPS válido sem espaços (máx. 400 caracteres).' };
+  }
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' || !parsed.hostname.includes('.')) {
+      return { valid: false, url: '', reason: 'O link do grupo precisa começar com https:// e ter um domínio válido.' };
+    }
+    return { valid: true, url: candidate.slice(0, 400) };
+  } catch {
+    return { valid: false, url: '', reason: 'Formato de link inválido. Exemplo: https://chat.whatsapp.com/...' };
+  }
+}
+
+export function normalizeWhatsappSupportUrl(raw: string): { valid: boolean; url: string; reason?: string } {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return { valid: true, url: '' };
+
+  // Accept raw phone numbers (e.g. (11) 99999-9999 or 5511999999999) and convert to https://wa.me/
+  const digitsOnly = trimmed.replace(/\D/g, '');
+  if (!/[a-zA-Z]/.test(trimmed) && digitsOnly.length >= 10 && digitsOnly.length <= 15) {
+    const withCountry = digitsOnly.length <= 11 ? `55${digitsOnly}` : digitsOnly;
+    return { valid: true, url: `https://wa.me/${withCountry}` };
+  }
+
+  return normalizeCommunityGroupUrl(trimmed);
+}
+
+export async function saveCommunityConfigInFirestore(params: {
+  adminEmail: string;
+  supportWhatsappUrl: string;
+  supportLabel: string;
+  groups: CommunityGroupConfig[];
+}): Promise<CommunityConfig> {
+  const now = serverTimestamp();
+
+  const normSupport = normalizeWhatsappSupportUrl(params.supportWhatsappUrl);
+  if (!normSupport.valid) {
+    throw new Error(normSupport.reason || 'Link de suporte WhatsApp inválido.');
+  }
+
+  const sanitizedGroups: CommunityGroupConfig[] = [];
+  for (let i = 0; i < Math.min(params.groups.length, 10); i += 1) {
+    const g = params.groups[i];
+    const title = clampString(g.title, 100);
+    if (!title) continue;
+    const normUrl = normalizeCommunityGroupUrl(g.url);
+    if (!normUrl.valid) {
+      throw new Error(`Grupo "${title}": ${normUrl.reason || 'link inválido.'}`);
+    }
+    const cleanId = (g.id || `grp_${i + 1}`)
+      .replace(/[^a-zA-Z0-9_-]/g, '')
+      .slice(0, 48) || `grp_${i + 1}`;
+    sanitizedGroups.push({
+      id: cleanId,
+      title,
+      description: clampString(g.description, 260),
+      url: normUrl.url,
+      active: Boolean(g.active),
+    });
+  }
+
+  const supportLabel = clampString(params.supportLabel, 80) || 'Falar com o Suporte no WhatsApp';
+  const adminEmail = clampString(params.adminEmail, 160);
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'platformConfig', 'community'), {
+    id: 'community',
+    supportWhatsappUrl: normSupport.url,
+    supportLabel,
+    groups: sanitizedGroups,
+    updatedByEmail: adminEmail,
+    updatedAt: now,
+  });
+
+  const activeWithUrlCount = sanitizedGroups.filter((g) => g.active && g.url).length;
+  batch.set(doc(db, 'adminAuditLogs', sanitizeDocId('audit')), {
+    actorEmail: adminEmail,
+    action: 'Links da Comunidade e Suporte atualizados',
+    details: clampString(
+      `${activeWithUrlCount} grupo(s) ativo(s) com link configurado · Suporte WhatsApp: ${normSupport.url ? 'configurado' : 'não definido'}`,
+      600
+    ),
+    targetId: 'community',
+    createdAt: now,
+  });
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'platformConfig/community');
+  }
+
+  return {
+    id: 'community',
+    supportWhatsappUrl: normSupport.url,
+    supportLabel,
+    groups: sanitizedGroups,
+    updatedByEmail: adminEmail,
+    updatedAt: new Date().toISOString(),
+  };
+}
+

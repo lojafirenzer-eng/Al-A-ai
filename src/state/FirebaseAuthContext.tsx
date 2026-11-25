@@ -17,6 +17,7 @@ import {
   OperationType,
 } from '../lib/firebase.ts';
 import {
+  DEFAULT_COMMUNITY_CONFIG,
   FirestoreAdminAuditLog,
   FirestoreCreatorScore,
   FirestoreCreatorWallet,
@@ -28,6 +29,8 @@ import {
   CommissionCampaign,
   CommissionExternalStatusConfirmed,
   CommissionInternalStatus,
+  CommunityConfig,
+  CommunityGroupConfig,
   CreatorRecord,
   CreatorTier,
   ExternalConfirmationSource,
@@ -78,6 +81,7 @@ export interface FirebaseProductionData {
   officialCoupons: OfficialTikTokCoupon[];
   sampleCampaigns: SampleTikTokCampaign[];
   externalOperations: ExternalTikTokOperation[];
+  communityConfig: CommunityConfig;
 }
 
 interface FirebaseAuthContextValue {
@@ -506,6 +510,7 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
   const [rawVisibleExternalOps, setRawVisibleExternalOps] = useState<
     Array<{ id: string; data: Record<string, unknown> }>
   >([]);
+  const [communityConfig, setCommunityConfig] = useState<CommunityConfig>(DEFAULT_COMMUNITY_CONFIG);
 
   const isAdmin = isAdminUser(user);
 
@@ -525,6 +530,45 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
         setDemoModeState(false);
       }
     });
+    return () => unsub();
+  }, []);
+
+  // Public operational listener: Admin-configured community group links & WhatsApp support
+  useEffect(() => {
+    const unsub = onSnapshot(
+      doc(db, 'platformConfig', 'community'),
+      (snap) => {
+        if (!snap.exists()) {
+          setCommunityConfig(DEFAULT_COMMUNITY_CONFIG);
+          return;
+        }
+        const d = snap.data();
+        const rawGroups = Array.isArray(d.groups) ? d.groups : [];
+        const groups: CommunityGroupConfig[] = rawGroups
+          .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+          .slice(0, 10)
+          .map((item, idx) => ({
+            id: String(item.id || `grp_${idx + 1}`),
+            title: String(item.title || `Grupo ${idx + 1}`),
+            description: String(item.description || ''),
+            url: String(item.url || ''),
+            active: item.active !== false,
+          }));
+
+        setCommunityConfig({
+          id: 'community',
+          supportWhatsappUrl: String(d.supportWhatsappUrl || ''),
+          supportLabel: String(d.supportLabel || DEFAULT_COMMUNITY_CONFIG.supportLabel),
+          groups,
+          updatedByEmail: d.updatedByEmail ? String(d.updatedByEmail) : undefined,
+          updatedAt: d.updatedAt ? timestampToIso(d.updatedAt) : undefined,
+        });
+      },
+      () => {
+        // Non-fatal fallback to defaults if offline or not yet initialized
+        setCommunityConfig(DEFAULT_COMMUNITY_CONFIG);
+      }
+    );
     return () => unsub();
   }, []);
 
@@ -1233,6 +1277,7 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
       officialCoupons,
       sampleCampaigns,
       externalOperations,
+      communityConfig,
     }),
     [
       loading,
@@ -1253,6 +1298,7 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
       officialCoupons,
       sampleCampaigns,
       externalOperations,
+      communityConfig,
     ]
   );
 

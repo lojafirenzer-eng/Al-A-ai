@@ -4,14 +4,18 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ExternalLink,
   FileCheck2,
   Loader2,
   LogIn,
+  MessageCircle,
   ShieldCheck,
 } from 'lucide-react';
 import { InstitutionalLeadRecord } from './mansoryData.ts';
 import { useFirebaseAuth } from '../../state/FirebaseAuthContext.tsx';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
+import { CommunityGroupsGrid } from '../creator/CreatorTriageGateView.tsx';
+import { safeHttpHref } from '../../lib/format.ts';
 
 const BRAZIL_UFS = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG',
@@ -28,12 +32,12 @@ const AI_TOOL_OPTIONS = [
 ];
 
 const NICHE_OPTIONS = [
-  'Beleza & Skincare',
-  'Tech & Áudio',
-  'Casa & Cozinha',
-  'Fitness & Hidratação',
-  'Moda & Acessórios',
-  'Pet & Utilidades',
+  'Beleza e Cuidados com a Pele',
+  'Tecnologia e Áudio',
+  'Casa e Cozinha',
+  'Saúde e Fitness',
+  'Moda e Acessórios',
+  'Pets e Utilidades',
 ];
 
 interface InstitutionalContactFormProps {
@@ -72,6 +76,7 @@ export function InstitutionalContactForm({
   const {
     submitOfficialCreatorRegistration,
     submitOfficialBrandRegistration,
+    communityConfig,
   } = useCreatorRewardsStore();
 
   const [leadType, setLeadType] = useState<'marca' | 'creator'>(initialType);
@@ -101,7 +106,7 @@ export function InstitutionalContactForm({
   const [hasAffiliateAccess, setHasAffiliateAccess] = useState(false);
   const [proofFileName, setProofFileName] = useState('');
   const [aiTools, setAiTools] = useState<string[]>(['Kling / Seedance', 'CapCut IA']);
-  const [niches, setNiches] = useState<string[]>(['Beleza & Skincare']);
+  const [niches, setNiches] = useState<string[]>(['Beleza e Cuidados com a Pele']);
   const [pixType, setPixType] = useState<'CPF' | 'E-mail' | 'Telefone' | 'Aleatória'>('CPF');
   const [pixKey, setPixKey] = useState('');
   const [portfolioUrl, setPortfolioUrl] = useState('');
@@ -337,10 +342,6 @@ export function InstitutionalContactForm({
         }
 
         onSubmitLead(record);
-        if (onEnterPlatform) {
-          onEnterPlatform('creator');
-          return;
-        }
         setSubmittedRecord(record);
         return;
       }
@@ -392,45 +393,109 @@ export function InstitutionalContactForm({
   };
 
   if (submittedRecord) {
+    const isCreatorSubmitted = submittedRecord.type === 'creator';
+    const supportHref = safeHttpHref(communityConfig.supportWhatsappUrl);
+    const supportLabel = communityConfig.supportLabel || 'Falar com o Suporte no WhatsApp';
+
     return (
-      <div className="rounded-[2rem] border border-[#0B1530]/20 bg-white p-7 shadow-xl shadow-[#0B1530]/[0.06] sm:p-9">
+      <div className="rounded-[2rem] border border-[#0B1530]/20 bg-white p-6 shadow-xl shadow-[#0B1530]/[0.06] sm:p-8 space-y-6">
         <div className="flex items-start gap-3">
-          <CheckCircle2 className="mt-0.5 h-6 w-6 text-[#0B1530] shrink-0" aria-hidden="true" />
-          <div className="space-y-3">
+          <CheckCircle2 className="mt-0.5 h-6 w-6 text-[#16A34A] shrink-0" aria-hidden="true" />
+          <div className="space-y-2">
+            <p className="text-xs font-semibold text-[#D97706]">
+              {isCreatorSubmitted
+                ? 'Cadastro enviado · Aguardando aprovação do Admin'
+                : 'Cadastro registrado com sucesso'}
+            </p>
             <h3 className="font-display text-2xl font-bold tracking-[-0.03em] text-[#0F1016]">
-              Cadastro registrado com sucesso.
+              {isCreatorSubmitted
+                ? 'Recebemos seu cadastro completo para análise.'
+                : 'Cadastro registrado com sucesso.'}
             </h3>
             <p className="text-sm leading-relaxed text-[#4A4B57]">
-              Recebemos as informações de{' '}
-              <strong className="font-semibold text-[#0F1016]">
-                {submittedRecord.organizationOrHandle}
-              </strong>{' '}
-              ({submittedRecord.type === 'marca' ? 'Operação para Marcas' : 'Rede de Criadores'}).
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              {onEnterPlatform && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onEnterPlatform(submittedRecord.type === 'marca' ? 'seller' : 'creator')
-                  }
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#0B1530]/25 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap shrink-0"
-                >
-                  {submittedRecord.type === 'marca'
-                    ? 'Acessar Portal do Lojista'
-                    : 'Acessar Portal do Criador'}
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+              {isCreatorSubmitted ? (
+                <>
+                  O perfil{' '}
+                  <strong className="font-semibold text-[#0F1016]">
+                    {submittedRecord.organizationOrHandle}
+                  </strong>{' '}
+                  foi enviado para triagem da equipe Mansory. O acesso completo ao painel será
+                  liberado após a aprovação do Admin, e você será notificado diretamente pelo
+                  WhatsApp informado:{' '}
+                  <strong className="font-mono font-semibold text-[#0F1016] tabular-nums">
+                    {submittedRecord.whatsapp}
+                  </strong>
+                  .
+                </>
+              ) : (
+                <>
+                  Recebemos as informações de{' '}
+                  <strong className="font-semibold text-[#0F1016]">
+                    {submittedRecord.organizationOrHandle}
+                  </strong>{' '}
+                  (Operação para Marcas).
+                </>
               )}
-              <button
-                type="button"
-                onClick={() => setSubmittedRecord(null)}
-                className="min-h-[44px] rounded-full border border-[#E2E8F0] bg-white px-5 py-2.5 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors whitespace-nowrap shrink-0"
-              >
-                Voltar ao formulário
-              </button>
-            </div>
+            </p>
           </div>
+        </div>
+
+        {isCreatorSubmitted && (
+          <div className="border-t border-[#E2E8F0] pt-5 space-y-4">
+            <div className="space-y-1">
+              <h4 className="text-sm font-bold text-[#0F1016]">
+                Entre nos grupos da comunidade enquanto aguarda a análise
+              </h4>
+              <p className="text-xs leading-relaxed text-[#4A4B57]">
+                Participe dos grupos oficiais para receber avisos, novidades e entrar em contato
+                com a equipe enquanto seu perfil está em aprovação.
+              </p>
+            </div>
+
+            <CommunityGroupsGrid communityConfig={communityConfig} compact={true} />
+
+            {supportHref && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-4">
+                <p className="text-xs text-[#4A4B57]">
+                  Dúvidas sobre a aprovação do seu cadastro? Fale com nosso suporte no WhatsApp.
+                </p>
+                <a
+                  href={supportHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0B1530] px-4 text-xs font-semibold text-white hover:bg-[#132652] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{supportLabel}</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3 border-t border-[#E2E8F0] pt-4">
+          {onEnterPlatform && (
+            <button
+              type="button"
+              onClick={() =>
+                onEnterPlatform(submittedRecord.type === 'marca' ? 'seller' : 'creator')
+              }
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-[#0B1530]/25 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap shrink-0"
+            >
+              {submittedRecord.type === 'marca'
+                ? 'Acessar Portal do Lojista'
+                : 'Acompanhar status no painel'}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setSubmittedRecord(null)}
+            className="min-h-[44px] rounded-full border border-[#E2E8F0] bg-white px-5 py-2.5 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors whitespace-nowrap shrink-0"
+          >
+            Voltar ao formulário
+          </button>
         </div>
       </div>
     );
@@ -498,7 +563,7 @@ export function InstitutionalContactForm({
           </>
         ) : (
           <>
-            Preencha seus dados iniciais e avance para a Etapa 2. Para entrar na dashboard do{' '}
+            Preencha seus dados iniciais e avance para a Etapa 2. Para entrar no painel do{' '}
             <strong className="font-semibold text-[#0F1016]">Portal do Criador</strong> e iniciar a
             triagem, é obrigatório concluir o cadastro completo.
           </>
@@ -700,7 +765,7 @@ export function InstitutionalContactForm({
                   Etapa 2 de 2 · Dados complementares para triagem
                 </p>
                 <p className="mt-0.5 text-xs text-[#4A4B57]">
-                  Preencha agora para liberar seu perfil completo sem pendências no painel.
+                  Preencha seus dados complementares para enviar o cadastro à triagem da equipe.
                 </p>
               </div>
               <button
@@ -712,7 +777,7 @@ export function InstitutionalContactForm({
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#FAFAFA] px-3 py-1 text-xs font-semibold text-[#4A4B57] hover:text-[#0F1016] whitespace-nowrap"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                Voltar para entrada rápida
+                Voltar para a Etapa 1
               </button>
             </div>
 
@@ -922,7 +987,7 @@ export function InstitutionalContactForm({
               </div>
               <div>
                 <label htmlFor="step2-pix-key" className="block text-xs font-semibold text-[#0F1016]">
-                  Chave Pix (privada · só você e Admin veem)
+                  Chave Pix para recebimentos (privada · só você e o Admin veem)
                 </label>
                 <input
                   id="step2-pix-key"
@@ -1026,11 +1091,11 @@ export function InstitutionalContactForm({
             ) : showStep2 ? (
               <>
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                Concluir cadastro completo e entrar
+                Enviar cadastro completo para análise
               </>
             ) : (
               <>
-                Continuar para Etapa 2 (Cadastro completo)
+                Continuar para a Etapa 2
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </>
             )}

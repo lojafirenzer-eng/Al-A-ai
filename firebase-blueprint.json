@@ -584,6 +584,20 @@
         "divergenceFlag", "confirmationSource", "creatorVisible", "history",
         "createdAt", "updatedAt"
       ]
+    },
+    "CommunityConfig": {
+      "title": "CommunityConfig",
+      "description": "Admin-managed real WhatsApp community group links and support WhatsApp URL displayed during creator triage and inside the Community tab.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supportWhatsappUrl": { "type": "string", "maxLength": 400 },
+        "supportLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "groups": { "type": "array" },
+        "updatedByEmail": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "supportWhatsappUrl", "supportLabel", "groups", "updatedByEmail", "updatedAt"]
     }
   },
   "firestore": {
@@ -650,6 +664,10 @@
     "/externalOperations/{operationId}": {
       "schema": { "$ref": "#/entities/ExternalTikTokOperation" },
       "description": "Central external operations tracker separating internal Mansory status from TikTok Shop confirmed status."
+    },
+    "/platformConfig/{configId}": {
+      "schema": { "$ref": "#/entities/CommunityConfig" },
+      "description": "Non-PII operational configuration managed exclusively by Admin (e.g., community WhatsApp group invite links and support contact)."
     }
   }
 }

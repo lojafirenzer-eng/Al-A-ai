@@ -76,17 +76,17 @@ export function InstitutionalSubpages({
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
-                FAZER PARTE DA MANSORY CO
+                FAZER PARTE DA MANSORY
               </p>
               <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[3.5rem]">
-                Escolha seu caminho no{' '}
+                Escolha como você quer{' '}
                 <span className="inline-block rounded-2xl bg-[#0B1530]/10 px-3 py-0.5 text-[#0B1530]">
-                  nosso ecossistema.
+                  crescer com a gente.
                 </span>
               </h1>
               <p className="mt-5 text-base leading-relaxed text-[#4A4B57] sm:text-lg">
-                Conectamos marcas e criadores para transformar conteúdo em vendas. Selecione como
-                você deseja iniciar sua jornada com a Mansory.
+                Selecione o seu perfil para começar: entre para a rede de criadores do TikTok Shop
+                ou estruture a operação comercial da sua marca no Brasil.
               </p>
             </div>
 
@@ -105,15 +105,15 @@ export function InstitutionalSubpages({
                     Quero ser Criador
                   </h2>
                   <p className="mt-4 text-sm leading-relaxed text-white/80 sm:text-base">
-                    Participe de campanhas com marcas parceiras, receba amostras, produza vídeos e
-                    transmissões ao vivo para o TikTok Shop, acumule Moedas de Criador e evolua sua
-                    Pontuação do Criador.
+                    Divulgue produtos de lojas parceiras, receba amostras grátis, produza vídeos e
+                    lives no TikTok Shop, acumule Moedas de Criador e receba suas bonificações via
+                    Pix.
                   </p>
 
                   <ul className="mt-6 space-y-2.5 border-t border-white/15 pt-5 text-sm text-white/95">
-                    <li>+ Entrada gratuita para criadores</li>
-                    <li>+ Campanhas de vídeos curtos com IA e vendas ao vivo</li>
-                    <li>+ Recompensas em cupons, amostras e premiações diárias</li>
+                    <li>+ Cadastro 100% gratuito para criadores</li>
+                    <li>+ Campanhas de vídeos curtos e vendas ao vivo</li>
+                    <li>+ Cupons, amostras grátis e premiações diárias</li>
                   </ul>
 
                   <div className="mt-8 flex flex-wrap gap-3">
@@ -130,14 +130,14 @@ export function InstitutionalSubpages({
                       onClick={() => onOpenPlatform('creator')}
                       className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/30 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
                     >
-                      Acessar Portal do Criador
+                      Entrar no Portal do Criador
                     </button>
                   </div>
                 </div>
                 <div className="h-56">
                   <EditorialImage
                     src={MANSORY_IMAGES.heroCreatorFilming}
-                    alt="Criador gravando conteúdo de produto no estúdio Mansory"
+                    alt="Criador gravando vídeo de produto em estúdio iluminado"
                     className="h-full w-full"
                   />
                 </div>
@@ -157,14 +157,13 @@ export function InstitutionalSubpages({
                     Quero crescer com a Mansory
                   </h2>
                   <p className="mt-4 text-sm leading-relaxed text-white/75 sm:text-base">
-                    Estruture sua loja no TikTok Shop com gestão operacional, recrutamento de
-                    criadores, campanhas de vídeo autêntico, afiliados, vendas ao vivo e análise de
-                    conversão.
+                    Coloque sua loja para vender de forma recorrente no TikTok Shop com gestão
+                    comercial, criadores qualificados, vídeos que convertem e vendas ao vivo.
                   </p>
 
                   <ul className="mt-6 space-y-2.5 border-t border-white/15 pt-5 text-sm text-white/90">
-                    <li>+ Estruturação completa de catálogo e operação TikTok Shop</li>
-                    <li>+ Rede ativa de criadores e gestão de campanhas</li>
+                    <li>+ Estruturação completa de catálogo e operação no TikTok Shop</li>
+                    <li>+ Rede selecionada de criadores e gestão de campanhas</li>
                     <li>+ Planos Inicial, Padrão, Profissional e Empresarial</li>
                   </ul>
 
@@ -200,14 +199,13 @@ export function InstitutionalSubpages({
             <div className="mt-10 rounded-[2rem] border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
-                  AMBIENTES AUTENTICADOS DA PLATAFORMA
+                  ACESSO RÁPIDO À PLATAFORMA
                 </p>
                 <p className="mt-1 font-display text-lg font-bold text-[#0F1016]">
-                  Já possui operação ou conta ativa na Mansory?
+                  Já tem conta cadastrada na Mansory?
                 </p>
                 <p className="text-sm text-[#4A4B57]">
-                  Os ambientes de trabalho de Criador, Lojista e Administração operam de forma
-                  separada do site institucional.
+                  Acesse diretamente o seu painel de Criador ou Lojista com sua conta Google.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2.5 shrink-0">
@@ -251,15 +249,15 @@ export function InstitutionalSubpages({
                   PARA CRIADORES
                 </p>
                 <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[3.4rem]">
-                  Seu conteúdo pode abrir{' '}
+                  Transforme seus vídeos em{' '}
                   <span className="inline-block rounded-2xl bg-[#0B1530]/10 px-3 py-0.5 text-[#0B1530]">
-                    novas oportunidades.
+                    vendas reais no TikTok Shop.
                   </span>
                 </h1>
                 <p className="mt-5 text-base leading-relaxed text-[#4A4B57] sm:text-lg">
-                  Na Mansory, criadores encontram oportunidades para desenvolver suas habilidades,
-                  participar de campanhas, conectar-se com marcas e construir uma jornada de
-                  crescimento no TikTok Shop.
+                  Participe de campanhas com marcas parceiras, receba amostras grátis, acumule
+                  Moedas de Criador e aumente seus ganhos com vídeos curtos e lives — com entrada
+                  gratuita e suporte da nossa equipe.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <button
@@ -267,7 +265,7 @@ export function InstitutionalSubpages({
                     onClick={scrollToCreatorsRegistration}
                     className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-[#0B1530]/25 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap shrink-0"
                   >
-                    Quero ser um Criador Mansory
+                    Quero me cadastrar como Criador
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <button
@@ -275,7 +273,7 @@ export function InstitutionalSubpages({
                     onClick={() => onOpenPlatform('creator')}
                     className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-6 py-3 text-sm font-semibold text-[#0F1016] hover:border-[#0B1530]/40 hover:bg-[#F1F5FA] transition-all whitespace-nowrap shrink-0"
                   >
-                    Acessar Portal do Criador
+                    Já tenho conta
                   </button>
                 </div>
               </div>
@@ -334,11 +332,11 @@ export function InstitutionalSubpages({
               <div className="rounded-[2rem] border border-[#E2E8F0] bg-white p-7 shadow-sm">
                 <p className="font-mono text-xs font-bold text-[#0B1530]">01 · MOEDAS DE CRIADOR</p>
                 <h3 className="mt-3 font-display text-xl font-bold text-[#0F1016]">
-                  Economia de créditos
+                  Ganhe créditos a cada entrega
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#4A4B57]">
-                  Vídeos validados, transmissões ao vivo e missões geram Moedas de Criador para uso
-                  em cupons, leilão e resgate de amostras.
+                  Cada vídeo aprovado, live concluída e missão cumprida gera Moedas de Criador para
+                  trocar por cupons, disputas e resgate de amostras grátis.
                 </p>
               </div>
               <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0B1530] to-[#060C1E] p-7 text-white shadow-lg shadow-[#0B1530]/20">
@@ -350,11 +348,11 @@ export function InstitutionalSubpages({
                   02 · PONTUAÇÃO DO CRIADOR
                 </p>
                 <h3 className="relative z-10 mt-3 font-display text-xl font-bold">
-                  Reputação meritocrática
+                  Crescimento por desempenho real
                 </h3>
                 <p className="relative z-10 mt-2.5 text-sm leading-relaxed text-white/85">
-                  A Pontuação do Criador mede consistência, qualidade e conformidade sem poder ser
-                  comprada, liberando benefícios e acesso prioritário.
+                  Sua Pontuação do Criador reflete qualidade, constância e cumprimento das regras —
+                  não pode ser comprada e destrava campanhas com comissões maiores.
                 </p>
               </div>
               <div className="relative overflow-hidden rounded-[2rem] bg-[#060C1E] p-7 text-white shadow-lg">
@@ -363,14 +361,14 @@ export function InstitutionalSubpages({
                   className="pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full bg-[#38BDF8]/18 blur-2xl"
                 />
                 <p className="relative z-10 font-mono text-xs font-bold text-[#38BDF8]">
-                  03 · AO VIVO E IMPULSIONAMENTO
+                  03 · VENDAS AO VIVO
                 </p>
                 <h3 className="relative z-10 mt-3 font-display text-xl font-bold">
-                  Recompensas ao Vivo
+                  Recompensas e Impulso ao Vivo
                 </h3>
                 <p className="relative z-10 mt-2.5 text-sm leading-relaxed text-white/75">
-                  Oportunidades dedicadas de vendas ao vivo com métricas claras e apoio de
-                  crescimento para criadores elegíveis.
+                  Campanhas dedicadas para transmissões ao vivo com metas claras, acompanhamento
+                  próximo e apoio para escalar seus resultados.
                 </p>
               </div>
             </div>
@@ -392,26 +390,29 @@ export function InstitutionalSubpages({
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
-                  CONTATO
+                  CADASTRO OFICIAL
                 </p>
                 <h2
                   id="creators-next-step-title"
                   className="mt-3 font-display text-3xl font-bold leading-[1.08] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[2.65rem]"
                 >
-                  Vamos estruturar o{' '}
+                  Vamos dar o{' '}
                   <span className="inline-block rounded-2xl bg-[#38BDF8]/25 px-2.5 py-0.5 text-[#0B1530]">
                     próximo passo.
                   </span>
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-[#4A4B57]">
-                  Seja para estruturar a operação de TikTok Shop da sua marca ou para iniciar sua
-                  jornada como criador na rede Mansory, preencha os dados ao lado.
+                  Preencha o formulário ao lado para entrar na triagem de criadores da Mansory ou
+                  solicitar o diagnóstico comercial da sua marca no TikTok Shop.
                 </p>
                 <div className="mt-6 rounded-2xl border border-[#E2E8F0] bg-[#F1F5FA]/70 p-5 space-y-2 text-sm text-[#4A4B57]">
                   <p className="font-semibold text-[#0F1016]">
-                    Conectamos marcas e criadores para transformar conteúdo em vendas.
+                    Triagem transparente e retorno direto no WhatsApp.
                   </p>
-                  <p>Você cria. Sua marca cresce. A operação acompanha.</p>
+                  <p>
+                    Após concluir seu cadastro completo, nossa equipe analisa seu perfil e avisa
+                    pelo número informado assim que o acesso for liberado.
+                  </p>
                 </div>
               </div>
 
@@ -440,13 +441,12 @@ export function InstitutionalSubpages({
                   PARA MARCAS E LOJISTAS
                 </p>
                 <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[3.3rem]">
-                  Sua marca precisa de mais do que visualizações.{' '}
-                  <span className="text-[#0B1530]">Precisa de uma operação que converta.</span>
+                  Sua marca precisa de mais do que alcance.{' '}
+                  <span className="text-[#0B1530]">Precisa de pedidos todos os dias.</span>
                 </h1>
                 <p className="mt-5 text-base leading-relaxed text-[#4A4B57] sm:text-lg">
-                  A Mansory estrutura operações de TikTok Shop, conecta marcas a criadores e
-                  desenvolve estratégias de conteúdo e vendas para ampliar a presença comercial dos
-                  produtos.
+                  Estruturamos sua loja no TikTok Shop, conectamos seus produtos a criadores
+                  aprovados e gerenciamos campanhas de vídeo e lives focadas em conversão real.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <button
@@ -462,7 +462,7 @@ export function InstitutionalSubpages({
                     onClick={() => onOpenPlatform('seller')}
                     className="inline-flex min-h-[50px] items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-6 py-3 text-sm font-semibold text-[#0F1016] hover:border-[#0B1530]/40 hover:bg-[#F1F5FA] transition-all whitespace-nowrap shrink-0"
                   >
-                    Acessar Portal do Lojista
+                    Entrar no Portal do Lojista
                   </button>
                 </div>
               </div>
@@ -513,12 +513,12 @@ export function InstitutionalSubpages({
                     PLANOS COMERCIAIS
                   </p>
                   <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.04em] text-[#0F1016]">
-                    Estrutura modular conforme o estágio da sua loja
+                    Planos sob medida para o momento da sua loja
                   </h2>
                 </div>
                 <p className="text-sm text-[#4A4B57] max-w-md">
-                  Orçamento de campanhas mantido de forma segregada das assinaturas e tarifas da
-                  agência.
+                  Seu orçamento de campanhas fica totalmente separado da mensalidade da plataforma,
+                  com transparência total em reais (R$).
                 </p>
               </div>
 
@@ -608,13 +608,12 @@ export function InstitutionalSubpages({
               <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[3.5rem]">
                 Mais do que uma agência.{' '}
                 <span className="inline-block rounded-2xl bg-[#0B1530]/10 px-3 py-0.5 text-[#0B1530]">
-                  Um ecossistema de crescimento.
+                  Uma estrutura completa de vendas.
                 </span>
               </h1>
               <p className="mt-5 text-base leading-relaxed text-[#4A4B57] sm:text-lg">
-                Estruturamos os quatro pilares necessários para operar comércio social com
-                previsibilidade: comunidade criadora, demanda comercial de marcas, produção nativa
-                de conteúdo e tecnologia operacional.
+                Reunimos os quatro pilares para vender com consistência no TikTok Shop: rede
+                ativa de criadores, marcas selecionadas, conteúdo que converte e gestão tecnológica.
               </p>
             </div>
 
@@ -777,31 +776,32 @@ export function InstitutionalSubpages({
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0B1530]">
-                  CONTATO MANSORY CO
+                  ATENDIMENTO MANSORY
                 </p>
                 <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-[#0F1016] text-balance sm:text-[3.1rem]">
-                  Converse com a{' '}
+                  Fale direto com a{' '}
                   <span className="inline-block rounded-2xl bg-[#0B1530]/10 px-3 py-0.5 text-[#0B1530]">
-                    nossa operação.
+                    nossa equipe.
                   </span>
                 </h1>
                 <p className="mt-5 text-base leading-relaxed text-[#4A4B57]">
-                  Preencha o formulário para falar com o time comercial sobre estruturação de
-                  TikTok Shop para a sua marca ou para iniciar como criador na rede.
+                  Preencha o formulário para estruturar a operação da sua loja no TikTok Shop ou
+                  enviar seu cadastro completo para entrar na rede de criadores.
                 </p>
 
                 <div className="mt-8 space-y-4 rounded-3xl border border-[#E2E8F0] bg-white p-6 text-sm shadow-sm">
                   <div>
                     <p className="font-semibold text-[#0F1016]">Para Marcas e Lojistas</p>
                     <p className="mt-1 text-[#4A4B57]">
-                      Diagnóstico de catálogo, recrutamento de criadores, vídeos autênticos e vendas
-                      ao vivo.
+                      Diagnóstico de catálogo, conexão com criadores aprovados, vídeos que vendem e
+                      estratégia de lives.
                     </p>
                   </div>
                   <div className="border-t border-[#F1F5FA] pt-4">
                     <p className="font-semibold text-[#0F1016]">Para Criadores</p>
                     <p className="mt-1 text-[#4A4B57]">
-                      Entrada gratuita para campanhas, amostras e economia de Moedas de Criador.
+                      Cadastro gratuito com triagem dedicada, amostras grátis, Moedas de Criador e
+                      recompensas via Pix.
                     </p>
                   </div>
                 </div>

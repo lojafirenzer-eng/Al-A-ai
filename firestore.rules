@@ -85,6 +85,18 @@ service cloud.firestore {
         );
     }
 
+    function isEmptyOrHttpsUrl(val) {
+      return val is string
+        && (
+          val == ''
+          || (
+            val.size() >= 10
+            && val.size() <= 400
+            && val.matches('^https://[^\\s]+$')
+          )
+        );
+    }
+
     function ownsStoreIfPresent(storeId) {
       return !exists(/databases/$(database)/documents/stores/$(storeId))
         || get(/databases/$(database)/documents/stores/$(storeId)).data.ownerUid == request.auth.uid;
@@ -624,6 +636,24 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidCommunityConfig(data) {
+      return data.keys().hasAll([
+          'id', 'supportWhatsappUrl', 'supportLabel', 'groups',
+          'updatedByEmail', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'supportWhatsappUrl', 'supportLabel', 'groups',
+          'updatedByEmail', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == 'community'
+        && isEmptyOrHttpsUrl(data.supportWhatsappUrl)
+        && isBoundedString(data.supportLabel, 2, 80)
+        && isBoundedMapList(data.groups, 10)
+        && isBoundedString(data.updatedByEmail, 3, 160)
+        && data.updatedAt is timestamp;
+    }
+
     // =========================================================================
     // 4. COLLECTION RULES
     // =========================================================================
@@ -746,6 +776,10 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
         && exists(/databases/$(database)/documents/creators/$(request.auth.uid))
+        && (
+          isBootstrapAdmin()
+          || get(/databases/$(database)/documents/creators/$(request.auth.uid)).data.verificationStatus == 'Aprovado'
+        )
         && existsAfter(/databases/$(database)/documents/videoLinkLocks/$(incoming().linkLockId))
         && getAfter(/databases/$(database)/documents/videoLinkLocks/$(incoming().linkLockId)).data.videoSubmissionId == videoId
         && getAfter(/databases/$(database)/documents/videoLinkLocks/$(incoming().linkLockId)).data.creatorUid == request.auth.uid;
@@ -778,6 +812,10 @@ service cloud.firestore {
         && incoming().creatorUid == request.auth.uid
         && incoming().createdAt == request.time
         && exists(/databases/$(database)/documents/creators/$(request.auth.uid))
+        && (
+          isBootstrapAdmin()
+          || get(/databases/$(database)/documents/creators/$(request.auth.uid)).data.verificationStatus == 'Aprovado'
+        )
         && existsAfter(/databases/$(database)/documents/videoSubmissions/$(incoming().videoSubmissionId))
         && getAfter(/databases/$(database)/documents/videoSubmissions/$(incoming().videoSubmissionId)).data.linkLockId == lockId;
 
@@ -1376,6 +1414,35 @@ service cloud.firestore {
         && isValidAdminAuditLog(incoming())
         && incoming().createdAt == request.time;
       allow update: if false;
+      allow delete: if false;
+    }
+
+    // --- PLATFORM OPERATIONAL CONFIG (Non-PII Community Group Links & Support) ---
+    match /platformConfig/{configId} {
+      allow get: if isValidId(configId)
+        && (configId == 'community' || isBootstrapAdmin());
+
+      allow list: if isBootstrapAdmin();
+
+      allow create: if isBootstrapAdmin()
+        && isValidId(configId)
+        && configId == 'community'
+        && isValidCommunityConfig(incoming())
+        && incoming().id == configId
+        && incoming().updatedByEmail == request.auth.token.email
+        && incoming().updatedAt == request.time;
+
+      allow update: if isBootstrapAdmin()
+        && isValidId(configId)
+        && configId == 'community'
+        && isValidCommunityConfig(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedByEmail == request.auth.token.email
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'supportWhatsappUrl', 'supportLabel', 'groups', 'updatedByEmail', 'updatedAt'
+        ]);
+
       allow delete: if false;
     }
   }

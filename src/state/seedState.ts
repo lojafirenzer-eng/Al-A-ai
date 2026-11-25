@@ -9,8 +9,8 @@ export function createInitialState(): AppState {
     sellerPlans: [
       {
         id: 'starter',
-        name: 'Mansary Inicial',
-        tagline: 'Entrada gratuita para lojas começando no TikTok Shop',
+        name: 'Mansory Inicial',
+        tagline: 'Entrada gratuita para marcas começando no TikTok Shop',
         monthlyPriceBrl: 0,
         maxProducts: 5,
         maxSimultaneousCampaigns: 2,
@@ -24,10 +24,10 @@ export function createInitialState(): AppState {
         campaignManagement: 'Não',
         supportLevel: 'Padrão',
         highlights: [
-          'Cadastro de uma loja na vitrine de parceiros Mansary',
+          'Cadastro de uma loja na vitrine de parceiros Mansory',
           'Até 5 produtos cadastrados e 2 campanhas simultâneas',
-          'Acesso ao catálogo de criadores e ferramentas básicas de afiliados',
-          'Página da loja no ranking orgânico e comunidade de lojistas',
+          'Acesso ao catálogo de criadores e ferramentas básicas de afiliação',
+          'Página da loja na classificação orgânica e comunidade de lojistas',
         ],
         limitations: [
           'Menor prioridade na exposição das lojas',
@@ -37,8 +37,8 @@ export function createInitialState(): AppState {
       },
       {
         id: 'standard',
-        name: 'Mansary Padrão',
-        tagline: 'Mais indicado para crescimento e mais criadores divulgando',
+        name: 'Mansory Padrão',
+        tagline: 'Ideal para acelerar vendas com mais criadores divulgando sua marca',
         monthlyPriceBrl: 297,
         maxProducts: 20,
         maxSimultaneousCampaigns: 5,
@@ -55,7 +55,7 @@ export function createInitialState(): AppState {
           'Até 20 produtos cadastrados e até 5 campanhas simultâneas',
           'Melhor posicionamento e destaque em 1 categoria de produtos',
           'Filtros completos de Pontuação do Criador e campanhas de recrutamento',
-          'Relatórios de vendas, incentivos por vídeos/transmissões ao vivo e tarifa de recarga reduzida (3%)',
+          'Relatórios de vendas, incentivos para vídeos e lives e tarifa reduzida (3%)',
         ],
         limitations: [
           'Sem acesso antecipado exclusivo a criadores Diamante',
@@ -64,8 +64,8 @@ export function createInitialState(): AppState {
       },
       {
         id: 'pro',
-        name: 'Mansary Profissional',
-        tagline: 'Plano de maior valor para escalar operação de afiliados',
+        name: 'Mansory Profissional',
+        tagline: 'Melhor custo-benefício para escalar sua operação de afiliados',
         monthlyPriceBrl: 797,
         maxProducts: 50,
         maxSimultaneousCampaigns: 15,
@@ -82,7 +82,7 @@ export function createInitialState(): AppState {
           'Até 50 produtos cadastrados e até 15 campanhas simultâneas',
           'Destaque na página inicial e posição prioritária na vitrine de lojas',
           'Recrutamento personalizado e acesso antecipado a criadores Diamante',
-          'Campanhas exclusivas de IA e ao vivo, financiamento de recompensas e tarifa de 1,5%',
+          'Campanhas exclusivas, financiamento de recompensas e tarifa reduzida de 1,5%',
         ],
         limitations: [
           'Operação presencial ou personalização integral disponível no plano Empresarial',
@@ -90,8 +90,8 @@ export function createInitialState(): AppState {
       },
       {
         id: 'enterprise',
-        name: 'Mansary Empresarial',
-        tagline: 'Operação gerenciada para grandes marcas no TikTok Shop',
+        name: 'Mansory Empresarial',
+        tagline: 'Operação dedicada e gerenciada para grandes marcas no TikTok Shop',
         monthlyPriceBrl: null,
         maxProducts: null,
         maxSimultaneousCampaigns: null,
@@ -105,13 +105,13 @@ export function createInitialState(): AppState {
         campaignManagement: 'Completa',
         supportLevel: 'Atendimento dedicado',
         highlights: [
-          'Produtos e campanhas ilimitados conforme necessidade da marca',
-          'Gestão dedicada de afiliados, operação ao vivo e estratégias de vendas',
-          'Gestão completa de amostras, subsídios e campanhas patrocinadas exclusivas',
-          'Recargas na Carteira de Campanhas com tarifa negociável / isenção (0%)',
+          'Produtos e campanhas ilimitados conforme a estratégia da marca',
+          'Gestão dedicada de afiliados, operação ao vivo e estratégias de conversão',
+          'Gestão completa de amostras grátis, subsídios e campanhas exclusivas',
+          'Recargas na Carteira de Campanhas com tarifa negociável ou isenção (0%)',
         ],
         limitations: [
-          'Contratação mediante escopo comercial e prazo de atendimento acordado',
+          'Contratação sob medida mediante escopo comercial e prazo acordado',
         ],
       },
     ],
@@ -223,7 +223,7 @@ export function createInitialState(): AppState {
         grossAmountBrl: -320.0,
         feeBrl: 0,
         netRewardsAmountBrl: -320.0,
-        purpose: 'Destaque Patrocinado no Ranking de Lojas Mansary (7 dias)',
+        purpose: 'Destaque Patrocinado na Classificação de Lojas Mansory (7 dias)',
         createdAt: '2026-11-21T16:00:00Z',
       },
     ],
@@ -551,7 +551,7 @@ export function createInitialState(): AppState {
         acceptsAiVideos: true,
         acceptsLives: true,
         samplesAvailable: 18,
-        extraBonusNote: 'Campanha Parceiro Afiliado: 20% total (15% Criador + 5% Mansary acordado).',
+        extraBonusNote: 'Campanha Parceiro Afiliado: 20% total (15% Criador + 5% Mansory acordado).',
         active: true,
         angles: [
           {
@@ -1328,7 +1328,7 @@ export function createInitialState(): AppState {
         targetProgress: 5,
         rewardType: 'CC',
         rewardAmount: 40,
-        sponsor: 'Mansary Rede de Criadores',
+        sponsor: 'Mansory Rede de Criadores',
         status: 'em_andamento',
       },
       {
@@ -1354,7 +1354,7 @@ export function createInitialState(): AppState {
         targetProgress: 3,
         rewardType: 'CC',
         rewardAmount: 15,
-        sponsor: 'Mansary Rede de Criadores',
+        sponsor: 'Mansory Rede de Criadores',
         status: 'em_andamento',
       },
     ],
@@ -1566,7 +1566,7 @@ export function createInitialState(): AppState {
         description:
           'Indicação elegível concluída: Camila Nogueira (triagem + missões + 30 vídeos válidos · +30 CC ambos)',
         originSource: 'Programa Indique e Ganhe · ref-1',
-        budgetSponsor: 'Orçamento de Aquisição Mansary',
+        budgetSponsor: 'Orçamento de Aquisição Mansory',
         balanceAfterCC: 1289,
         idempotencyKey: 'ref-1',
         status: 'creditado',
