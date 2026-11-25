@@ -8,6 +8,7 @@ import {
 import { createInitialState } from './seedState.ts';
 import { useFirebaseAuth } from './FirebaseAuthContext.tsx';
 import { normalizeTikTokVideoUrl } from '../lib/firebase.ts';
+import { DASHBOARD_MEDIA, resolveDashboardMediaUrl } from '../lib/dashboardMedia.ts';
 import {
   adminAdjustCreatorScoreInFirestore,
   adminDeleteStoreInFirestore,
@@ -549,12 +550,48 @@ function loadPersistedState(): AppState {
     if (!parsed || !Array.isArray(parsed.creators) || !Array.isArray(parsed.products)) {
       return fallback;
     }
+    const fallbackStoreMap = new Map(fallback.stores.map((s) => [s.id, s.bannerImageUrl]));
+    const fallbackProductMap = new Map(fallback.products.map((p) => [p.id, p.imageUrl]));
+    const fallbackSampleOppMap = new Map(
+      fallback.sampleOpportunities.map((o) => [o.id, o.imageUrl])
+    );
+    const fallbackSampleCampMap = new Map(
+      fallback.sampleCampaigns.map((c) => [c.id, c.productImageUrl])
+    );
+
     return {
       ...fallback,
       ...parsed,
+      stores: (Array.isArray(parsed.stores) ? parsed.stores : fallback.stores).map((s) => ({
+        ...s,
+        bannerImageUrl: resolveDashboardMediaUrl(
+          s.bannerImageUrl,
+          fallbackStoreMap.get(s.id) || DASHBOARD_MEDIA.storeBeauty
+        ),
+      })),
+      products: parsed.products.map((p) => ({
+        ...p,
+        imageUrl: resolveDashboardMediaUrl(
+          p.imageUrl,
+          fallbackProductMap.get(p.id) || DASHBOARD_MEDIA.productSerum
+        ),
+      })),
       creators: parsed.creators.map((c) => ({
         ...c,
         dailyVideosToday: c.dailyVideosToday ?? 0,
+        avatarUrl: c.avatarUrl
+          ? resolveDashboardMediaUrl(c.avatarUrl, DASHBOARD_MEDIA.creatorUgc)
+          : c.avatarUrl,
+      })),
+      sampleOpportunities: (Array.isArray(parsed.sampleOpportunities)
+        ? parsed.sampleOpportunities
+        : fallback.sampleOpportunities
+      ).map((o) => ({
+        ...o,
+        imageUrl: resolveDashboardMediaUrl(
+          o.imageUrl,
+          fallbackSampleOppMap.get(o.id) || DASHBOARD_MEDIA.storeRoutine
+        ),
       })),
       economyConfig: {
         ...fallback.economyConfig,
@@ -573,9 +610,16 @@ function loadPersistedState(): AppState {
       officialCoupons: Array.isArray(parsed.officialCoupons)
         ? parsed.officialCoupons
         : fallback.officialCoupons,
-      sampleCampaigns: Array.isArray(parsed.sampleCampaigns)
+      sampleCampaigns: (Array.isArray(parsed.sampleCampaigns)
         ? parsed.sampleCampaigns
-        : fallback.sampleCampaigns,
+        : fallback.sampleCampaigns
+      ).map((c) => ({
+        ...c,
+        productImageUrl: resolveDashboardMediaUrl(
+          c.productImageUrl,
+          fallbackSampleCampMap.get(c.id) || DASHBOARD_MEDIA.productBbCream
+        ),
+      })),
       externalOperations: Array.isArray(parsed.externalOperations)
         ? parsed.externalOperations
         : fallback.externalOperations,
@@ -915,7 +959,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       name: 'Nenhuma loja cadastrada',
       category: 'Beleza & Skincare',
       planId: 'starter',
-      bannerImageUrl: '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
+      bannerImageUrl: DASHBOARD_MEDIA.storeBeauty,
       description: 'Cadastre sua loja oficial do TikTok Shop para iniciar a triagem.',
       productsCount: 0,
       activeCampaignsCount: 0,
@@ -1763,7 +1807,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       name: cleanBrand,
       category: 'Em definição',
       planId: 'starter',
-      bannerImageUrl: '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
+      bannerImageUrl: DASHBOARD_MEDIA.storeBeauty,
       description:
         input.objectives.trim() ||
         'Operação recém-iniciada na Mansory. Conclua o restante do cadastro da marca.',

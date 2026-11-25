@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
 import { formatBRL, formatDateBR, formatDateTimeBR, safeHttpHref } from '../../lib/format.ts';
+import { getDashboardImageObjectPosition } from '../../lib/dashboardMedia.ts';
 import { EmptyState, StatusText } from '../ui/MansoryUI.tsx';
 
 export type CreatorOfficialSubTab = 'samples' | 'commissions' | 'coupons';
@@ -135,7 +136,7 @@ export function TikTokExternalOffersPanel({
                         <img
                           src={camp.productImageUrl}
                           alt={camp.productName}
-                          className="h-16 w-16 rounded-xl border border-gray-200 object-cover shrink-0"
+                          className={`h-16 w-16 rounded-xl border border-gray-200 object-cover shrink-0 ${getDashboardImageObjectPosition(camp.productImageUrl)}`}
                         />
                         <div className="min-w-0 flex-1">
                           <p className="text-[11px] font-semibold text-emerald-700">

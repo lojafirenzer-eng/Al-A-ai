@@ -18,6 +18,11 @@ import {
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
 import { StoreProfile } from '../../state/types.ts';
 import { formatBRL, safeHttpHref } from '../../lib/format.ts';
+import {
+  DASHBOARD_MEDIA,
+  DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY,
+  DASHBOARD_STORE_BANNERS_BY_CATEGORY,
+} from '../../lib/dashboardMedia.ts';
 
 const CATEGORIES = [
   'Beleza & Skincare',
@@ -30,17 +35,11 @@ const CATEGORIES = [
 ];
 
 const DEFAULT_STORE_BANNERS: Record<string, string> = {
-  'Beleza & Skincare': '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
-  'Casa & Cozinha': '/src/assets/images/brand_skincare_kit_1795619636870.jpg',
-  'Fitness & Hidratação': '/src/assets/images/brand_studio_serums_1795619640949.jpg',
-  'Tech & Áudio': '/src/assets/images/editorial_trio_creators_1795619615372.jpg',
+  ...DASHBOARD_STORE_BANNERS_BY_CATEGORY,
 };
 
 const DEFAULT_PRODUCT_IMAGES: Record<string, string> = {
-  'Beleza & Skincare': '/src/assets/images/creator_golden_serum_1795619614774.jpg',
-  'Casa & Cozinha': '/src/assets/images/creator_morning_routine_1795619639109.jpg',
-  'Fitness & Hidratação': '/src/assets/images/creator_bodysplash_ugc_1795619615907.jpg',
-  'Tech & Áudio': '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg',
+  ...DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY,
 };
 
 interface LinkInspectResponse {
@@ -356,7 +355,7 @@ export function TikTokShopRealOnboardingTab() {
       bannerImageUrl:
         storeBannerUrl.trim() ||
         DEFAULT_STORE_BANNERS[storeCategory] ||
-        '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
+        DASHBOARD_MEDIA.storeBeauty,
     };
 
     try {
@@ -505,7 +504,7 @@ export function TikTokShopRealOnboardingTab() {
         imageUrl:
           prodImageUrl.trim() ||
           DEFAULT_PRODUCT_IMAGES[prodCategory] ||
-          '/src/assets/images/creator_golden_serum_1795619614774.jpg',
+          DASHBOARD_MEDIA.productSerum,
         description: prodDescription.trim() || undefined,
         baseCommissionPct: Number(prodBaseComm || 10),
         elevatedCommissionPct: Number(prodElevatedComm || 15),
@@ -541,7 +540,7 @@ export function TikTokShopRealOnboardingTab() {
   const previewProdImage =
     prodImageUrl.trim() ||
     DEFAULT_PRODUCT_IMAGES[prodCategory] ||
-    '/src/assets/images/creator_golden_serum_1795619614774.jpg';
+    DASHBOARD_MEDIA.productSerum;
 
   return (
     <div className="space-y-8">

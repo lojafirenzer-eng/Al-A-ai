@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
 import { formatBRL, formatDateTimeBR } from '../../lib/format.ts';
+import { DASHBOARD_MEDIA } from '../../lib/dashboardMedia.ts';
 
 export function AdminMarketplaceEconomyControls() {
   const {
@@ -94,7 +95,7 @@ export function AdminMarketplaceEconomyControls() {
       productName: smpName.trim(),
       sellerName: smpSeller,
       category: 'Beleza & Skincare',
-      imageUrl: '/src/assets/images/brand_skincare_kit_1795619636870.jpg',
+      imageUrl: DASHBOARD_MEDIA.storeRoutine,
       referenceValueBrl: Number(smpRefBrl),
       costOrMinBidCC: Number(smpCostCC),
       shippingBrl: Number(smpShippingBrl),

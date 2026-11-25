@@ -22,6 +22,36 @@ export function formatBRL(value: number | null | undefined): string {
   });
 }
 
+export function formatNumberBR(value: number | null | undefined): string {
+  return Number(value ?? 0).toLocaleString('pt-BR');
+}
+
+export function formatRatingBR(rating: number | null | undefined, reviewCount?: number): string {
+  const formattedRating = Number(rating ?? 0).toLocaleString('pt-BR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  if (typeof reviewCount === 'number' && reviewCount > 0) {
+    return `★ ${formattedRating} (${reviewCount.toLocaleString('pt-BR')})`;
+  }
+  return `★ ${formattedRating}`;
+}
+
+export function formatPercentBR(value: number | null | undefined): string {
+  const num = Number(value ?? 0);
+  const hasDecimals = Math.abs(num % 1) > 0.001;
+  return `${num.toLocaleString('pt-BR', {
+    minimumFractionDigits: hasDecimals ? 1 : 0,
+    maximumFractionDigits: hasDecimals ? 1 : 0,
+  })}%`;
+}
+
+export function formatVolumeCompact(raw: string): string {
+  return raw.replace(/(\d+)\s+(ml|g|kg|l)\b/gi, (_, qty: string, unit: string) => {
+    return `${qty}${unit.toLowerCase()}`;
+  });
+}
+
 export function formatDateBR(dateStr: string | null | undefined): string {
   if (!dateStr) return '—';
   const d = new Date(dateStr.includes('T') ? dateStr : `${dateStr}T00:00:00`);

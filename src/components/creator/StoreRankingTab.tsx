@@ -19,6 +19,7 @@ import {
   useCreatorRewardsStore,
 } from '../../state/useCreatorRewardsStore.tsx';
 import { safeHttpHref } from '../../lib/format.ts';
+import { getDashboardImageObjectPosition } from '../../lib/dashboardMedia.ts';
 import { DetailDrawer } from '../ui/MansoryUI.tsx';
 import {
   findStoreForProduct,
@@ -237,7 +238,7 @@ export function StoreRankingTab({
                 src={selectedStore.bannerImageUrl}
                 alt={selectedStore.name}
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-cover object-[50%_22%]"
+                className={`h-full w-full object-cover ${getDashboardImageObjectPosition(selectedStore.bannerImageUrl)}`}
               />
             </div>
             <div className="lg:col-span-2 p-6 flex flex-col justify-between space-y-4">
@@ -527,7 +528,7 @@ export function StoreRankingTab({
                           src={st.bannerImageUrl}
                           alt={st.name}
                           referrerPolicy="no-referrer"
-                          className="h-12 w-12 rounded-lg border border-gray-200 object-cover object-[50%_22%] shrink-0"
+                          className={`h-12 w-12 rounded-lg border border-gray-200 object-cover shrink-0 ${getDashboardImageObjectPosition(st.bannerImageUrl)}`}
                         />
                         <div className="min-w-0">
                           <p className="text-[11px] font-semibold text-amber-700 truncate">
@@ -586,7 +587,7 @@ export function StoreRankingTab({
                             src={st.bannerImageUrl}
                             alt={st.name}
                             referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover object-[50%_22%]"
+                            className={`h-full w-full object-cover ${getDashboardImageObjectPosition(st.bannerImageUrl)}`}
                           />
                           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-4 py-2.5 text-white">
                             <p className="text-[11px] font-mono tabular-nums text-gray-200">
@@ -798,7 +799,7 @@ export function StoreRankingTab({
               src={inspectStore.bannerImageUrl}
               alt={inspectStore.name}
               referrerPolicy="no-referrer"
-              className="h-40 w-full rounded-xl border border-gray-200 object-cover"
+              className={`h-40 w-full rounded-xl border border-gray-200 object-cover ${getDashboardImageObjectPosition(inspectStore.bannerImageUrl)}`}
             />
 
             <p className="text-sm text-gray-700 leading-relaxed">{inspectStore.description}</p>

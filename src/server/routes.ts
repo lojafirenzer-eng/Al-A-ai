@@ -17,6 +17,7 @@ import {
   generateCreativeAngle,
 } from './ai.ts';
 import { db } from './db.ts';
+import { DASHBOARD_MEDIA, resolveDashboardMediaUrl } from '../lib/dashboardMedia.ts';
 import {
   extractIdsFromTikTokUrl,
   inspectTikTokShopLink,
@@ -2112,8 +2113,10 @@ function mapRealStoreRow(row: RealStoreRow, productsCount: number) {
     name: row.name,
     category: row.category || 'Beleza & Skincare',
     planId: validPlans.has(row.plan_id) ? row.plan_id : 'starter',
-    bannerImageUrl:
-      row.banner_image_url || '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
+    bannerImageUrl: resolveDashboardMediaUrl(
+      row.banner_image_url,
+      DASHBOARD_MEDIA.storeBeauty
+    ),
     description:
       row.description ||
       'Loja oficial cadastrada com link direto do TikTok Shop para campanhas de afiliados e vídeos na Mansory.',
@@ -2180,7 +2183,7 @@ function mapRealProductRow(row: RealProductRow) {
     category: row.category || 'Beleza & Skincare',
     sellerName: row.seller_name,
     priceBrl: Number(row.price_brl || 0),
-    imageUrl: row.image_url || '/src/assets/images/creator_golden_serum_1795619614774.jpg',
+    imageUrl: resolveDashboardMediaUrl(row.image_url, DASHBOARD_MEDIA.productSerum),
     affiliateLink: row.tiktok_url,
     description: row.description || undefined,
     dailyLimit: Number(row.daily_limit || 3),
@@ -2325,9 +2328,10 @@ apiRouter.post('/tiktok-shop/stores', (req, res) => {
   const contactEmail = String(b.contactEmail || '').trim().slice(0, 160);
   const contactWhatsapp = String(b.contactWhatsapp || '').trim().slice(0, 40);
   const description = String(b.description || '').trim().slice(0, 800);
-  const bannerImageUrl = String(
-    b.bannerImageUrl || '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg'
-  ).trim();
+  const bannerImageUrl = resolveDashboardMediaUrl(
+    String(b.bannerImageUrl || '').trim(),
+    DASHBOARD_MEDIA.storeBeauty
+  );
   const planId = ['starter', 'standard', 'pro', 'enterprise'].includes(String(b.planId))
     ? String(b.planId)
     : 'starter';
@@ -2471,9 +2475,10 @@ apiRouter.post('/tiktok-shop/products', async (req, res) => {
   const name = String(b.name || '').trim().slice(0, 180);
   const category = String(b.category || 'Beleza & Skincare').trim().slice(0, 80);
   const description = String(b.description || '').trim().slice(0, 800);
-  const imageUrl = String(
-    b.imageUrl || '/src/assets/images/creator_golden_serum_1795619614774.jpg'
-  ).trim();
+  const imageUrl = resolveDashboardMediaUrl(
+    String(b.imageUrl || '').trim(),
+    DASHBOARD_MEDIA.productSerum
+  );
 
   if (!storeId) {
     return res.status(400).json({ error: 'Selecione ou cadastre a loja real antes de importar o produto.' });

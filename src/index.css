@@ -1,25 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #fafafa;          /* Off-white limpo */
+  --bg-canvas: #fafafa;          /* Off-white editorial limpo */
   --bg-primary: #fafafa;
   --bg-surface: #ffffff;         /* Branco puro para cards, tabelas e menus */
-  --bg-subtle: #f1f5fa;          /* Superfície secundária azul-acinzentada suave */
-  --bg-dark: #060c1e;            /* Azul noite profundo */
-  --bg-dark-surface: #0b1530;
-  --bg-navy-deep: #0b1530;       /* Azul noite para blocos de conversão */
-  --border-subtle: #e2e8f0;      /* Borda sutil 1px */
-  --text-primary: #0f1016;       /* Tinta escura de alto contraste */
-  --text-secondary: #4a4b57;
-  --text-muted: #6e7080;
-  --brand-primary: #0b1530;      /* Azul noite primário */
-  --brand-primary-dark: #060c1e;
-  --brand-primary-hover: #132652;
-  --brand-primary-deep: #060c1e;
-  --brand-secondary: #0f1016;
-  --brand-accent: #38bdf8;       /* Azul claro luminoso para destaques em fundo escuro */
-  --brand-accent-hover: #7dd3fc;
-  --brand-accent-soft: #edf4ff;
+  --bg-subtle: #f3f4f6;          /* Superfície neutra clara (estados discretos / esgotado) */
+  --bg-dark: #111111;            /* Grafite sólido escuro para ações primárias */
+  --bg-dark-surface: #18181b;
+  --bg-navy-deep: #111111;
+  --border-subtle: #efefef;      /* Divisória sutil 1px */
+  --border-control: #d1d5db;     /* Borda fina para botões secundários e inputs */
+  --text-primary: #18181b;       /* Grafite profundo (nunca preto puro #000000) */
+  --text-secondary: #52525b;     /* Cinza neutro para descrições e subtítulos */
+  --text-muted: #71717a;         /* Metadados discretos */
+  --text-strikethrough: #8e8e93; /* Preço anterior riscado */
+  --brand-primary: #111111;
+  --brand-primary-dark: #111111;
+  --brand-primary-hover: #27272a;
+  --brand-primary-deep: #18181b;
+  --brand-secondary: #18181b;
+  --brand-accent: #18181b;
+  --brand-accent-hover: #27272a;
+  --brand-accent-soft: #f4f4f5;
+  --radius-control: 8px;
 }
 
 @theme {
@@ -27,29 +30,32 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-comu-navy: #060c1e;
+  --color-comu-navy: #111111;
   --color-comu-white: #fafafa;
-  --color-comu-cyan: #0b1530;
-  --color-comu-cyan-dark: #060c1e;
-  --color-comu-petrol: #0b1530;
+  --color-comu-cyan: #18181b;
+  --color-comu-cyan-dark: #111111;
+  --color-comu-petrol: #18181b;
 
   --color-mansory-bg: #fafafa;
   --color-mansory-surface: #ffffff;
-  --color-mansory-secondary: #f1f5fa;
-  --color-mansory-border: #e2e8f0;
-  --color-mansory-ink: #0f1016;
-  --color-mansory-muted: #4a4b57;
-  --color-mansory-blue: #0b1530;
-  --color-mansory-blue-dark: #060c1e;
-  --color-mansory-pink: #0b1530;
-  --color-mansory-pink-dark: #060c1e;
-  --color-mansory-lime: #38bdf8;
+  --color-mansory-secondary: #f3f4f6;
+  --color-mansory-border: #efefef;
+  --color-mansory-ink: #18181b;
+  --color-mansory-muted: #52525b;
+  --color-mansory-blue: #111111;
+  --color-mansory-blue-dark: #18181b;
+  --color-mansory-pink: #111111;
+  --color-mansory-pink-dark: #18181b;
+  --color-mansory-lime: #52525b;
 }
 
 @layer base {
   html,
   body {
     font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+    font-weight: 400;
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
     background-color: var(--bg-canvas);
@@ -58,12 +64,46 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  h1,
-  h2,
+  @media (min-width: 768px) {
+    html,
+    body {
+      font-size: 15px;
+    }
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: var(--text-primary);
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    color: var(--text-primary);
+  }
+
   h3,
   h4,
   .font-display {
     font-family: var(--font-display);
+  }
+
+  /* Alinhamento tabular consistente em tabelas, valores e contadores */
+  table td,
+  table th,
+  dd,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Ícones outline finos (1.5px) monocromáticos em toda a interface */
+  svg.lucide {
+    stroke-width: 1.5;
   }
 }
 

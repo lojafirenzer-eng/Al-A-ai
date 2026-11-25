@@ -15,6 +15,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
+import { getDashboardImageObjectPosition } from '../../lib/dashboardMedia.ts';
 import {
   CommissionCampaign,
   CommissionExternalStatusConfirmed,
@@ -1548,7 +1549,7 @@ export function TikTokExternalCampaignsPanel({
                       <img
                         src={camp.productImageUrl}
                         alt={camp.productName}
-                        className="h-14 w-14 rounded-lg border border-gray-200 object-cover shrink-0"
+                        className={`h-14 w-14 rounded-lg border border-gray-200 object-cover shrink-0 ${getDashboardImageObjectPosition(camp.productImageUrl)}`}
                       />
                       <div className="min-w-0 space-y-0.5">
                         <p className="text-[11px] font-semibold text-gray-500">

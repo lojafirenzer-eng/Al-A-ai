@@ -1,4 +1,5 @@
 import { AppState } from './types.ts';
+import { DASHBOARD_MEDIA } from '../lib/dashboardMedia.ts';
 
 export function createInitialState(): AppState {
   return {
@@ -122,7 +123,7 @@ export function createInitialState(): AppState {
         name: 'Beauty Store · Aura Commerce',
         category: 'Beleza & Skincare',
         planId: 'pro',
-        bannerImageUrl: '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
+        bannerImageUrl: DASHBOARD_MEDIA.storeBeauty,
         description:
           'Linha dermatológica de alta conversão no TikTok Shop com amostras mensais, roteiros de IA prontos e bônus de progressão para 15%.',
         productsCount: 24,
@@ -146,7 +147,7 @@ export function createInitialState(): AppState {
         name: 'Home Store · Revive Home Lab',
         category: 'Casa & Cozinha',
         planId: 'standard',
-        bannerImageUrl: '/src/assets/images/brand_skincare_kit_1795619636870.jpg',
+        bannerImageUrl: DASHBOARD_MEDIA.storeRoutine,
         description:
           'Eletros portáteis e organização funcional com alta recorrência em vídeos curtos de demonstração prática.',
         productsCount: 18,
@@ -169,7 +170,7 @@ export function createInitialState(): AppState {
         name: 'Fitness Store · HydroFit Oficial',
         category: 'Fitness & Hidratação',
         planId: 'standard',
-        bannerImageUrl: '/src/assets/images/brand_studio_serums_1795619640949.jpg',
+        bannerImageUrl: DASHBOARD_MEDIA.storeStudio,
         description:
           'Acessórios térmicos, garrafas inox e equipamentos de treino com alta aceitação em resgates integrais e desafios semanais.',
         productsCount: 12,
@@ -345,7 +346,7 @@ export function createInitialState(): AppState {
             createdAt: '2026-11-18T14:20:00Z',
           },
         ],
-        avatarUrl: '/src/assets/images/creator_home_ugc_1795619641546.jpg',
+        avatarUrl: DASHBOARD_MEDIA.creatorUgc,
         createdAt: '2026-10-12T10:00:00Z',
       },
       {
@@ -537,7 +538,7 @@ export function createInitialState(): AppState {
         category: 'Beleza & Skincare',
         sellerName: 'Beauty Store · Aura Commerce',
         priceBrl: 79.9,
-        imageUrl: '/src/assets/images/creator_golden_serum_1795619614774.jpg',
+        imageUrl: DASHBOARD_MEDIA.productSerum,
         affiliateLink: 'https://shop.tiktok.com/affiliate/aura-vitamina-c-15',
         dailyLimit: 3,
         todayCount: 1,
@@ -581,7 +582,7 @@ export function createInitialState(): AppState {
         category: 'Tech & Áudio',
         sellerName: 'Beauty Store · Aura Commerce',
         priceBrl: 149.9,
-        imageUrl: '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg',
+        imageUrl: DASHBOARD_MEDIA.productBbCream,
         affiliateLink: 'https://shop.tiktok.com/affiliate/aura-anc-pro',
         dailyLimit: 3,
         todayCount: 0,
@@ -616,7 +617,7 @@ export function createInitialState(): AppState {
         category: 'Fitness & Hidratação',
         sellerName: 'Fitness Store · HydroFit Oficial',
         priceBrl: 89.9,
-        imageUrl: '/src/assets/images/creator_bodysplash_ugc_1795619615907.jpg',
+        imageUrl: DASHBOARD_MEDIA.productBodySplash,
         affiliateLink: 'https://shop.tiktok.com/affiliate/aura-hydro-750',
         dailyLimit: 3,
         todayCount: 0,
@@ -651,7 +652,7 @@ export function createInitialState(): AppState {
         category: 'Casa & Cozinha',
         sellerName: 'Home Store · Revive Home Lab',
         priceBrl: 119.9,
-        imageUrl: '/src/assets/images/creator_morning_routine_1795619639109.jpg',
+        imageUrl: DASHBOARD_MEDIA.productSkincare,
         affiliateLink: 'https://shop.tiktok.com/affiliate/revive-blender-450',
         dailyLimit: 3,
         todayCount: 0,
@@ -810,7 +811,7 @@ export function createInitialState(): AppState {
         productName: 'Kit Skincare Aura (Sérum Vitamina C + Bruma)',
         sellerName: 'Beauty Store · Aura Commerce',
         category: 'Beleza & Skincare',
-        imageUrl: '/src/assets/images/brand_skincare_kit_1795619636870.jpg',
+        imageUrl: DASHBOARD_MEDIA.storeRoutine,
         referenceValueBrl: 80.0,
         costOrMinBidCC: 30,
         shippingBrl: 0,
@@ -867,7 +868,7 @@ export function createInitialState(): AppState {
         productName: 'Garrafa Térmica Aura Hydro 750ml — Amostra Integral',
         sellerName: 'Fitness Store · HydroFit Oficial',
         category: 'Fitness & Hidratação',
-        imageUrl: '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
+        imageUrl: DASHBOARD_MEDIA.storeCommunity,
         referenceValueBrl: 50.0,
         costOrMinBidCC: 50,
         shippingBrl: 0,
@@ -887,7 +888,7 @@ export function createInitialState(): AppState {
         productName: 'Fone Bluetooth Aura ANC Pro — Resgate Flexível ou Integral',
         sellerName: 'Beauty Store · Aura Commerce',
         category: 'Tech & Áudio',
-        imageUrl: '/src/assets/images/creator_home_ugc_1795619641546.jpg',
+        imageUrl: DASHBOARD_MEDIA.creatorUgc,
         referenceValueBrl: 149.9,
         costOrMinBidCC: 150,
         shippingBrl: 12.0,
@@ -1012,7 +1013,7 @@ export function createInitialState(): AppState {
         storeName: 'Beauty Store · Aura Commerce',
         productId: 'prod-serum',
         productName: 'Sérum Facial Aura Vitamina C 15%',
-        productImageUrl: '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg',
+        productImageUrl: DASHBOARD_MEDIA.productBbCream,
         productDescription:
           'Amostra grátis oficial configurada no TikTok Shop Affiliate Center (Free Samples) para criação de vídeos curtos e demonstração real.',
         commissionPct: 15,

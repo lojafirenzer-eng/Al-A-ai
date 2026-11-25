@@ -20,6 +20,12 @@ import {
   sanitizeDocId,
 } from './firebase.ts';
 import {
+  DASHBOARD_MEDIA,
+  DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY,
+  DASHBOARD_STORE_BANNERS_BY_CATEGORY,
+  resolveDashboardMediaUrl,
+} from './dashboardMedia.ts';
+import {
   CommissionCampaign,
   CommissionExternalStatusConfirmed,
   CommissionInternalStatus,
@@ -735,24 +741,21 @@ export async function adminResolveRealContestationInFirestore(
 }
 
 const DEFAULT_BANNER_BY_CATEGORY: Record<string, string> = {
-  'Beleza & Skincare': '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
-  'Tech & Áudio': '/src/assets/images/editorial_trio_creators_1795619615372.jpg',
-  'Casa & Cozinha': '/src/assets/images/brand_skincare_kit_1795619636870.jpg',
-  'Fitness & Hidratação': '/src/assets/images/brand_studio_serums_1795619640949.jpg',
+  ...DASHBOARD_STORE_BANNERS_BY_CATEGORY,
 };
 
 const DEFAULT_PRODUCT_IMAGE_BY_CATEGORY: Record<string, string> = {
-  'Beleza & Skincare': '/src/assets/images/creator_golden_serum_1795619614774.jpg',
-  'Tech & Áudio': '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg',
-  'Casa & Cozinha': '/src/assets/images/creator_morning_routine_1795619639109.jpg',
-  'Fitness & Hidratação': '/src/assets/images/creator_bodysplash_ugc_1795619615907.jpg',
+  ...DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY,
 };
 
 function sanitizeAssetOrHttpUrl(raw: string | undefined, fallback: string): string {
   const trimmed = (raw || '').trim();
   if (!trimmed) return fallback;
   if (trimmed.length > 600) return fallback;
-  if (trimmed.startsWith('/src/assets/')) return trimmed;
+  if (trimmed.startsWith('/assets/aistudio/')) return trimmed;
+  if (trimmed.startsWith('/src/assets/')) {
+    return resolveDashboardMediaUrl(trimmed, fallback);
+  }
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return fallback;
 }
@@ -808,8 +811,7 @@ export async function registerRealStoreInFirestore(params: {
   const category = clampString(params.category || 'Beleza & Skincare', 80);
   const banner = sanitizeAssetOrHttpUrl(
     params.bannerImageUrl,
-    DEFAULT_BANNER_BY_CATEGORY[category] ||
-      '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg'
+    DEFAULT_BANNER_BY_CATEGORY[category] || DASHBOARD_MEDIA.storeBeauty
   );
 
   const verificationStatus: StoreVerificationStatus = params.isAdminDirectApprove
@@ -933,8 +935,7 @@ export async function updateRealStoreInFirestore(params: {
     const cat = params.patch.category || 'Beleza & Skincare';
     storeUpdate.bannerImageUrl = sanitizeAssetOrHttpUrl(
       params.patch.bannerImageUrl,
-      DEFAULT_BANNER_BY_CATEGORY[cat] ||
-        '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg'
+      DEFAULT_BANNER_BY_CATEGORY[cat] || DASHBOARD_MEDIA.storeBeauty
     );
   }
   if (params.patch.avgCommissionPct !== undefined || params.patch.agencyFeePct !== undefined) {
@@ -1168,8 +1169,7 @@ export async function createRealProductInFirestore(params: {
   const category = clampString(params.category || 'Beleza & Skincare', 80);
   const safeImage = sanitizeAssetOrHttpUrl(
     params.imageUrl,
-    DEFAULT_PRODUCT_IMAGE_BY_CATEGORY[category] ||
-      '/src/assets/images/creator_golden_serum_1795619614774.jpg'
+    DEFAULT_PRODUCT_IMAGE_BY_CATEGORY[category] || DASHBOARD_MEDIA.productSerum
   );
   const cleanUrl = clampString(params.tiktokShopUrl, 600);
   const now = serverTimestamp();
@@ -1239,7 +1239,7 @@ export async function updateRealProductInFirestore(
   if (patch.imageUrl !== undefined) {
     updateData.imageUrl = sanitizeAssetOrHttpUrl(
       patch.imageUrl,
-      '/src/assets/images/creator_golden_serum_1795619614774.jpg'
+      DASHBOARD_MEDIA.productSerum
     );
   }
   if (patch.description !== undefined) updateData.description = clampString(patch.description, 800);
@@ -1880,7 +1880,7 @@ export async function createSampleCampaignInFirestore(params: {
 
   const safeImg = sanitizeAssetOrHttpUrl(
     params.productImageUrl,
-    '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg'
+    DASHBOARD_MEDIA.productBbCream
   );
 
   const batch = writeBatch(db);

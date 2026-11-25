@@ -1,3 +1,5 @@
+import { DASHBOARD_MEDIA } from '../../lib/dashboardMedia.ts';
+
 export type InstitutionalRoute =
   | 'inicio'
   | 'para-creators'
@@ -38,15 +40,15 @@ export interface InstitutionalLeadRecord {
 }
 
 export const MANSORY_IMAGES = {
-  heroCreatorFilming: '/src/assets/images/creator_golden_serum_1795619614774.jpg',
-  heroLiveStudio: '/src/assets/images/editorial_trio_creators_1795619615372.jpg',
-  editorialCollab: '/src/assets/images/brand_studio_serums_1795619640949.jpg',
-  creatorLeadPortrait: '/src/assets/images/creator_bodysplash_ugc_1795619615907.jpg',
-  brandBeautyShowcase: '/src/assets/images/brand_skincare_kit_1795619636870.jpg',
-  brandFitnessShowcase: '/src/assets/images/creator_morning_routine_1795619639109.jpg',
-  brandHomeShowcase: '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
-  ugcCreamTube: '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg',
-  creatorHomeUgc: '/src/assets/images/creator_home_ugc_1795619641546.jpg',
+  heroCreatorFilming: DASHBOARD_MEDIA.productSerum,
+  heroLiveStudio: DASHBOARD_MEDIA.storeCommunity,
+  editorialCollab: DASHBOARD_MEDIA.storeStudio,
+  creatorLeadPortrait: DASHBOARD_MEDIA.productBodySplash,
+  brandBeautyShowcase: DASHBOARD_MEDIA.storeRoutine,
+  brandFitnessShowcase: DASHBOARD_MEDIA.productSkincare,
+  brandHomeShowcase: DASHBOARD_MEDIA.storeBeauty,
+  ugcCreamTube: DASHBOARD_MEDIA.productBbCream,
+  creatorHomeUgc: DASHBOARD_MEDIA.creatorUgc,
 } as const;
 
 export const DEFAULT_METRICS: InstitutionalMetricItem[] = [

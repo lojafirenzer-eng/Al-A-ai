@@ -15,6 +15,7 @@ import {
   useCreatorRewardsStore,
 } from '../../state/useCreatorRewardsStore.tsx';
 import { formatBRL, formatDateTimeBR, safeHttpHref } from '../../lib/format.ts';
+import { getDashboardImageObjectPosition } from '../../lib/dashboardMedia.ts';
 
 export function findStoreForProduct(
   product: ProductItem,
@@ -99,7 +100,7 @@ export function ProductCard({
             src={product.imageUrl}
             alt={product.name}
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover object-[50%_22%]"
+            className={`h-full w-full object-cover ${getDashboardImageObjectPosition(product.imageUrl)}`}
           />
         </div>
         <div className="flex-1 min-w-0">

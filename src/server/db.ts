@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import fs from 'fs';
 import path from 'path';
+import { DASHBOARD_MEDIA, resolveDashboardMediaUrl } from '../lib/dashboardMedia.ts';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 if (!fs.existsSync(DATA_DIR)) {
@@ -360,7 +361,7 @@ export function initDatabase() {
       accepts_ai_videos INTEGER NOT NULL DEFAULT 1,
       accepts_lives INTEGER NOT NULL DEFAULT 1,
       min_score_required INTEGER NOT NULL DEFAULT 0,
-      banner_image_url TEXT NOT NULL DEFAULT '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg',
+      banner_image_url TEXT NOT NULL DEFAULT '${DASHBOARD_MEDIA.storeBeauty}',
       plan_id TEXT NOT NULL DEFAULT 'starter',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -376,7 +377,7 @@ export function initDatabase() {
       category TEXT NOT NULL DEFAULT 'Beleza & Skincare',
       seller_name TEXT NOT NULL,
       price_brl REAL NOT NULL DEFAULT 0,
-      image_url TEXT NOT NULL DEFAULT '/src/assets/images/creator_golden_serum_1795619614774.jpg',
+      image_url TEXT NOT NULL DEFAULT '${DASHBOARD_MEDIA.productSerum}',
       description TEXT NOT NULL DEFAULT '',
       base_commission_pct REAL NOT NULL DEFAULT 10,
       elevated_commission_pct REAL NOT NULL DEFAULT 15,
@@ -394,6 +395,33 @@ export function initDatabase() {
   `);
 
   seedInitialData();
+  migrateLegacyDashboardImages();
+}
+
+function migrateLegacyDashboardImages() {
+  const migrateTableColumn = (
+    table: string,
+    idCol: string,
+    urlCol: string,
+    fallback: string
+  ) => {
+    const rows = db
+      .prepare(`SELECT ${idCol} as id, ${urlCol} as url FROM ${table} WHERE ${urlCol} LIKE '/src/assets/images/%'`)
+      .all() as Array<{ id: string | number; url: string }>;
+    if (rows.length === 0) return;
+    const upd = db.prepare(`UPDATE ${table} SET ${urlCol} = ? WHERE ${idCol} = ?`);
+    for (const row of rows) {
+      const nextUrl = resolveDashboardMediaUrl(row.url, fallback);
+      if (nextUrl !== row.url) {
+        upd.run(nextUrl, row.id);
+      }
+    }
+  };
+
+  migrateTableColumn('users', 'id', 'avatar_url', DASHBOARD_MEDIA.creatorUgc);
+  migrateTableColumn('products', 'id', 'image_url', DASHBOARD_MEDIA.productSerum);
+  migrateTableColumn('tiktok_real_stores', 'id', 'banner_image_url', DASHBOARD_MEDIA.storeBeauty);
+  migrateTableColumn('tiktok_real_products', 'id', 'image_url', DASHBOARD_MEDIA.productSerum);
 }
 
 function seedInitialData() {
@@ -428,7 +456,7 @@ function seedInitialData() {
     null,
     'creator',
     'Jackson Silva',
-    '/src/assets/images/creator_home_ugc_1795619641546.jpg',
+    DASHBOARD_MEDIA.creatorUgc,
     1
   );
   const creatorId = Number(creatorRes.lastInsertRowid);
@@ -602,7 +630,7 @@ function seedInitialData() {
       sellerId,
       'Sérum Facial Aura Vitamina C 15% + Ácido Hialurônico',
       'Beleza & Skincare',
-      '/src/assets/images/creator_golden_serum_1795619614774.jpg',
+      DASHBOARD_MEDIA.productSerum,
       'https://shop.tiktok.com/product/aura-vitamina-c-30ml',
       'https://shop.tiktok.com/affiliate/aura-vitamina-c',
       'Sérum antioxidante concentrado com 15% de Ácido L-Ascórbico estabilizado e Ácido Hialurônico de baixo peso molecular para luminosidade diária.',
@@ -630,7 +658,7 @@ function seedInitialData() {
       sellerId,
       'Fone Bluetooth Aura ANC Pro — Cancelamento Ativo',
       'Eletrônicos & Áudio',
-      '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg',
+      DASHBOARD_MEDIA.productBbCream,
       'https://shop.tiktok.com/product/aura-anc-pro',
       'https://shop.tiktok.com/affiliate/aura-anc-pro',
       'Fones intra-auriculares com cancelamento ativo de ruído híbrido (-38dB), modo transparência e até 36h de bateria total com estojo USB-C.',
@@ -658,7 +686,7 @@ function seedInitialData() {
       sellerId,
       'Garrafa Térmica Aura Hydro 750ml Aço Inox',
       'Fitness & Hidratação',
-      '/src/assets/images/creator_bodysplash_ugc_1795619615907.jpg',
+      DASHBOARD_MEDIA.productBodySplash,
       'https://shop.tiktok.com/product/aura-hydro-750',
       'https://shop.tiktok.com/affiliate/aura-hydro-750',
       'Garrafa térmica em aço inoxidável 304 com parede dupla a vácuo, conservando líquidos gelados por até 24h e quentes por 12h.',
@@ -684,7 +712,7 @@ function seedInitialData() {
       sellerId,
       'Mini Liquidificador Portátil Revive USB-C 450ml',
       'Casa & Cozinha',
-      '/src/assets/images/creator_morning_routine_1795619639109.jpg',
+      DASHBOARD_MEDIA.productSkincare,
       'https://shop.tiktok.com/product/revive-blender-450',
       '',
       'Liquidificador portátil recarregável via USB-C com 6 lâminas em aço inox e copo de vidro borossilicato resistente.',

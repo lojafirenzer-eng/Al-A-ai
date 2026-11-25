@@ -19,6 +19,10 @@ import { CreatorRecord, LiveBoostRequest, ProductItem } from '../state/types.ts'
 import { useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
 import { useFirebaseAuth } from '../state/FirebaseAuthContext.tsx';
 import { formatBRL, safeHttpHref } from '../lib/format.ts';
+import {
+  DASHBOARD_MEDIA,
+  DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY,
+} from '../lib/dashboardMedia.ts';
 import { CreatorScoreEmblem } from './CreatorScoreEmblem.tsx';
 import { CompleteBrandOnboardingModal } from './CompleteOnboardingModals.tsx';
 import {
@@ -333,7 +337,8 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
       dailyLimit: Number(campDailyLimit),
       targetValidVideos: Number(campTargetVideos),
       minScoreRequired: Number(campMinScore),
-      imageUrl: '/src/assets/images/creator_golden_serum_1795619614774.jpg',
+      imageUrl:
+        DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY[campCategory] || DASHBOARD_MEDIA.productSerum,
     });
     setCampName('');
     setShowCampForm(false);
@@ -362,7 +367,7 @@ export function SellerModeView({ onReturnToSite }: SellerModeViewProps = {}) {
       productName: smpName,
       sellerName: activeSellerStore.name,
       category: activeSellerStore.category || 'Beleza & Skincare',
-      imageUrl: '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg',
+      imageUrl: DASHBOARD_MEDIA.productBbCream,
       referenceValueBrl: Number(smpValue),
       costOrMinBidCC: Number(smpCostCC),
       shippingBrl: 0,

@@ -114,7 +114,7 @@ export function isAllowedTikTokUrl(rawUrl: string, allowSubdomainsForFetch = tru
 export function isSafeImageUrl(raw: string): boolean {
   const trimmed = raw.trim();
   if (!trimmed) return true;
-  if (trimmed.startsWith('/src/assets/')) return true;
+  if (trimmed.startsWith('/assets/aistudio/') || trimmed.startsWith('/src/assets/')) return true;
   if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
     return trimmed.length <= 2_200_000;
   }

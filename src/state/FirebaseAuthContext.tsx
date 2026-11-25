@@ -25,6 +25,7 @@ import {
   FirestoreWalletTx,
   timestampToIso,
 } from '../lib/firebaseProductionService.ts';
+import { DASHBOARD_MEDIA, resolveDashboardMediaUrl } from '../lib/dashboardMedia.ts';
 import {
   CommissionCampaign,
   CommissionExternalStatusConfirmed,
@@ -177,36 +178,7 @@ function mapFirestoreCreator(
 }
 
 function upgradeLegacyAssetUrl(raw: string, fallback: string): string {
-  const trimmed = raw.trim();
-  if (!trimmed) return fallback;
-  if (trimmed.includes('store_beauty_showcase_17954')) {
-    return '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg';
-  }
-  if (trimmed.includes('store_home_showcase_17954')) {
-    return '/src/assets/images/brand_skincare_kit_1795619636870.jpg';
-  }
-  if (trimmed.includes('store_fitness_showcase_17954')) {
-    return '/src/assets/images/brand_studio_serums_1795619640949.jpg';
-  }
-  if (trimmed.includes('store_tech_showcase_17954')) {
-    return '/src/assets/images/editorial_trio_creators_1795619615372.jpg';
-  }
-  if (trimmed.includes('product_skincare_serum_17954')) {
-    return '/src/assets/images/creator_golden_serum_1795619614774.jpg';
-  }
-  if (trimmed.includes('product_audio_earbuds_17954')) {
-    return '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg';
-  }
-  if (trimmed.includes('product_fitness_bottle_17954') || trimmed.includes('product_thermos_bottle_17954') || trimmed.includes('product_thermal_bottle_17954')) {
-    return '/src/assets/images/creator_bodysplash_ugc_1795619615907.jpg';
-  }
-  if (trimmed.includes('product_kitchen_blender_17954') || trimmed.includes('product_mini_blender_17954')) {
-    return '/src/assets/images/creator_morning_routine_1795619639109.jpg';
-  }
-  if (trimmed.includes('creator_avatar_lead_17954')) {
-    return '/src/assets/images/creator_home_ugc_1795619641546.jpg';
-  }
-  return trimmed;
+  return resolveDashboardMediaUrl(raw, fallback);
 }
 
 function mapFirestoreStore(
@@ -233,7 +205,7 @@ function mapFirestoreStore(
     planId: (d.planId as SellerPlanId) || 'starter',
     bannerImageUrl: upgradeLegacyAssetUrl(
       String(d.bannerImageUrl || ''),
-      '/src/assets/images/ugc_bag_bodybutter_1795619611393.jpg'
+      DASHBOARD_MEDIA.storeBeauty
     ),
     description: String(d.description || 'Loja oficial cadastrada no TikTok Shop.'),
     productsCount: productCount,
@@ -287,7 +259,7 @@ function mapFirestoreProduct(id: string, d: Record<string, unknown>): ProductIte
     priceBrl: Number(d.priceBrl ?? 0),
     imageUrl: upgradeLegacyAssetUrl(
       String(d.imageUrl || ''),
-      '/src/assets/images/creator_golden_serum_1795619614774.jpg'
+      DASHBOARD_MEDIA.productSerum
     ),
     affiliateLink: String(d.affiliateLink || tiktokUrl),
     description: d.description ? String(d.description) : undefined,
@@ -438,7 +410,7 @@ function mapFirestoreSampleCampaign(
     productName: String(d.productName || ''),
     productImageUrl: upgradeLegacyAssetUrl(
       String(d.productImageUrl || ''),
-      '/src/assets/images/ugc_bag_bbcream_1795619612060.jpg'
+      DASHBOARD_MEDIA.productBbCream
     ),
     productDescription: String(d.productDescription || ''),
     commissionPct: Number(d.commissionPct ?? 10),
