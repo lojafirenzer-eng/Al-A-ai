@@ -1,0 +1,26 @@
+# Changelog
+
+## [Não publicado] — branch `claude/fundacao-seguranca-auditoria`
+
+### Segurança
+- **Novo** `src/server/firebaseAuth.ts`: verifica ID tokens do Firebase no servidor (RS256 + certificados públicos do Google; confere `aud`, `iss`, `exp`, `iat` e assinatura). Sem dependências novas. Middlewares `requireFirebaseUser`, `optionalFirebaseUser` e `requireFirebaseAdmin`.
+- `/api/tiktok-shop/stores` e `/products` (POST/PUT/DELETE): exigem login com e-mail verificado; só o dono da loja ou o admin podem alterar ou remover.
+- `GET /api/tiktok-shop/stores`: CNPJ e contatos só são devolvidos para o dono ou o admin.
+- `/api/tiktok-shop/inspect-link` e `/parse-text`: login obrigatório + limite de uso (o servidor faz requisições externas).
+- `/api/tiktok-shop/audit-status`: só admin.
+- `/api/gemini/angle`: login obrigatório + 30 chamadas/hora.
+- `/api/auth/admin/claim` e `/api/auth/demo-session`: desativados em produção (variáveis `ALLOW_ADMIN_CLAIM` e `ALLOW_DEMO_SESSIONS`).
+- Rate limiting nas rotas de login da API legada.
+- Cabeçalhos HTTP de segurança, `x-powered-by` desativado, `trust proxy`, `Cache-Control: no-store` em `/api`.
+- Aviso no log quando `SESSION_SECRET` falta em produção.
+- `data/` (SQLite) removido do Git e adicionado ao `.gitignore`.
+
+### Banco
+- Coluna `owner_uid` (migração aditiva e idempotente) + índice em `tiktok_real_stores`.
+
+### Frontend
+- `authedFetch` em `src/lib/api.ts`; as 12 chamadas a `/api/*` agora enviam o token do usuário logado.
+
+### Qualidade
+- Scripts `npm test` e `npm run typecheck`; `tests/firebaseAuth.test.ts` com 6 casos (token válido, admin, chave errada, kid desconhecido, `alg` alterado, payload adulterado, aud/iss/exp/iat inválidos, lixo).
+- Documentação: `docs/AUDIT.md`, `EXECUTION_PLAN.md`, `CLAUDE.md`, `CHANGELOG.md`.

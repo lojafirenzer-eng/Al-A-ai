@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local SQLite database (runtime data, never commit)
+data/
+*.db
+*.db-wal
+*.db-shm

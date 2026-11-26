@@ -1,3 +1,4 @@
+import { authedFetch } from '../../lib/api.ts';
 import { useEffect, useState } from 'react';
 import {
   Check,
@@ -264,7 +265,7 @@ export function ProductAnglesPanel({
   async function handleGenerateAngleAI() {
     setGeneratingAI(true);
     try {
-      const resp = await fetch('/api/gemini/angle', {
+      const resp = await authedFetch('/api/gemini/angle', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

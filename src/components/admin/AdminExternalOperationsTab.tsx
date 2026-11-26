@@ -1,3 +1,4 @@
+import { authedFetch } from '../../lib/api.ts';
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -97,7 +98,7 @@ export function AdminExternalOperationsTab() {
   async function loadAuditReport() {
     setAuditLoading(true);
     try {
-      const resp = await fetch('/api/tiktok-shop/audit-status');
+      const resp = await authedFetch('/api/tiktok-shop/audit-status');
       if (resp.ok) {
         const data = (await resp.json()) as TikTokIntegrationAuditReport;
         if (data && data.summary) {

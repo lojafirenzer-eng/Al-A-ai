@@ -1,3 +1,4 @@
+import { authedFetch } from '../../lib/api.ts';
 import { useEffect, useState } from 'react';
 import {
   AlertCircle,
@@ -242,7 +243,7 @@ export function TikTokShopRealOnboardingTab() {
     setStoreInspectMsg(null);
     setStoreFormError('');
     try {
-      const resp = await fetch('/api/tiktok-shop/inspect-link', {
+      const resp = await authedFetch('/api/tiktok-shop/inspect-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: trimmed }),
@@ -394,7 +395,7 @@ export function TikTokShopRealOnboardingTab() {
     setInspectError('');
     setProductFormError('');
     try {
-      const resp = await fetch('/api/tiktok-shop/inspect-link', {
+      const resp = await authedFetch('/api/tiktok-shop/inspect-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: trimmed }),
@@ -429,7 +430,7 @@ export function TikTokShopRealOnboardingTab() {
     if (!pastedText.trim()) return;
     setParsingText(true);
     try {
-      const resp = await fetch('/api/tiktok-shop/parse-text', {
+      const resp = await authedFetch('/api/tiktok-shop/parse-text', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: pastedText }),

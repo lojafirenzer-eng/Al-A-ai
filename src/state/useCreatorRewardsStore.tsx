@@ -1,3 +1,4 @@
+import { authedFetch } from '../lib/api.ts';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
   computeCreatorScore,
@@ -677,7 +678,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
   async function refreshRealTikTokCatalog(selectFirstRealIfNeeded = false) {
     try {
-      const resp = await fetch('/api/tiktok-shop/stores');
+      const resp = await authedFetch('/api/tiktok-shop/stores');
       if (!resp.ok) return;
       const data = (await resp.json()) as {
         stores?: StoreProfile[];
@@ -4329,7 +4330,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     }
 
     try {
-      const resp = await fetch('/api/tiktok-shop/stores', {
+      const resp = await authedFetch('/api/tiktok-shop/stores', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
@@ -4397,7 +4398,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     }
 
     try {
-      const resp = await fetch(`/api/tiktok-shop/stores/${encodeURIComponent(storeId)}`, {
+      const resp = await authedFetch(`/api/tiktok-shop/stores/${encodeURIComponent(storeId)}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
@@ -4501,7 +4502,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     }
 
     try {
-      const resp = await fetch(`/api/tiktok-shop/stores/${encodeURIComponent(storeId)}`, {
+      const resp = await authedFetch(`/api/tiktok-shop/stores/${encodeURIComponent(storeId)}`, {
         method: 'DELETE',
       });
       const data = (await resp.json().catch(() => ({}))) as { error?: string };
@@ -4581,7 +4582,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     }
 
     try {
-      const resp = await fetch('/api/tiktok-shop/products', {
+      const resp = await authedFetch('/api/tiktok-shop/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
@@ -4683,7 +4684,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     }
 
     try {
-      const resp = await fetch(`/api/tiktok-shop/products/${encodeURIComponent(productId)}`, {
+      const resp = await authedFetch(`/api/tiktok-shop/products/${encodeURIComponent(productId)}`, {
         method: 'DELETE',
       });
       const data = (await resp.json().catch(() => ({}))) as { error?: string };

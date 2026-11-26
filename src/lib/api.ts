@@ -41,3 +41,22 @@ export async function apiRequest<T = unknown>(
   }
   return data as T;
 }
+
+/**
+ * fetch() for the Mansory Express API (/api/*) that attaches the current
+ * Firebase ID token. The server verifies it (src/server/firebaseAuth.ts);
+ * identity is never taken from request bodies.
+ */
+export async function authedFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  const { auth } = await import('./firebase.ts');
+  const headers = new Headers(init.headers);
+  const user = auth.currentUser;
+  if (user) {
+    try {
+      headers.set('Authorization', `Bearer ${await user.getIdToken()}`);
+    } catch {
+      // Token refresh failed (offline / revoked): the server will answer 401.
+    }
+  }
+  return fetch(input, { ...init, headers });
+}

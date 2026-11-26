@@ -1,0 +1,32 @@
+# CLAUDE.md — contexto permanente do projeto Mansory
+
+## O que é
+Plataforma brasileira que conecta sellers (marcas) e creators/afiliados do TikTok Shop: vídeos, campanhas de comissão, amostras, pontuação e recompensas. App gerado no Google AI Studio e evoluído manualmente.
+
+## Stack (fonte de verdade = o código)
+- Frontend: React 19 + Vite 8 + Tailwind 4 + PWA. Entrada em `src/main.tsx` → `src/App.tsx`.
+- **Dados reais: Firebase Auth (Google) + Firestore**, em `src/state/FirebaseAuthContext.tsx` e `src/lib/firebaseProductionService.ts`. Segurança em `firestore.rules`; invariantes em `security_spec.md`.
+- `src/state/useCreatorRewardsStore.tsx` + `seedState.ts`: **estado simulado em localStorage**. Não trate os números dali como reais.
+- Servidor: `server.ts` (Express) + `src/server/*`. Endpoints usados pelo frontend: `/api/tiktok-shop/*` e `/api/gemini/angle`. O resto de `routes.ts` (auth/admin/payouts em SQLite) é legado e não é chamado pelo frontend.
+
+## Regras que não podem ser quebradas
+1. Identidade no servidor vem **só** do ID token Firebase verificado (`src/server/firebaseAuth.ts`). Nunca leia `uid`, `role` ou `email` do corpo da requisição.
+2. No frontend, chamadas a `/api/*` usam `authedFetch` (`src/lib/api.ts`), nunca `fetch` puro.
+3. Admin = e-mail verificado em `FIREBASE_ADMIN_EMAILS` (servidor), `ADMIN_EMAIL` (`src/lib/firebase.ts`) e `isBootstrapAdmin()` (`firestore.rules`). Mude os três juntos.
+4. PII (CPF, CNPJ, WhatsApp, Pix, e-mail de contato) só aparece para o dono e para o admin.
+5. Nunca apresente dados de `seedState` como métricas reais no admin.
+6. Migrações de banco: só aditivas e idempotentes. Nada destrutivo em produção sem autorização.
+7. Nunca commite `.env*` (exceto `.env.example`) nem `data/`.
+8. Trabalhe em branch e abra PR; não faça push direto na `main`.
+
+## Comandos
+```bash
+npm install
+npm run dev        # Express + Vite em http://localhost:3000
+npm run typecheck  # tsc --noEmit
+npm test           # node:test via tsx (tests/*.test.ts)
+npm run build      # build de produção do frontend (dist/)
+```
+
+## Retomar o trabalho
+Leia `EXECUTION_PLAN.md` (status) e `docs/AUDIT.md` (diagnóstico P0–P3). Decisão aberta: consolidar no Firebase × migrar para Supabase (AUDIT §4).
