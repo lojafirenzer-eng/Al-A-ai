@@ -11,12 +11,16 @@ import {
 } from 'lucide-react';
 import { computeCreatorMatchScore, computeCreatorScore, getScoreLevel } from '../../state/scoreEngine.ts';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
+import { useFirebaseAuth } from '../../state/FirebaseAuthContext.tsx';
 import { formatBRL, formatDateTimeBR } from '../../lib/format.ts';
 import { CreatorScoreEmblem } from '../CreatorScoreEmblem.tsx';
 
 export function SellerPlansTab() {
   const { state, activeSellerStore, activeSellerPlan, changeSellerPlan } =
     useCreatorRewardsStore();
+  const { user, isAdmin, demoMode } = useFirebaseAuth();
+  // Plans are defined only by the Mansory administration (see firestore.rules).
+  const canChoosePlan = isAdmin || !(user && user.emailVerified && !demoMode);
 
   return (
     <div className="space-y-6">
@@ -99,15 +103,19 @@ export function SellerPlansTab() {
 
               <button
                 type="button"
-                disabled={isCurrent}
+                disabled={isCurrent || !canChoosePlan}
                 onClick={() => changeSellerPlan(activeSellerStore.id, plan.id)}
                 className={`mt-5 w-full rounded-lg px-4 py-2 text-xs font-semibold transition ${
-                  isCurrent
+                  isCurrent || !canChoosePlan
                     ? 'bg-slate-100 text-slate-500 cursor-default'
                     : 'bg-slate-900 text-white hover:bg-slate-800'
                 }`}
               >
-                {isCurrent ? 'Plano atual da loja' : `Selecionar ${plan.name}`}
+                {isCurrent
+                  ? 'Plano atual da loja'
+                  : canChoosePlan
+                    ? `Selecionar ${plan.name}`
+                    : 'Solicite à equipe Mansory'}
               </button>
             </div>
           );

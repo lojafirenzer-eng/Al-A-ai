@@ -26,6 +26,7 @@ import {
   createRealProductInFirestore,
   createSampleCampaignInFirestore,
   DEFAULT_COMMUNITY_CONFIG,
+  adminSetStorePlanInFirestore,
   deleteRealProductInFirestore,
   getExistingCreatorSummaryInFirestore,
   getExistingOwnedStoreSummaryInFirestore,
@@ -3958,6 +3959,28 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       return { ok: false, message: 'Mesmo plano.' };
     }
 
+    // Business rule: plans (and the Mansory fee) are defined only by the administration.
+    if (isProductionLive && !isAdmin) {
+      const msg =
+        'O plano da loja é definido pela administração Mansory. Fale com a equipe para solicitar a mudança.';
+      notify(msg, 'info');
+      return { ok: false, message: msg };
+    }
+
+    if (isProductionLive && isAdmin && user?.email) {
+      void adminSetStorePlanInFirestore({
+        adminEmail: user.email,
+        storeId,
+        storeName: store.name,
+        planId,
+        planName: plan.name,
+      })
+        .then(() => notify(`Plano de ${store.name} definido como ${plan.name}.`))
+        .catch(() => notify('Erro ao salvar o plano da loja no Firebase.', 'error'));
+      // No revenue is booked here: changing a plan is not a confirmed payment.
+      return { ok: true, message: 'Plano atualizado no Firestore.' };
+    }
+
     setState((prev) => {
       const auditEntry = pushAudit(
         prev,
@@ -4383,6 +4406,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           ownerUid: user.uid,
           patch: input,
           resubmitRejected,
+          actorIsAdmin: isAdmin,
         });
         notify(
           resubmitRejected

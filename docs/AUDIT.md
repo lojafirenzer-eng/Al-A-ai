@@ -40,7 +40,7 @@ Data: 2026-11-26 · Commit auditado: `0a3a7f5` (main) · Branch de trabalho: `cl
 
 | # | Problema | Evidência |
 |---|---|---|
-| P1-1 | **Seller define a própria taxa da Mansory e o próprio plano.** As regras permitem que o dono da loja altere `agencyFeePct` (0–20%) e `planId` sem pagamento nem aprovação | `firestore.rules` (stores update, ramo do dono) + `firebaseProductionService.ts` (`updateRealStore`) |
+| P1-1 | **Seller define a própria taxa da Mansory e o próprio plano.** As regras permitiam que o dono da loja alterasse `agencyFeePct` (0–20%) e `planId` sem pagamento nem aprovação | 🟡 Corrigido (decisão: só o admin define). Regras, serviço, API e telas ajustados; falta publicar as regras e testar |
 | P1-2 | **Números fictícios no painel admin.** A aba de receita (MRR, ledger da agência) lê `state.agencyRevenueLedger` / `mrrCohort` do `localStorage` semeado | `AdminMansaryRevenueTab.tsx` |
 | P1-3 | **Admin único, fixo no código** (`aloacaicolinas@gmail.com`), repetido em 3 lugares. Não há papéis (super admin / admin / operador), não há MFA e não há como revogar sem editar código | `firebase.ts`, `firestore.rules`, agora também `FIREBASE_ADMIN_EMAILS` |
 | P1-4 | **Dois sistemas de autenticação paralelos.** O Express tem usuários, senhas e tokens próprios (SQLite) que ninguém usa; o app usa o Firebase. Superfície de ataque sem benefício | `auth.ts`, `/api/auth/*` |
@@ -76,4 +76,4 @@ A missão sugere Supabase. O projeto **já roda em Firebase**, com regras de seg
 1. **Consolidar no Firebase (recomendado no curto prazo):** mover as lojas e produtos TikTok do SQLite para o Firestore (as regras de `stores`/`products` já existem), eliminar a API legada e rodar os poucos endpoints de servidor (IA, inspeção de link) como funções da Vercel. Menor risco, sem migração de usuários.
 2. **Migrar para Supabase/Postgres:** ganha SQL, RLS e analytics relacional, mas exige migrar contas do Firebase Auth, reescrever ~2.400 linhas de serviço e 1.400 de regras. É um projeto de várias semanas e só faz sentido com uma razão de negócio clara (relatórios SQL complexos, por exemplo).
 
-Nenhuma das duas foi iniciada: é uma mudança profunda e precisa de autorização.
+**Decisão tomada em 2026-11-26: continuar no Firebase (opção 1).**

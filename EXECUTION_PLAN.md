@@ -16,11 +16,11 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 - 🟡 Login + limite em `/api/gemini/angle` (P0-4)
 - ✅ `data/*.db*` fora do Git (P0-5)
 - 🟡 Cabeçalhos de segurança, `trust proxy`, rate limiting
-- ⛔ P0-6: confirmar se o Express roda na Vercel → depende da decisão de arquitetura (AUDIT §4)
+- ⏳ P0-6: rodar os endpoints de servidor como funções da Vercel e mover lojas TikTok do SQLite para o Firestore
 
 ## Fase 3 — Banco, autenticação e permissões
-- ⛔ Decidir: consolidar no Firebase × migrar para Supabase
-- ⏳ P1-1: retirar `agencyFeePct` e `planId` do que o seller pode editar (exige definir quem define a taxa e como o plano é pago)
+- ✅ Decisão: **continuar no Firebase** (2026-11-26)
+- 🟡 P1-1: taxa da Mansory e plano definidos **só pelo admin** (regras + serviço + API + telas). Pendente: publicar `firestore.rules` no console do Firebase e testar
 - ⏳ P1-3: papéis de admin via custom claims (super_admin/admin) em vez de e-mail fixo; MFA para admin
 - ⏳ P1-4: remover a API de auth legada (SQLite) depois de confirmar que nada externo a usa
 - ⏳ P2: tornar `walletTransactions` realmente imutável (sem delete)

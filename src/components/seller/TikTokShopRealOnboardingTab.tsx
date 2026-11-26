@@ -17,6 +17,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
+import { useFirebaseAuth } from '../../state/FirebaseAuthContext.tsx';
 import { StoreProfile } from '../../state/types.ts';
 import { formatBRL, safeHttpHref } from '../../lib/format.ts';
 import {
@@ -134,6 +135,8 @@ export function TikTokShopRealOnboardingTab() {
     importRealTikTokProduct,
     deleteRealTikTokProduct,
   } = useCreatorRewardsStore();
+  // The Mansory fee is defined only by the administration (see firestore.rules).
+  const { isAdmin: canEditAgencyFee } = useFirebaseAuth();
 
   const realStores = state.stores.filter((s) => s.isRealRegistered);
   const realProducts = state.products.filter((p) => p.isRealImported);
@@ -292,7 +295,7 @@ export function TikTokShopRealOnboardingTab() {
     setStoreContactWhatsapp(store.contactWhatsapp || '');
     setStoreDescription(store.description || '');
     setStoreCommissionPct(String(store.avgCommissionPct || 15));
-    setStoreAgencyFeePct(String(store.agencyFeePct || 3));
+    setStoreAgencyFeePct(String(store.agencyFeePct ?? 3));
     setStoreSampleStock(String(store.sampleStockTotal || 0));
     setStoreMinScore(String(store.minScoreRequired || 0));
     setStoreAcceptsAi(store.acceptsAiVideos);
@@ -790,8 +793,15 @@ export function TikTokShopRealOnboardingTab() {
                   step="0.5"
                   value={storeAgencyFeePct}
                   onChange={(e) => setStoreAgencyFeePct(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums"
+                  disabled={!canEditAgencyFee}
+                  aria-describedby="agency-fee-hint"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums disabled:bg-slate-100 disabled:text-slate-500"
                 />
+                {!canEditAgencyFee && (
+                  <p id="agency-fee-hint" className="mt-1 text-[11px] text-slate-500">
+                    Definida pela administração Mansory.
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700">Amostras (un.)</label>

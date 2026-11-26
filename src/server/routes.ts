@@ -2368,9 +2368,12 @@ apiRouter.post('/tiktok-shop/stores', requireFirebaseUser, limitWrite, (req: Fir
     String(b.bannerImageUrl || '').trim(),
     DASHBOARD_MEDIA.storeBeauty
   );
-  const planId = ['starter', 'standard', 'pro', 'enterprise'].includes(String(b.planId))
-    ? String(b.planId)
-    : 'starter';
+  // Commercial terms (plan + Mansory fee) are defined only by the administration.
+  const callerIsAdmin = Boolean(req.firebaseUser?.isAdmin);
+  const planId =
+    callerIsAdmin && ['starter', 'standard', 'pro', 'enterprise'].includes(String(b.planId))
+      ? String(b.planId)
+      : 'starter';
 
   if (name.length < 2) {
     return res.status(400).json({ error: 'Informe o nome oficial da loja no TikTok Shop.' });
@@ -2387,7 +2390,7 @@ apiRouter.post('/tiktok-shop/stores', requireFirebaseUser, limitWrite, (req: Fir
   const tiktokHandle = String(b.tiktokHandle || ids.shopHandle || '').trim().slice(0, 64);
 
   const avgCommissionPct = Math.max(1, Math.min(60, Number(b.avgCommissionPct ?? 15)));
-  const agencyFeePct = Math.max(0, Math.min(20, Number(b.agencyFeePct ?? 3)));
+  const agencyFeePct = callerIsAdmin ? Math.max(0, Math.min(20, Number(b.agencyFeePct ?? 3))) : 3;
   const creatorNetCommissionPct = Math.max(1, Number((avgCommissionPct - agencyFeePct).toFixed(1)));
   const sampleStockTotal = Math.max(0, Math.min(100000, Math.round(Number(b.sampleStockTotal ?? 0))));
   const minScoreRequired = Math.max(0, Math.min(1000, Math.round(Number(b.minScoreRequired ?? 0))));
@@ -2459,7 +2462,9 @@ apiRouter.put('/tiktok-shop/stores/:id', requireFirebaseUser, limitWrite, (req: 
   }
 
   const avgCommissionPct = Math.max(1, Math.min(60, Number(b.avgCommissionPct ?? existing.avg_commission_pct)));
-  const agencyFeePct = Math.max(0, Math.min(20, Number(b.agencyFeePct ?? existing.agency_fee_pct)));
+  const agencyFeePct = req.firebaseUser?.isAdmin
+    ? Math.max(0, Math.min(20, Number(b.agencyFeePct ?? existing.agency_fee_pct)))
+    : existing.agency_fee_pct;
   const creatorNetCommissionPct = Math.max(1, Number((avgCommissionPct - agencyFeePct).toFixed(1)));
 
   db.prepare(

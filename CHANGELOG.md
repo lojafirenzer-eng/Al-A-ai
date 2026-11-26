@@ -15,6 +15,11 @@
 - Aviso no log quando `SESSION_SECRET` falta em produção.
 - `data/` (SQLite) removido do Git e adicionado ao `.gitignore`.
 
+### Regras de negócio
+- **Taxa da Mansory e plano da loja: só o admin define.** Seller cadastra com 3% e plano `starter`; não consegue alterar nenhum dos dois (regras Firestore, serviço, API Express e telas). A parte do creator nunca passa de comissão total − taxa.
+- Editar a comissão da loja não reseta mais a taxa definida pelo admin (antes voltava para 3%).
+- Mudança de plano pelo admin é registrada no `adminAuditLogs` e não lança receita fictícia.
+
 ### Banco
 - Coluna `owner_uid` (migração aditiva e idempotente) + índice em `tiktok_real_stores`.
 

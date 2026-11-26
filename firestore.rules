@@ -97,6 +97,19 @@ service cloud.firestore {
         );
     }
 
+    // Commercial terms (Mansory fee + plan) are set ONLY by the administration.
+    // Sellers start on the defaults below; keep in sync with
+    // DEFAULT_AGENCY_FEE_PCT / DEFAULT_SELLER_PLAN_ID in firebaseProductionService.ts.
+    function sellerDefaultAgencyFeePct() {
+      return 3;
+    }
+
+    // The creator's net share can never exceed (total commission - Mansory fee).
+    function hasConsistentCommissionSplit(data) {
+      return data.creatorNetCommissionPct == 0
+        || data.creatorNetCommissionPct <= data.avgCommissionPct - data.agencyFeePct + 0.05;
+    }
+
     function ownsStoreIfPresent(storeId) {
       return !exists(/databases/$(database)/documents/stores/$(storeId))
         || get(/databases/$(database)/documents/stores/$(storeId)).data.ownerUid == request.auth.uid;
@@ -1003,6 +1016,9 @@ service cloud.firestore {
             && incoming().verificationStatus == 'Em verificação pela equipe'
             && incoming().active == false
             && incoming().isSponsoredHighlight == false
+            && incoming().planId == 'starter'
+            && incoming().agencyFeePct == sellerDefaultAgencyFeePct()
+            && hasConsistentCommissionSplit(incoming())
           )
         );
 
@@ -1026,26 +1042,28 @@ service cloud.firestore {
             ])
           ) || (
             existing().ownerUid == request.auth.uid
+            && hasConsistentCommissionSplit(incoming())
             && existing().verificationStatus != 'Suspensa'
             && incoming().verificationStatus == existing().verificationStatus
             && incoming().active == existing().active
             && incoming().isSponsoredHighlight == existing().isSponsoredHighlight
             && incoming().diff(existing()).affectedKeys().hasOnly([
-              'name', 'tiktokHandle', 'category', 'planId', 'tiktokShopUrl',
-              'description', 'bannerImageUrl', 'avgCommissionPct', 'agencyFeePct',
+              'name', 'tiktokHandle', 'category', 'tiktokShopUrl',
+              'description', 'bannerImageUrl', 'avgCommissionPct',
               'creatorNetCommissionPct', 'sampleStockTotal', 'minScoreRequired',
               'acceptsAiVideos', 'acceptsLives', 'operationFocus', 'operationObjectives',
               'updatedAt'
             ])
           ) || (
             existing().ownerUid == request.auth.uid
+            && hasConsistentCommissionSplit(incoming())
             && existing().verificationStatus == 'Recusada'
             && incoming().verificationStatus == 'Em verificação pela equipe'
             && incoming().active == false
             && incoming().isSponsoredHighlight == false
             && incoming().diff(existing()).affectedKeys().hasOnly([
-              'name', 'tiktokHandle', 'category', 'planId', 'tiktokShopUrl',
-              'description', 'bannerImageUrl', 'avgCommissionPct', 'agencyFeePct',
+              'name', 'tiktokHandle', 'category', 'tiktokShopUrl',
+              'description', 'bannerImageUrl', 'avgCommissionPct',
               'creatorNetCommissionPct', 'sampleStockTotal', 'minScoreRequired',
               'acceptsAiVideos', 'acceptsLives', 'operationFocus', 'operationObjectives',
               'verificationStatus', 'rejectionReason', 'updatedAt'

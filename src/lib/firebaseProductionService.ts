@@ -760,6 +760,13 @@ function sanitizeAssetOrHttpUrl(raw: string | undefined, fallback: string): stri
   return fallback;
 }
 
+/**
+ * Commercial terms are defined ONLY by the Mansory administration.
+ * Sellers always start on these defaults (also enforced in firestore.rules).
+ */
+export const DEFAULT_AGENCY_FEE_PCT = 3;
+export const DEFAULT_SELLER_PLAN_ID: SellerPlanId = 'starter';
+
 export async function registerRealStoreInFirestore(params: {
   ownerUid: string;
   name: string;
@@ -806,7 +813,13 @@ export async function registerRealStoreInFirestore(params: {
 
   const storeId = sanitizeDocId('store');
   const avgPct = clampNumber(Number(params.avgCommissionPct || 15), 1, 60);
-  const agencyPct = clampNumber(Number(params.agencyFeePct ?? 3), 0, 20);
+  // Non-admin sellers cannot choose the Mansory fee or the plan.
+  const agencyPct = params.isAdminDirectApprove
+    ? clampNumber(Number(params.agencyFeePct ?? DEFAULT_AGENCY_FEE_PCT), 0, 20)
+    : DEFAULT_AGENCY_FEE_PCT;
+  const planId: SellerPlanId = params.isAdminDirectApprove
+    ? params.planId || DEFAULT_SELLER_PLAN_ID
+    : DEFAULT_SELLER_PLAN_ID;
   const creatorNetPct = clampNumber(Number((avgPct - agencyPct).toFixed(1)), 0, 60);
   const category = clampString(params.category || 'Beleza & Skincare', 80);
   const banner = sanitizeAssetOrHttpUrl(
@@ -831,7 +844,7 @@ export async function registerRealStoreInFirestore(params: {
     name: cleanName,
     tiktokHandle: clampString(params.tiktokHandle, 80),
     category,
-    planId: params.planId || 'starter',
+    planId,
     tiktokShopUrl: cleanUrl,
     description: clampString(
       params.description || `Loja oficial ${cleanName} no TikTok Shop.`,
@@ -912,9 +925,12 @@ export async function updateRealStoreInFirestore(params: {
     contactWhatsapp?: string;
   };
   resubmitRejected?: boolean;
+  /** Only the administration may change planId / agencyFeePct. */
+  actorIsAdmin?: boolean;
 }): Promise<void> {
   const batch = writeBatch(db);
   const now = serverTimestamp();
+  const actorIsAdmin = Boolean(params.actorIsAdmin);
 
   const storeUpdate: Record<string, unknown> = { updatedAt: now };
   if (params.patch.name !== undefined) storeUpdate.name = clampString(params.patch.name, 160);
@@ -924,7 +940,7 @@ export async function updateRealStoreInFirestore(params: {
   if (params.patch.category !== undefined) {
     storeUpdate.category = clampString(params.patch.category, 80);
   }
-  if (params.patch.planId !== undefined) storeUpdate.planId = params.patch.planId;
+  if (actorIsAdmin && params.patch.planId !== undefined) storeUpdate.planId = params.patch.planId;
   if (params.patch.tiktokShopUrl !== undefined) {
     storeUpdate.tiktokShopUrl = clampString(params.patch.tiktokShopUrl, 600);
   }
@@ -938,11 +954,21 @@ export async function updateRealStoreInFirestore(params: {
       DEFAULT_BANNER_BY_CATEGORY[cat] || DASHBOARD_MEDIA.storeBeauty
     );
   }
-  if (params.patch.avgCommissionPct !== undefined || params.patch.agencyFeePct !== undefined) {
-    const avgPct = clampNumber(Number(params.patch.avgCommissionPct ?? 15), 1, 60);
-    const agencyPct = clampNumber(Number(params.patch.agencyFeePct ?? 3), 0, 20);
+  const adminChangesFee = actorIsAdmin && params.patch.agencyFeePct !== undefined;
+  if (params.patch.avgCommissionPct !== undefined || adminChangesFee) {
+    // Read the current terms so a seller edit never resets the fee set by the admin.
+    const current = await getDoc(doc(db, 'stores', params.storeId)).catch(() => null);
+    const currentData = current?.exists() ? (current.data() as Record<string, unknown>) : {};
+    const avgPct = clampNumber(
+      Number(params.patch.avgCommissionPct ?? currentData.avgCommissionPct ?? 15),
+      1,
+      60
+    );
+    const agencyPct = adminChangesFee
+      ? clampNumber(Number(params.patch.agencyFeePct), 0, 20)
+      : clampNumber(Number(currentData.agencyFeePct ?? DEFAULT_AGENCY_FEE_PCT), 0, 20);
     storeUpdate.avgCommissionPct = avgPct;
-    storeUpdate.agencyFeePct = agencyPct;
+    if (adminChangesFee) storeUpdate.agencyFeePct = agencyPct;
     storeUpdate.creatorNetCommissionPct = clampNumber(
       Number((avgPct - agencyPct).toFixed(1)),
       0,
@@ -1113,6 +1139,30 @@ export async function adminUpdateStoreCommercialInFirestore(params: {
     createdAt: now,
   });
 
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `stores/${params.storeId}`);
+  }
+}
+
+export async function adminSetStorePlanInFirestore(params: {
+  adminEmail: string;
+  storeId: string;
+  storeName: string;
+  planId: SellerPlanId;
+  planName: string;
+}): Promise<void> {
+  const batch = writeBatch(db);
+  const now = serverTimestamp();
+  batch.update(doc(db, 'stores', params.storeId), { planId: params.planId, updatedAt: now });
+  batch.set(doc(db, 'adminAuditLogs', sanitizeDocId('audit')), {
+    actorEmail: clampString(params.adminEmail, 160),
+    action: 'Plano da loja definido pela administração',
+    details: clampString(`${params.storeName} → ${params.planName}`, 600),
+    targetId: params.storeId,
+    createdAt: now,
+  });
   try {
     await batch.commit();
   } catch (error) {
