@@ -20,6 +20,11 @@
 - Editar a comissão da loja não reseta mais a taxa definida pelo admin (antes voltava para 3%).
 - Mudança de plano pelo admin é registrada no `adminAuditLogs` e não lança receita fictícia.
 
+### Infraestrutura
+- `api/index.ts`: Vercel Function com os endpoints sem banco (health, IA, inspeção de links TikTok). Antes, `/api/*` provavelmente não existia no site publicado.
+- `vercel.json`: framework Vite fixado, rewrite `/api/*` → função, `firebase-applet-config.json` incluído na função.
+- `src/server/publicApi.ts`: endpoints sem banco separados de `routes.ts` (SQLite), usados pelo servidor local e pela Vercel.
+
 ### Banco
 - Coluna `owner_uid` (migração aditiva e idempotente) + índice em `tiktok_real_stores`.
 

@@ -16,7 +16,7 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 - 🟡 Login + limite em `/api/gemini/angle` (P0-4)
 - ✅ `data/*.db*` fora do Git (P0-5)
 - 🟡 Cabeçalhos de segurança, `trust proxy`, rate limiting
-- ⏳ P0-6: rodar os endpoints de servidor como funções da Vercel e mover lojas TikTok do SQLite para o Firestore
+- 🟡 P0-6: `api/index.ts` (Vercel Function) + `vercel.json`. Módulo graph testado com stubs; falta validar no deploy de preview e configurar `GEMINI_API_KEY` na Vercel. Migração SQLite→Firestore **não é necessária**: em produção as lojas já ficam no Firestore
 
 ## Fase 3 — Banco, autenticação e permissões
 - ✅ Decisão: **continuar no Firebase** (2026-11-26)

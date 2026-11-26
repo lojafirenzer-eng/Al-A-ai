@@ -20,10 +20,8 @@ import { db } from './db.ts';
 import { DASHBOARD_MEDIA, resolveDashboardMediaUrl } from '../lib/dashboardMedia.ts';
 import {
   extractIdsFromTikTokUrl,
-  inspectTikTokShopLink,
   isAllowedTikTokUrl,
   isSafeImageUrl,
-  parsePastedSellerCenterText,
 } from './tiktokShop.ts';
 import {
   approveVideoSubmissionTx,
@@ -37,17 +35,18 @@ import {
 import {
   FirebaseAuthRequest,
   optionalFirebaseUser,
-  requireFirebaseAdmin,
   requireFirebaseUser,
 } from './firebaseAuth.ts';
 import { isProduction, rateLimit } from './security.ts';
+import { publicApiRouter } from './publicApi.ts';
 
 export const apiRouter = express.Router();
 
+// Stateless endpoints (health, IA, TikTok link inspection) — also deployed on Vercel.
+apiRouter.use(publicApiRouter);
+
 // --- Abuse brakes (per-process; see docs/SECURITY.md) ---
 const limitAuth = rateLimit({ name: 'auth', windowMs: 15 * 60 * 1000, max: 20 });
-const limitAi = rateLimit({ name: 'ai', windowMs: 60 * 60 * 1000, max: 30 });
-const limitFetch = rateLimit({ name: 'fetch', windowMs: 10 * 60 * 1000, max: 40 });
 const limitWrite = rateLimit({ name: 'write', windowMs: 10 * 60 * 1000, max: 60 });
 
 /** Can the caller manage this legacy SQLite store? (owner or Firebase admin) */
@@ -78,25 +77,7 @@ function isValidHttpUrl(urlStr: string): boolean {
 }
 
 // Health & Auth Status
-apiRouter.get('/health', (_req, res) => {
-  res.json({ ok: true });
-});
 
-apiRouter.post('/gemini/angle', requireFirebaseUser, limitAi, async (req, res) => {
-  const { productName, category, priceBrl, targetAudience, existingAngles } = req.body ?? {};
-  const cleanName = String(productName || '').trim();
-  if (!cleanName) {
-    return res.status(400).json({ error: 'Informe o nome do produto para gerar o ângulo.' });
-  }
-  const result = await generateCreativeAngle({
-    productName: cleanName,
-    category: String(category || 'TikTok Shop'),
-    priceBrl: Number(priceBrl || 79.9),
-    targetAudience: String(targetAudience || ''),
-    existingAngles: Array.isArray(existingAngles) ? existingAngles.map(String) : [],
-  });
-  res.json(result);
-});
 
 apiRouter.get('/auth/status', (_req, res) => {
   res.json({
@@ -2241,92 +2222,8 @@ function mapRealProductRow(row: RealProductRow) {
   };
 }
 
-apiRouter.post('/tiktok-shop/inspect-link', requireFirebaseUser, limitFetch, async (req, res) => {
-  const rawUrl = String(req.body?.url || '').trim();
-  if (!rawUrl) {
-    return res.status(400).json({ error: 'Cole o link da loja ou produto do TikTok Shop.' });
-  }
-  if (rawUrl.length > 2500) {
-    return res.status(400).json({ error: 'URL excede o tamanho máximo suportado.' });
-  }
 
-  try {
-    const result = await inspectTikTokShopLink(rawUrl);
-    res.json(result);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Não foi possível validar o link do TikTok Shop.';
-    res.status(400).json({ error: msg });
-  }
-});
 
-apiRouter.post('/tiktok-shop/parse-text', requireFirebaseUser, limitFetch, (req, res) => {
-  const rawText = String(req.body?.text || '').trim();
-  if (!rawText) {
-    return res.status(400).json({ error: 'Cole o texto copiado da página do produto.' });
-  }
-  const extracted = parsePastedSellerCenterText(rawText.slice(0, 12000));
-  res.json({ ok: true, extracted });
-});
-
-apiRouter.get('/tiktok-shop/audit-status', requireFirebaseUser, requireFirebaseAdmin, (_req, res) => {
-  const hasPartnerAppKey = Boolean(process.env.TIKTOK_SHOP_APP_KEY);
-  const hasPartnerAppSecret = Boolean(process.env.TIKTOK_SHOP_APP_SECRET);
-  const hasWebhookSecret = Boolean(process.env.TIKTOK_SHOP_WEBHOOK_SECRET);
-  const partnerApiConfigured = hasPartnerAppKey && hasPartnerAppSecret;
-
-  res.json({
-    auditedAt: new Date().toISOString(),
-    partnerApiConfigured,
-    summary: partnerApiConfigured
-      ? 'Credenciais da Partner API detectadas, porém endpoints de mutação direta ainda exigem autorização OAuth da loja.'
-      : 'Modo Fluxo Externo Assistido ativo: a Mansory não possui integração oficial TikTok Shop Partner API autenticada para executar alterações diretas na conta do Seller.',
-    availableApis: [
-      {
-        endpoint: 'POST /api/tiktok-shop/inspect-link',
-        scope: 'Leitura assistida de metadados públicos e extração de IDs canônicos de links oficiais do TikTok Shop (sujeito à verificação anti-robô do TikTok).',
-        status: 'ativo',
-      },
-      {
-        endpoint: 'POST /api/tiktok-shop/parse-text',
-        scope: 'Análise assistida de texto copiado da Central do Vendedor para preencher cadastro de produtos.',
-        status: 'ativo',
-      },
-      {
-        endpoint: 'TikTok Shop Partner Open API (Affiliate / Promotions / Samples)',
-        scope: 'Criação remota de Target/Open Collaboration, cupons de loja e aprovação direta de Free Samples.',
-        status: partnerApiConfigured ? 'credencial_sem_oauth' : 'nao_configurada',
-      },
-    ],
-    permissions: partnerApiConfigured
-      ? ['Credenciais de aplicativo presentes no servidor (sem token OAuth de loja autorizado)']
-      : ['Nenhuma permissão OAuth da TikTok Shop Partner API autorizada'],
-    tokensAndAuth: {
-      sellerOAuthConnected: false,
-      activeTokensCount: 0,
-      note: 'Nenhuma conta Seller TikTok Shop possui token OAuth ativo na Mansory. Todas as configurações oficiais devem ser feitas diretamente no TikTok Shop Seller / Affiliate Center.',
-    },
-    webhooks: {
-      configured: hasWebhookSecret,
-      activeSubscriptions: [],
-      note: 'Nenhum webhook oficial de pedidos, comissões ou amostras do TikTok Shop está conectado no momento.',
-    },
-    syncableOperations: [
-      'Validação de domínio oficial TikTok / TikTok Shop (HTTPS)',
-      'Extração de ID de produto e identificador de loja a partir de links oficiais',
-      'Leitura de metadados públicos quando não bloqueados por verificação anti-robô',
-      'Persistência em tempo real no Firebase Firestore de campanhas, links oficiais, status interno, status externo confirmado e histórico auditável',
-    ],
-    humanInterventionOperations: [
-      'Criar ou alterar Target Collaboration / Open Collaboration para aumento de comissão no TikTok Shop Affiliate Center',
-      'Gerar e copiar o link oficial da colaboração para disponibilizar ao Creator na Mansory',
-      'Criar, ativar ou encerrar Cupons de Desconto dentro da conta oficial do Seller no TikTok Shop',
-      'Habilitar Free Samples, definir estoque e escolher aprovação manual ou automática no TikTok Shop',
-      'Solicitação efetiva da amostra pelo Creator diretamente na página oficial do TikTok Shop',
-      'Aprovação ou recusa manual da amostra pelo Seller dentro do TikTok Shop e registro do resultado/evidência na Mansory',
-      'Confirmação de envio e entrega do pedido de amostra com protocolo/ID oficial do TikTok Shop',
-    ],
-  });
-});
 
 apiRouter.get('/tiktok-shop/stores', optionalFirebaseUser, (req: FirebaseAuthRequest, res) => {
   const storeRows = db

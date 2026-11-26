@@ -7,7 +7,8 @@ Plataforma brasileira que conecta sellers (marcas) e creators/afiliados do TikTo
 - Frontend: React 19 + Vite 8 + Tailwind 4 + PWA. Entrada em `src/main.tsx` → `src/App.tsx`.
 - **Dados reais: Firebase Auth (Google) + Firestore**, em `src/state/FirebaseAuthContext.tsx` e `src/lib/firebaseProductionService.ts`. Segurança em `firestore.rules`; invariantes em `security_spec.md`.
 - `src/state/useCreatorRewardsStore.tsx` + `seedState.ts`: **estado simulado em localStorage**. Não trate os números dali como reais.
-- Servidor: `server.ts` (Express) + `src/server/*`. Endpoints usados pelo frontend: `/api/tiktok-shop/*` e `/api/gemini/angle`. O resto de `routes.ts` (auth/admin/payouts em SQLite) é legado e não é chamado pelo frontend.
+- Servidor: `src/server/publicApi.ts` = endpoints **sem banco** (health, IA, inspeção de links TikTok). Rodam em dois lugares: `server.ts` (Express local, via `routes.ts`) e `api/index.ts` (Vercel Function, ver `vercel.json`). Em `publicApi.ts`, `api/index.ts` e seus imports, use extensão `.js` nos imports relativos e nunca importe `db.ts`.
+- `routes.ts` + SQLite (`data/`): catálogo do **modo demonstração** e API legada (auth/admin/payouts) que o frontend não usa. Não existe na Vercel.
 
 ## Regras que não podem ser quebradas
 1. Identidade no servidor vem **só** do ID token Firebase verificado (`src/server/firebaseAuth.ts`). Nunca leia `uid`, `role` ou `email` do corpo da requisição.

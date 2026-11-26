@@ -34,7 +34,7 @@ Data: 2026-11-26 · Commit auditado: `0a3a7f5` (main) · Branch de trabalho: `cl
 | P0-3 | **"Primeiro visitante vira admin".** `POST /api/auth/admin/claim` permite que qualquer pessoa crie a senha do admin quando `ADMIN_PASSCODE` não está definido | `routes.ts` / `auth.ts` `isAdminClaimed()` | ✅ Corrigido: desativado em produção (só com `ALLOW_ADMIN_CLAIM=true`) |
 | P0-4 | **Custo de IA aberto ao público.** `POST /api/gemini/angle` chamava o Gemini sem login e sem limite | `routes.ts` | ✅ Corrigido: login obrigatório + 30 chamadas/hora por usuário |
 | P0-5 | **Arquivo de banco versionado no Git** (`data/creator_rewards.db-wal`, 2 MB). Hoje contém só dados de seed (e-mails fictícios `@jackson.ia`), mas qualquer dado real passaria a ir para o repositório | `git ls-files data/` | ✅ Removido do índice + `.gitignore`. ⚠️ Continua no histórico do Git |
-| P0-6 | **Backend provavelmente inexistente em produção** (Vercel sem configuração para o Express) e **SQLite não persiste em serverless** | ausência de `vercel.json` / `api/` | ⏳ A confirmar. Exige uma decisão de arquitetura (ver seção 4) |
+| P0-6 | **Backend provavelmente inexistente em produção** (Vercel sem configuração para o Express) e **SQLite não persiste em serverless** | ausência de `vercel.json` / `api/` | 🟡 Corrigido: `api/index.ts` (Vercel Function) com os endpoints sem banco + `vercel.json`. Em produção, lojas e produtos já ficavam no Firestore; o SQLite só guardava o catálogo do modo demonstração. Validar no deploy de preview |
 
 ### P1 — Alta prioridade
 
