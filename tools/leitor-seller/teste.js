@@ -89,3 +89,28 @@ assert.equal(ag.tokensIguais('', ''), false);
   await agente.parar();
   console.log('OK — agente local');
 })().catch(e => { console.error(e); process.exit(1); });
+
+// AdsPower: endereço só local, perfil validado, chave só no cabeçalho.
+(async () => {
+  const ads = require('./lib/adspower');
+  assert.equal(ads.adsBase({}), 'http://local.adspower.net:50325');
+  assert.equal(ads.adsBase({ ADSPOWER_URL: 'http://127.0.0.1:50999' }), 'http://127.0.0.1:50999');
+  assert.throws(() => ads.adsBase({ ADSPOWER_URL: 'http://evil.com:50325' }), 'AdsPower só em endereço local');
+  assert.equal(ads.perfilValido('k1abc23'), true);
+  assert.equal(ads.perfilValido('../x'), false);
+  assert.equal(ads.perfilValido(''), false);
+  const ws = 'ws://127.0.0.1:1/devtools/browser/x';
+  assert.equal(ads.parseInicio({ code: 0, data: { ws: { puppeteer: ws } } }).ws, ws);
+  assert.throws(() => ads.parseInicio({ code: -1, msg: 'x' }));
+  const chamadas = [];
+  const falso = (resposta) => async (url, init = {}) => { chamadas.push({ url, headers: init.headers || {} }); return { ok: true, json: async () => resposta }; };
+  const perfis = await ads.listarPerfis({ base: 'http://localhost:50325', fetchImpl: falso({ code: 0, data: { list: [{ user_id: 'k1abc', name: 'Lemon', group_name: 'G' }] } }) });
+  assert.deepEqual(perfis, [{ id: 'k1abc', nome: 'Lemon', grupo: 'G' }]);
+  assert.equal('Authorization' in chamadas[0].headers, false, 'sem chave: sem cabeçalho');
+  await ads.listarPerfis({ base: 'http://localhost:50325', chave: 'abc', fetchImpl: falso({ code: 0, data: { list: [] } }) });
+  assert.equal(chamadas[1].headers.Authorization, 'Bearer abc');
+  const aberto = await ads.abrirPerfil({ base: 'http://localhost:50325', id: 'k1abc', fetchImpl: falso({ code: 0, data: { status: 'Active', ws: { puppeteer: ws } } }) });
+  assert.deepEqual(aberto, { ws, jaAberto: true });
+  await assert.rejects(ads.listarPerfis({ base: 'http://localhost:50325', fetchImpl: async () => { throw new Error('ECONNREFUSED'); } }), /AdsPower não respondeu/);
+  console.log('OK — AdsPower');
+})().catch(e => { console.error(e); process.exit(1); });
