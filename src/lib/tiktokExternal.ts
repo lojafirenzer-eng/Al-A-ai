@@ -1,7 +1,7 @@
 export const TIKTOK_SELLER_CENTER_URL = 'https://seller-br.tiktok.com';
 export const TIKTOK_AFFILIATE_CENTER_URL = 'https://affiliate.tiktok.com';
 
-// Exact match with Firestore security rule isEmptyOrTikTokHttpsUrl
+// Same rule as the database check for official TikTok links
 const OFFICIAL_TIKTOK_HTTPS_REGEX =
   /^https:\/\/([a-zA-Z0-9-]+\.)*(tiktok\.com|tiktokv\.com)(\/.*|\?.*)?$/;
 
@@ -182,7 +182,7 @@ export const DEFAULT_LOCAL_AUDIT_REPORT: TikTokIntegrationAuditReport = {
     'Validação de domínio oficial TikTok / TikTok Shop (HTTPS)',
     'Extração de ID de produto e identificador de loja a partir de links oficiais',
     'Leitura de metadados públicos quando não bloqueados por verificação anti-robô',
-    'Persistência em tempo real no Firebase Firestore de campanhas, links oficiais, status interno, status externo confirmado e histórico auditável',
+    'Persistência no banco Supabase (Postgres com RLS) de campanhas, links oficiais, status interno, status externo confirmado e histórico auditável',
   ],
   humanInterventionOperations: [
     'Criar ou alterar Target Collaboration / Open Collaboration para aumento de comissão no TikTok Shop Affiliate Center',

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Unit tests
+        run: bun run test
+      - name: supabase/schema.sql em dia com as migrações
+        run: node scripts/build-schema.mjs --check
+      - name: Leitor do Seller (trava de rede + exportação)
+        run: node tools/leitor-seller/teste.js
+      - name: Build
+        run: bun run build
+      - name: Typecheck
+        run: bun run typecheck
+
+  supabase-db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase (Postgres + Auth only)
+        run: supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+      - name: Lint migrations
+        run: supabase db lint --level error
+      - name: Database tests (RLS + regras de negócio)
+        run: supabase test db

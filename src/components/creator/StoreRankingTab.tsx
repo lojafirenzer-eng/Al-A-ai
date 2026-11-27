@@ -21,6 +21,7 @@ import {
 import { safeHttpHref } from '../../lib/format.ts';
 import { getDashboardImageObjectPosition } from '../../lib/dashboardMedia.ts';
 import { DetailDrawer } from '../ui/MansoryUI.tsx';
+import { useTrack } from '../../state/useTrack.ts';
 import {
   findStoreForProduct,
   getProductsForStore,
@@ -43,6 +44,7 @@ export function StoreRankingTab({
   navigationNonce = 0,
 }: StoreRankingTabProps) {
   const { state, activeCreator, activeCreatorScore } = useCreatorRewardsStore();
+  const track = useTrack('creator');
 
   // Top-level integrated section inside Classificação de Lojas
   const [activeSection, setActiveSection] = useState<StoresHubSection>(initialSection);
@@ -54,6 +56,13 @@ export function StoreRankingTab({
 
   // Unified catalog filters
   const [productSearch, setProductSearch] = useState('');
+
+  // search_performed: debounced, and the typed text is NEVER recorded (privacy).
+  useEffect(() => {
+    if (productSearch.trim().length < 2) return;
+    const t = setTimeout(() => track('search_performed', { page: 'products' }), 1200);
+    return () => clearTimeout(t);
+  }, [productSearch]);
   const [productStoreFilter, setProductStoreFilter] = useState<string>('all');
 
   // Shared product selection for angles & video submission
@@ -164,6 +173,7 @@ export function StoreRankingTab({
 
   function handleSelectAngles(productId: string) {
     setSelectedAnglesProductId(productId);
+    track('product_viewed', { page: 'stores_hub', entityType: 'product', entityId: productId });
     setTimeout(() => {
       anglesPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }, 40);
@@ -274,6 +284,9 @@ export function StoreRankingTab({
                   {selectedStore.tiktokShopUrl && (
                     <a
                       href={safeHttpHref(selectedStore.tiktokShopUrl)}
+                      onClick={() =>
+                        track('tiktok_link_clicked', { page: 'store_hub', entityType: 'store', entityId: selectedStore.id })
+                      }
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 whitespace-nowrap shrink-0"
@@ -483,7 +496,10 @@ export function StoreRankingTab({
               <button
                 key={cat}
                 type="button"
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  track('filter_applied', { page: 'stores_ranking', entityType: 'category', entityId: cat });
+                }}
                 className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition ${
                   selectedCategory === cat
                     ? 'bg-white text-slate-900 shadow-sm'
@@ -683,7 +699,10 @@ export function StoreRankingTab({
 
             <select
               value={productStoreFilter}
-              onChange={(e) => setProductStoreFilter(e.target.value)}
+              onChange={(e) => {
+                setProductStoreFilter(e.target.value);
+                track('filter_applied', { page: 'products', entityType: 'store', entityId: e.target.value });
+              }}
               className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800"
             >
               <option value="all">Todas as lojas ({state.stores.length})</option>
@@ -859,6 +878,9 @@ export function StoreRankingTab({
             {inspectStore.tiktokShopUrl && (
               <a
                 href={safeHttpHref(inspectStore.tiktokShopUrl)}
+                onClick={() =>
+                  track('tiktok_link_clicked', { page: 'store_drawer', entityType: 'store', entityId: inspectStore.id })
+                }
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:underline"

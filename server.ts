@@ -5,13 +5,25 @@ import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { initDatabase } from './src/server/db.ts';
 import { apiRouter } from './src/server/routes.ts';
+import { securityHeaders } from './src/server/security.ts';
 
 async function startServer() {
   initDatabase();
 
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
+  const isProdEnv = process.env.NODE_ENV === 'production';
 
+  if (isProdEnv && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 16)) {
+    console.warn(
+      '[security] SESSION_SECRET ausente/curto: tokens da API legada mudam a cada reinício. Configure-o (>= 32 caracteres).'
+    );
+  }
+
+  app.disable('x-powered-by');
+  // Behind Vercel/Cloud Run proxies: needed for correct req.ip in rate limiting.
+  app.set('trust proxy', 1);
+  app.use(securityHeaders);
   app.use(express.json({ limit: '4mb' }));
 
   app.use('/api', apiRouter);

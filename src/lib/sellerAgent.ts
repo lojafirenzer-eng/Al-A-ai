@@ -1,0 +1,81 @@
+/**
+ * Client for the local "Leitor do Seller" agent (tools/leitor-seller/lib/agente.js).
+ * The agent listens only on 127.0.0.1 and requires the pairing code on every call.
+ */
+export const AGENT_URL = 'http://127.0.0.1:47321';
+const TOKEN_KEY = 'mansory.leitor.token';
+
+export interface AgentStatus {
+  agente: 'leitor-seller';
+  versao: number;
+  rodando: string | null;
+  desde: string | null;
+  ultimaTarefa: { tipo: string; em: string; resultado: Record<string, unknown> } | null;
+  logadoEm: string | null;
+  ultimaLeitura: string | null;
+  ultimoErro: { em: string; msg: string } | null;
+  agendamento: { horario: string | null; ultimoDia: string | null };
+}
+
+export interface AgentLogEvent {
+  em: string;
+  tipo: string;
+  url?: string;
+  motivo?: string;
+  videos?: number;
+  anuncios?: number;
+  [k: string]: unknown;
+}
+
+export function getSavedAgentToken(): string {
+  try {
+    return window.localStorage.getItem(TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveAgentToken(token: string): void {
+  try {
+    if (token) window.localStorage.setItem(TOKEN_KEY, token);
+    else window.localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Storage unavailable: the code must be pasted again next time.
+  }
+}
+
+export class AgentError extends Error {
+  constructor(message: string, readonly kind: 'offline' | 'unauthorized' | 'busy' | 'other') {
+    super(message);
+  }
+}
+
+async function call<T>(token: string, method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${AGENT_URL}${path}`, {
+      method,
+      headers: { 'x-mansory-token': token, ...(body ? { 'content-type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      // Local agent: never cache, never send cookies.
+      cache: 'no-store',
+      credentials: 'omit',
+    });
+  } catch {
+    throw new AgentError('Agente desligado ou inacessível neste computador.', 'offline');
+  }
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (res.status === 401) throw new AgentError('Código de pareamento inválido.', 'unauthorized');
+  if (!res.ok) throw new AgentError(String(data.erro || `Erro ${res.status}`), 'other');
+  if (data.ok === false) throw new AgentError(String(data.erro || 'Já existe uma tarefa em andamento.'), 'busy');
+  return data as T;
+}
+
+export const agent = {
+  status: (t: string) => call<AgentStatus>(t, 'GET', '/status'),
+  log: (t: string, n = 40) => call<{ eventos: AgentLogEvent[] }>(t, 'GET', `/registro?n=${n}`),
+  exportData: (t: string) => call<Record<string, unknown>>(t, 'GET', '/exportacao'),
+  openLogin: (t: string) => call<{ ok: true }>(t, 'POST', '/login'),
+  read: (t: string, completa: boolean) => call<{ ok: true }>(t, 'POST', '/ler', { completa }),
+  schedule: (t: string, horario: string | null) => call<{ horario: string | null }>(t, 'POST', '/agendamento', { horario }),
+};

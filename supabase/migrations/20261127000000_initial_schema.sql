@@ -1,0 +1,1111 @@
+-- =============================================================================
+-- Mansory — initial schema (Supabase / PostgreSQL)
+-- Replaces the Firestore data model + firestore.rules. See docs/DATABASE.md.
+--
+-- Security model
+--   * RLS is enabled on EVERY table in `public`. Policies target `authenticated`.
+--   * Roles are data, never a self-editable column:
+--       admin/super admin  -> row in public.admin_users (only super admins write it)
+--       creator            -> row in public.creators
+--       seller             -> owns >= 1 row in public.stores
+--   * Business invariants that RLS cannot express per column are enforced by
+--     BEFORE triggers that RAISE (e.g. only admins change the Mansory fee).
+--   * Blocked accounts (public.account_status) lose every permission that goes
+--     through private.is_active().
+--   * Helper functions live in schema `private` (not exposed by the REST API).
+-- =============================================================================
+
+create extension if not exists pg_cron;
+
+create schema if not exists private;
+grant usage on schema private to anon, authenticated, service_role;
+
+-- -----------------------------------------------------------------------------
+-- Generic helpers
+-- -----------------------------------------------------------------------------
+create or replace function private.touch_updated_at()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+-- Mansory fee every new seller starts with. Keep in sync with the frontend
+-- constant DEFAULT_AGENCY_FEE_PCT. Only admins can change a store's fee.
+create or replace function private.default_agency_fee_pct()
+returns numeric language sql immutable set search_path = '' as $$ select 3::numeric $$;
+
+-- -----------------------------------------------------------------------------
+-- Access control: admins and account status
+-- -----------------------------------------------------------------------------
+create table public.admin_users (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  level      text not null check (level in ('super_admin', 'admin')),
+  created_at timestamptz not null default now(),
+  created_by uuid references auth.users(id) on delete set null
+);
+comment on table public.admin_users is 'Platform administrators. Written only by super admins (or the SQL editor for the first one).';
+
+create table public.account_status (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  status     text not null check (status in ('active', 'blocked')),
+  reason     text not null default '' check (char_length(reason) <= 400),
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id) on delete set null
+);
+
+-- Admin = row in admin_users AND confirmed e-mail (an unconfirmed sign-up that
+-- happens to use an admin's address never gets admin powers).
+create or replace function private.is_admin()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1
+    from public.admin_users a
+    join auth.users u on u.id = a.user_id
+    where a.user_id = (select auth.uid())
+      and u.email_confirmed_at is not null
+  );
+$$;
+
+create or replace function private.is_super_admin()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1
+    from public.admin_users a
+    join auth.users u on u.id = a.user_id
+    where a.user_id = (select auth.uid())
+      and a.level = 'super_admin'
+      and u.email_confirmed_at is not null
+  );
+$$;
+
+-- Signed in and not blocked. Admins are never locked out.
+create or replace function private.is_active()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select (select auth.uid()) is not null
+    and (
+      private.is_admin()
+      or not exists (
+        select 1 from public.account_status s
+        where s.user_id = (select auth.uid()) and s.status = 'blocked'
+      )
+    );
+$$;
+
+-- -----------------------------------------------------------------------------
+-- Profiles (one per auth user, created automatically)
+-- -----------------------------------------------------------------------------
+create table public.profiles (
+  id           uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default '' check (char_length(display_name) <= 160),
+  avatar_url   text not null default '' check (char_length(avatar_url) <= 600),
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+create or replace function private.handle_new_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, display_name, avatar_url)
+  values (
+    new.id,
+    left(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name', ''), 160),
+    left(coalesce(new.raw_user_meta_data ->> 'avatar_url', ''), 600)
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function private.handle_new_user();
+
+create trigger profiles_touch before update on public.profiles
+  for each row execute function private.touch_updated_at();
+
+-- -----------------------------------------------------------------------------
+-- Creators
+-- -----------------------------------------------------------------------------
+create table public.creators (
+  user_id               uuid primary key references auth.users(id) on delete cascade default auth.uid(),
+  name                  text not null check (char_length(name) between 2 and 160),
+  tiktok_handle         text not null default '' check (char_length(tiktok_handle) <= 80),
+  tiktok_url            text not null default '' check (char_length(tiktok_url) <= 600),
+  followers             integer not null default 0 check (followers between 0 and 1000000000),
+  sample_video_links    text[] not null default '{}' check (cardinality(sample_video_links) <= 10),
+  in_tiktok_shop        boolean not null default false,
+  has_affiliate_access  boolean not null default false,
+  proof_file_name       text not null default '' check (char_length(proof_file_name) <= 200),
+  niches                text[] not null default '{}' check (cardinality(niches) <= 20),
+  ai_tools              text[] not null default '{}' check (cardinality(ai_tools) <= 20),
+  portfolio_url         text not null default '' check (char_length(portfolio_url) <= 600),
+  referral_code         text not null unique
+                        default ('CR' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))),
+  referred_by_code      text not null default '' check (char_length(referred_by_code) <= 32),
+  tier                  text not null default 'Produtor IA' check (char_length(tier) <= 40),
+  verification_status   text not null default 'Em verificação pela equipe'
+                        check (verification_status in ('Em verificação pela equipe', 'Aprovado', 'Recusado')),
+  rejection_reason      text not null default '' check (char_length(rejection_reason) <= 400),
+  strikes               integer not null default 0 check (strikes between 0 and 100),
+  available_for_samples boolean not null default true,
+  whatsapp_opt_in       boolean not null default false,
+  valid_videos_total    integer not null default 0 check (valid_videos_total >= 0),
+  gmv_total_brl         numeric(14, 2) not null default 0 check (gmv_total_brl >= 0),
+  onboarding_pending    boolean not null default false,
+  onboarding_focus      text not null default '' check (char_length(onboarding_focus) <= 200),
+  onboarding_objectives text not null default '' check (char_length(onboarding_objectives) <= 600),
+  created_at            timestamptz not null default now(),
+  updated_at            timestamptz not null default now()
+);
+create index creators_verification_idx on public.creators (verification_status, created_at desc);
+
+-- Creator-controlled vs team-controlled fields.
+create or replace function private.guard_creators()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if private.is_admin() then
+    return new;
+  end if;
+  if tg_op = 'INSERT' then
+    if new.verification_status <> 'Em verificação pela equipe'
+       or new.tier <> 'Produtor IA' or new.strikes <> 0 or new.valid_videos_total <> 0
+       or new.gmv_total_brl <> 0 or new.rejection_reason <> '' then
+      raise exception 'Somente a equipe Mansory define status, nível e indicadores do creator.'
+        using errcode = '42501';
+    end if;
+    -- The referral code is always generated by the database.
+    new.referral_code := 'CR' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+  else
+    if new.user_id <> old.user_id
+       or new.verification_status <> old.verification_status
+       or new.tier <> old.tier or new.strikes <> old.strikes
+       or new.valid_videos_total <> old.valid_videos_total
+       or new.gmv_total_brl <> old.gmv_total_brl
+       or new.referral_code <> old.referral_code
+       or new.rejection_reason <> old.rejection_reason then
+      raise exception 'Somente a equipe Mansory altera status, nível e indicadores do creator.'
+        using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger creators_guard before insert or update on public.creators
+  for each row execute function private.guard_creators();
+create trigger creators_touch before update on public.creators
+  for each row execute function private.touch_updated_at();
+
+-- Private contact data (PII): owner + admin only.
+create table public.creator_private (
+  user_id    uuid primary key references public.creators(user_id) on delete cascade default auth.uid(),
+  email      text not null default '' check (char_length(email) <= 160),
+  whatsapp   text not null default '' check (char_length(whatsapp) <= 40),
+  cpf        text not null default '' check (char_length(cpf) <= 24),
+  uf         text not null default '' check (char_length(uf) <= 4),
+  pix_type   text not null default '' check (pix_type in ('', 'CPF', 'E-mail', 'Telefone', 'Aleatória')),
+  pix_key    text not null default '' check (char_length(pix_key) <= 160),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create trigger creator_private_touch before update on public.creator_private
+  for each row execute function private.touch_updated_at();
+
+create or replace function private.is_approved_creator()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.creators c
+    where c.user_id = (select auth.uid()) and c.verification_status = 'Aprovado'
+  );
+$$;
+
+-- Score + wallet rows are created by the database, never by the client.
+create table public.creator_scores (
+  creator_id    uuid primary key references public.creators(user_id) on delete cascade,
+  overall_score integer not null default 500 check (overall_score between 0 and 1000),
+  level_id      text not null default 'prata' check (level_id in ('bronze', 'prata', 'ouro', 'diamante')),
+  video_quality integer not null default 50 check (video_quality between 0 and 100),
+  consistency   integer not null default 50 check (consistency between 0 and 100),
+  commercial    integer not null default 50 check (commercial between 0 and 100),
+  compliance    integer not null default 100 check (compliance between 0 and 100),
+  live_quality  integer not null default 50 check (live_quality between 0 and 100),
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+create trigger creator_scores_touch before update on public.creator_scores
+  for each row execute function private.touch_updated_at();
+
+create table public.creator_wallets (
+  creator_id                 uuid primary key references public.creators(user_id) on delete cascade,
+  credit_balance_cc          numeric(14, 2) not null default 0 check (credit_balance_cc >= 0),
+  wallet_videos_brl          numeric(14, 2) not null default 0 check (wallet_videos_brl >= 0),
+  wallet_referrals_lives_brl numeric(14, 2) not null default 0 check (wallet_referrals_lives_brl >= 0),
+  total_withdrawn_brl        numeric(14, 2) not null default 0 check (total_withdrawn_brl >= 0),
+  created_at                 timestamptz not null default now(),
+  updated_at                 timestamptz not null default now()
+);
+create trigger creator_wallets_touch before update on public.creator_wallets
+  for each row execute function private.touch_updated_at();
+
+create or replace function private.handle_new_creator()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.creator_scores (creator_id) values (new.user_id) on conflict do nothing;
+  insert into public.creator_wallets (creator_id) values (new.user_id) on conflict do nothing;
+  return new;
+end;
+$$;
+create trigger creators_bootstrap after insert on public.creators
+  for each row execute function private.handle_new_creator();
+
+-- -----------------------------------------------------------------------------
+-- Stores (sellers)
+-- -----------------------------------------------------------------------------
+create table public.stores (
+  id                         uuid primary key default gen_random_uuid(),
+  owner_id                   uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  name                       text not null check (char_length(name) between 2 and 160),
+  tiktok_handle              text not null default '' check (char_length(tiktok_handle) <= 80),
+  category                   text not null check (char_length(category) between 2 and 80),
+  plan_id                    text not null default 'starter' check (plan_id in ('starter', 'standard', 'pro', 'enterprise')),
+  tiktok_shop_url            text not null check (char_length(tiktok_shop_url) between 10 and 600),
+  description                text not null default '' check (char_length(description) <= 600),
+  banner_image_url           text not null default '' check (char_length(banner_image_url) <= 600),
+  avg_commission_pct         numeric(5, 2) not null check (avg_commission_pct between 1 and 60),
+  agency_fee_pct             numeric(5, 2) not null default 3 check (agency_fee_pct between 0 and 20),
+  creator_net_commission_pct numeric(5, 2) not null check (creator_net_commission_pct between 0 and 60),
+  sample_stock_total         integer not null default 0 check (sample_stock_total between 0 and 100000),
+  min_score_required         integer not null default 0 check (min_score_required between 0 and 1000),
+  accepts_ai_videos          boolean not null default true,
+  accepts_lives              boolean not null default true,
+  verification_status        text not null default 'Em verificação pela equipe'
+                             check (verification_status in ('Em verificação pela equipe', 'Aprovada', 'Recusada', 'Suspensa')),
+  rejection_reason           text not null default '' check (char_length(rejection_reason) <= 400),
+  operation_focus            text not null default '' check (char_length(operation_focus) <= 200),
+  operation_objectives       text not null default '' check (char_length(operation_objectives) <= 600),
+  active                     boolean not null default false,
+  is_sponsored_highlight     boolean not null default false,
+  reviewed_by                uuid references auth.users(id) on delete set null,
+  reviewed_at                timestamptz,
+  created_at                 timestamptz not null default now(),
+  updated_at                 timestamptz not null default now(),
+  -- The creator's net share never exceeds (total commission - Mansory fee).
+  constraint stores_commission_split check (
+    creator_net_commission_pct = 0
+    or creator_net_commission_pct <= avg_commission_pct - agency_fee_pct + 0.05
+  )
+);
+create index stores_owner_idx on public.stores (owner_id);
+create index stores_public_idx on public.stores (verification_status, active);
+
+create or replace function private.guard_stores()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if private.is_admin() then
+    return new;
+  end if;
+  if tg_op = 'INSERT' then
+    if new.plan_id <> 'starter'
+       or new.agency_fee_pct <> private.default_agency_fee_pct()
+       or new.verification_status <> 'Em verificação pela equipe'
+       or new.active or new.is_sponsored_highlight
+       or new.reviewed_by is not null or new.reviewed_at is not null
+       or new.rejection_reason <> '' then
+      raise exception 'Plano, taxa da Mansory e aprovação da loja são definidos pela administração.'
+        using errcode = '42501';
+    end if;
+    return new;
+  end if;
+
+  -- UPDATE by the owner
+  if old.verification_status = 'Suspensa' then
+    raise exception 'Loja suspensa: alterações bloqueadas pela administração.' using errcode = '42501';
+  end if;
+  if new.owner_id <> old.owner_id
+     or new.plan_id <> old.plan_id
+     or new.agency_fee_pct <> old.agency_fee_pct
+     or new.active <> old.active
+     or new.is_sponsored_highlight <> old.is_sponsored_highlight
+     or new.reviewed_by is distinct from old.reviewed_by
+     or new.reviewed_at is distinct from old.reviewed_at then
+    raise exception 'Plano, taxa da Mansory e aprovação da loja são definidos pela administração.'
+      using errcode = '42501';
+  end if;
+  if new.verification_status <> old.verification_status
+     and not (old.verification_status = 'Recusada' and new.verification_status = 'Em verificação pela equipe') then
+    raise exception 'Somente a administração aprova ou suspende lojas.' using errcode = '42501';
+  end if;
+  if new.rejection_reason <> old.rejection_reason and new.rejection_reason <> '' then
+    raise exception 'Somente a administração registra motivo de recusa.' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger stores_guard before insert or update on public.stores
+  for each row execute function private.guard_stores();
+create trigger stores_touch before update on public.stores
+  for each row execute function private.touch_updated_at();
+
+create or replace function private.owns_store(p_store_id uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.stores s where s.id = p_store_id and s.owner_id = (select auth.uid()));
+$$;
+
+create or replace function private.store_is_public(p_store_id uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.stores s
+    where s.id = p_store_id and s.verification_status = 'Aprovada' and s.active
+  );
+$$;
+
+create table public.store_private (
+  store_id         uuid primary key references public.stores(id) on delete cascade,
+  cnpj             text not null default '' check (char_length(cnpj) <= 24),
+  contact_name     text not null default '' check (char_length(contact_name) <= 120),
+  contact_email    text not null default '' check (char_length(contact_email) <= 160),
+  contact_whatsapp text not null default '' check (char_length(contact_whatsapp) <= 40),
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now()
+);
+create trigger store_private_touch before update on public.store_private
+  for each row execute function private.touch_updated_at();
+
+-- -----------------------------------------------------------------------------
+-- Products
+-- -----------------------------------------------------------------------------
+create table public.products (
+  id                      uuid primary key default gen_random_uuid(),
+  store_id                uuid not null references public.stores(id) on delete cascade,
+  name                    text not null check (char_length(name) between 2 and 180),
+  seller_name             text not null default '' check (char_length(seller_name) <= 160),
+  category                text not null default '' check (char_length(category) <= 80),
+  price_brl               numeric(12, 2) not null default 0 check (price_brl between 0 and 1000000),
+  image_url               text not null default '' check (char_length(image_url) <= 600),
+  description             text not null default '' check (char_length(description) <= 1200),
+  tiktok_shop_url         text not null default '' check (char_length(tiktok_shop_url) <= 600),
+  canonical_url           text not null default '' check (char_length(canonical_url) <= 600),
+  tiktok_product_id       text not null default '' check (char_length(tiktok_product_id) <= 64),
+  affiliate_link          text not null default '' check (char_length(affiliate_link) <= 600),
+  base_commission_pct     numeric(5, 2) not null default 0 check (base_commission_pct between 0 and 80),
+  elevated_commission_pct numeric(5, 2) not null default 0 check (elevated_commission_pct between 0 and 80),
+  daily_limit             integer not null default 0 check (daily_limit between 0 and 10000),
+  target_valid_videos     integer not null default 0 check (target_valid_videos between 0 and 100000),
+  valid_videos_count      integer not null default 0 check (valid_videos_count >= 0),
+  upgraded_15_confirmed   boolean not null default false,
+  min_score_required      integer not null default 0 check (min_score_required between 0 and 1000),
+  samples_available       integer not null default 0 check (samples_available between 0 and 100000),
+  accepts_ai_videos       boolean not null default true,
+  accepts_lives           boolean not null default true,
+  extraction_status       text not null default 'manual'
+                          check (extraction_status in ('extracted', 'partial', 'captcha_protected', 'manual')),
+  active                  boolean not null default true,
+  created_at              timestamptz not null default now(),
+  updated_at              timestamptz not null default now()
+);
+create index products_store_idx on public.products (store_id);
+create index products_active_idx on public.products (active, created_at desc);
+
+create or replace function private.guard_products()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if private.is_admin() then
+    return new;
+  end if;
+  if tg_op = 'INSERT' then
+    if not private.store_is_public(new.store_id) then
+      raise exception 'A loja precisa estar aprovada e ativa para cadastrar produtos.' using errcode = '42501';
+    end if;
+    if new.valid_videos_count <> 0 or new.upgraded_15_confirmed or new.target_valid_videos <> 0 then
+      raise exception 'Metas e contadores de vídeos são definidos pela administração.' using errcode = '42501';
+    end if;
+  else
+    if new.store_id <> old.store_id
+       or new.valid_videos_count <> old.valid_videos_count
+       or new.upgraded_15_confirmed <> old.upgraded_15_confirmed
+       or new.target_valid_videos <> old.target_valid_videos then
+      raise exception 'Metas e contadores de vídeos são definidos pela administração.' using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+create trigger products_guard before insert or update on public.products
+  for each row execute function private.guard_products();
+create trigger products_touch before update on public.products
+  for each row execute function private.touch_updated_at();
+
+-- -----------------------------------------------------------------------------
+-- Video submissions (global uniqueness of the TikTok link replaces videoLinkLocks)
+-- -----------------------------------------------------------------------------
+create table public.video_submissions (
+  id                   uuid primary key default gen_random_uuid(),
+  creator_id           uuid not null references public.creators(user_id) on delete cascade default auth.uid(),
+  creator_name         text not null default '' check (char_length(creator_name) <= 160),
+  store_id             uuid references public.stores(id) on delete set null,
+  product_id           uuid references public.products(id) on delete set null,
+  product_name         text not null default '' check (char_length(product_name) <= 180),
+  tiktok_url           text not null check (char_length(tiktok_url) between 10 and 600),
+  canonical_url        text not null check (char_length(canonical_url) between 10 and 600),
+  file_name            text not null default '' check (char_length(file_name) <= 200),
+  notes                text not null default '' check (char_length(notes) <= 1000),
+  status               text not null default 'revisao_humana'
+                       check (status in ('revisao_humana', 'aprovado', 'reprovado', 'strike')),
+  quality_score        integer not null default 0 check (quality_score between 0 and 100),
+  credits_awarded      numeric(12, 2) not null default 0 check (credits_awarded >= 0),
+  daily_points_awarded integer not null default 0 check (daily_points_awarded >= 0),
+  feedback             text not null default '' check (char_length(feedback) <= 1000),
+  reviewed_by          uuid references auth.users(id) on delete set null,
+  reviewed_at          timestamptz,
+  created_at           timestamptz not null default now(),
+  updated_at           timestamptz not null default now(),
+  constraint video_submissions_canonical_unique unique (canonical_url)
+);
+create index video_submissions_creator_idx on public.video_submissions (creator_id, created_at desc);
+create index video_submissions_status_idx on public.video_submissions (status, created_at desc);
+
+create or replace function private.guard_video_submissions()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if private.is_admin() then
+    return new;
+  end if;
+  if new.status <> 'revisao_humana' or new.quality_score <> 0 or new.credits_awarded <> 0
+     or new.daily_points_awarded <> 0 or new.feedback <> '' or new.reviewed_by is not null
+     or new.reviewed_at is not null then
+    raise exception 'A avaliação do vídeo é feita pela equipe Mansory.' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+create trigger video_submissions_guard before insert on public.video_submissions
+  for each row execute function private.guard_video_submissions();
+create trigger video_submissions_touch before update on public.video_submissions
+  for each row execute function private.touch_updated_at();
+
+-- -----------------------------------------------------------------------------
+-- Score events (contestation through an RPC only)
+-- -----------------------------------------------------------------------------
+create table public.score_events (
+  id                   uuid primary key default gen_random_uuid(),
+  creator_id           uuid not null references public.creators(user_id) on delete cascade,
+  creator_name         text not null default '' check (char_length(creator_name) <= 160),
+  indicator_key        text not null check (char_length(indicator_key) between 2 and 40),
+  delta                integer not null check (delta between -1000 and 1000),
+  reason               text not null check (char_length(reason) between 2 and 400),
+  source               text not null check (source in ('video', 'live', 'strike', 'seller_review', 'admin')),
+  contestation_status  text not null default 'none' check (contestation_status in ('none', 'pendente', 'deferida', 'mantida')),
+  contestation_reason  text not null default '' check (char_length(contestation_reason) <= 600),
+  created_by           uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at           timestamptz not null default now(),
+  updated_at           timestamptz not null default now()
+);
+create index score_events_creator_idx on public.score_events (creator_id, created_at desc);
+create trigger score_events_touch before update on public.score_events
+  for each row execute function private.touch_updated_at();
+
+create or replace function public.contest_score_event(p_event_id uuid, p_reason text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  v_event public.score_events%rowtype;
+begin
+  if not private.is_active() then
+    raise exception 'Faça login para continuar.' using errcode = '42501';
+  end if;
+  if char_length(coalesce(trim(p_reason), '')) < 5 then
+    raise exception 'Explique o motivo da contestação (mínimo 5 caracteres).' using errcode = '22023';
+  end if;
+  select * into v_event from public.score_events where id = p_event_id for update;
+  if not found or v_event.creator_id <> (select auth.uid()) then
+    raise exception 'Evento não encontrado.' using errcode = '42501';
+  end if;
+  if v_event.delta >= 0 or v_event.contestation_status <> 'none' then
+    raise exception 'Este evento não pode ser contestado.' using errcode = '22023';
+  end if;
+  update public.score_events
+     set contestation_status = 'pendente', contestation_reason = left(trim(p_reason), 600)
+   where id = p_event_id;
+end;
+$$;
+revoke all on function public.contest_score_event(uuid, text) from public, anon;
+grant execute on function public.contest_score_event(uuid, text) to authenticated;
+
+-- -----------------------------------------------------------------------------
+-- Wallet ledger: append-only, idempotent
+-- -----------------------------------------------------------------------------
+create table public.wallet_transactions (
+  id              uuid primary key default gen_random_uuid(),
+  creator_id      uuid not null references public.creators(user_id) on delete restrict,
+  kind            text not null check (kind in ('CC', 'BRL')),
+  type            text not null check (char_length(type) between 2 and 40),
+  amount          numeric(14, 2) not null check (amount between -10000000 and 10000000),
+  description     text not null check (char_length(description) between 2 and 400),
+  reference_id    text not null default '' check (char_length(reference_id) <= 128),
+  status          text not null check (status in ('creditado', 'reservado', 'devolvido', 'resgatado', 'estornado', 'solicitado', 'pago')),
+  -- Same reward/payout can never be booked twice.
+  idempotency_key text not null unique check (char_length(idempotency_key) between 8 and 160),
+  created_by      uuid references auth.users(id) on delete set null default auth.uid(),
+  created_at      timestamptz not null default now()
+);
+create index wallet_transactions_creator_idx on public.wallet_transactions (creator_id, created_at desc);
+
+create or replace function private.forbid_ledger_mutation()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  raise exception 'O extrato é imutável: registre um lançamento de estorno em vez de alterar ou apagar.'
+    using errcode = '42501';
+end;
+$$;
+create trigger wallet_transactions_immutable before update or delete on public.wallet_transactions
+  for each row execute function private.forbid_ledger_mutation();
+
+-- -----------------------------------------------------------------------------
+-- TikTok Shop external operations (assisted flow) + campaigns
+-- -----------------------------------------------------------------------------
+create table public.external_operations (
+  id                        uuid primary key default gen_random_uuid(),
+  owner_id                  uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  store_id                  uuid references public.stores(id) on delete cascade,
+  store_name                text not null default '' check (char_length(store_name) <= 160),
+  product_id                uuid references public.products(id) on delete set null,
+  product_name              text not null default '' check (char_length(product_name) <= 180),
+  creator_id                uuid references public.creators(user_id) on delete set null,
+  creator_name              text not null default '' check (char_length(creator_name) <= 160),
+  operation_type            text not null check (operation_type in ('comissao', 'cupom', 'amostra', 'pedido_amostra')),
+  reference_id              text not null default '' check (char_length(reference_id) <= 128),
+  reference_title           text not null default '' check (char_length(reference_title) <= 200),
+  external_id               text not null default '' check (char_length(external_id) <= 128),
+  official_link             text not null default '' check (char_length(official_link) <= 600),
+  internal_status           text not null default 'Rascunho' check (char_length(internal_status) <= 80),
+  external_status_confirmed text not null default '' check (char_length(external_status_confirmed) <= 80),
+  divergence_flag           boolean not null default false,
+  divergence_note           text not null default '' check (char_length(divergence_note) <= 600),
+  confirmed_by              text not null default '' check (char_length(confirmed_by) <= 160),
+  confirmation_evidence     text not null default '' check (char_length(confirmation_evidence) <= 600),
+  confirmation_source       text not null default 'pending' check (confirmation_source in ('pending', 'seller_manual', 'tiktok_official_api')),
+  creator_visible           boolean not null default false,
+  history                   jsonb not null default '[]'::jsonb check (jsonb_typeof(history) = 'array'),
+  created_at                timestamptz not null default now(),
+  updated_at                timestamptz not null default now()
+);
+create index external_operations_owner_idx on public.external_operations (owner_id, created_at desc);
+
+create table public.commission_campaigns (
+  id                        uuid primary key default gen_random_uuid(),
+  operation_id              uuid references public.external_operations(id) on delete set null,
+  owner_id                  uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  store_id                  uuid references public.stores(id) on delete cascade,
+  store_name                text not null default '' check (char_length(store_name) <= 160),
+  product_id                uuid references public.products(id) on delete set null,
+  product_name              text not null default '' check (char_length(product_name) <= 180),
+  campaign_name             text not null check (char_length(campaign_name) between 2 and 160),
+  collaboration_mode        text not null check (collaboration_mode in ('Target Collaboration', 'Open Collaboration')),
+  target_scope              text not null default 'eligible_group' check (target_scope in ('specific_creators', 'eligible_group')),
+  target_creator_ids        uuid[] not null default '{}' check (cardinality(target_creator_ids) <= 200),
+  target_creator_names      text[] not null default '{}' check (cardinality(target_creator_names) <= 200),
+  current_commission_pct    numeric(5, 2) not null default 0 check (current_commission_pct between 0 and 80),
+  desired_commission_pct    numeric(5, 2) not null default 0 check (desired_commission_pct between 0 and 80),
+  start_date                date,
+  end_date                  date,
+  commercial_rules          text not null default '' check (char_length(commercial_rules) <= 1200),
+  official_link             text not null default '' check (char_length(official_link) <= 600),
+  external_id               text not null default '' check (char_length(external_id) <= 128),
+  internal_status           text not null default 'Rascunho' check (char_length(internal_status) <= 80),
+  external_status_confirmed text not null default '' check (char_length(external_status_confirmed) <= 80),
+  confirmed_by              text not null default '' check (char_length(confirmed_by) <= 160),
+  confirmed_at              timestamptz,
+  confirmation_evidence     text not null default '' check (char_length(confirmation_evidence) <= 600),
+  confirmation_source       text not null default 'pending' check (confirmation_source in ('pending', 'seller_manual', 'tiktok_official_api')),
+  creator_visible           boolean not null default false,
+  created_at                timestamptz not null default now(),
+  updated_at                timestamptz not null default now(),
+  constraint commission_campaigns_dates check (end_date is null or start_date is null or end_date >= start_date)
+);
+create index commission_campaigns_owner_idx on public.commission_campaigns (owner_id, created_at desc);
+create index commission_campaigns_visible_idx on public.commission_campaigns (creator_visible) where creator_visible;
+
+create table public.official_coupons (
+  id                        uuid primary key default gen_random_uuid(),
+  operation_id              uuid references public.external_operations(id) on delete set null,
+  owner_id                  uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  store_id                  uuid references public.stores(id) on delete cascade,
+  store_name                text not null default '' check (char_length(store_name) <= 160),
+  coupon_name               text not null check (char_length(coupon_name) between 2 and 160),
+  eligible_products         text[] not null default '{}' check (cardinality(eligible_products) <= 100),
+  discount_type             text not null check (discount_type in ('percentual', 'valor_fixo')),
+  discount_value            numeric(12, 2) not null check (discount_value >= 0),
+  min_purchase_brl          numeric(12, 2) not null default 0 check (min_purchase_brl >= 0),
+  available_quantity        integer not null default 0 check (available_quantity between 0 and 10000000),
+  valid_until               date,
+  official_link             text not null default '' check (char_length(official_link) <= 600),
+  coupon_code_ref           text not null default '' check (char_length(coupon_code_ref) <= 64),
+  external_id               text not null default '' check (char_length(external_id) <= 128),
+  internal_status           text not null default 'Rascunho' check (char_length(internal_status) <= 80),
+  external_status_confirmed text not null default '' check (char_length(external_status_confirmed) <= 80),
+  confirmed_by              text not null default '' check (char_length(confirmed_by) <= 160),
+  confirmed_at              timestamptz,
+  confirmation_evidence     text not null default '' check (char_length(confirmation_evidence) <= 600),
+  creator_visible           boolean not null default false,
+  created_at                timestamptz not null default now(),
+  updated_at                timestamptz not null default now()
+);
+create index official_coupons_owner_idx on public.official_coupons (owner_id, created_at desc);
+
+create table public.sample_campaigns (
+  id                        uuid primary key default gen_random_uuid(),
+  operation_id              uuid references public.external_operations(id) on delete set null,
+  owner_id                  uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  store_id                  uuid references public.stores(id) on delete cascade,
+  store_name                text not null default '' check (char_length(store_name) <= 160),
+  product_id                uuid references public.products(id) on delete set null,
+  product_name              text not null default '' check (char_length(product_name) <= 180),
+  product_image_url         text not null default '' check (char_length(product_image_url) <= 600),
+  product_description       text not null default '' check (char_length(product_description) <= 1200),
+  commission_pct            numeric(5, 2) not null default 0 check (commission_pct between 0 and 80),
+  sample_quantity           integer not null default 0 check (sample_quantity between 0 and 100000),
+  eligible_creators_scope   text not null default '' check (char_length(eligible_creators_scope) <= 80),
+  min_score_required        integer not null default 0 check (min_score_required between 0 and 1000),
+  deadline                  date,
+  rules                     text not null default '' check (char_length(rules) <= 1200),
+  collaboration_mode        text not null check (collaboration_mode in ('Open Collaboration', 'Target Collaboration')),
+  approval_mode             text not null default 'manual' check (approval_mode in ('manual', 'automatic')),
+  official_link             text not null default '' check (char_length(official_link) <= 600),
+  external_id               text not null default '' check (char_length(external_id) <= 128),
+  internal_status           text not null default 'Rascunho' check (char_length(internal_status) <= 80),
+  external_status_confirmed text not null default '' check (char_length(external_status_confirmed) <= 80),
+  confirmed_by              text not null default '' check (char_length(confirmed_by) <= 160),
+  confirmed_at              timestamptz,
+  confirmation_evidence     text not null default '' check (char_length(confirmation_evidence) <= 600),
+  requests                  jsonb not null default '[]'::jsonb check (jsonb_typeof(requests) = 'array'),
+  creator_visible           boolean not null default false,
+  created_at                timestamptz not null default now(),
+  updated_at                timestamptz not null default now()
+);
+create index sample_campaigns_owner_idx on public.sample_campaigns (owner_id, created_at desc);
+
+-- Seller-owned rows: the owner and store never change; the store must be theirs.
+create or replace function private.guard_seller_owned()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if private.is_admin() then
+    return new;
+  end if;
+  if tg_op = 'UPDATE' and (new.owner_id <> old.owner_id or new.store_id is distinct from old.store_id) then
+    raise exception 'Dono e loja do registro não podem ser alterados.' using errcode = '42501';
+  end if;
+  if new.store_id is not null and not private.owns_store(new.store_id) then
+    raise exception 'A loja informada não pertence a você.' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+-- Admins may only annotate divergence on a seller's external operation.
+create or replace function private.guard_external_operations_admin()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if private.is_admin() and old.owner_id <> (select auth.uid()) then
+    if (to_jsonb(new) - array['divergence_flag', 'divergence_note', 'history', 'updated_at'])
+       is distinct from (to_jsonb(old) - array['divergence_flag', 'divergence_note', 'history', 'updated_at']) then
+      raise exception 'A administração só registra divergências nas operações do seller.' using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger external_operations_guard before insert or update on public.external_operations
+  for each row execute function private.guard_seller_owned();
+create trigger external_operations_admin_guard before update on public.external_operations
+  for each row execute function private.guard_external_operations_admin();
+create trigger commission_campaigns_guard before insert or update on public.commission_campaigns
+  for each row execute function private.guard_seller_owned();
+create trigger official_coupons_guard before insert or update on public.official_coupons
+  for each row execute function private.guard_seller_owned();
+create trigger sample_campaigns_guard before insert or update on public.sample_campaigns
+  for each row execute function private.guard_seller_owned();
+
+create trigger external_operations_touch before update on public.external_operations
+  for each row execute function private.touch_updated_at();
+create trigger commission_campaigns_touch before update on public.commission_campaigns
+  for each row execute function private.touch_updated_at();
+create trigger official_coupons_touch before update on public.official_coupons
+  for each row execute function private.touch_updated_at();
+create trigger sample_campaigns_touch before update on public.sample_campaigns
+  for each row execute function private.touch_updated_at();
+
+-- -----------------------------------------------------------------------------
+-- Audit log (append-only) and platform config
+-- -----------------------------------------------------------------------------
+create table public.admin_audit_logs (
+  id          uuid primary key default gen_random_uuid(),
+  actor_id    uuid references auth.users(id) on delete set null default auth.uid(),
+  actor_email text not null default '' check (char_length(actor_email) <= 160),
+  action      text not null check (char_length(action) between 2 and 160),
+  details     text not null default '' check (char_length(details) <= 600),
+  target_type text not null default '' check (char_length(target_type) <= 40),
+  target_id   text not null default '' check (char_length(target_id) <= 128),
+  created_at  timestamptz not null default now()
+);
+create index admin_audit_logs_created_idx on public.admin_audit_logs (created_at desc);
+create index admin_audit_logs_target_idx on public.admin_audit_logs (target_id);
+create or replace function private.forbid_audit_mutation()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  raise exception 'Registros de auditoria não podem ser alterados nem apagados.' using errcode = '42501';
+end;
+$$;
+create trigger admin_audit_logs_immutable before update or delete on public.admin_audit_logs
+  for each row execute function private.forbid_audit_mutation();
+
+create table public.platform_config (
+  id         text primary key check (id in ('community')),
+  data       jsonb not null default '{}'::jsonb check (jsonb_typeof(data) = 'object' and pg_column_size(data) < 20000),
+  updated_by uuid references auth.users(id) on delete set null default auth.uid(),
+  updated_at timestamptz not null default now()
+);
+create trigger platform_config_touch before update on public.platform_config
+  for each row execute function private.touch_updated_at();
+
+-- -----------------------------------------------------------------------------
+-- Product analytics (docs/ANALYTICS.md)
+-- -----------------------------------------------------------------------------
+create table public.user_activity (
+  user_id        uuid primary key references auth.users(id) on delete cascade,
+  first_seen_at  timestamptz not null default now(),
+  last_seen_at   timestamptz not null default now(),
+  sessions_count integer not null default 1 check (sessions_count >= 1),
+  last_surface   text not null default 'institutional'
+                 check (last_surface in ('creator', 'seller', 'admin', 'institutional', 'registration'))
+);
+create index user_activity_last_seen_idx on public.user_activity (last_seen_at desc);
+create index user_activity_first_seen_idx on public.user_activity (first_seen_at desc);
+
+create table public.analytics_events (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  session_id  text not null check (session_id ~ '^[a-f0-9]{24}$'),
+  name        text not null check (name in (
+                'session_started', 'login_success', 'logout', 'dashboard_viewed', 'product_viewed',
+                'video_submitted', 'video_link_clicked', 'tiktok_link_clicked', 'script_copied',
+                'search_performed', 'filter_applied')),
+  surface     text not null check (surface in ('creator', 'seller', 'admin', 'institutional', 'registration')),
+  page        text not null default '' check (page ~ '^[a-zA-Z0-9_-]{0,64}$'),
+  entity_type text not null default '' check (entity_type ~ '^[a-zA-Z0-9_-]{0,32}$'),
+  entity_id   text not null default '' check (entity_id ~ '^[a-zA-Z0-9_-]{0,120}$'),
+  created_at  timestamptz not null default now()
+);
+create index analytics_events_created_idx on public.analytics_events (created_at desc);
+create index analytics_events_name_created_idx on public.analytics_events (name, created_at desc);
+-- One session_started per (user, session): duplicates are rejected by the database.
+create unique index analytics_events_session_started_once
+  on public.analytics_events (user_id, session_id) where name = 'session_started';
+
+create index analytics_events_user_created_idx on public.analytics_events (user_id, created_at desc);
+
+-- Abuse brake: at most 60 events per user per minute.
+create or replace function private.limit_analytics_rate()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if (select count(*) from public.analytics_events
+      where user_id = new.user_id and created_at > now() - interval '1 minute') >= 60 then
+    raise exception 'Limite de eventos excedido.' using errcode = '54000';
+  end if;
+  return new;
+end;
+$$;
+create trigger analytics_events_rate before insert on public.analytics_events
+  for each row execute function private.limit_analytics_rate();
+
+-- Session bump with anti-inflation (at most one new session every 5 minutes).
+create or replace function public.touch_user_activity(p_surface text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := (select auth.uid());
+begin
+  if v_uid is null or not private.is_active() then
+    return;
+  end if;
+  if p_surface not in ('creator', 'seller', 'admin', 'institutional', 'registration') then
+    p_surface := 'institutional';
+  end if;
+  insert into public.user_activity as ua (user_id, last_surface)
+  values (v_uid, p_surface)
+  on conflict (user_id) do update
+    set last_seen_at   = now(),
+        sessions_count = ua.sessions_count + 1,
+        last_surface   = excluded.last_surface
+    where ua.last_seen_at < now() - interval '5 minutes';
+end;
+$$;
+revoke all on function public.touch_user_activity(text) from public, anon;
+grant execute on function public.touch_user_activity(text) to authenticated;
+
+-- Server-side aggregation for the admin panel (no client-side caps).
+create or replace function public.admin_usage_metrics()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_admin() then
+    raise exception 'Acesso restrito à administração.' using errcode = '42501';
+  end if;
+  return jsonb_build_object(
+    'total_users',          (select count(*) from public.user_activity),
+    'dau',                  (select count(*) from public.user_activity where last_seen_at >= date_trunc('day', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo'),
+    'wau',                  (select count(*) from public.user_activity where last_seen_at >= now() - interval '7 days'),
+    'mau',                  (select count(*) from public.user_activity where last_seen_at >= now() - interval '30 days'),
+    'new_last_7d',          (select count(*) from public.user_activity where first_seen_at >= now() - interval '7 days'),
+    'new_last_30d',         (select count(*) from public.user_activity where first_seen_at >= now() - interval '30 days'),
+    'single_session_users', (select count(*) from public.user_activity where sessions_count = 1),
+    'registered_accounts',  (select count(*) from public.profiles),
+    'blocked_accounts',     (select count(*) from public.account_status where status = 'blocked'),
+    'creators',             (select count(*) from public.creators),
+    'sellers',              (select count(distinct owner_id) from public.stores),
+    'computed_at',          now()
+  );
+end;
+$$;
+revoke all on function public.admin_usage_metrics() from public, anon;
+grant execute on function public.admin_usage_metrics() to authenticated;
+
+create or replace function public.admin_event_ranking(p_event text, p_days integer default 30, p_limit integer default 10)
+returns table (entity_id text, unique_users bigint, total bigint)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_admin() then
+    raise exception 'Acesso restrito à administração.' using errcode = '42501';
+  end if;
+  return query
+    select e.entity_id, count(distinct e.user_id), count(*)
+    from public.analytics_events e
+    where e.name = p_event
+      and e.entity_id <> ''
+      and e.created_at >= now() - make_interval(days => greatest(1, least(p_days, 365)))
+    group by e.entity_id
+    order by 2 desc, 3 desc
+    limit greatest(1, least(p_limit, 100));
+end;
+$$;
+revoke all on function public.admin_event_ranking(text, integer, integer) from public, anon;
+grant execute on function public.admin_event_ranking(text, integer, integer) to authenticated;
+
+create or replace function public.admin_feature_adoption(p_days integer default 30)
+returns table (name text, unique_users bigint)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_admin() then
+    raise exception 'Acesso restrito à administração.' using errcode = '42501';
+  end if;
+  return query
+    select e.name, count(distinct e.user_id)
+    from public.analytics_events e
+    where e.created_at >= now() - make_interval(days => greatest(1, least(p_days, 365)))
+    group by e.name;
+end;
+$$;
+revoke all on function public.admin_feature_adoption(integer) from public, anon;
+grant execute on function public.admin_feature_adoption(integer) to authenticated;
+
+-- Retention: events older than 180 days are deleted nightly (03:17 UTC).
+select cron.schedule(
+  'purge-analytics-events',
+  '17 3 * * *',
+  $$delete from public.analytics_events where created_at < now() - interval '180 days'$$
+);
+
+-- =============================================================================
+-- ROW LEVEL SECURITY
+-- =============================================================================
+alter table public.admin_users          enable row level security;
+alter table public.account_status       enable row level security;
+alter table public.profiles             enable row level security;
+alter table public.creators             enable row level security;
+alter table public.creator_private      enable row level security;
+alter table public.creator_scores       enable row level security;
+alter table public.creator_wallets      enable row level security;
+alter table public.stores               enable row level security;
+alter table public.store_private        enable row level security;
+alter table public.products             enable row level security;
+alter table public.video_submissions    enable row level security;
+alter table public.score_events         enable row level security;
+alter table public.wallet_transactions  enable row level security;
+alter table public.external_operations  enable row level security;
+alter table public.commission_campaigns enable row level security;
+alter table public.official_coupons     enable row level security;
+alter table public.sample_campaigns     enable row level security;
+alter table public.admin_audit_logs     enable row level security;
+alter table public.platform_config      enable row level security;
+alter table public.user_activity        enable row level security;
+alter table public.analytics_events     enable row level security;
+
+-- admin_users: admins read; only super admins manage.
+create policy admin_users_select on public.admin_users for select to authenticated
+  using (private.is_admin() or user_id = (select auth.uid()));
+create policy admin_users_write on public.admin_users for all to authenticated
+  using (private.is_super_admin()) with check (private.is_super_admin());
+
+-- account_status: own row readable (to show the blocked screen); admins manage.
+create policy account_status_select on public.account_status for select to authenticated
+  using (user_id = (select auth.uid()) or private.is_admin());
+create policy account_status_admin on public.account_status for all to authenticated
+  using (private.is_admin()) with check (private.is_admin() and updated_by = (select auth.uid()));
+
+-- profiles
+create policy profiles_select on public.profiles for select to authenticated
+  using ((id = (select auth.uid()) and private.is_active()) or private.is_admin());
+create policy profiles_update on public.profiles for update to authenticated
+  using (id = (select auth.uid()) and private.is_active())
+  with check (id = (select auth.uid()));
+
+-- creators: public business profile is visible to signed-in active users only
+-- when approved; PII lives in creator_private.
+create policy creators_select on public.creators for select to authenticated
+  using (
+    private.is_admin()
+    or (private.is_active() and (user_id = (select auth.uid()) or verification_status = 'Aprovado'))
+  );
+create policy creators_insert on public.creators for insert to authenticated
+  with check (private.is_active() and user_id = (select auth.uid()));
+create policy creators_update on public.creators for update to authenticated
+  using (private.is_admin() or (private.is_active() and user_id = (select auth.uid())))
+  with check (private.is_admin() or user_id = (select auth.uid()));
+create policy creators_delete on public.creators for delete to authenticated
+  using (private.is_admin());
+
+create policy creator_private_owner on public.creator_private for all to authenticated
+  using (private.is_admin() or (private.is_active() and user_id = (select auth.uid())))
+  with check (private.is_admin() or (private.is_active() and user_id = (select auth.uid())));
+
+create policy creator_scores_select on public.creator_scores for select to authenticated
+  using (private.is_admin() or (private.is_active() and creator_id = (select auth.uid())));
+create policy creator_scores_admin on public.creator_scores for update to authenticated
+  using (private.is_admin()) with check (private.is_admin());
+
+create policy creator_wallets_select on public.creator_wallets for select to authenticated
+  using (private.is_admin() or (private.is_active() and creator_id = (select auth.uid())));
+create policy creator_wallets_admin on public.creator_wallets for update to authenticated
+  using (private.is_admin()) with check (private.is_admin());
+
+-- stores
+create policy stores_select on public.stores for select to authenticated
+  using (
+    private.is_admin()
+    or (private.is_active() and (owner_id = (select auth.uid()) or (verification_status = 'Aprovada' and active)))
+  );
+create policy stores_insert on public.stores for insert to authenticated
+  with check (private.is_admin() or (private.is_active() and owner_id = (select auth.uid())));
+create policy stores_update on public.stores for update to authenticated
+  using (private.is_admin() or (private.is_active() and owner_id = (select auth.uid())))
+  with check (private.is_admin() or owner_id = (select auth.uid()));
+create policy stores_delete on public.stores for delete to authenticated
+  using (private.is_admin());
+
+create policy store_private_owner on public.store_private for all to authenticated
+  using (private.is_admin() or (private.is_active() and private.owns_store(store_id)))
+  with check (private.is_admin() or (private.is_active() and private.owns_store(store_id)));
+
+-- products
+create policy products_select on public.products for select to authenticated
+  using (
+    private.is_admin()
+    or (private.is_active() and (private.owns_store(store_id) or (active and private.store_is_public(store_id))))
+  );
+create policy products_insert on public.products for insert to authenticated
+  with check (private.is_admin() or (private.is_active() and private.owns_store(store_id)));
+create policy products_update on public.products for update to authenticated
+  using (private.is_admin() or (private.is_active() and private.owns_store(store_id)))
+  with check (private.is_admin() or private.owns_store(store_id));
+create policy products_delete on public.products for delete to authenticated
+  using (private.is_admin() or (private.is_active() and private.owns_store(store_id)));
+
+-- video submissions: approved creators submit; only admins review.
+create policy video_submissions_select on public.video_submissions for select to authenticated
+  using (private.is_admin() or (private.is_active() and creator_id = (select auth.uid())));
+create policy video_submissions_insert on public.video_submissions for insert to authenticated
+  with check (
+    private.is_admin()
+    or (private.is_active() and creator_id = (select auth.uid()) and private.is_approved_creator())
+  );
+create policy video_submissions_admin_update on public.video_submissions for update to authenticated
+  using (private.is_admin()) with check (private.is_admin());
+create policy video_submissions_admin_delete on public.video_submissions for delete to authenticated
+  using (private.is_admin());
+
+-- score events: owner reads; admins write; contestation via RPC.
+create policy score_events_select on public.score_events for select to authenticated
+  using (private.is_admin() or (private.is_active() and creator_id = (select auth.uid())));
+create policy score_events_admin on public.score_events for all to authenticated
+  using (private.is_admin()) with check (private.is_admin());
+
+-- wallet ledger: owner reads; only admins append.
+create policy wallet_transactions_select on public.wallet_transactions for select to authenticated
+  using (private.is_admin() or (private.is_active() and creator_id = (select auth.uid())));
+create policy wallet_transactions_insert on public.wallet_transactions for insert to authenticated
+  with check (private.is_admin() and created_by = (select auth.uid()));
+
+-- seller-owned TikTok operations and campaigns
+create policy external_operations_select on public.external_operations for select to authenticated
+  using (private.is_admin() or (private.is_active() and (owner_id = (select auth.uid()) or creator_visible)));
+create policy external_operations_insert on public.external_operations for insert to authenticated
+  with check (private.is_active() and owner_id = (select auth.uid()));
+create policy external_operations_update on public.external_operations for update to authenticated
+  using (private.is_admin() or (private.is_active() and owner_id = (select auth.uid())))
+  with check (private.is_admin() or owner_id = (select auth.uid()));
+create policy external_operations_delete on public.external_operations for delete to authenticated
+  using (private.is_active() and owner_id = (select auth.uid()));
+
+create policy commission_campaigns_select on public.commission_campaigns for select to authenticated
+  using (private.is_admin() or (private.is_active() and (owner_id = (select auth.uid()) or creator_visible)));
+create policy commission_campaigns_insert on public.commission_campaigns for insert to authenticated
+  with check (private.is_active() and owner_id = (select auth.uid()));
+create policy commission_campaigns_update on public.commission_campaigns for update to authenticated
+  using (private.is_active() and owner_id = (select auth.uid()))
+  with check (owner_id = (select auth.uid()));
+create policy commission_campaigns_delete on public.commission_campaigns for delete to authenticated
+  using (private.is_active() and owner_id = (select auth.uid()));
+
+create policy official_coupons_select on public.official_coupons for select to authenticated
+  using (private.is_admin() or (private.is_active() and (owner_id = (select auth.uid()) or creator_visible)));
+create policy official_coupons_insert on public.official_coupons for insert to authenticated
+  with check (private.is_active() and owner_id = (select auth.uid()));
+create policy official_coupons_update on public.official_coupons for update to authenticated
+  using (private.is_active() and owner_id = (select auth.uid()))
+  with check (owner_id = (select auth.uid()));
+create policy official_coupons_delete on public.official_coupons for delete to authenticated
+  using (private.is_active() and owner_id = (select auth.uid()));
+
+create policy sample_campaigns_select on public.sample_campaigns for select to authenticated
+  using (private.is_admin() or (private.is_active() and (owner_id = (select auth.uid()) or creator_visible)));
+create policy sample_campaigns_insert on public.sample_campaigns for insert to authenticated
+  with check (private.is_active() and owner_id = (select auth.uid()));
+create policy sample_campaigns_update on public.sample_campaigns for update to authenticated
+  using (private.is_active() and owner_id = (select auth.uid()))
+  with check (owner_id = (select auth.uid()));
+create policy sample_campaigns_delete on public.sample_campaigns for delete to authenticated
+  using (private.is_active() and owner_id = (select auth.uid()));
+
+-- audit log: admins read and append (as themselves).
+create policy admin_audit_logs_select on public.admin_audit_logs for select to authenticated
+  using (private.is_admin());
+create policy admin_audit_logs_insert on public.admin_audit_logs for insert to authenticated
+  with check (private.is_admin() and actor_id = (select auth.uid()));
+
+-- platform config: community links are public (even signed out); admins write.
+create policy platform_config_public_read on public.platform_config for select to anon, authenticated
+  using (id = 'community');
+create policy platform_config_admin on public.platform_config for all to authenticated
+  using (private.is_admin()) with check (private.is_admin());
+
+-- analytics: own activity row readable; events are write-only for users.
+create policy user_activity_select on public.user_activity for select to authenticated
+  using (private.is_admin() or user_id = (select auth.uid()));
+create policy analytics_events_insert on public.analytics_events for insert to authenticated
+  with check (private.is_active() and user_id = (select auth.uid()));
+create policy analytics_events_admin_select on public.analytics_events for select to authenticated
+  using (private.is_admin());
+
+-- Signed-out visitors get nothing beyond the community config.
+revoke all on all tables in schema public from anon;
+grant select on public.platform_config to anon;

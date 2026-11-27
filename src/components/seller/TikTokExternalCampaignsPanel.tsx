@@ -1,3 +1,4 @@
+import { authedFetch } from '../../lib/api.ts';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -299,7 +300,7 @@ export function TikTokExternalCampaignsPanel({
     setInspectBusy(true);
     setInspectMessage('Verificando link no TikTok Shop...');
     try {
-      const resp = await fetch('/api/tiktok-shop/inspect-link', {
+      const resp = await authedFetch('/api/tiktok-shop/inspect-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: check.normalized }),

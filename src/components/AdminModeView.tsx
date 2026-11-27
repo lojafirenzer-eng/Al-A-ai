@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  BarChart3,
+  Brain,
   Crown,
   Download,
   ExternalLink,
@@ -10,7 +12,6 @@ import {
   LayoutDashboard,
   Link2,
   Lock,
-  LogIn,
   MessageSquare,
   Radio,
   RotateCcw,
@@ -18,18 +19,24 @@ import {
   ShieldCheck,
   Sliders,
   UserCheck,
+  Users,
   Wallet,
 } from 'lucide-react';
 import { computeCreatorScore, getScoreLevel } from '../state/scoreEngine.ts';
 import { CreatorRecord, CreatorTier, ScoreIndicators, ScoreWeights, VideoSubmission } from '../state/types.ts';
 import { getProgressiveVideoTier, useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
-import { useFirebaseAuth } from '../state/FirebaseAuthContext.tsx';
-import { fetchCreatorPrivateContact } from '../lib/firebaseProductionService.ts';
+import { useAuth } from '../state/AuthContext.tsx';
+import { fetchCreatorPrivateContact } from '../lib/platformService.ts';
 import { formatBRL, formatDateTimeBR, safeHttpHref } from '../lib/format.ts';
 import { AdminCommunityConfigPanel } from './admin/AdminCommunityConfigPanel.tsx';
 import { AdminExternalOperationsTab } from './admin/AdminExternalOperationsTab.tsx';
 import { AdminMansaryRevenueTab } from './admin/AdminMansaryRevenueTab.tsx';
 import { AdminMarketplaceEconomyControls } from './admin/AdminMarketplaceEconomyControls.tsx';
+import { AdminUsageMetricsPanel } from './admin/AdminUsageMetricsPanel.tsx';
+import { AdminUsersTab } from './admin/AdminUsersTab.tsx';
+import { AdminInsightsTab } from './admin/AdminInsightsTab.tsx';
+import { AdminBrainTab } from './admin/AdminBrainTab.tsx';
+import { AdminPasswordLogin, AdminPasswordSetupCard } from './admin/AdminPasswordLogin.tsx';
 import {
   ConfirmDialog,
   DataTable,
@@ -43,6 +50,9 @@ import {
 
 type AdminTab =
   | 'overview'
+  | 'users'
+  | 'insights'
+  | 'brain'
   | 'external_ops'
   | 'triage'
   | 'community'
@@ -54,8 +64,8 @@ type AdminTab =
   | 'economy';
 
 export function AdminModeView() {
-  const { user, authReady, authBusy, isAdmin, adminEmail, demoMode, setDemoMode, signInWithGoogle, logout } =
-    useFirebaseAuth();
+  const { user, authReady, authBusy, isAdmin, demoMode, setDemoMode, logout, refreshUser } =
+    useAuth();
 
   const {
     state,
@@ -199,45 +209,42 @@ export function AdminModeView() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5 text-xs text-[#4A4B57] space-y-1.5">
-            <p>
-              Conta administradora autorizada:{' '}
-              <span className="font-mono font-semibold text-[#0F1016]">{adminEmail}</span>
-            </p>
-            {user && (
-              <p>
-                Conta conectada no momento:{' '}
-                <span className="font-mono text-red-700">{user.email}</span>
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-2">
-            {!user ? (
+          {/* Admin access is e-mail + password only (no Google). Never reveal which e-mail is the admin. */}
+          {user ? (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5 text-xs text-[#4A4B57]">
+                {user.emailVerified ? (
+                  <p>
+                    A conta <span className="font-mono text-red-700">{user.email}</span> não tem acesso administrativo.
+                  </p>
+                ) : (
+                  <p>
+                    Confirme o e-mail <span className="font-mono">{user.email}</span> pelo link que enviamos e depois clique em
+                    "Já confirmei".
+                  </p>
+                )}
+              </div>
+              {!user.emailVerified && (
+                <button
+                  type="button"
+                  onClick={() => void refreshUser()}
+                  className="min-h-[48px] w-full rounded-full bg-[#0F1016] px-5 text-sm font-semibold text-white"
+                >
+                  Já confirmei
+                </button>
+              )}
               <button
                 type="button"
                 disabled={authBusy}
-                onClick={() => void signInWithGoogle()}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all disabled:opacity-60"
+                onClick={() => void logout()}
+                className="min-h-[48px] w-full rounded-full border border-[#0F1016] px-5 text-sm font-semibold text-[#0F1016] disabled:opacity-60"
               >
-                <LogIn className="h-4 w-4" />
-                {authBusy ? 'Conectando...' : 'Entrar com Google (Admin)'}
+                Sair e entrar com outra conta
               </button>
-            ) : (
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={async () => {
-                  await logout();
-                  await signInWithGoogle();
-                }}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0F1016] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#132652] transition-colors disabled:opacity-60"
-              >
-                <LogIn className="h-4 w-4 text-[#38BDF8]" />
-                Trocar para conta administradora
-              </button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <AdminPasswordLogin />
+          )}
         </div>
       </div>
     );
@@ -359,6 +366,24 @@ export function AdminModeView() {
           mobilePrimary: true,
         },
         {
+          id: 'users',
+          label: 'Usuários',
+          shortLabel: 'Usuários',
+          icon: Users,
+        },
+        {
+          id: 'insights',
+          label: 'Inteligência',
+          shortLabel: 'Dados',
+          icon: BarChart3,
+        },
+        {
+          id: 'brain',
+          label: 'Cérebro (Leitor do Seller)',
+          shortLabel: 'Cérebro',
+          icon: Brain,
+        },
+        {
           id: 'triage',
           label: 'Triagem de Criadores',
           shortLabel: 'Triagem',
@@ -435,7 +460,7 @@ export function AdminModeView() {
     <>
       <MansoryAppShell
         profileLabel="Painel Admin"
-        profileSubtitle={isProductionLive ? 'Produção Real · Firestore' : 'Modo Teste Isolado'}
+        profileSubtitle={isProductionLive ? 'Produção Real · Supabase' : 'Modo Teste Isolado'}
         navGroups={navGroups}
         activeTab={tab}
         onSelectTab={(id) => setTab(id as AdminTab)}
@@ -467,7 +492,7 @@ export function AdminModeView() {
             <p className="text-[11px] text-[#6E7080] leading-snug">
               {demoMode
                 ? 'Dados fictícios isolados do banco real.'
-                : 'Conectado ao Firestore em tempo real.'}
+                : 'Conectado ao banco de produção (Supabase).'}
             </p>
             <button
               type="button"
@@ -496,6 +521,10 @@ export function AdminModeView() {
                 </button>
               }
             />
+
+            {!demoMode && <AdminUsageMetricsPanel />}
+
+            {!demoMode && <AdminPasswordSetupCard />}
 
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <KpiCard
@@ -662,6 +691,12 @@ export function AdminModeView() {
         )}
 
         {/* TAB 0B: CENTRAL DE OPERAÇÕES EXTERNAS TIKTOK SHOP & AUDITORIA */}
+        {tab === 'users' && <AdminUsersTab />}
+
+        {tab === 'insights' && <AdminInsightsTab />}
+
+        {tab === 'brain' && <AdminBrainTab />}
+
         {tab === 'external_ops' && <AdminExternalOperationsTab />}
 
         {/* TAB 0C: GRUPOS DA COMUNIDADE E SUPORTE WHATSAPP */}
@@ -1848,7 +1883,7 @@ export function AdminModeView() {
         title="Histórico de Auditoria"
         subtitle={
           isProductionLive
-            ? 'Logs imutáveis salvos no Firestore'
+            ? 'Logs imutáveis salvos no banco'
             : 'Logs locais com opção de desfazer'
         }
         onClose={() => setAuditOpen(false)}

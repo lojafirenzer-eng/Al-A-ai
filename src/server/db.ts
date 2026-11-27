@@ -395,7 +395,24 @@ export function initDatabase() {
   `);
 
   seedInitialData();
+  migrateAdditiveColumns();
   migrateLegacyDashboardImages();
+}
+
+/**
+ * Additive, idempotent column migrations (never drops or rewrites data).
+ * owner_uid = Supabase Auth uid of the seller who registered the store.
+ * Legacy rows keep NULL and can only be managed by the administration.
+ */
+function migrateAdditiveColumns() {
+  const hasColumn = (table: string, column: string) =>
+    (db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).some(
+      (c) => c.name === column
+    );
+  if (!hasColumn('tiktok_real_stores', 'owner_uid')) {
+    db.exec('ALTER TABLE tiktok_real_stores ADD COLUMN owner_uid TEXT');
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_tiktok_real_stores_owner ON tiktok_real_stores(owner_uid)');
 }
 
 function migrateLegacyDashboardImages() {

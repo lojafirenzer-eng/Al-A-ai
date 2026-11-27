@@ -1,3 +1,4 @@
+import { authedFetch } from '../../lib/api.ts';
 import { useEffect, useState } from 'react';
 import {
   AlertCircle,
@@ -16,6 +17,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
+import { useAuth } from '../../state/AuthContext.tsx';
 import { StoreProfile } from '../../state/types.ts';
 import { formatBRL, safeHttpHref } from '../../lib/format.ts';
 import {
@@ -133,6 +135,8 @@ export function TikTokShopRealOnboardingTab() {
     importRealTikTokProduct,
     deleteRealTikTokProduct,
   } = useCreatorRewardsStore();
+  // The Mansory fee is defined only by the administration (enforced by private.guard_stores in supabase/migrations).
+  const { isAdmin: canEditAgencyFee } = useAuth();
 
   const realStores = state.stores.filter((s) => s.isRealRegistered);
   const realProducts = state.products.filter((p) => p.isRealImported);
@@ -242,7 +246,7 @@ export function TikTokShopRealOnboardingTab() {
     setStoreInspectMsg(null);
     setStoreFormError('');
     try {
-      const resp = await fetch('/api/tiktok-shop/inspect-link', {
+      const resp = await authedFetch('/api/tiktok-shop/inspect-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: trimmed }),
@@ -291,7 +295,7 @@ export function TikTokShopRealOnboardingTab() {
     setStoreContactWhatsapp(store.contactWhatsapp || '');
     setStoreDescription(store.description || '');
     setStoreCommissionPct(String(store.avgCommissionPct || 15));
-    setStoreAgencyFeePct(String(store.agencyFeePct || 3));
+    setStoreAgencyFeePct(String(store.agencyFeePct ?? 3));
     setStoreSampleStock(String(store.sampleStockTotal || 0));
     setStoreMinScore(String(store.minScoreRequired || 0));
     setStoreAcceptsAi(store.acceptsAiVideos);
@@ -394,7 +398,7 @@ export function TikTokShopRealOnboardingTab() {
     setInspectError('');
     setProductFormError('');
     try {
-      const resp = await fetch('/api/tiktok-shop/inspect-link', {
+      const resp = await authedFetch('/api/tiktok-shop/inspect-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: trimmed }),
@@ -429,7 +433,7 @@ export function TikTokShopRealOnboardingTab() {
     if (!pastedText.trim()) return;
     setParsingText(true);
     try {
-      const resp = await fetch('/api/tiktok-shop/parse-text', {
+      const resp = await authedFetch('/api/tiktok-shop/parse-text', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: pastedText }),
@@ -789,8 +793,15 @@ export function TikTokShopRealOnboardingTab() {
                   step="0.5"
                   value={storeAgencyFeePct}
                   onChange={(e) => setStoreAgencyFeePct(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums"
+                  disabled={!canEditAgencyFee}
+                  aria-describedby="agency-fee-hint"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums disabled:bg-slate-100 disabled:text-slate-500"
                 />
+                {!canEditAgencyFee && (
+                  <p id="agency-fee-hint" className="mt-1 text-[11px] text-slate-500">
+                    Definida pela administração Mansory.
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700">Amostras (un.)</label>

@@ -17,7 +17,7 @@ import {
 import { computeCreatorScore, getScoreLevel } from '../state/scoreEngine.ts';
 import { CreatorRecord, LiveBoostRequest, ProductItem } from '../state/types.ts';
 import { useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
-import { useFirebaseAuth } from '../state/FirebaseAuthContext.tsx';
+import { useAuth } from '../state/AuthContext.tsx';
 import { formatBRL, safeHttpHref } from '../lib/format.ts';
 import {
   DASHBOARD_MEDIA,
@@ -65,7 +65,7 @@ export function SellerModeView({
   onGoToOfficialRegistration,
   onReturnToSite,
 }: SellerModeViewProps = {}) {
-  const { user, isAdmin, signInWithGoogle, logout } = useFirebaseAuth();
+  const { user, isAdmin, signInWithGoogle, logout } = useAuth();
   const {
     state,
     brandOnboardingDraft,

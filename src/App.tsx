@@ -10,9 +10,10 @@ import {
   X,
 } from 'lucide-react';
 import { AppMode } from './state/types.ts';
-import { FirebaseAuthProvider, useFirebaseAuth } from './state/FirebaseAuthContext.tsx';
+import { AuthProvider, takePostLogin, useAuth } from './state/AuthContext.tsx';
 import { CreatorRewardsProvider, useCreatorRewardsStore } from './state/useCreatorRewardsStore.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+import { touchUserActivity, trackEvent, type AnalyticsSurface } from './lib/analytics.ts';
 import {
   AppNotificationsProvider,
   AppNotificationWatcher,
@@ -53,6 +54,9 @@ function ViewLoadingFallback() {
   );
 }
 
+/** Direct admin entry: https://<site>/admin (login required; see docs/DEPLOYMENT.md). */
+const IS_ADMIN_ENTRY = window.location.pathname.replace(/\/+$/, '') === '/admin';
+
 function WorkspaceShell() {
   const {
     user,
@@ -64,7 +68,9 @@ function WorkspaceShell() {
     signInWithGoogle,
     logout,
     production,
-  } = useFirebaseAuth();
+    accountBlocked,
+    accountBlockReason,
+  } = useAuth();
 
   const {
     state,
@@ -76,12 +82,24 @@ function WorkspaceShell() {
   } = useCreatorRewardsStore();
 
   const [surface, setSurface] = useState<'institutional' | 'registration' | 'platform'>(
-    'institutional'
+    IS_ADMIN_ENTRY ? 'platform' : 'institutional'
   );
   const [registrationConfig, setRegistrationConfig] = useState<{
     type: 'creator' | 'marca';
     initialStep: 1 | 2;
   }>({ type: 'creator', initialStep: 1 });
+
+  // Back from the Google login or the e-mail confirmation link: reopen the sign-up.
+  const [resumeAfterLogin] = useState(() => {
+    if (IS_ADMIN_ENTRY) return null;
+    return takePostLogin();
+  });
+  useEffect(() => {
+    if (resumeAfterLogin?.surface === 'registration') {
+      setRegistrationConfig({ type: resumeAfterLogin.type || 'creator', initialStep: 1 });
+      setSurface('registration');
+    }
+  }, []);
 
   const hasSellerRole = production.myStores.length > 0 || Boolean(brandOnboardingDraft);
   const hasCreatorRole = hasRealCreatorProfile;
@@ -103,6 +121,19 @@ function WorkspaceShell() {
     return 'creator';
   };
 
+  // Product analytics (docs/ANALYTICS.md): signed-in, real (non-demo) usage only.
+  const analyticsSurface: AnalyticsSurface =
+    surface === 'platform' ? state.mode : surface === 'registration' ? 'registration' : 'institutional';
+  useEffect(() => {
+    if (!authReady || !user || demoMode) return;
+    void touchUserActivity(user.uid, analyticsSurface);
+    trackEvent(user.uid, 'session_started', { surface: analyticsSurface });
+  }, [authReady, user?.uid, demoMode]);
+  useEffect(() => {
+    if (!authReady || !user || demoMode || surface !== 'platform') return;
+    trackEvent(user.uid, 'dashboard_viewed', { surface: analyticsSurface, page: state.mode });
+  }, [authReady, user?.uid, demoMode, surface, state.mode]);
+
   // Enforce strict role isolation for non-admin accounts (only Admin accesses all 3 environments)
   useEffect(() => {
     if (!authReady || isAdmin) return;
@@ -114,7 +145,7 @@ function WorkspaceShell() {
 
   // Redirect unregistered or incomplete non-admin users away from Dashboard to the dedicated Registration page
   useEffect(() => {
-    if (surface !== 'platform' || !authReady || isAdmin || demoMode) return;
+    if (surface !== 'platform' || !authReady || isAdmin || demoMode || IS_ADMIN_ENTRY) return;
     if (!user) {
       setRegistrationConfig({
         type: state.mode === 'seller' ? 'marca' : 'creator',
@@ -200,6 +231,54 @@ function WorkspaceShell() {
     handleOpenRegistration(type, user ? 2 : 1);
   };
 
+  // /admin: admins land on the admin panel; everyone else sees only the login gate.
+  useEffect(() => {
+    if (IS_ADMIN_ENTRY && authReady && isAdmin && state.mode !== 'admin') setMode('admin');
+  }, [authReady, isAdmin, state.mode]);
+
+  if (IS_ADMIN_ENTRY && !isAdmin) {
+    return (
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <AdminModeView />
+      </Suspense>
+    );
+  }
+
+  if (accountBlocked && surface !== 'institutional') {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-white px-4 text-[#111111]">
+        <div role="alert" className="w-full max-w-md rounded-2xl border border-[#EEDCFA] bg-white p-6 text-center shadow-xs">
+          <h1 className="font-display text-lg font-bold">Acesso suspenso</h1>
+          <p className="mt-2 text-sm text-[#4A4B57]">
+            Sua conta foi suspensa pela administração da Mansory e não pode acessar a plataforma no momento.
+          </p>
+          {accountBlockReason && (
+            <p className="mt-3 rounded-xl bg-[#F8F2FC] px-3 py-2 text-xs text-[#4A4B57]">
+              Motivo informado: {accountBlockReason}
+            </p>
+          )}
+          <p className="mt-3 text-xs text-[#6E7080]">Se acredita que houve um engano, fale com o suporte.</p>
+          <div className="mt-5 flex justify-center gap-2">
+            <button
+              type="button"
+              onClick={handleReturnToSite}
+              className="min-h-[44px] rounded-full border border-[#EEDCFA] px-4 text-xs font-semibold hover:bg-[#F8F2FC]"
+            >
+              Voltar ao site
+            </button>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="min-h-[44px] rounded-full bg-[#111111] px-4 text-xs font-semibold text-white hover:bg-black"
+            >
+              Sair da conta
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <>
       <Suspense fallback={<ViewLoadingFallback />}>
@@ -215,6 +294,7 @@ function WorkspaceShell() {
             initialStep={registrationConfig.initialStep}
             onBackToSite={handleReturnToSite}
             onCompleteToPlatform={handleCompleteRegistrationToPlatform}
+            resumeAfterLogin={resumeAfterLogin?.surface === 'registration'}
           />
         ) : (
           <div className="min-h-screen bg-[#FFFFFF] text-[#111111]">
@@ -270,7 +350,7 @@ function WorkspaceShell() {
                       onClick={() => setDemoMode(!demoMode)}
                       title={
                         demoMode
-                          ? 'Voltar para Produção Real (Firestore)'
+                          ? 'Voltar para Produção Real (Supabase)'
                           : 'Ativar Modo Teste isolado'
                       }
                       className={`hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
@@ -338,7 +418,7 @@ function WorkspaceShell() {
                 <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">
                     <strong>Modo Teste ativo:</strong> você está visualizando dados de simulação.
-                    Nenhum cadastro ou vídeo real do Firestore será alterado.
+                    Nenhum cadastro ou vídeo real do banco será alterado.
                   </span>
                   <button
                     type="button"
@@ -400,7 +480,7 @@ function WorkspaceShell() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <FirebaseAuthProvider>
+      <AuthProvider>
         <CreatorRewardsProvider>
           <AppNotificationsProvider>
             <AppNotificationWatcher />
@@ -408,7 +488,7 @@ export default function App() {
             <OfflineIndicator />
           </AppNotificationsProvider>
         </CreatorRewardsProvider>
-      </FirebaseAuthProvider>
+      </AuthProvider>
     </ErrorBoundary>
   );
 }

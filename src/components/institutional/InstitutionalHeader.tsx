@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { LogIn, Menu, X } from 'lucide-react';
 import { InstitutionalRoute } from './mansoryData.ts';
 import { MansoryWordmark } from './MansoryMark.tsx';
-import { useFirebaseAuth } from '../../state/FirebaseAuthContext.tsx';
+import { useAuth } from '../../state/AuthContext.tsx';
 import { AppUtilityControls } from '../pwa/PWAAndNotificationsControls.tsx';
 
 interface InstitutionalHeaderProps {
@@ -27,7 +27,7 @@ export function InstitutionalHeader({
   onOpenRegistration,
 }: InstitutionalHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, signInWithGoogle } = useFirebaseAuth();
+  const { user, signInWithGoogle } = useAuth();
 
   const handleSelect = (route: InstitutionalRoute) => {
     setMobileOpen(false);
