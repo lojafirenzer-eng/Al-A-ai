@@ -88,3 +88,10 @@ para ele não tentar criar as mesmas tabelas de novo.
 ## Testar
 - Abra o site → **Cadastre-se** → crie a conta → confirme o e-mail → conclua os passos → veja o cadastro no `/admin`.
 - `/?supabase-auth=1`: página avulsa de conta (o link de "Esqueci minha senha" cai aqui, na tela "Criar nova senha").
+
+## Onde está o login com Google (configurado em 2026-11-27)
+- **Google Cloud:** conta `lojafirezer@gmail.com`, projeto "My First Project" (`tough-gearing-457921-s4`) → Google Auth Platform. App "Mansory", público Externo, **em produção** (só escopos básicos: e-mail e perfil, sem verificação do Google).
+- Cliente OAuth "Mansory Supabase" (Aplicativo da Web): origem `https://al-a-ai.vercel.app`; redirecionamento `https://vzxgvgvvxdfadodkrrcc.supabase.co/auth/v1/callback`.
+- Branding: página inicial `https://al-a-ai.vercel.app`, privacidade `/privacidade`, termos `/termos`.
+- **Supabase:** Authentication → Sign In / Providers → Google ligado com esse Client ID. O Client Secret fica só no painel do Supabase; se precisar trocar, gere um novo no Google Cloud (Clientes → Mansory Supabase).
+- Membros da organização no Supabase: `lojafirenzer@gmail.com` (Owner) e `lojafirezer@gmail.com` (Owner, convidado).
