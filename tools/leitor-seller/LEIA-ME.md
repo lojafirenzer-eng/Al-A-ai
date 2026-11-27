@@ -81,3 +81,13 @@ O agente também abre perfis do **AdsPower** e tira o print de uma página fixa 
 4. Ligue o agente (`5 - Ligar agente do painel.bat`) e use a aba **Cérebro → Lojas e captura** no painel.
 
 Segurança: só endereço local do AdsPower; só páginas da lista fixa; a trava de leitura bloqueia qualquer alteração; o agente abre uma aba nova e a fecha, sem fechar o perfil.
+
+## Publicar campanhas e cupons (Mansory Intelligence, entrega 2)
+Com o agente ligado, o admin pode levar uma campanha ou cupom da Mansory para o Seller Center da loja:
+o Claude olha a tela e indica cada clique/digitação; o agente executa numa aba nova do perfil do AdsPower.
+
+- **Nada é criado no TikTok antes da aprovação do admin**: até lá a trava de rede bloqueia qualquer alteração.
+- Ao aprovar, a trava abre por **90 segundos** e no máximo **5 alterações**, só no Seller Center/Affiliate Center.
+- Se aparecer login, CAPTCHA ou verificação, o robô para e pede uma pessoa. Ele não resolve nada disso.
+- Só funciona em lojas cujo dono deu o aceite na Mansory (Configurações da loja).
+- Atenção: automatizar ações no Seller Center vai contra os termos do TikTok e pode gerar bloqueio da loja.
