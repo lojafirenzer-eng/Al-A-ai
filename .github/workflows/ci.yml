@@ -50,3 +50,18 @@ jobs:
         run: npm install --no-save --legacy-peer-deps @firebase/rules-unit-testing firebase-tools
       - name: Firestore rules tests (emulator)
         run: npx firebase emulators:exec --only firestore --project demo-mansory "node --test tests/rules/firestore.rules.test.mjs"
+
+  supabase-db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase (Postgres + Auth only)
+        run: supabase start -x studio,imgproxy,inbucket,mailpit,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+      - name: Lint migrations
+        run: supabase db lint --level error
+      - name: Database tests (RLS + regras de negócio)
+        run: supabase test db
