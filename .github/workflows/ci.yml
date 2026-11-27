@@ -44,7 +44,7 @@ jobs:
         with:
           version: latest
       - name: Start local Supabase (Postgres + Auth only)
-        run: supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta
+        run: supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
       - name: Lint migrations
         run: supabase db lint --level error
       - name: Database tests (RLS + regras de negócio)
