@@ -2,8 +2,8 @@
  * Vercel Function: serves /api/* in production (see vercel.json rewrite).
  *
  * Only stateless endpoints run here (health, IA, TikTok link inspection).
- * Real data lives in Firebase/Firestore and is written by the browser under
- * firestore.rules. The legacy SQLite endpoints (local demo catalog, legacy
+ * Real data lives in Supabase (Postgres) and is written by the browser under
+ * RLS + guard triggers. The legacy SQLite endpoints (local demo catalog, legacy
  * auth/admin) need a persistent disk and are NOT available on Vercel.
  *
  * Relative imports use `.js` on purpose (Vercel compiles TS per file).
@@ -30,7 +30,7 @@ app.use(publicApiRouter);
 
 app.use((_req, res) => {
   res.status(404).json({
-    error: 'Recurso indisponível neste ambiente. Os dados da plataforma são salvos pelo Firebase.',
+    error: 'Recurso indisponível neste ambiente. Os dados da plataforma são salvos no Supabase.',
   });
 });
 

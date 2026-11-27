@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { useFirebaseAuth } from '../../state/FirebaseAuthContext.tsx';
+import { useAuth } from '../../state/AuthContext.tsx';
 
 /** Admin gate: e-mail + password only (sign in, first access, forgot password). */
 export function AdminPasswordLogin() {
-  const { signInWithPassword, sendPasswordReset, createPasswordAccount, authBusy } = useFirebaseAuth();
+  const { signInWithPassword, sendPasswordReset, createPasswordAccount, authBusy } = useAuth();
   const [mode, setMode] = useState<'login' | 'first'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -57,7 +57,7 @@ export function AdminPasswordLogin() {
         <label className="block text-xs font-semibold text-[#0F1016]">
           Repita a senha
           <input type="password" value={password2} onChange={(e) => setPassword2(e.target.value)} autoComplete="new-password" className={input} />
-          <span className="mt-1 block text-[11px] font-normal text-[#6E7080]">Mínimo 10 caracteres, com letras e números.</span>
+          <span className="mt-1 block text-[11px] font-normal text-[#6E7080]">Mínimo 8 caracteres, com letras e números.</span>
         </label>
       )}
       {msg && (
@@ -100,7 +100,7 @@ export function AdminPasswordLogin() {
 
 /** Lets the signed-in admin add a password to their Google account. */
 export function AdminPasswordSetupCard() {
-  const { user, linkPassword, hasPasswordLinked, sendPasswordReset } = useFirebaseAuth();
+  const { user, linkPassword, hasPasswordLinked, sendPasswordReset } = useAuth();
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [busy, setBusy] = useState(false);
@@ -147,7 +147,7 @@ export function AdminPasswordSetupCard() {
           <button type="submit" disabled={busy || !pw} className="min-h-[40px] rounded-full bg-[#111111] px-4 text-xs font-semibold text-white disabled:opacity-50">
             {busy ? 'Salvando…' : 'Criar senha'}
           </button>
-          <p className="text-[11px] text-[#6E7080] sm:col-span-3">Mínimo 10 caracteres, com letras e números. Evite senhas óbvias como "admin123".</p>
+          <p className="text-[11px] text-[#6E7080] sm:col-span-3">Mínimo 8 caracteres, com letras e números. Evite senhas óbvias como "admin123".</p>
         </form>
       )}
       {msg && (

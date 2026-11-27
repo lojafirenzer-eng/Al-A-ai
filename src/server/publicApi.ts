@@ -10,7 +10,7 @@
  */
 import express from 'express';
 import { generateCreativeAngle } from './ai.js';
-import { requireFirebaseAdmin, requireFirebaseUser } from './firebaseAuth.js';
+import { requireAdmin, requireUser } from './supabaseAuth.js';
 import { rateLimit } from './security.js';
 import { inspectTikTokShopLink, parsePastedSellerCenterText } from './tiktokShop.js';
 
@@ -23,7 +23,7 @@ publicApiRouter.get('/health', (_req, res) => {
   res.json({ ok: true });
 });
 
-publicApiRouter.post('/gemini/angle', requireFirebaseUser, limitAi, async (req, res) => {
+publicApiRouter.post('/gemini/angle', requireUser, limitAi, async (req, res) => {
   const { productName, category, priceBrl, targetAudience, existingAngles } = req.body ?? {};
   const cleanName = String(productName || '').trim();
   if (!cleanName) {
@@ -39,7 +39,7 @@ publicApiRouter.post('/gemini/angle', requireFirebaseUser, limitAi, async (req, 
   res.json(result);
 });
 
-publicApiRouter.post('/tiktok-shop/inspect-link', requireFirebaseUser, limitFetch, async (req, res) => {
+publicApiRouter.post('/tiktok-shop/inspect-link', requireUser, limitFetch, async (req, res) => {
   const rawUrl = String(req.body?.url || '').trim();
   if (!rawUrl) {
     return res.status(400).json({ error: 'Cole o link da loja ou produto do TikTok Shop.' });
@@ -57,7 +57,7 @@ publicApiRouter.post('/tiktok-shop/inspect-link', requireFirebaseUser, limitFetc
   }
 });
 
-publicApiRouter.post('/tiktok-shop/parse-text', requireFirebaseUser, limitFetch, (req, res) => {
+publicApiRouter.post('/tiktok-shop/parse-text', requireUser, limitFetch, (req, res) => {
   const rawText = String(req.body?.text || '').trim();
   if (!rawText) {
     return res.status(400).json({ error: 'Cole o texto copiado da página do produto.' });
@@ -66,7 +66,7 @@ publicApiRouter.post('/tiktok-shop/parse-text', requireFirebaseUser, limitFetch,
   res.json({ ok: true, extracted });
 });
 
-publicApiRouter.get('/tiktok-shop/audit-status', requireFirebaseUser, requireFirebaseAdmin, (_req, res) => {
+publicApiRouter.get('/tiktok-shop/audit-status', requireUser, requireAdmin, (_req, res) => {
   const hasPartnerAppKey = Boolean(process.env.TIKTOK_SHOP_APP_KEY);
   const hasPartnerAppSecret = Boolean(process.env.TIKTOK_SHOP_APP_SECRET);
   const hasWebhookSecret = Boolean(process.env.TIKTOK_SHOP_WEBHOOK_SECRET);
@@ -112,7 +112,7 @@ publicApiRouter.get('/tiktok-shop/audit-status', requireFirebaseUser, requireFir
       'Validação de domínio oficial TikTok / TikTok Shop (HTTPS)',
       'Extração de ID de produto e identificador de loja a partir de links oficiais',
       'Leitura de metadados públicos quando não bloqueados por verificação anti-robô',
-      'Persistência em tempo real no Firebase Firestore de campanhas, links oficiais, status interno, status externo confirmado e histórico auditável',
+      'Persistência no banco Supabase (Postgres com RLS) de campanhas, links oficiais, status interno, status externo confirmado e histórico auditável',
     ],
     humanInterventionOperations: [
       'Criar ou alterar Target Collaboration / Open Collaboration para aumento de comissão no TikTok Shop Affiliate Center',

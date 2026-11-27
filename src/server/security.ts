@@ -6,7 +6,7 @@ import type { NextFunction, Request, Response } from 'express';
 export function securityHeaders(req: Request, res: Response, next: NextFunction) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  // SAMEORIGIN (not DENY): Firebase Auth uses same-origin helper iframes.
+  // SAMEORIGIN (not DENY): keeps same-origin embedding (e.g. PWA/preview) working.
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
@@ -39,7 +39,7 @@ export function rateLimit(opts: { windowMs: number; max: number; name: string })
       for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k);
       lastSweep = now;
     }
-    const uid = (req as Request & { firebaseUser?: { uid: string } }).firebaseUser?.uid;
+    const uid = (req as Request & { authUser?: { uid: string } }).authUser?.uid;
     const key = `${opts.name}:${uid || req.ip || 'unknown'}`;
     let bucket = buckets.get(key);
     if (!bucket || bucket.resetAt <= now) {

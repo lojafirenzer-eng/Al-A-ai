@@ -9,13 +9,14 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { MansoryWordmark } from './institutional/MansoryMark.tsx';
-import { useFirebaseAuth } from '../state/FirebaseAuthContext.tsx';
+import { rememberPostLogin, useAuth } from '../state/AuthContext.tsx';
+import { isValidEmail, validatePassword } from '../lib/supabaseAuthErrors.ts';
 import { useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
 import { CommunityGroupsGrid } from './creator/CreatorTriageGateView.tsx';
 import {
-  getExistingCreatorSummaryInFirestore,
-  getExistingOwnedStoreSummaryInFirestore,
-} from '../lib/firebaseProductionService.ts';
+  getExistingCreatorSummary,
+  getExistingOwnedStoreSummary,
+} from '../lib/platformService.ts';
 
 const BRAZIL_UFS = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG',
@@ -50,10 +51,13 @@ export interface RegistrationPageProps {
   initialStep?: 1 | 2;
   onBackToSite: () => void;
   onCompleteToPlatform: (mode: 'creator' | 'seller') => void;
+  /** True when the page reopens after a Google login / e-mail confirmation. */
+  resumeAfterLogin?: boolean;
 }
 
 interface RegistrationErrors {
   email?: string;
+  password?: string;
   name?: string;
   tiktokHandle?: string;
   tiktokUrl?: string;
@@ -90,8 +94,10 @@ export function RegistrationPage({
   initialStep = 1,
   onBackToSite,
   onCompleteToPlatform,
+  resumeAfterLogin = false,
 }: RegistrationPageProps) {
-  const { user, demoMode, signInWithGoogle, logout, production } = useFirebaseAuth();
+  const { user, demoMode, signInWithGoogle, signInWithPassword, createPasswordAccount, sendPasswordReset, logout, production } =
+    useAuth();
   const {
     activeCreator,
     hasRealCreatorProfile,
@@ -106,6 +112,10 @@ export function RegistrationPage({
 
   // Step 1 — Email entry
   const [email, setEmail] = useState(user?.email || '');
+  const [password, setPassword] = useState('');
+  const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup');
+  const [authBusyLocal, setAuthBusyLocal] = useState(false);
+  const [authNotice, setAuthNotice] = useState('');
   const [googleBusy, setGoogleBusy] = useState(false);
 
   // Step 2 — Creator profile fields (NO CPF, NO AI tools, NO Pix key; free-text niche)
@@ -173,6 +183,14 @@ export function RegistrationPage({
     }
   }, [initialStep, user]);
 
+  // Signed in on step 1 (Google return, confirmed e-mail or password login): continue.
+  const [resumed, setResumed] = useState(false);
+  useEffect(() => {
+    if (resumed || step !== 1 || !user || !user.emailVerified) return;
+    setResumed(true);
+    void handleContinueWithGoogle(true);
+  }, [user?.uid, user?.emailVerified, step]);
+
   useEffect(() => {
     if (user?.email && !email) {
       setEmail(user.email);
@@ -198,18 +216,49 @@ export function RegistrationPage({
     onBackToSite();
   };
 
-  // Step 1 — Continue with email
-  const handleStartWithEmail = (e: React.FormEvent) => {
+  // Step 1 — Create the account (or sign in) with e-mail + password
+  const handleStartWithEmail = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanEmail = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      setErrors({ email: 'Informe um e-mail válido para começar.' });
+    const cleanEmail = email.trim().toLowerCase();
+    const nextErrors: RegistrationErrors = {};
+    if (!isValidEmail(cleanEmail)) nextErrors.email = 'Informe um e-mail válido.';
+    const pwError = authMode === 'signup' ? validatePassword(password) : password ? null : 'Digite sua senha.';
+    if (pwError) nextErrors.password = pwError;
+    if (Object.keys(nextErrors).length) {
+      setErrors(nextErrors);
       return;
     }
     setErrors({});
+    setAuthNotice('');
     setExistingAccountNotice(null);
-    setStep(2);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setAuthBusyLocal(true);
+    try {
+      // Comes back here after the confirmation link (or keeps going if a session already exists).
+      rememberPostLogin({ surface: 'registration', type: profileType });
+      const r =
+        authMode === 'signup'
+          ? await createPasswordAccount(cleanEmail, password, profileType === 'creator' ? creatorName : brandContactName)
+          : await signInWithPassword(cleanEmail, password);
+      if (!r.ok) {
+        setErrors({ general: r.message });
+        return;
+      }
+      setPassword('');
+      if (authMode === 'signup') setAuthNotice(r.message);
+      // With a session, the effect below continues to the next step.
+    } finally {
+      setAuthBusyLocal(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!isValidEmail(email)) {
+      setErrors({ email: 'Digite seu e-mail acima para receber o link.' });
+      return;
+    }
+    const r = await sendPasswordReset(email);
+    setErrors({});
+    setAuthNotice(r.message);
   };
 
   // Step 1 — Continue with Google (or "Já tem uma conta? Entrar")
@@ -220,6 +269,7 @@ export function RegistrationPage({
     try {
       let authedUser = user;
       if (!authedUser) {
+        rememberPostLogin({ surface: 'registration', type: profileType });
         const signedInUser = await signInWithGoogle();
         if (!signedInUser) {
           setErrors({
@@ -247,8 +297,8 @@ export function RegistrationPage({
         const emptyStoreSummary: { exists: boolean; storeName?: string } = { exists: false };
 
         const [creatorCheck, storeCheck] = await Promise.all([
-          getExistingCreatorSummaryInFirestore(authedUser.uid).catch(() => emptyCreatorSummary),
-          getExistingOwnedStoreSummaryInFirestore(authedUser.uid).catch(() => emptyStoreSummary),
+          getExistingCreatorSummary(authedUser.uid).catch(() => emptyCreatorSummary),
+          getExistingOwnedStoreSummary(authedUser.uid).catch(() => emptyStoreSummary),
         ]);
 
         if (profileType === 'creator' && creatorCheck.exists) {
@@ -357,21 +407,15 @@ export function RegistrationPage({
     setSubmitting(true);
 
     try {
-      let effectiveUser = user;
-      if (!effectiveUser && !demoMode) {
-        const signedInUser = await signInWithGoogle();
-        if (!signedInUser) {
-          setErrors({
-            general:
-              'Conecte sua conta Google para finalizar e salvar seu cadastro com segurança.',
-          });
-          setSubmitting(false);
-          return;
-        }
-        effectiveUser = signedInUser;
-        if (!email && signedInUser.email) {
-          setEmail(signedInUser.email);
-        }
+      const effectiveUser = user;
+      if (!demoMode && (!effectiveUser || !effectiveUser.emailVerified)) {
+        setErrors({
+          general: !effectiveUser
+            ? 'Sua sessão terminou. Volte ao passo 1 e entre na sua conta para salvar o cadastro.'
+            : 'Confirme seu e-mail pelo link que enviamos antes de concluir o cadastro.',
+        });
+        setSubmitting(false);
+        return;
       }
 
       if (profileType === 'creator') {
@@ -453,7 +497,7 @@ export function RegistrationPage({
           setExistingAccountNotice({
             mode: 'creator',
             title: 'Esta conta já possui cadastro de Criador',
-            detail: `Encontramos o perfil ${result.existingSummary?.name || ''} (${result.existingSummary?.tiktokHandle || ''}) vinculado à sua conta Google.`,
+            detail: `Encontramos o perfil ${result.existingSummary?.name || ''} (${result.existingSummary?.tiktokHandle || ''}) vinculado à sua conta.`,
           });
           setSubmitting(false);
           return;
@@ -505,7 +549,7 @@ export function RegistrationPage({
         setExistingAccountNotice({
           mode: 'seller',
           title: 'Esta conta já possui uma loja cadastrada',
-          detail: `A loja "${brandResult.existingStoreName || brandName}" já está vinculada à sua conta Google.`,
+          detail: `A loja "${brandResult.existingStoreName || brandName}" já está vinculada à sua conta.`,
         });
         setSubmitting(false);
         return;
@@ -681,8 +725,25 @@ export function RegistrationPage({
               </div>
             )}
 
-            {/* Email form */}
-            <form onSubmit={handleStartWithEmail} className="space-y-4">
+            {authNotice && (
+              <div role="status" className="flex items-start gap-2.5 rounded-xl border border-[#EEDCFA] bg-[#F8F2FC] px-3.5 py-3 text-xs text-[#4A4B57]">
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[#A82BEF]" />
+                <span>{authNotice}</span>
+              </div>
+            )}
+            {user && !user.emailVerified && !authNotice && (
+              <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-900">
+                Falta confirmar o e-mail {user.email}. Abra o link que enviamos e volte para continuar.
+              </div>
+            )}
+            {resumeAfterLogin && user?.emailVerified && (
+              <p role="status" className="flex items-center justify-center gap-2 text-xs text-[#6E7080]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Entrando na sua conta…
+              </p>
+            )}
+
+            {/* Email + password form (creates the account in Supabase Auth) */}
+            <form onSubmit={(e) => void handleStartWithEmail(e)} className="space-y-4" noValidate>
               <div className="space-y-1.5">
                 <label
                   htmlFor="reg-email"
@@ -707,11 +768,38 @@ export function RegistrationPage({
                 )}
               </div>
 
+              <div className="space-y-1.5">
+                <label htmlFor="reg-password" className="block text-sm font-semibold text-[#111111]">
+                  {authMode === 'signup' ? 'Crie uma senha' : 'Senha'}
+                </label>
+                <input
+                  id="reg-password"
+                  type="password"
+                  autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (errors.password) setErrors({});
+                  }}
+                  placeholder={authMode === 'signup' ? 'Mínimo 8 caracteres, com letras e números' : 'Digite sua senha'}
+                  aria-invalid={Boolean(errors.password)}
+                  className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20 transition-all"
+                />
+                {errors.password && <p className="text-xs font-medium text-rose-600">{errors.password}</p>}
+                {authMode === 'login' && (
+                  <button type="button" onClick={() => void handleForgotPassword()} className="text-xs font-semibold text-[#70219A] hover:underline">
+                    Esqueci minha senha
+                  </button>
+                )}
+              </div>
+
               <button
                 type="submit"
-                className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-[#A82BEF] px-5 text-sm font-bold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-colors"
+                disabled={authBusyLocal}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#A82BEF] px-5 text-sm font-bold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-colors disabled:opacity-60"
               >
-                Começar
+                {authBusyLocal && <Loader2 className="h-4 w-4 animate-spin" />}
+                {authBusyLocal ? 'Aguarde…' : authMode === 'signup' ? 'Criar conta' : 'Entrar'}
               </button>
             </form>
 
@@ -741,14 +829,18 @@ export function RegistrationPage({
 
             {/* Existing account link */}
             <p className="text-center text-sm text-[#6E7080]">
-              Já tem uma conta?{' '}
+              {authMode === 'signup' ? 'Já tem uma conta?' : 'Ainda não tem conta?'}{' '}
               <button
                 type="button"
-                disabled={googleBusy}
-                onClick={() => void handleContinueWithGoogle(true)}
+                disabled={authBusyLocal}
+                onClick={() => {
+                  setAuthMode(authMode === 'signup' ? 'login' : 'signup');
+                  setErrors({});
+                  setAuthNotice('');
+                }}
                 className="font-bold text-[#111111] hover:text-[#70219A] hover:underline underline-offset-4 transition-colors"
               >
-                Entrar
+                {authMode === 'signup' ? 'Entrar' : 'Criar conta'}
               </button>
             </p>
           </div>

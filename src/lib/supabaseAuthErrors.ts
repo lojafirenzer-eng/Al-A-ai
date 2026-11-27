@@ -31,7 +31,13 @@ export function translateAuthError(err: unknown): string {
   return 'Não foi possível concluir agora. Tente novamente em instantes.';
 }
 
+const OBVIOUS_PASSWORDS = new Set([
+  'admin123', 'admin1234', 'senha123', 'senha1234', 'password1', 'password123', 'abc12345', 'qwerty123',
+  '12345678a', 'a12345678', 'mansory123', 'tiktok123',
+]);
+
 export function validatePassword(pw: string): string | null {
+  if (OBVIOUS_PASSWORDS.has(pw.toLowerCase())) return 'Essa senha é muito óbvia. Escolha outra.';
   if (pw.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
   if (!/[a-zA-Z]/.test(pw) || !/\d/.test(pw)) return 'Use letras e números na senha.';
   if (pw.length > 72) return 'A senha pode ter no máximo 72 caracteres.';

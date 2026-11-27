@@ -11,15 +11,15 @@ import {
 } from 'lucide-react';
 import { computeCreatorMatchScore, computeCreatorScore, getScoreLevel } from '../../state/scoreEngine.ts';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
-import { useFirebaseAuth } from '../../state/FirebaseAuthContext.tsx';
+import { useAuth } from '../../state/AuthContext.tsx';
 import { formatBRL, formatDateTimeBR } from '../../lib/format.ts';
 import { CreatorScoreEmblem } from '../CreatorScoreEmblem.tsx';
 
 export function SellerPlansTab() {
   const { state, activeSellerStore, activeSellerPlan, changeSellerPlan } =
     useCreatorRewardsStore();
-  const { user, isAdmin, demoMode } = useFirebaseAuth();
-  // Plans are defined only by the Mansory administration (see firestore.rules).
+  const { user, isAdmin, demoMode } = useAuth();
+  // Plans are defined only by the Mansory administration (enforced by private.guard_stores in supabase/migrations).
   const canChoosePlan = isAdmin || !(user && user.emailVerified && !demoMode);
 
   return (

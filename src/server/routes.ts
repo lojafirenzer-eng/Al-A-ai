@@ -32,11 +32,7 @@ import {
   recordAuditLog,
   recordNotification,
 } from './rewards.ts';
-import {
-  FirebaseAuthRequest,
-  optionalFirebaseUser,
-  requireFirebaseUser,
-} from './firebaseAuth.ts';
+import { type AuthRequest as UserRequest, optionalUser, requireUser } from './supabaseAuth.ts';
 import { isProduction, rateLimit } from './security.ts';
 import { publicApiRouter } from './publicApi.ts';
 
@@ -49,9 +45,9 @@ apiRouter.use(publicApiRouter);
 const limitAuth = rateLimit({ name: 'auth', windowMs: 15 * 60 * 1000, max: 20 });
 const limitWrite = rateLimit({ name: 'write', windowMs: 10 * 60 * 1000, max: 60 });
 
-/** Can the caller manage this legacy SQLite store? (owner or Firebase admin) */
-function canManageRealStore(req: FirebaseAuthRequest, row: { owner_uid?: string | null }): boolean {
-  const user = req.firebaseUser;
+/** Can the caller manage this legacy SQLite store? (owner or admin) */
+function canManageRealStore(req: UserRequest, row: { owner_uid?: string | null }): boolean {
+  const user = req.authUser;
   if (!user) return false;
   if (user.isAdmin) return true;
   return Boolean(row.owner_uid) && row.owner_uid === user.uid;
@@ -2225,7 +2221,7 @@ function mapRealProductRow(row: RealProductRow) {
 
 
 
-apiRouter.get('/tiktok-shop/stores', optionalFirebaseUser, (req: FirebaseAuthRequest, res) => {
+apiRouter.get('/tiktok-shop/stores', optionalUser, (req: UserRequest, res) => {
   const storeRows = db
     .prepare('SELECT * FROM tiktok_real_stores ORDER BY created_at DESC')
     .all() as RealStoreRow[];
@@ -2251,7 +2247,7 @@ apiRouter.get('/tiktok-shop/stores', optionalFirebaseUser, (req: FirebaseAuthReq
   });
 });
 
-apiRouter.post('/tiktok-shop/stores', requireFirebaseUser, limitWrite, (req: FirebaseAuthRequest, res) => {
+apiRouter.post('/tiktok-shop/stores', requireUser, limitWrite, (req: UserRequest, res) => {
   const b = req.body ?? {};
   const name = String(b.name || '').trim().slice(0, 120);
   const tiktokShopUrl = String(b.tiktokShopUrl || '').trim().slice(0, 2200);
@@ -2266,7 +2262,7 @@ apiRouter.post('/tiktok-shop/stores', requireFirebaseUser, limitWrite, (req: Fir
     DASHBOARD_MEDIA.storeBeauty
   );
   // Commercial terms (plan + Mansory fee) are defined only by the administration.
-  const callerIsAdmin = Boolean(req.firebaseUser?.isAdmin);
+  const callerIsAdmin = Boolean(req.authUser?.isAdmin);
   const planId =
     callerIsAdmin && ['starter', 'standard', 'pro', 'enterprise'].includes(String(b.planId))
       ? String(b.planId)
@@ -2323,14 +2319,14 @@ apiRouter.post('/tiktok-shop/stores', requireFirebaseUser, limitWrite, (req: Fir
     minScoreRequired,
     bannerImageUrl,
     planId,
-    req.firebaseUser!.uid
+    req.authUser!.uid
   );
 
   const created = db.prepare('SELECT * FROM tiktok_real_stores WHERE id = ?').get(id) as RealStoreRow;
   res.status(201).json({ ok: true, store: mapRealStoreRow(created, 0) });
 });
 
-apiRouter.put('/tiktok-shop/stores/:id', requireFirebaseUser, limitWrite, (req: FirebaseAuthRequest, res) => {
+apiRouter.put('/tiktok-shop/stores/:id', requireUser, limitWrite, (req: UserRequest, res) => {
   const id = String(req.params.id || '').trim();
   const existing = db.prepare('SELECT * FROM tiktok_real_stores WHERE id = ?').get(id) as
     | RealStoreRow
@@ -2359,7 +2355,7 @@ apiRouter.put('/tiktok-shop/stores/:id', requireFirebaseUser, limitWrite, (req: 
   }
 
   const avgCommissionPct = Math.max(1, Math.min(60, Number(b.avgCommissionPct ?? existing.avg_commission_pct)));
-  const agencyFeePct = req.firebaseUser?.isAdmin
+  const agencyFeePct = req.authUser?.isAdmin
     ? Math.max(0, Math.min(20, Number(b.agencyFeePct ?? existing.agency_fee_pct)))
     : existing.agency_fee_pct;
   const creatorNetCommissionPct = Math.max(1, Number((avgCommissionPct - agencyFeePct).toFixed(1)));
@@ -2402,7 +2398,7 @@ apiRouter.put('/tiktok-shop/stores/:id', requireFirebaseUser, limitWrite, (req: 
   res.json({ ok: true, store: mapRealStoreRow(updated, countRow.c) });
 });
 
-apiRouter.delete('/tiktok-shop/stores/:id', requireFirebaseUser, limitWrite, (req: FirebaseAuthRequest, res) => {
+apiRouter.delete('/tiktok-shop/stores/:id', requireUser, limitWrite, (req: UserRequest, res) => {
   const id = String(req.params.id || '').trim();
   const target = db.prepare('SELECT owner_uid FROM tiktok_real_stores WHERE id = ?').get(id) as
     | { owner_uid: string | null }
@@ -2417,7 +2413,7 @@ apiRouter.delete('/tiktok-shop/stores/:id', requireFirebaseUser, limitWrite, (re
   res.json({ ok: true, id });
 });
 
-apiRouter.post('/tiktok-shop/products', requireFirebaseUser, limitWrite, async (req: FirebaseAuthRequest, res) => {
+apiRouter.post('/tiktok-shop/products', requireUser, limitWrite, async (req: UserRequest, res) => {
   const b = req.body ?? {};
   const storeId = String(b.storeId || '').trim();
   const tiktokUrl = String(b.tiktokUrl || '').trim().slice(0, 2500);
@@ -2551,7 +2547,7 @@ apiRouter.post('/tiktok-shop/products', requireFirebaseUser, limitWrite, async (
   res.status(201).json({ ok: true, product: mapRealProductRow(created) });
 });
 
-apiRouter.delete('/tiktok-shop/products/:id', requireFirebaseUser, limitWrite, (req: FirebaseAuthRequest, res) => {
+apiRouter.delete('/tiktok-shop/products/:id', requireUser, limitWrite, (req: UserRequest, res) => {
   const id = String(req.params.id || '').trim();
   const parent = db
     .prepare(

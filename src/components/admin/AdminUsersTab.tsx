@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { DocumentData, QueryDocumentSnapshot } from 'firebase/firestore';
 import { Ban, RefreshCw, UserCheck } from 'lucide-react';
 import {
   ConfirmDialog,
@@ -9,13 +8,14 @@ import {
   StatusText,
   type DataTableColumn,
 } from '../ui/MansoryUI.tsx';
-import { useFirebaseAuth } from '../../state/FirebaseAuthContext.tsx';
+import { useAuth } from '../../state/AuthContext.tsx';
 import {
   fetchAccountStatuses,
   fetchUserActivityPage,
   setAccountStatus,
   type AccountStatusRecord,
   type UserActivityRecord,
+  type UserPageCursor,
 } from '../../lib/accountAdmin.ts';
 import { formatDateTimeBR } from '../../lib/format.ts';
 
@@ -34,16 +34,16 @@ interface UserRow {
 }
 
 /**
- * User directory for the administration. Sources (all real Firestore data):
+ * User directory for the administration. Sources (all real Supabase data):
  *  - userActivity (who has accessed since tracking started), paginated
- *  - creators / stores already loaded by FirebaseAuthContext
+ *  - creators / stores already loaded by AuthContext
  *  - accountStatus (blocking)
  * Contact PII (e-mail, WhatsApp, CPF) is intentionally NOT listed here.
  */
 export function AdminUsersTab() {
-  const { user, isAdmin, production } = useFirebaseAuth();
+  const { user, isAdmin, production } = useAuth();
   const [activity, setActivity] = useState<UserActivityRecord[]>([]);
-  const [cursor, setCursor] = useState<QueryDocumentSnapshot<DocumentData> | null>(null);
+  const [cursor, setCursor] = useState<UserPageCursor | null>(null);
   const [statuses, setStatuses] = useState<Record<string, AccountStatusRecord>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -63,7 +63,7 @@ export function AdminUsersTab() {
       setCursor(page.cursor);
       setStatuses(st);
     } catch {
-      setError('Não foi possível carregar os usuários. Verifique se as regras do Firestore foram publicadas.');
+      setError('Não foi possível carregar os usuários. Confira se o schema do Supabase foi aplicado.');
     } finally {
       setLoading(false);
     }

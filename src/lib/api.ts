@@ -43,20 +43,19 @@ export async function apiRequest<T = unknown>(
 }
 
 /**
- * fetch() for the Mansory Express API (/api/*) that attaches the current
- * Firebase ID token. The server verifies it (src/server/firebaseAuth.ts);
+ * fetch() for the Mansory API (/api/*) that attaches the current Supabase
+ * access token. The server verifies it (src/server/supabaseAuth.ts);
  * identity is never taken from request bodies.
  */
 export async function authedFetch(input: string, init: RequestInit = {}): Promise<Response> {
-  const { auth } = await import('./firebase.ts');
+  const { supabase } = await import('./supabase.ts');
   const headers = new Headers(init.headers);
-  const user = auth.currentUser;
-  if (user) {
-    try {
-      headers.set('Authorization', `Bearer ${await user.getIdToken()}`);
-    } catch {
-      // Token refresh failed (offline / revoked): the server will answer 401.
-    }
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+  } catch {
+    // No session / offline: the server will answer 401 where login is required.
   }
   return fetch(input, { ...init, headers });
 }

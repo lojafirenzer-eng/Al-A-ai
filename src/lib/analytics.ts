@@ -1,34 +1,19 @@
 /**
- * Mansory product analytics (first-party, Firestore). See docs/ANALYTICS.md.
+ * Mansory product analytics (first-party, Supabase). See docs/ANALYTICS.md.
  *
- * Two collections, both write-once from the client and readable only by admin:
- *  - userActivity/{uid}: one doc per user; lastSeenAt is bumped at most once per
- *    browser session → DAU/WAU/MAU/retention via cheap count() aggregations.
- *  - analyticsEvents/{eventId}: allow-listed product events, no PII, no free text.
+ *  - public.user_activity: one row per user, bumped by the touch_user_activity()
+ *    RPC at most once per browser session → DAU/WAU/MAU/retention.
+ *  - public.analytics_events: allow-listed product events, no PII, no free text
+ *    (checks, rate limit and 180-day purge live in the database).
  *
  * All writes are fire-and-forget: analytics must never break the product.
  */
-import {
-  collection,
-  doc,
-  getCountFromServer,
-  getDoc,
-  getDocs,
-  limit,
-  orderBy,
-  query,
-  serverTimestamp,
-  setDoc,
-  Timestamp,
-  updateDoc,
-  where,
-} from 'firebase/firestore';
-import { db } from './firebase.ts';
+import { supabase } from './supabase.ts';
 import type { RecentEvent } from './analyticsAggregate.ts';
 export { rankEntities, usersPerEvent } from './analyticsAggregate.ts';
 export type { EntityRanking, RecentEvent } from './analyticsAggregate.ts';
 
-/** Keep in sync with isAnalyticsEventName() in firestore.rules and docs/ANALYTICS.md. */
+/** Keep in sync with the name check of public.analytics_events and docs/ANALYTICS.md. */
 export const ANALYTICS_EVENTS = [
   'session_started',
   'login_success',
@@ -49,7 +34,6 @@ export type AnalyticsSurface = 'creator' | 'seller' | 'admin' | 'institutional' 
 const SESSION_KEY = 'mansory.analytics.session';
 const DEDUPE_WINDOW_MS = 30_000;
 const MAX_EVENTS_PER_SESSION = 200;
-const EVENT_RETENTION_MS = 180 * 24 * 60 * 60 * 1000;
 
 let sessionCache: string | null = null;
 let eventsThisSession = 0;
@@ -87,43 +71,23 @@ function safeKey(value: string | undefined, max = 64): string {
     .slice(0, max);
 }
 
-/**
- * Records that the signed-in user is active. Writes at most once per session.
- * Creates userActivity/{uid} on first ever visit (firstSeenAt = signup proxy).
- */
+/** Records that the signed-in user is active (at most once per browser session). */
 export async function touchUserActivity(uid: string, surface: AnalyticsSurface): Promise<void> {
   const sessionId = getAnalyticsSessionId();
   const key = `${uid}:${sessionId}`;
   if (!uid || activityTouched.has(key)) return;
   activityTouched.add(key);
-  const ref = doc(db, 'userActivity', uid);
   try {
-    const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      await setDoc(ref, {
-        uid,
-        firstSeenAt: serverTimestamp(),
-        lastSeenAt: serverTimestamp(),
-        sessionsCount: 1,
-        lastSurface: surface,
-      });
-    } else {
-      const prev = Number(snap.data().sessionsCount || 0);
-      await updateDoc(ref, {
-        lastSeenAt: serverTimestamp(),
-        sessionsCount: prev + 1,
-        lastSurface: surface,
-      });
-    }
+    await supabase.rpc('touch_user_activity', { p_surface: surface });
   } catch {
-    // Rules not deployed / offline: never break the app for analytics.
+    // Offline: never break the app for analytics.
   }
 }
 
 /**
  * Tracks an allow-listed event. Duplicates of the same (name, entity) within
- * 30 s are dropped client-side; session_started uses a deterministic id so the
- * database itself rejects duplicates (create-only rule).
+ * 30 s are dropped client-side; the database rejects a second session_started
+ * for the same session (unique index).
  */
 export function trackEvent(
   uid: string | null | undefined,
@@ -142,25 +106,21 @@ export function trackEvent(
   recent.set(dedupeKey, now);
   eventsThisSession += 1;
 
-  const eventId =
-    name === 'session_started' ? `ss_${safeKey(uid, 64)}_${sessionId}` : `ev_${randomId()}`;
-
   const payload: Record<string, unknown> = {
-    uid,
-    sessionId,
+    user_id: uid,
+    session_id: sessionId,
     name,
     surface: ctx.surface,
-    createdAt: serverTimestamp(),
-    // Retention: Firestore TTL policy on expireAt deletes events after ~180 days.
-    expireAt: Timestamp.fromMillis(now + EVENT_RETENTION_MS),
   };
   if (ctx.page) payload.page = safeKey(ctx.page);
-  if (ctx.entityType) payload.entityType = safeKey(ctx.entityType, 32);
-  if (ctx.entityId) payload.entityId = safeKey(ctx.entityId, 120);
+  if (ctx.entityType) payload.entity_type = safeKey(ctx.entityType, 32);
+  if (ctx.entityId) payload.entity_id = safeKey(ctx.entityId, 120);
 
-  void setDoc(doc(db, 'analyticsEvents', eventId), payload).catch(() => {
-    // Duplicate session_started or rules not deployed: ignore.
-  });
+  // Duplicate session_started / rate limit / offline: ignored.
+  void supabase.from('analytics_events').insert(payload).then(
+    () => undefined,
+    () => undefined
+  );
 }
 
 export interface UsageMetrics {
@@ -175,68 +135,49 @@ export interface UsageMetrics {
   computedAt: Date;
 }
 
-/** Admin-only (rules). Uses count() aggregations: ~1 read per 1000 matching docs. */
+/** Admin-only (the RPC checks private.is_admin()). Aggregated in the database. */
 export async function fetchUsageMetrics(): Promise<UsageMetrics> {
-  const col = collection(db, 'userActivity');
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const days = (n: number) => Timestamp.fromMillis(now.getTime() - n * 24 * 60 * 60 * 1000);
-  const count = async (q: ReturnType<typeof query> | typeof col) =>
-    (await getCountFromServer(q)).data().count;
-
-  const [totalUsers, dau, wau, mau, newLast7d, newLast30d, oneSession] = await Promise.all([
-    count(col),
-    count(query(col, where('lastSeenAt', '>=', Timestamp.fromDate(startOfToday)))),
-    count(query(col, where('lastSeenAt', '>=', days(7)))),
-    count(query(col, where('lastSeenAt', '>=', days(30)))),
-    count(query(col, where('firstSeenAt', '>=', days(7)))),
-    count(query(col, where('firstSeenAt', '>=', days(30)))),
-    // Single-field filter only: no composite index needed.
-    count(query(col, where('sessionsCount', '==', 1))),
-  ]);
-
+  const { data, error } = await supabase.rpc('admin_usage_metrics');
+  if (error) throw new Error(error.message);
+  const d = (data || {}) as Record<string, unknown>;
+  const n = (k: string) => Number(d[k] || 0);
   return {
-    totalUsers,
-    dau,
-    wau,
-    mau,
-    newLast7d,
-    newLast30d,
-    singleSessionUsers: oneSession,
-    computedAt: now,
+    totalUsers: n('total_users'),
+    dau: n('dau'),
+    wau: n('wau'),
+    mau: n('mau'),
+    newLast7d: n('new_last_7d'),
+    newLast30d: n('new_last_30d'),
+    singleSessionUsers: n('single_session_users'),
+    computedAt: d.computed_at ? new Date(String(d.computed_at)) : new Date(),
   };
 }
 
-/** Hard cap per refresh: each event read costs 1 Firestore read. */
+/** Hard cap per refresh (rows read by the admin panel). */
 export const RECENT_EVENTS_CAP = 3000;
 
 /**
- * Admin-only. Most recent events in the window (single-field range on createdAt:
- * no composite index required). Aggregation happens in the browser.
+ * Admin-only (RLS). Most recent events in the window; aggregation in the browser.
  * `truncated` = the cap was hit, so older events of the window are not counted.
  */
 export async function fetchRecentEvents(days = 30): Promise<{ events: RecentEvent[]; truncated: boolean }> {
-  const since = Timestamp.fromMillis(Date.now() - days * 24 * 60 * 60 * 1000);
-  const snap = await getDocs(
-    query(
-      collection(db, 'analyticsEvents'),
-      where('createdAt', '>=', since),
-      orderBy('createdAt', 'desc'),
-      limit(RECENT_EVENTS_CAP)
-    )
-  );
-  const events = snap.docs.map((d) => {
-    const x = d.data();
-    return {
-      uid: String(x.uid || ''),
-      name: x.name as RecentEvent['name'],
-      surface: String(x.surface || ''),
-      page: String(x.page || ''),
-      entityType: String(x.entityType || ''),
-      entityId: String(x.entityId || ''),
-      createdAt: x.createdAt instanceof Timestamp ? x.createdAt.toDate() : new Date(0),
-    };
-  });
-  return { events, truncated: snap.docs.length >= RECENT_EVENTS_CAP };
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await supabase
+    .from('analytics_events')
+    .select('user_id, name, surface, page, entity_type, entity_id, created_at')
+    .gte('created_at', since)
+    .order('created_at', { ascending: false })
+    .limit(RECENT_EVENTS_CAP);
+  if (error) throw new Error(error.message);
+  const rows = (data || []) as Array<Record<string, unknown>>;
+  const events = rows.map((x) => ({
+    uid: String(x.user_id || ''),
+    name: x.name as RecentEvent['name'],
+    surface: String(x.surface || ''),
+    page: String(x.page || ''),
+    entityType: String(x.entity_type || ''),
+    entityId: String(x.entity_id || ''),
+    createdAt: x.created_at ? new Date(String(x.created_at)) : new Date(0),
+  }));
+  return { events, truncated: rows.length >= RECENT_EVENTS_CAP };
 }
-

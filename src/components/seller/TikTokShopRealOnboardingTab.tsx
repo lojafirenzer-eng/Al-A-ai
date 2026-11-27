@@ -17,7 +17,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
-import { useFirebaseAuth } from '../../state/FirebaseAuthContext.tsx';
+import { useAuth } from '../../state/AuthContext.tsx';
 import { StoreProfile } from '../../state/types.ts';
 import { formatBRL, safeHttpHref } from '../../lib/format.ts';
 import {
@@ -135,8 +135,8 @@ export function TikTokShopRealOnboardingTab() {
     importRealTikTokProduct,
     deleteRealTikTokProduct,
   } = useCreatorRewardsStore();
-  // The Mansory fee is defined only by the administration (see firestore.rules).
-  const { isAdmin: canEditAgencyFee } = useFirebaseAuth();
+  // The Mansory fee is defined only by the administration (enforced by private.guard_stores in supabase/migrations).
+  const { isAdmin: canEditAgencyFee } = useAuth();
 
   const realStores = state.stores.filter((s) => s.isRealRegistered);
   const realProducts = state.products.filter((p) => p.isRealImported);

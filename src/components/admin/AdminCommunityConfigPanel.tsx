@@ -326,7 +326,7 @@ export function AdminCommunityConfigPanel() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0B1530] px-6 text-xs font-semibold text-white hover:bg-[#132652] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
             >
               <Save className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{saving ? 'Salvando no Firestore...' : 'Salvar links da comunidade'}</span>
+              <span>{saving ? 'Salvando...' : 'Salvar links da comunidade'}</span>
             </button>
           </div>
         </section>

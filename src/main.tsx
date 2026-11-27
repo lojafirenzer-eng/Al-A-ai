@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
-// Supabase migration (docs/SUPABASE.md): the new login is reachable at
-// /?supabase-auth=1 while the platform still runs on Firebase.
+// /?supabase-auth=1: standalone account page (password recovery link lands here).
+// /?importar-seller=1: import of the Leitor do Seller export (admin).
 const SupabaseAuthPanel = lazy(() =>
   import('./components/auth/SupabaseAuthPanel.tsx').then((m) => ({ default: m.SupabaseAuthPanel }))
 );

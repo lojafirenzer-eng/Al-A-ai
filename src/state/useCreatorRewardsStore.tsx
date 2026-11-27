@@ -8,41 +8,41 @@ import {
   getScoreLevel,
 } from './scoreEngine.ts';
 import { createInitialState } from './seedState.ts';
-import { useFirebaseAuth } from './FirebaseAuthContext.tsx';
-import { normalizeTikTokVideoUrl } from '../lib/firebase.ts';
+import { useAuth } from './AuthContext.tsx';
+import { normalizeTikTokVideoUrl } from '../lib/tiktokLinks.ts';
 import { DASHBOARD_MEDIA, resolveDashboardMediaUrl } from '../lib/dashboardMedia.ts';
 import {
-  adminAdjustCreatorScoreInFirestore,
-  adminDeleteStoreInFirestore,
-  adminFlagExternalOperationDivergenceInFirestore,
-  adminResolveRealContestationInFirestore,
-  adminReviewVideoInFirestore,
-  adminToggleProductActiveInFirestore,
-  adminTriageCreatorInFirestore,
-  adminTriageStoreInFirestore,
-  adminUpdateStoreCommercialInFirestore,
-  contestRealScoreEventInFirestore,
-  createCommissionCampaignInFirestore,
-  createOfficialCouponInFirestore,
-  createRealProductInFirestore,
-  createSampleCampaignInFirestore,
+  adminAdjustCreatorScore,
+  adminDeleteStore,
+  adminFlagExternalOperationDivergence,
+  adminResolveRealContestation,
+  adminReviewVideo,
+  adminToggleProductActive,
+  adminTriageCreator,
+  adminTriageStore,
+  adminUpdateStoreCommercial,
+  contestRealScoreEvent,
+  createCommissionCampaign as createCommissionCampaignDb,
+  createOfficialCoupon,
+  createRealProduct,
+  createSampleCampaign,
   DEFAULT_COMMUNITY_CONFIG,
-  adminSetStorePlanInFirestore,
-  deleteRealProductInFirestore,
-  getExistingCreatorSummaryInFirestore,
-  getExistingOwnedStoreSummaryInFirestore,
-  recordSampleRequestTrackInFirestore,
-  registerRealCreatorInFirestore,
-  registerRealStoreInFirestore,
-  saveCommunityConfigInFirestore,
-  submitRealVideoInFirestore,
-  updateCommissionCampaignInFirestore,
-  updateOfficialCouponInFirestore,
-  updateRealCreatorProfileInFirestore,
-  updateRealProductInFirestore,
-  updateRealStoreInFirestore,
-  updateSampleCampaignInFirestore,
-} from '../lib/firebaseProductionService.ts';
+  adminSetStorePlan,
+  deleteRealProduct,
+  getExistingCreatorSummary,
+  getExistingOwnedStoreSummary,
+  recordSampleRequestTrack,
+  registerRealCreator,
+  registerRealStore,
+  saveCommunityConfig as saveCommunityConfigDb,
+  submitRealVideo,
+  updateCommissionCampaign as updateCommissionCampaignDb,
+  updateOfficialCoupon,
+  updateRealCreatorProfile,
+  updateRealProduct,
+  updateRealStore,
+  updateSampleCampaign,
+} from '../lib/platformService.ts';
 import {
   extractExternalRefFromUrl,
   validateOfficialTikTokLink,
@@ -413,7 +413,7 @@ interface CreatorRewardsContextValue {
   ) => ActionResult;
   updateMrrCohort: (cohort: MrrCohortCounts) => ActionResult;
   recordGrowthServiceFee: (amountBrl: number, description: string) => ActionResult;
-  // Real TikTok Shop Firestore-backed Store & Product Registration + Admin Triage
+  // Real TikTok Shop database-backed Store & Product Registration + Admin Triage
   registerRealTikTokStore: (input: RealTikTokStoreInput) => Promise<ActionResult>;
   updateRealTikTokStore: (
     storeId: string,
@@ -656,7 +656,7 @@ function generateReferralCode(name: string): string {
 }
 
 export function CreatorRewardsProvider({ children }: { children: React.ReactNode }) {
-  const { user, isAdmin, demoMode, production } = useFirebaseAuth();
+  const { user, isAdmin, demoMode, production } = useAuth();
   const isProductionLive = Boolean(user && user.emailVerified && !demoMode);
   const hasRealCreatorProfile = Boolean(production.myCreatorProfile);
 
@@ -761,7 +761,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       tier: 'Produtor IA',
       verificationStatus: 'Em verificação pela equipe',
       strikes: 0,
-      deviceFingerprint: 'firebase-auth',
+      deviceFingerprint: 'supabase-auth',
       availableForSamples: true,
       hasLiveHistory: false,
       liveCount: 0,
@@ -789,7 +789,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       production.myCreatorProfile?.id ||
       (isAdmin && production.creators.length > 0 ? production.creators[0].id : user.uid);
 
-    // Strictly real Firestore stores scoped by current role/mode (ZERO demo data)
+    // Strictly real stores scoped by current role/mode (ZERO demo data)
     const approvedActiveStores = production.stores.filter(
       (s) => s.verificationStatus === 'Aprovada' && s.active !== false
     );
@@ -832,7 +832,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         type: (tx.type as CreditTransaction['type']) || 'video',
         amountCC: tx.amount,
         description: tx.description,
-        originSource: tx.referenceId ? `Ref. ${tx.referenceId}` : 'Firestore Produção',
+        originSource: tx.referenceId ? `Ref. ${tx.referenceId}` : 'Produção',
         budgetSponsor: 'Mansory Produção',
         status:
           tx.status === 'solicitado' || tx.status === 'pago'
@@ -1198,7 +1198,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
   function registerNewCreator(input: NewCreatorInput): ActionResult {
     if (isProductionLive && user) {
-      void registerRealCreatorInFirestore({
+      void registerRealCreator({
         uid: user.uid,
         email: input.email.trim() || user.email || '',
         name: input.name.trim(),
@@ -1222,7 +1222,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           );
         })
         .catch(() => {
-          notify('Não foi possível salvar seu cadastro no Firestore. Tente novamente.', 'error');
+          notify('Não foi possível salvar seu cadastro. Tente novamente.', 'error');
         });
       const fallbackCode = `CR${user.uid.slice(0, 5).toUpperCase()}`;
       return {
@@ -1343,7 +1343,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     }
 
     if (isProductionLive && user) {
-      void registerRealCreatorInFirestore({
+      void registerRealCreator({
         uid: user.uid,
         email: cleanEmail || user.email || '',
         name: cleanName,
@@ -1462,11 +1462,11 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     }
 
     const effectiveUser = params.authenticatedUser ?? user;
-    const useLiveFirestore = Boolean(effectiveUser && effectiveUser.emailVerified && !demoMode);
+    const useLiveDb = Boolean(effectiveUser && effectiveUser.emailVerified && !demoMode);
 
-    if (useLiveFirestore && effectiveUser) {
+    if (useLiveDb && effectiveUser) {
       try {
-        const existing = await getExistingCreatorSummaryInFirestore(effectiveUser.uid);
+        const existing = await getExistingCreatorSummary(effectiveUser.uid);
         if (existing.exists) {
           const msg = 'Esta conta Google já possui um cadastro de Criador na Mansory.';
           notify(msg, 'info');
@@ -1486,7 +1486,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           .map((l) => l.trim())
           .filter(Boolean);
 
-        await registerRealCreatorInFirestore({
+        await registerRealCreator({
           uid: effectiveUser.uid,
           email: cleanEmail || effectiveUser.email || '',
           name: cleanName,
@@ -1645,7 +1645,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       const targetReal = production.myCreatorProfile;
       const sampleLinks = input.sampleVideoLinks.filter((l) => l.trim().length > 0);
       const promise = targetReal
-        ? updateRealCreatorProfileInFirestore(user.uid, {
+        ? updateRealCreatorProfile(user.uid, {
             cpf: cleanCpf,
             uf: input.uf,
             tiktokHandle: cleanHandle,
@@ -1663,7 +1663,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
             availableForSamples: true,
             onboardingPending: false,
           })
-        : registerRealCreatorInFirestore({
+        : registerRealCreator({
             uid: user.uid,
             email: user.email || '',
             name: user.displayName || user.email?.split('@')[0] || 'Criador Mansory',
@@ -1687,15 +1687,15 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
       void promise
         .then(() => {
-          notify('Cadastro completo salvo no Firebase! Seus dados já estão na fila de triagem do Admin.');
+          notify('Cadastro completo salvo! Seus dados já estão na fila de triagem do Admin.');
         })
         .catch(() => {
-          notify('Não foi possível salvar os dados complementares no Firestore.', 'error');
+          notify('Não foi possível salvar os dados complementares.', 'error');
         });
 
       return {
         ok: true,
-        message: 'Cadastro completo enviado ao Firestore.',
+        message: 'Cadastro completo enviado.',
         data: { referralCode: activeCreator.referralCode, creatorId: user.uid },
       };
     }
@@ -1873,11 +1873,11 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     }
 
     const effectiveUser = params.authenticatedUser ?? user;
-    const useLiveFirestore = Boolean(effectiveUser && effectiveUser.emailVerified && !demoMode);
+    const useLiveDb = Boolean(effectiveUser && effectiveUser.emailVerified && !demoMode);
 
-    if (useLiveFirestore && effectiveUser) {
+    if (useLiveDb && effectiveUser) {
       try {
-        const existingStore = await getExistingOwnedStoreSummaryInFirestore(effectiveUser.uid);
+        const existingStore = await getExistingOwnedStoreSummary(effectiveUser.uid);
         if (existingStore.exists) {
           const msg = `Esta conta Google já possui a loja "${existingStore.storeName}" cadastrada na Mansory.`;
           notify(msg, 'info');
@@ -1982,9 +1982,9 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
   function updateActiveCreatorProfile(patch: Partial<CreatorRecord>): ActionResult {
     if (isProductionLive && user) {
-      void updateRealCreatorProfileInFirestore(user.uid, patch)
-        .then(() => notify('Dados cadastrais salvos no Firestore.'))
-        .catch(() => notify('Não foi possível atualizar seu perfil no Firestore.', 'error'));
+      void updateRealCreatorProfile(user.uid, patch)
+        .then(() => notify('Dados cadastrais salvos.'))
+        .catch(() => notify('Não foi possível atualizar seu perfil.', 'error'));
       return { ok: true, message: 'Atualização enviada.' };
     }
 
@@ -2058,7 +2058,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       return { ok: false, message: msg };
     }
 
-    // Real Firebase Production Mode: atomic write with global anti-duplicate link lock
+    // Real production mode: atomic write with global anti-duplicate link lock
     // and mandatory manual Admin review (0 CC / 0 pts until approved)
     if (isProductionLive && user) {
       if (!hasRealCreatorProfile) {
@@ -2074,7 +2074,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         return { ok: false, message: msg };
       }
 
-      void submitRealVideoInFirestore({
+      void submitRealVideo({
         creatorUid: user.uid,
         creatorName: activeCreator.name,
         storeId: product.storeId,
@@ -2663,8 +2663,8 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
   function contestScoreEvent(eventId: string, reason: string): ActionResult {
     if (isProductionLive) {
-      void contestRealScoreEventInFirestore(eventId, reason)
-        .then(() => notify('Contestação enviada para análise do Admin no Firestore.'))
+      void contestRealScoreEvent(eventId, reason)
+        .then(() => notify('Contestação enviada para análise do Admin.'))
         .catch(() => notify('Não foi possível enviar a contestação.', 'error'));
       return { ok: true, message: 'Contestação registrada.' };
     }
@@ -3012,7 +3012,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     if (isProductionLive && isAdmin && user?.email) {
       const target = effectiveState.creators.find((c) => c.id === creatorId);
       if (!target) return { ok: false, message: 'Criador não encontrado.' };
-      void adminTriageCreatorInFirestore({
+      void adminTriageCreator({
         adminEmail: user.email,
         creatorId,
         creatorName: target.name,
@@ -3027,7 +3027,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
               : `Cadastro de ${target.name} recusado com motivo registrado.`
           )
         )
-        .catch(() => notify('Erro ao atualizar triagem no Firestore.', 'error'));
+        .catch(() => notify('Erro ao atualizar triagem.', 'error'));
       return { ok: true, message: 'Triagem enviada.' };
     }
 
@@ -3104,7 +3104,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           : 0);
 
       try {
-        await adminReviewVideoInFirestore({
+        await adminReviewVideo({
           adminEmail: user.email,
           video,
           creator,
@@ -3136,7 +3136,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         );
         return { ok: true, message: 'Revisão gravada com sucesso.' };
       } catch {
-        notify('Erro ao gravar decisão da revisão no Firestore.', 'error');
+        notify('Erro ao gravar decisão da revisão.', 'error');
         return { ok: false, message: 'Erro ao gravar revisão.' };
       }
     }
@@ -3150,7 +3150,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
   ): ActionResult {
     if (isProductionLive && isAdmin && user?.email) {
       void reviewVideoDetailed({ videoId, decision });
-      return { ok: true, message: 'Revisão enviada ao Firestore.' };
+      return { ok: true, message: 'Revisão enviada.' };
     }
 
     setState((prev) => {
@@ -3458,15 +3458,15 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     if (isProductionLive && isAdmin && user?.email) {
       const target = effectiveState.creators.find((c) => c.id === input.creatorId);
       if (!target) return { ok: false, message: 'Criador não encontrado.' };
-      void adminAdjustCreatorScoreInFirestore({
+      void adminAdjustCreatorScore({
         adminEmail: user.email,
         creator: target,
         indicatorKey: input.indicatorKey,
         delta: input.delta,
         reason: input.reason,
       })
-        .then(() => notify('Evento de pontuação aplicado e auditado no Firestore.'))
-        .catch(() => notify('Erro ao ajustar pontuação no Firestore.', 'error'));
+        .then(() => notify('Evento de pontuação aplicado e auditado.'))
+        .catch(() => notify('Erro ao ajustar pontuação.', 'error'));
       return { ok: true, message: 'Ajuste enviado.' };
     }
 
@@ -3517,11 +3517,11 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
   function resolveScoreContestation(eventId: string, deferir: boolean): ActionResult {
     if (isProductionLive && isAdmin && user?.email) {
-      void adminResolveRealContestationInFirestore(user.email, eventId, deferir)
+      void adminResolveRealContestation(user.email, eventId, deferir)
         .then(() =>
-          notify(deferir ? 'Contestação deferida no Firestore!' : 'Penalização mantida no Firestore.')
+          notify(deferir ? 'Contestação deferida!' : 'Penalização mantida.')
         )
-        .catch(() => notify('Erro ao julgar contestação no Firestore.', 'error'));
+        .catch(() => notify('Erro ao julgar contestação.', 'error'));
       return { ok: true, message: 'Contestação atualizada.' };
     }
 
@@ -3976,7 +3976,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     }
 
     if (isProductionLive && isAdmin && user?.email) {
-      void adminSetStorePlanInFirestore({
+      void adminSetStorePlan({
         adminEmail: user.email,
         storeId,
         storeName: store.name,
@@ -3984,9 +3984,9 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         planName: plan.name,
       })
         .then(() => notify(`Plano de ${store.name} definido como ${plan.name}.`))
-        .catch(() => notify('Erro ao salvar o plano da loja no Firebase.', 'error'));
+        .catch(() => notify('Erro ao salvar o plano da loja.', 'error'));
       // No revenue is booked here: changing a plan is not a confirmed payment.
-      return { ok: true, message: 'Plano atualizado no Firestore.' };
+      return { ok: true, message: 'Plano atualizado.' };
     }
 
     setState((prev) => {
@@ -4210,7 +4210,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
   ): ActionResult {
     if (isProductionLive && isAdmin && user?.email) {
       const st = effectiveState.stores.find((s) => s.id === storeId);
-      void adminUpdateStoreCommercialInFirestore({
+      void adminUpdateStoreCommercial({
         adminEmail: user.email,
         storeId,
         storeName: st?.name || storeId,
@@ -4218,9 +4218,9 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         agencyFeePct,
         isSponsoredHighlight,
       })
-        .then(() => notify('Comissão e destaque da loja salvos no Firebase.'))
+        .then(() => notify('Comissão e destaque da loja salvos.'))
         .catch(() => notify('Erro ao atualizar configuração comercial da loja.', 'error'));
-      return { ok: true, message: 'Loja atualizada no Firestore.' };
+      return { ok: true, message: 'Loja atualizada.' };
     }
 
     setState((prev) => {
@@ -4284,11 +4284,11 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     if (!Number.isFinite(amountBrl) || amountBrl <= 0) {
       return { ok: false, message: 'Informe um valor positivo.' };
     }
-    // Honesty: in production this ledger is not persisted (no Firestore collection yet).
+    // Honesty: in production this ledger is not persisted (no table for it yet).
     // Do not show a "registered" confirmation for revenue that is not saved anywhere.
     if (isProductionLive) {
       const msg =
-        'O registro de receita ainda não é salvo no Firebase. Use o Modo Teste para simular ou registre fora da plataforma.';
+        'O registro de receita ainda não é salvo no banco. Use o Modo Teste para simular ou registre fora da plataforma.';
       notify(msg, 'info');
       return { ok: false, message: msg };
     }
@@ -4321,7 +4321,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
   async function registerRealTikTokStore(input: RealTikTokStoreInput): Promise<ActionResult> {
     if (isProductionLive && user) {
       try {
-        const result = await registerRealStoreInFirestore({
+        const result = await registerRealStore({
           ownerUid: user.uid,
           name: input.name,
           tiktokShopUrl: input.tiktokShopUrl,
@@ -4347,14 +4347,14 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         setState((prev) => ({ ...prev, activeSellerStoreId: result.storeId }));
         notify(
           result.verificationStatus === 'Aprovada'
-            ? `Loja "${input.name}" cadastrada e aprovada no Firebase!`
+            ? `Loja "${input.name}" cadastrada e aprovada!`
             : `Loja "${input.name}" enviada para triagem de CNPJ e aprovação do Admin!`
         );
         return {
           ok: true,
           message:
             result.verificationStatus === 'Aprovada'
-              ? 'Loja cadastrada e aprovada no Firebase.'
+              ? 'Loja cadastrada e aprovada.'
               : 'Cadastro enviado para triagem do Admin.',
           data: { id: result.storeId, verificationStatus: result.verificationStatus },
         };
@@ -4362,7 +4362,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         const msg =
           err instanceof Error && !err.message.startsWith('{')
             ? err.message
-            : 'Não foi possível salvar o cadastro da loja no Firebase. Verifique CNPJ, contato e link oficial.';
+            : 'Não foi possível salvar o cadastro da loja. Verifique CNPJ, contato e link oficial.';
         notify(msg, 'error');
         return { ok: false, message: msg };
       }
@@ -4417,7 +4417,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
   ): Promise<ActionResult> {
     if (isProductionLive && user) {
       try {
-        await updateRealStoreInFirestore({
+        await updateRealStore({
           storeId,
           ownerUid: user.uid,
           patch: input,
@@ -4427,11 +4427,11 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         notify(
           resubmitRejected
             ? 'Dados corrigidos e reenviados para nova triagem do Admin!'
-            : 'Dados da loja atualizados no Firebase.'
+            : 'Dados da loja atualizados.'
         );
-        return { ok: true, message: 'Loja atualizada no Firestore.' };
+        return { ok: true, message: 'Loja atualizada.' };
       } catch {
-        const msg = 'Não foi possível atualizar os dados da loja no Firebase.';
+        const msg = 'Não foi possível atualizar os dados da loja.';
         notify(msg, 'error');
         return { ok: false, message: msg };
       }
@@ -4480,7 +4480,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
     if (isProductionLive && isAdmin && user?.email) {
       try {
-        await adminTriageStoreInFirestore({
+        await adminTriageStore({
           adminEmail: user.email,
           storeId,
           storeName,
@@ -4495,9 +4495,9 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
             : `Cadastro de "${storeName}" recusado com motivo enviado ao lojista.`,
           decision === 'Aprovada' ? 'success' : 'info'
         );
-        return { ok: true, message: 'Triagem de loja salva no Firestore.' };
+        return { ok: true, message: 'Triagem de loja salva.' };
       } catch {
-        notify('Erro ao salvar decisão da triagem da loja no Firestore.', 'error');
+        notify('Erro ao salvar decisão da triagem da loja.', 'error');
         return { ok: false, message: 'Erro ao gravar triagem da loja.' };
       }
     }
@@ -4532,11 +4532,11 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     if (isProductionLive && isAdmin && user?.email) {
       const st = effectiveState.stores.find((s) => s.id === storeId);
       try {
-        await adminDeleteStoreInFirestore(storeId, st?.name || storeId, user.email);
-        notify('Loja removida do Firebase.', 'info');
+        await adminDeleteStore(storeId, st?.name || storeId, user.email);
+        notify('Loja removida.', 'info');
         return { ok: true, message: 'Loja removida.' };
       } catch {
-        notify('Erro ao remover a loja no Firebase.', 'error');
+        notify('Erro ao remover a loja.', 'error');
         return { ok: false, message: 'Erro ao remover loja.' };
       }
     }
@@ -4589,7 +4589,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       }
 
       try {
-        const { productId } = await createRealProductInFirestore({
+        const { productId } = await createRealProduct({
           ownerUid: targetStore.ownerUid || user.uid,
           storeId: targetStore.id,
           sellerName: targetStore.name,
@@ -4611,11 +4611,11 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           acceptsLives: input.acceptsLives,
           extractionStatus: input.extractionStatus,
         });
-        notify(`Produto "${input.name}" publicado no Firebase em tempo real para criadores!`);
-        return { ok: true, message: 'Produto publicado no Firebase.', data: { id: productId } };
+        notify(`Produto "${input.name}" publicado em tempo real para criadores!`);
+        return { ok: true, message: 'Produto publicado.', data: { id: productId } };
       } catch {
         const msg =
-          'Não foi possível salvar o produto no Firebase. Verifique se sua loja está aprovada e os campos estão válidos.';
+          'Não foi possível salvar o produto. Verifique se sua loja está aprovada e os campos estão válidos.';
         notify(msg, 'error');
         return { ok: false, message: msg };
       }
@@ -4681,14 +4681,14 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     if (isProductionLive && user) {
       try {
         if (isAdmin && user.email) {
-          await adminToggleProductActiveInFirestore({
+          await adminToggleProductActive({
             adminEmail: user.email,
             productId,
             productName: target?.name || productId,
             active,
           });
         } else {
-          await updateRealProductInFirestore(productId, { active });
+          await updateRealProduct(productId, { active });
         }
         notify(
           active
@@ -4698,7 +4698,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         );
         return { ok: true, message: 'Status do produto atualizado.' };
       } catch {
-        notify('Não foi possível alterar o status do produto no Firebase.', 'error');
+        notify('Não foi possível alterar o status do produto.', 'error');
         return { ok: false, message: 'Erro ao atualizar produto.' };
       }
     }
@@ -4714,11 +4714,11 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
   async function deleteRealTikTokProduct(productId: string): Promise<ActionResult> {
     if (isProductionLive && user) {
       try {
-        await deleteRealProductInFirestore(productId);
-        notify('Produto removido do Firebase.', 'info');
+        await deleteRealProduct(productId);
+        notify('Produto removido.', 'info');
         return { ok: true, message: 'Produto removido.' };
       } catch {
-        notify('Não foi possível remover o produto no Firebase.', 'error');
+        notify('Não foi possível remover o produto.', 'error');
         return { ok: false, message: 'Erro ao remover produto.' };
       }
     }
@@ -4802,7 +4802,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
     if (isProductionLive && user) {
       try {
-        const res = await createCommissionCampaignInFirestore({
+        const res = await createCommissionCampaignDb({
           ownerUid: user.uid,
           actorName,
           storeId: store.id,
@@ -4827,10 +4827,10 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
             ? 'Campanha salva com link oficial! Confirme a ativação após validar no TikTok Shop.'
             : 'Campanha registrada! Siga o passo a passo no TikTok Shop Affiliate Center e cole o link oficial.'
         );
-        return { ok: true, message: 'Campanha criada no Firebase.', data: res };
+        return { ok: true, message: 'Campanha criada.', data: res };
       } catch (error) {
         const msg =
-          error instanceof Error ? error.message : 'Erro ao criar campanha de comissão no Firebase.';
+          error instanceof Error ? error.message : 'Erro ao criar campanha de comissão.';
         notify(msg, 'error');
         return { ok: false, message: msg };
       }
@@ -5005,7 +5005,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         return { ok: false, message: msg };
       }
       try {
-        await updateCommissionCampaignInFirestore({
+        await updateCommissionCampaignDb({
           campaign,
           existingHistory: existingOp?.history || [],
           actorName,
@@ -5013,9 +5013,9 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           patch,
         });
         notify(`Campanha atualizada: ${actionLabel}.`);
-        return { ok: true, message: 'Campanha atualizada no Firebase.' };
+        return { ok: true, message: 'Campanha atualizada.' };
       } catch (error) {
-        const msg = error instanceof Error ? error.message : 'Erro ao atualizar campanha no Firebase.';
+        const msg = error instanceof Error ? error.message : 'Erro ao atualizar campanha.';
         notify(msg, 'error');
         return { ok: false, message: msg };
       }
@@ -5136,7 +5136,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
     if (isProductionLive && user) {
       try {
-        const res = await createOfficialCouponInFirestore({
+        const res = await createOfficialCoupon({
           ownerUid: user.uid,
           actorName,
           storeId: store.id,
@@ -5159,9 +5159,9 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
             ? 'Cupom oficial TikTok Shop registrado e liberado para consulta dos Creators!'
             : 'Cupom registrado aguardando criação/confirmação na conta TikTok Shop.'
         );
-        return { ok: true, message: 'Cupom salvo no Firebase.', data: res };
+        return { ok: true, message: 'Cupom salvo.', data: res };
       } catch (error) {
-        const msg = error instanceof Error ? error.message : 'Erro ao registrar cupom no Firebase.';
+        const msg = error instanceof Error ? error.message : 'Erro ao registrar cupom.';
         notify(msg, 'error');
         return { ok: false, message: msg };
       }
@@ -5304,7 +5304,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         return { ok: false, message: 'Permissão negada.' };
       }
       try {
-        await updateOfficialCouponInFirestore({
+        await updateOfficialCoupon({
           coupon,
           existingHistory: existingOp?.history || [],
           actorName,
@@ -5312,9 +5312,9 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           patch,
         });
         notify(`Cupom atualizado: ${actionLabel}.`);
-        return { ok: true, message: 'Cupom atualizado no Firebase.' };
+        return { ok: true, message: 'Cupom atualizado.' };
       } catch (error) {
-        const msg = error instanceof Error ? error.message : 'Erro ao atualizar cupom no Firebase.';
+        const msg = error instanceof Error ? error.message : 'Erro ao atualizar cupom.';
         notify(msg, 'error');
         return { ok: false, message: msg };
       }
@@ -5428,7 +5428,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
     if (isProductionLive && user) {
       try {
-        const res = await createSampleCampaignInFirestore({
+        const res = await createSampleCampaign({
           ownerUid: user.uid,
           actorName,
           storeId: store.id,
@@ -5454,10 +5454,10 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
             ? 'Campanha de Amostras Grátis TikTok Shop confirmada e disponível para Creators!'
             : 'Campanha de amostras criada! Habilite Free Samples no TikTok Shop Affiliate Center e cole o link oficial.'
         );
-        return { ok: true, message: 'Campanha de amostras salva no Firebase.', data: res };
+        return { ok: true, message: 'Campanha de amostras salva.', data: res };
       } catch (error) {
         const msg =
-          error instanceof Error ? error.message : 'Erro ao salvar campanha de amostras no Firebase.';
+          error instanceof Error ? error.message : 'Erro ao salvar campanha de amostras.';
         notify(msg, 'error');
         return { ok: false, message: msg };
       }
@@ -5610,7 +5610,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         return { ok: false, message: 'Permissão negada.' };
       }
       try {
-        await updateSampleCampaignInFirestore({
+        await updateSampleCampaign({
           campaign,
           existingHistory: existingOp?.history || [],
           actorName,
@@ -5618,7 +5618,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           patch,
         });
         notify(`Campanha de amostras atualizada: ${actionLabel}.`);
-        return { ok: true, message: 'Campanha atualizada no Firebase.' };
+        return { ok: true, message: 'Campanha atualizada.' };
       } catch (error) {
         const msg =
           error instanceof Error ? error.message : 'Erro ao atualizar campanha de amostras.';
@@ -5739,7 +5739,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         return { ok: false, message: 'Permissão negada.' };
       }
       try {
-        const res = await recordSampleRequestTrackInFirestore({
+        const res = await recordSampleRequestTrack({
           campaign,
           ownerUid: user.uid,
           existingRequest: existingReq,
@@ -5753,7 +5753,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           evidence: input.evidence.trim(),
         });
         notify('Status do pedido de amostra atualizado com confirmação real do Seller!');
-        return { ok: true, message: 'Pedido atualizado no Firebase.', data: res };
+        return { ok: true, message: 'Pedido atualizado.', data: res };
       } catch (error) {
         const msg =
           error instanceof Error ? error.message : 'Erro ao salvar acompanhamento da amostra.';
@@ -5901,7 +5901,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         return { ok: false, message: 'Acesso restrito ao Admin.' };
       }
       try {
-        await adminFlagExternalOperationDivergenceInFirestore({
+        await adminFlagExternalOperationDivergence({
           operationId,
           adminEmail: adminActor,
           existingHistory: op.history,
@@ -5913,7 +5913,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
             ? 'Divergência sinalizada para o Seller revisar no TikTok Shop.'
             : 'Sinalização de divergência encerrada na auditoria.'
         );
-        return { ok: true, message: 'Auditoria atualizada no Firebase.' };
+        return { ok: true, message: 'Auditoria atualizada.' };
       } catch (error) {
         const msg = error instanceof Error ? error.message : 'Erro ao atualizar auditoria.';
         notify(msg, 'error');
@@ -6000,14 +6000,14 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     }
 
     try {
-      await saveCommunityConfigInFirestore({
+      await saveCommunityConfigDb({
         adminEmail: user?.email || 'aloacaicolinas@gmail.com',
         supportWhatsappUrl: input.supportWhatsappUrl,
         supportLabel: input.supportLabel,
         groups: input.groups,
       });
       notify('Links dos grupos da comunidade e suporte salvos com sucesso.');
-      return { ok: true, message: 'Links da comunidade salvos no Firestore.' };
+      return { ok: true, message: 'Links da comunidade salvos.' };
     } catch (error) {
       const msg =
         error instanceof Error

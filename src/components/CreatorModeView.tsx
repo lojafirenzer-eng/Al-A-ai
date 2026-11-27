@@ -15,7 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { getProgressiveVideoTier, useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
-import { useFirebaseAuth } from '../state/FirebaseAuthContext.tsx';
+import { useAuth } from '../state/AuthContext.tsx';
 import { VideoSubmission } from '../state/types.ts';
 import { formatBRL, formatDateTimeBR, safeHttpHref } from '../lib/format.ts';
 import { CreatorScoreEmblem } from './CreatorScoreEmblem.tsx';
@@ -74,7 +74,7 @@ export function CreatorModeView({
     updateActiveCreatorProfile,
   } = useCreatorRewardsStore();
 
-  const { user, isAdmin, demoMode, signInWithGoogle, logout } = useFirebaseAuth();
+  const { user, isAdmin, demoMode, signInWithGoogle, logout } = useAuth();
 
   const [tab, setTab] = useState<CreatorTabId>('dashboard');
   const [storesHubNav, setStoresHubNav] = useState<{

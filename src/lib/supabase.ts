@@ -1,8 +1,7 @@
 /**
  * Supabase browser client (Vite SPA). See docs/SUPABASE.md.
  *
- * The URL and the *publishable* key are public by design (like the Firebase web
- * config): every visitor's browser receives them. Data access is enforced by RLS
+ * The URL and the *publishable* key are public by design: every visitor's browser receives them. Data access is enforced by RLS
  * in supabase/migrations. NEVER put the service_role / secret key here.
  */
 import { createClient } from '@supabase/supabase-js';

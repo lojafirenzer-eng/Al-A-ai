@@ -2,6 +2,16 @@
 
 ## [Não publicado] — branch `claude/fundacao-seguranca-auditoria`
 
+### Migração completa para o Supabase (2026-11-27)
+- **Firebase removido**: `firebase` e `@firebase/eslint-plugin-security-rules` saíram do `package.json`; apagados `src/lib/firebase.ts`, `firebaseProductionService.ts`, `FirebaseAuthContext.tsx`, `firebasePasswordErrors.ts`, `src/server/firebaseAuth.ts`, `firestore.rules`, `firebase*.json`, `security_spec.md`, `eslint.config.js`, testes das regras e os jobs de Firestore da CI/deploy.
+- **Novo** `src/state/AuthContext.tsx` (login Google + e-mail/senha pelo Supabase, admin por `admin_users`, dados lidos sob RLS e recarregados após cada gravação) e `src/lib/platformService.ts` (todas as gravações no Postgres; erros do banco traduzidos para português).
+- **Novo** `src/server/supabaseAuth.ts`: a API valida o token do Supabase (`/auth/v1/user`) e consulta `admin_users` com o próprio token; sem e-mail de admin fixo.
+- Analytics (`user_activity`/`analytics_events`), gestão de contas e bloqueio portados para tabelas e funções do Supabase.
+- **Cadastro de creator**: passo 1 cria a conta de verdade (e-mail + senha ou Google), com confirmação de e-mail e retomada automática; validação de todos os campos obrigatórios; @ do TikTok duplicado e perfil repetido recusados pelo banco com mensagem clara; estados de carregamento e confirmação.
+- Migração `20261127020000_app_integration.sql`: admin inicial promovido só após confirmar o e-mail, @ do TikTok único (sem diferenciar maiúsculas), revisão de vídeo atômica e idempotente (`admin_review_video`), produtos com metas editáveis pelo seller. +10 testes pgTAP.
+- `supabase/schema.sql`: schema completo num arquivo só, gerado das migrações (`node scripts/build-schema.mjs`; a CI confere).
+- Senhas óbvias (`admin123` etc.) recusadas no cadastro e no admin.
+
 ### Segurança
 - **Novo** `src/server/firebaseAuth.ts`: verifica ID tokens do Firebase no servidor (RS256 + certificados públicos do Google; confere `aud`, `iss`, `exp`, `iat` e assinatura). Sem dependências novas. Middlewares `requireFirebaseUser`, `optionalFirebaseUser` e `requireFirebaseAdmin`.
 - `/api/tiktok-shop/stores` e `/products` (POST/PUT/DELETE): exigem login com e-mail verificado; só o dono da loja ou o admin podem alterar ou remover.

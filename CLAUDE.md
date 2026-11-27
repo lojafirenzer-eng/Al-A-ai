@@ -5,15 +5,15 @@ Plataforma brasileira que conecta sellers (marcas) e creators/afiliados do TikTo
 
 ## Stack (fonte de verdade = o código)
 - Frontend: React 19 + Vite 8 + Tailwind 4 + PWA. Entrada em `src/main.tsx` → `src/App.tsx`.
-- **Dados reais: Firebase Auth (Google) + Firestore**, em `src/state/FirebaseAuthContext.tsx` e `src/lib/firebaseProductionService.ts`. Segurança em `firestore.rules`; invariantes em `security_spec.md`.
+- **Dados reais: Supabase (Auth + Postgres)** — e só ele (o Firebase foi removido). Cliente único em `src/lib/supabase.ts`; login e leitura em `src/state/AuthContext.tsx`; gravações em `src/lib/platformService.ts`. Segurança no banco: RLS + triggers `private.guard_*` em `supabase/migrations/` (ver `docs/SUPABASE.md`).
 - `src/state/useCreatorRewardsStore.tsx` + `seedState.ts`: **estado simulado em localStorage**. Não trate os números dali como reais.
 - Servidor: `src/server/publicApi.ts` = endpoints **sem banco** (health, IA, inspeção de links TikTok). Rodam em dois lugares: `server.ts` (Express local, via `routes.ts`) e `api/index.ts` (Vercel Function, ver `vercel.json`). Em `publicApi.ts`, `api/index.ts` e seus imports, use extensão `.js` nos imports relativos e nunca importe `db.ts`.
 - `routes.ts` + SQLite (`data/`): catálogo do **modo demonstração** e API legada (auth/admin/payouts) que o frontend não usa. Não existe na Vercel.
 
 ## Regras que não podem ser quebradas
-1. Identidade no servidor vem **só** do ID token Firebase verificado (`src/server/firebaseAuth.ts`). Nunca leia `uid`, `role` ou `email` do corpo da requisição.
+1. Identidade no servidor vem **só** do token do Supabase verificado (`src/server/supabaseAuth.ts`). Nunca leia `uid`, `role` ou `email` do corpo da requisição.
 2. No frontend, chamadas a `/api/*` usam `authedFetch` (`src/lib/api.ts`), nunca `fetch` puro.
-3. Admin = e-mail verificado em `FIREBASE_ADMIN_EMAILS` (servidor), `ADMIN_EMAIL` (`src/lib/firebase.ts`) e `isBootstrapAdmin()` (`firestore.rules`). Mude os três juntos.
+3. Admin = linha em `admin_users` + e-mail confirmado (`private.is_admin()`). O admin inicial vem de `private.bootstrap_admin_emails()`; mude por migração nova. Nunca há e-mail de admin fixo no frontend.
 4. PII (CPF, CNPJ, WhatsApp, Pix, e-mail de contato) só aparece para o dono e para o admin.
 5. Nunca apresente dados de `seedState` como métricas reais no admin.
 6. Migrações de banco: só aditivas e idempotentes. Nada destrutivo em produção sem autorização.
@@ -33,25 +33,22 @@ npm run build      # build de produção do frontend (dist/)
 Leia `EXECUTION_PLAN.md` (status) e `docs/AUDIT.md` (diagnóstico P0–P3).
 
 ## Decisões de negócio
-- Banco/autenticação: **migrando do Firebase para o Supabase** (decisão de 2026-11-26, revisando a anterior). Projeto novo, sem migração de dados; login Google + e-mail/senha. Plano e status em `docs/SUPABASE.md`. Até a fase 3 terminar, o app em produção ainda usa Firebase.
-- **Taxa da Mansory (`agencyFeePct`) e plano (`planId`) da loja são definidos só pelo admin.** Seller começa com 3% e `starter` (`DEFAULT_AGENCY_FEE_PCT`/`DEFAULT_SELLER_PLAN_ID` + `sellerDefaultAgencyFeePct()` nas regras — mudar juntos). A parte do creator nunca passa de (comissão total − taxa Mansory).
+- Banco/autenticação: **só Supabase** (decisão de 2026-11-27; Firebase removido). Login Google + e-mail/senha com confirmação. Cadastro de creator exige conta criada no passo 1 (insert autenticado; nunca anônimo).
+- **Taxa da Mansory (`agencyFeePct`) e plano (`planId`) da loja são definidos só pelo admin.** Seller começa com 3% e `starter` (`DEFAULT_AGENCY_FEE_PCT`/`DEFAULT_SELLER_PLAN_ID` em `platformService.ts` + `private.default_agency_fee_pct()` e `private.guard_stores` no banco — mudar juntos). A parte do creator nunca passa de (comissão total − taxa Mansory).
 - Mudança de plano não gera receita no ledger: plano alterado ≠ pagamento confirmado.
 - **Sem API oficial do TikTok Shop** (decisão de 2026-11-27): dados de vídeos vêm do Leitor do Seller, comandado pelo admin na aba **Cérebro** (agente local).
 
 ## Analytics
-`src/lib/analytics.ts` + `docs/ANALYTICS.md`. Evento novo = mudar `ANALYTICS_EVENTS`, `isAnalyticsEventName()` nas regras e a tabela do doc, juntos. Nunca grave PII nem texto livre em eventos.
-
-## Testes das regras
-Toda mudança em `firestore.rules` precisa de teste em `tests/rules/firestore.rules.test.mjs`. A CI roda no emulador (Java 21 + firebase-tools). Localmente: `npm i --no-save @firebase/rules-unit-testing firebase-tools && npx firebase emulators:exec --only firestore --project demo-mansory "node --test tests/rules/firestore.rules.test.mjs"`.
+`src/lib/analytics.ts` + `docs/ANALYTICS.md`. Evento novo = mudar `ANALYTICS_EVENTS`, o `check` de `analytics_events.name` (migração nova) e a tabela do doc, juntos. Nunca grave PII nem texto livre em eventos.
 
 ## Bloqueio de conta
-`accountStatus/{uid}` com `status: 'blocked'` derruba tudo que depende de `isVerifiedEmail()`/`isOwner()` nas regras. O admin principal é isento. A API Express ainda não consulta o bloqueio (só tem endpoints de baixo risco e com limite).
+`account_status` com `status = 'blocked'` derruba tudo que depende de `private.is_active()` nas políticas. Admins nunca são trancados. A API Express ainda não consulta o bloqueio (só tem endpoints de baixo risco e com limite).
 
 ## Deploy
-Automático a partir da `main` (`docs/DEPLOYMENT.md`): Vercel publica site+API; o workflow `Deploy` publica `firestore.rules` (banco **nomeado**, via `firebase.deploy.json` — o console não serve) só se os testes das regras passarem; `Smoke test` valida produção. Nunca publique regras à mão sem os testes.
+Automático a partir da `main` (`docs/DEPLOYMENT.md`): Vercel publica site+API; o workflow `Deploy` aplica as migrações do Supabase (`supabase db push`) só se os testes pgTAP passarem; `Smoke test` valida produção. Nunca rode SQL destrutivo em produção à mão.
 
 ## Supabase
-- Schema: `supabase/migrations/` (só migrações novas; nunca editar uma já aplicada). Testes: `supabase/tests/database/*.test.sql` (pgTAP), rodados na CI (`supabase-db`).
+- Schema: `supabase/migrations/` (só migrações novas; nunca editar uma já aplicada). Depois de criar uma, rode `node scripts/build-schema.mjs` para atualizar `supabase/schema.sql` (a CI confere). Testes: `supabase/tests/database/*.test.sql` (pgTAP), rodados na CI (`supabase-db`).
 - Papéis são dados: `admin_users` (admin), `creators` (creator), dono de `stores` (seller). Nunca crie coluna de papel editável pelo usuário.
 - Regras de negócio críticas ficam em triggers `private.guard_*` e constraints, não só em RLS. Helpers em schema `private`.
 - Nunca use a `service_role` key no frontend nem a commite.

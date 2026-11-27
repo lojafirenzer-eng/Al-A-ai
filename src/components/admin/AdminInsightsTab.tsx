@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { PageHeader } from '../ui/MansoryUI.tsx';
 import { AdminUsageMetricsPanel } from './AdminUsageMetricsPanel.tsx';
-import { useFirebaseAuth } from '../../state/FirebaseAuthContext.tsx';
+import { useAuth } from '../../state/AuthContext.tsx';
 import {
   fetchRecentEvents,
   rankEntities,
@@ -56,10 +56,10 @@ const Empty = () => (
 
 /**
  * Admin intelligence: what users actually do. All numbers come from real
- * Firestore data (analyticsEvents, creators, videos). Definitions: docs/ANALYTICS.md.
+ * Supabase data (analytics_events, creators, videos). Definitions: docs/ANALYTICS.md.
  */
 export function AdminInsightsTab() {
-  const { production } = useFirebaseAuth();
+  const { production } = useAuth();
   const [days, setDays] = useState(30);
   const [events, setEvents] = useState<RecentEvent[]>([]);
   const [truncated, setTruncated] = useState(false);
@@ -74,7 +74,7 @@ export function AdminInsightsTab() {
       setEvents(res.events);
       setTruncated(res.truncated);
     } catch {
-      setError('Não foi possível carregar os eventos. Verifique se as regras do Firestore foram publicadas.');
+      setError('Não foi possível carregar os eventos. Confira se o schema do Supabase foi aplicado.');
     } finally {
       setLoading(false);
     }

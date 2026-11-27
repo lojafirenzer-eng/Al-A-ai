@@ -1,5 +1,5 @@
 /**
- * Pure aggregation helpers for analytics (no Firebase imports → unit-testable).
+ * Pure aggregation helpers for analytics (no database imports → unit-testable).
  */
 import type { AnalyticsEventName } from './analytics.ts';
 

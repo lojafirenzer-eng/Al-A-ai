@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { AppMode } from './state/types.ts';
-import { FirebaseAuthProvider, useFirebaseAuth } from './state/FirebaseAuthContext.tsx';
+import { AuthProvider, takePostLogin, useAuth } from './state/AuthContext.tsx';
 import { CreatorRewardsProvider, useCreatorRewardsStore } from './state/useCreatorRewardsStore.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { touchUserActivity, trackEvent, type AnalyticsSurface } from './lib/analytics.ts';
@@ -70,7 +70,7 @@ function WorkspaceShell() {
     production,
     accountBlocked,
     accountBlockReason,
-  } = useFirebaseAuth();
+  } = useAuth();
 
   const {
     state,
@@ -88,6 +88,18 @@ function WorkspaceShell() {
     type: 'creator' | 'marca';
     initialStep: 1 | 2;
   }>({ type: 'creator', initialStep: 1 });
+
+  // Back from the Google login or the e-mail confirmation link: reopen the sign-up.
+  const [resumeAfterLogin] = useState(() => {
+    if (IS_ADMIN_ENTRY) return null;
+    return takePostLogin();
+  });
+  useEffect(() => {
+    if (resumeAfterLogin?.surface === 'registration') {
+      setRegistrationConfig({ type: resumeAfterLogin.type || 'creator', initialStep: 1 });
+      setSurface('registration');
+    }
+  }, []);
 
   const hasSellerRole = production.myStores.length > 0 || Boolean(brandOnboardingDraft);
   const hasCreatorRole = hasRealCreatorProfile;
@@ -282,6 +294,7 @@ function WorkspaceShell() {
             initialStep={registrationConfig.initialStep}
             onBackToSite={handleReturnToSite}
             onCompleteToPlatform={handleCompleteRegistrationToPlatform}
+            resumeAfterLogin={resumeAfterLogin?.surface === 'registration'}
           />
         ) : (
           <div className="min-h-screen bg-[#FFFFFF] text-[#111111]">
@@ -337,7 +350,7 @@ function WorkspaceShell() {
                       onClick={() => setDemoMode(!demoMode)}
                       title={
                         demoMode
-                          ? 'Voltar para Produção Real (Firestore)'
+                          ? 'Voltar para Produção Real (Supabase)'
                           : 'Ativar Modo Teste isolado'
                       }
                       className={`hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
@@ -405,7 +418,7 @@ function WorkspaceShell() {
                 <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">
                     <strong>Modo Teste ativo:</strong> você está visualizando dados de simulação.
-                    Nenhum cadastro ou vídeo real do Firestore será alterado.
+                    Nenhum cadastro ou vídeo real do banco será alterado.
                   </span>
                   <button
                     type="button"
@@ -467,7 +480,7 @@ function WorkspaceShell() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <FirebaseAuthProvider>
+      <AuthProvider>
         <CreatorRewardsProvider>
           <AppNotificationsProvider>
             <AppNotificationWatcher />
@@ -475,7 +488,7 @@ export default function App() {
             <OfflineIndicator />
           </AppNotificationsProvider>
         </CreatorRewardsProvider>
-      </FirebaseAuthProvider>
+      </AuthProvider>
     </ErrorBoundary>
   );
 }

@@ -20,7 +20,7 @@ const primaryBtn =
 
 /**
  * Supabase login (phase 2 of the migration, docs/SUPABASE.md).
- * Reachable at /?supabase-auth=1 while the app still runs on Firebase.
+ * Reachable at /?supabase-auth=1 (the password-recovery e-mail links here).
  */
 export function SupabaseAuthPanel() {
   const params = new URLSearchParams(window.location.search);

@@ -401,7 +401,7 @@ export function initDatabase() {
 
 /**
  * Additive, idempotent column migrations (never drops or rewrites data).
- * owner_uid = Firebase Auth uid of the seller who registered the store.
+ * owner_uid = Supabase Auth uid of the seller who registered the store.
  * Legacy rows keep NULL and can only be managed by the administration.
  */
 function migrateAdditiveColumns() {

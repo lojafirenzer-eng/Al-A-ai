@@ -1,21 +1,17 @@
 name: Deploy
 
-# Production pipeline (runs only after code lands on main):
-#  1. Re-runs the Firestore rules tests (emulator). Nothing is published if they fail.
-#  2. Publishes firestore.rules to the production database.
-#  3. Ensures the TTL policy on analyticsEvents.expireAt (idempotent).
+# Production pipeline for the database (runs only after code lands on main):
+#  1. Re-runs the database tests (pgTAP) on a local Supabase. Nothing is applied if they fail.
+#  2. Applies new migrations to the production project (supabase db push; additive only).
 # The website itself is deployed by the Vercel GitHub integration on the same push.
-# Requires the repository secret FIREBASE_SERVICE_ACCOUNT (see docs/DEPLOYMENT.md).
-# Without it, the job explains what is missing and exits without failing.
+# Requires the secrets SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF and SUPABASE_DB_PASSWORD
+# (see docs/DEPLOYMENT.md). Without them, the job explains what is missing and exits without failing.
 
 on:
   push:
     branches: [main]
     paths:
       - supabase/**
-      - firestore.rules
-      - firebase.deploy.json
-      - tests/rules/**
       - .github/workflows/deploy.yml
   workflow_dispatch:
 
@@ -23,78 +19,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-firestore
+  group: deploy-supabase
   cancel-in-progress: false
 
-env:
-  FIREBASE_PROJECT: gen-lang-client-0210127410
-  FIRESTORE_DATABASE: ai-studio-aicreatorrewards-904bd291-fb28-4015-9ecc-83c75fd83906
-
 jobs:
-  firestore:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment: production
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Check credentials
-        id: creds
-        env:
-          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: |
-          if [ -z "$SA" ]; then
-            echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT ausente: regras NÃO publicadas. Veja docs/DEPLOYMENT.md."
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: oven-sh/setup-bun@v2
-        if: steps.creds.outputs.ok == 'true'
-      - uses: actions/setup-node@v4
-        if: steps.creds.outputs.ok == 'true'
-        with:
-          node-version: 22
-      - uses: actions/setup-java@v4
-        if: steps.creds.outputs.ok == 'true'
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Install
-        if: steps.creds.outputs.ok == 'true'
-        run: |
-          bun install --frozen-lockfile
-          npm install --no-save --legacy-peer-deps @firebase/rules-unit-testing firebase-tools
-
-      - name: Rules tests (gate)
-        if: steps.creds.outputs.ok == 'true'
-        run: npx firebase emulators:exec --only firestore --project demo-mansory "node --test tests/rules/firestore.rules.test.mjs"
-
-      - name: Authenticate to Google Cloud
-        if: steps.creds.outputs.ok == 'true'
-        uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-
-      - name: Publish firestore.rules
-        if: steps.creds.outputs.ok == 'true'
-        run: npx firebase deploy --only firestore:rules --config firebase.deploy.json --project "$FIREBASE_PROJECT" --non-interactive
-
-      - uses: google-github-actions/setup-gcloud@v2
-        if: steps.creds.outputs.ok == 'true'
-
-      - name: Ensure TTL on analyticsEvents.expireAt
-        if: steps.creds.outputs.ok == 'true'
-        run: |
-          gcloud firestore fields ttls update expireAt \
-            --collection-group=analyticsEvents \
-            --enable-ttl \
-            --database="$FIRESTORE_DATABASE" \
-            --project="$FIREBASE_PROJECT" \
-            --async --quiet
-
   supabase:
     runs-on: ubuntu-latest
     timeout-minutes: 20

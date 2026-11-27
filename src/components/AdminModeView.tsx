@@ -25,8 +25,8 @@ import {
 import { computeCreatorScore, getScoreLevel } from '../state/scoreEngine.ts';
 import { CreatorRecord, CreatorTier, ScoreIndicators, ScoreWeights, VideoSubmission } from '../state/types.ts';
 import { getProgressiveVideoTier, useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
-import { useFirebaseAuth } from '../state/FirebaseAuthContext.tsx';
-import { fetchCreatorPrivateContact } from '../lib/firebaseProductionService.ts';
+import { useAuth } from '../state/AuthContext.tsx';
+import { fetchCreatorPrivateContact } from '../lib/platformService.ts';
 import { formatBRL, formatDateTimeBR, safeHttpHref } from '../lib/format.ts';
 import { AdminCommunityConfigPanel } from './admin/AdminCommunityConfigPanel.tsx';
 import { AdminExternalOperationsTab } from './admin/AdminExternalOperationsTab.tsx';
@@ -65,7 +65,7 @@ type AdminTab =
 
 export function AdminModeView() {
   const { user, authReady, authBusy, isAdmin, demoMode, setDemoMode, logout, refreshUser } =
-    useFirebaseAuth();
+    useAuth();
 
   const {
     state,
@@ -460,7 +460,7 @@ export function AdminModeView() {
     <>
       <MansoryAppShell
         profileLabel="Painel Admin"
-        profileSubtitle={isProductionLive ? 'Produção Real · Firestore' : 'Modo Teste Isolado'}
+        profileSubtitle={isProductionLive ? 'Produção Real · Supabase' : 'Modo Teste Isolado'}
         navGroups={navGroups}
         activeTab={tab}
         onSelectTab={(id) => setTab(id as AdminTab)}
@@ -492,7 +492,7 @@ export function AdminModeView() {
             <p className="text-[11px] text-[#6E7080] leading-snug">
               {demoMode
                 ? 'Dados fictícios isolados do banco real.'
-                : 'Conectado ao Firestore em tempo real.'}
+                : 'Conectado ao banco de produção (Supabase).'}
             </p>
             <button
               type="button"
@@ -1883,7 +1883,7 @@ export function AdminModeView() {
         title="Histórico de Auditoria"
         subtitle={
           isProductionLive
-            ? 'Logs imutáveis salvos no Firestore'
+            ? 'Logs imutáveis salvos no banco'
             : 'Logs locais com opção de desfazer'
         }
         onClose={() => setAuditOpen(false)}

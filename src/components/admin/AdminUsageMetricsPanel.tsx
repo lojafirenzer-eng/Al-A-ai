@@ -5,7 +5,7 @@ import { fetchUsageMetrics, type UsageMetrics } from '../../lib/analytics.ts';
 import { formatDateTimeBR } from '../../lib/format.ts';
 
 /**
- * Real platform usage (Firestore userActivity). Definitions in docs/ANALYTICS.md.
+ * Real platform usage (Supabase user_activity). Definitions in docs/ANALYTICS.md.
  * Loaded on demand (count() aggregations) — no real-time listener, to control cost.
  */
 export function AdminUsageMetricsPanel() {
@@ -20,7 +20,7 @@ export function AdminUsageMetricsPanel() {
       setMetrics(await fetchUsageMetrics());
     } catch {
       setError(
-        'Não foi possível carregar as métricas de uso. Verifique se as regras do Firestore com "userActivity" já foram publicadas.'
+        'Não foi possível carregar as métricas de uso. Confira se o schema do Supabase foi aplicado.'
       );
     } finally {
       setLoading(false);

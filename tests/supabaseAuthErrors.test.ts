@@ -14,6 +14,7 @@ test('valida senha e e-mail', () => {
   assert.ok(validatePassword('curta1'));
   assert.ok(validatePassword('somenteletras'));
   assert.equal(validatePassword('senhaBoa123'), null);
+  assert.ok(validatePassword('admin123'), 'senha óbvia deve ser recusada');
   assert.ok(isValidEmail('a@b.co'));
   assert.ok(!isValidEmail('sem-arroba'));
 });
