@@ -150,3 +150,14 @@ assert.equal(ag.tokensIguais('', ''), false);
   await agente.parar();
   console.log('OK — captura e comandos do agente');
 })().catch(e => { console.error(e); process.exit(1); });
+
+// Destino da captura: login ≠ página que não carregou.
+(() => {
+  const { classificarDestino } = require('./lib/captura');
+  assert.equal(classificarDestino('https://seller-br.tiktok.com/product/manage'), 'ok');
+  assert.equal(classificarDestino('https://seller-br.tiktok.com/account/login?redirect=x'), 'login');
+  assert.equal(classificarDestino('https://www.tiktok.com/passport/web/verify'), 'login');
+  assert.equal(classificarDestino('about:blank'), 'falhou');
+  assert.equal(classificarDestino('chrome-error://chromewebdata/'), 'falhou');
+  console.log('OK — destino da captura');
+})();

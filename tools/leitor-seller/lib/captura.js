@@ -22,6 +22,17 @@ function ehTelaDeLogin(pathname) {
   return /login|register|signup|passport|verify|security/i.test(String(pathname || ''));
 }
 
+/** Onde a aba parou: 'ok' (Seller Center), 'login' (entrar/verificar) ou 'falhou' (não carregou). PURA. */
+function classificarDestino(url) {
+  let u;
+  try { u = new URL(url); } catch { return 'falhou'; }
+  if (!/^https?:$/.test(u.protocol)) return 'falhou';
+  const tiktok = u.hostname === DOMINIO || /(^|\.)tiktok(shop|globalshop)?\.com$/i.test(u.hostname);
+  if (!tiktok) return 'falhou';
+  if (ehTelaDeLogin(u.pathname)) return 'login';
+  return u.hostname === DOMINIO ? 'ok' : 'falhou';
+}
+
 function semConsulta(url) {
   try { const u = new URL(url); return `${u.protocol}//${u.host}${u.pathname}`; } catch { return ''; }
 }
@@ -51,14 +62,13 @@ async function capturar({ perfil, pagina }, { env = process.env } = {}) {
     });
     await page.goto(destino, { waitUntil: 'networkidle2', timeout: 45_000 }).catch(() => {});
     await new Promise(r => setTimeout(r, 2000));
-    const atual = new URL(page.url());
+    const destinoFinal = classificarDestino(page.url());
     const capturadoEm = new Date().toISOString();
     const endereco = semConsulta(page.url());
     const titulo = String(await page.title().catch(() => '')).slice(0, 200);
     seller.registrar({ tipo: 'captura', pagina, url: endereco });
-    if (atual.hostname !== DOMINIO || ehTelaDeLogin(atual.pathname)) {
-      return { sessao: 'precisa_login', endereco, titulo, capturadoEm };
-    }
+    if (destinoFinal === 'login') return { sessao: 'precisa_login', endereco, titulo, capturadoEm };
+    if (destinoFinal === 'falhou') throw new Error('A página do Seller Center não carregou (rede ou tempo esgotado). Tente de novo.');
     const imagem = await page.screenshot({ type: 'jpeg', quality: 75, encoding: 'base64' });
     const texto = String(await page.evaluate(() => document.body ? document.body.innerText : '').catch(() => '')).slice(0, MAX_TEXTO);
     return { sessao: 'ok', imagem, texto, endereco, titulo, capturadoEm };
@@ -68,4 +78,4 @@ async function capturar({ perfil, pagina }, { env = process.env } = {}) {
   }
 }
 
-module.exports = { PAGINAS, ehTelaDeLogin, capturar };
+module.exports = { PAGINAS, ehTelaDeLogin, classificarDestino, capturar };
