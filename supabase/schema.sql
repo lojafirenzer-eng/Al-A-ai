@@ -1537,13 +1537,23 @@ revoke all on public.store_browser_profiles from anon;
 revoke all on public.intelligence_captures from anon;
 
 -- 3. Private evidence bucket (screenshots) --------------------------------------------------------
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('intelligence-evidence', 'intelligence-evidence', false, 3145728, array['image/jpeg', 'image/png'])
-on conflict (id) do update set public = false, file_size_limit = 3145728, allowed_mime_types = array['image/jpeg', 'image/png'];
+-- The storage schema is created by the Storage service, which starts after migrations in a local
+-- `supabase start`. In hosted projects it already exists, so this block applies there.
+do $$
+begin
+  if to_regclass('storage.buckets') is null or to_regclass('storage.objects') is null then
+    raise notice 'storage schema not present: skipping intelligence-evidence bucket';
+    return;
+  end if;
+  insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('intelligence-evidence', 'intelligence-evidence', false, 3145728, array['image/jpeg', 'image/png'])
+  on conflict (id) do update set public = false, file_size_limit = 3145728, allowed_mime_types = array['image/jpeg', 'image/png'];
 
-drop policy if exists intelligence_evidence_admin_read on storage.objects;
-create policy intelligence_evidence_admin_read on storage.objects
-  for select to authenticated using (bucket_id = 'intelligence-evidence' and private.is_admin());
-drop policy if exists intelligence_evidence_admin_insert on storage.objects;
-create policy intelligence_evidence_admin_insert on storage.objects
-  for insert to authenticated with check (bucket_id = 'intelligence-evidence' and private.is_admin());
+  execute 'drop policy if exists intelligence_evidence_admin_read on storage.objects';
+  execute $p$create policy intelligence_evidence_admin_read on storage.objects
+    for select to authenticated using (bucket_id = 'intelligence-evidence' and private.is_admin())$p$;
+  execute 'drop policy if exists intelligence_evidence_admin_insert on storage.objects';
+  execute $p$create policy intelligence_evidence_admin_insert on storage.objects
+    for insert to authenticated with check (bucket_id = 'intelligence-evidence' and private.is_admin())$p$;
+end;
+$$;
