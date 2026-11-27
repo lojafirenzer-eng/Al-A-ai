@@ -54,6 +54,9 @@ function ViewLoadingFallback() {
   );
 }
 
+/** Direct admin entry: https://<site>/admin (login required; see docs/DEPLOYMENT.md). */
+const IS_ADMIN_ENTRY = window.location.pathname.replace(/\/+$/, '') === '/admin';
+
 function WorkspaceShell() {
   const {
     user,
@@ -79,7 +82,7 @@ function WorkspaceShell() {
   } = useCreatorRewardsStore();
 
   const [surface, setSurface] = useState<'institutional' | 'registration' | 'platform'>(
-    'institutional'
+    IS_ADMIN_ENTRY ? 'platform' : 'institutional'
   );
   const [registrationConfig, setRegistrationConfig] = useState<{
     type: 'creator' | 'marca';
@@ -130,7 +133,7 @@ function WorkspaceShell() {
 
   // Redirect unregistered or incomplete non-admin users away from Dashboard to the dedicated Registration page
   useEffect(() => {
-    if (surface !== 'platform' || !authReady || isAdmin || demoMode) return;
+    if (surface !== 'platform' || !authReady || isAdmin || demoMode || IS_ADMIN_ENTRY) return;
     if (!user) {
       setRegistrationConfig({
         type: state.mode === 'seller' ? 'marca' : 'creator',
@@ -215,6 +218,19 @@ function WorkspaceShell() {
   const handleGoToOfficialRegistration = (type: 'marca' | 'creator' = 'creator') => {
     handleOpenRegistration(type, user ? 2 : 1);
   };
+
+  // /admin: admins land on the admin panel; everyone else sees only the login gate.
+  useEffect(() => {
+    if (IS_ADMIN_ENTRY && authReady && isAdmin && state.mode !== 'admin') setMode('admin');
+  }, [authReady, isAdmin, state.mode]);
+
+  if (IS_ADMIN_ENTRY && !isAdmin) {
+    return (
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <AdminModeView />
+      </Suspense>
+    );
+  }
 
   if (accountBlocked && surface !== 'institutional') {
     return (

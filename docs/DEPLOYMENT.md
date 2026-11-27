@@ -14,6 +14,11 @@ Tudo é disparado por um **merge na `main`**. Não há passo manual depois da co
 
 > O banco da Mansory é um banco **nomeado** (`ai-studio-aicreatorrewards-…`). O console do Firebase só publica regras no banco padrão, por isso a publicação é feita pela CLI, configurada em `firebase.deploy.json`. Não cole as regras no console.
 
+## Acesso ao painel admin
+- Link direto: **`https://al-a-ai.vercel.app/admin`** (também funciona em qualquer deploy de preview: `https://<deploy>.vercel.app/admin`).
+- Pede login com a conta Google de administração (e-mail verificado em `FIREBASE_ADMIN_EMAILS` / `ADMIN_EMAIL` / `isBootstrapAdmin()`). Qualquer outra conta vê só a tela de acesso restrito; a tela não revela qual e-mail é o do admin.
+- **Não existe senha fixa de admin** (decisão de segurança: o painel mostra CPF, CNPJ, Pix e carteiras). Com a migração para o Supabase, o admin poderá entrar também com e-mail + senha forte própria (+ confirmação de e-mail).
+
 ## Configuração inicial (uma vez, ~10 minutos)
 
 ### 1. Conta de serviço no Google Cloud

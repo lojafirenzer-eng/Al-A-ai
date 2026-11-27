@@ -61,7 +61,7 @@ type AdminTab =
   | 'economy';
 
 export function AdminModeView() {
-  const { user, authReady, authBusy, isAdmin, adminEmail, demoMode, setDemoMode, signInWithGoogle, logout } =
+  const { user, authReady, authBusy, isAdmin, demoMode, setDemoMode, signInWithGoogle, logout } =
     useFirebaseAuth();
 
   const {
@@ -207,15 +207,13 @@ export function AdminModeView() {
           </div>
 
           <div className="rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5 text-xs text-[#4A4B57] space-y-1.5">
-            <p>
-              Conta administradora autorizada:{' '}
-              <span className="font-mono font-semibold text-[#0F1016]">{adminEmail}</span>
-            </p>
-            {user && (
+            {/* Security: never reveal which e-mail is the admin account. */}
+            {user ? (
               <p>
-                Conta conectada no momento:{' '}
-                <span className="font-mono text-red-700">{user.email}</span>
+                A conta <span className="font-mono text-red-700">{user.email}</span> não tem acesso administrativo.
               </p>
+            ) : (
+              <p>Entre com a conta Google de administração da Mansory.</p>
             )}
           </div>
 
