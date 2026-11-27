@@ -1,0 +1,42 @@
+name: Smoke test (produção)
+
+# Runs after Vercel reports a successful Production deployment and checks that
+# the site and the API answer. A failure here means: consider "Promote" of the
+# previous deployment in Vercel (rollback) — see docs/DEPLOYMENT.md.
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BASE_URL: https://al-a-ai.vercel.app
+    steps:
+      - name: Site responde
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/")
+          echo "GET / -> $code"; test "$code" = "200"
+      - name: API responde
+        run: |
+          body=$(curl -s "$BASE_URL/api/health")
+          echo "GET /api/health -> $body"
+          echo "$body" | grep -q '"ok":true'
+      - name: IA exige login
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H 'Content-Type: application/json' \
+            -d '{"productName":"teste"}' "$BASE_URL/api/gemini/angle")
+          echo "POST /api/gemini/angle sem login -> $code"; test "$code" = "401"
+      - name: Cabeçalhos de segurança na API
+        run: |
+          curl -sI "$BASE_URL/api/health" | tee /tmp/h.txt
+          grep -qi '^x-content-type-options: nosniff' /tmp/h.txt

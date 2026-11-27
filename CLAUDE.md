@@ -45,3 +45,6 @@ Toda mudança em `firestore.rules` precisa de teste em `tests/rules/firestore.ru
 
 ## Bloqueio de conta
 `accountStatus/{uid}` com `status: 'blocked'` derruba tudo que depende de `isVerifiedEmail()`/`isOwner()` nas regras. O admin principal é isento. A API Express ainda não consulta o bloqueio (só tem endpoints de baixo risco e com limite).
+
+## Deploy
+Automático a partir da `main` (`docs/DEPLOYMENT.md`): Vercel publica site+API; o workflow `Deploy` publica `firestore.rules` (banco **nomeado**, via `firebase.deploy.json` — o console não serve) só se os testes das regras passarem; `Smoke test` valida produção. Nunca publique regras à mão sem os testes.

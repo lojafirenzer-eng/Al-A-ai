@@ -24,6 +24,11 @@
 - Admin → **Usuários**: diretório a partir de `userActivity` + perfis de creator e lojas, busca, filtros, ficha individual com histórico administrativo. Não lista contatos (PII).
 - **Bloqueio de conta** (`accountStatus/{uid}`): o admin bloqueia/reativa com motivo; as regras do Firestore negam qualquer acesso do usuário bloqueado (o admin principal nunca é bloqueado). O usuário vê a tela "Acesso suspenso". Tudo registrado em `adminAuditLogs`.
 
+### Deploy automático
+- `.github/workflows/deploy.yml`: após merge na `main`, testa as regras no emulador e só então publica `firestore.rules` no banco nomeado de produção e garante o TTL de `analyticsEvents` (`firebase.deploy.json`).
+- `.github/workflows/smoke.yml`: após cada deploy de produção da Vercel, confere site, `/api/health`, IA exigindo login e cabeçalhos de segurança.
+- `docs/DEPLOYMENT.md` reescrito. Correção: o console do Firebase não publica regras em banco nomeado; o passo manual anterior não funcionaria.
+
 ### Qualidade
 - CI no GitHub Actions (`.github/workflows/ci.yml`): testes, build, typecheck e **19 testes das regras do Firestore no emulador** (`tests/rules/`).
 
@@ -47,4 +52,4 @@
 
 ### Qualidade
 - Scripts `npm test` e `npm run typecheck`; `tests/firebaseAuth.test.ts` com 6 casos (token válido, admin, chave errada, kid desconhecido, `alg` alterado, payload adulterado, aud/iss/exp/iat inválidos, lixo).
-- Documentação: `docs/AUDIT.md`, `docs/ANALYTICS.md`, `docs/DEPLOYMENT.md`, `EXECUTION_PLAN.md`, `CLAUDE.md`, `CHANGELOG.md`.
+- Documentação: `docs/AUDIT.md`, `docs/ANALYTICS.md`, `docs/DEPLOYMENT.md` (deploy automático), `EXECUTION_PLAN.md`, `CLAUDE.md`, `CHANGELOG.md`.

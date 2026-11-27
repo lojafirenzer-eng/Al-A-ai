@@ -57,6 +57,5 @@ Já liberados nas regras, mas ainda sem disparo (falta a ação na interface): `
 - Com 10.000 usuários ativos/mês e ~10 sessões cada: ~300 mil gravações/mês, dentro de custos baixos do Firestore. Revise se passar de 100 mil usuários (agregações diárias via função agendada).
 
 ## Configuração manual (uma vez)
-1. Publicar `firestore.rules` (ver `docs/DEPLOYMENT.md`).
-2. TTL: Firebase console → Firestore → **TTL** (ou Google Cloud console → Firestore → Time-to-live) → criar política na coleção `analyticsEvents`, campo `expireAt`.
+1. Regras e TTL são publicados **automaticamente** pelo workflow `Deploy` após o merge na `main` (ver `docs/DEPLOYMENT.md`; requer o segredo `FIREBASE_SERVICE_ACCOUNT`).
 3. Validar: entre logado como creator, depois abra o painel admin → **Uso real da plataforma** deve mostrar DAU ≥ 1.

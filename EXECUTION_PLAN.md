@@ -47,7 +47,7 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 ## Fase 7–9 — UX, performance, custos, deploy
 - ⏳ P1-5: paginar/limitar os 30 listeners `onSnapshot`
 - ✅ CI no GitHub Actions: testes, build, typecheck (bloqueante) e testes das regras no emulador do Firestore
-- ⏳ `vercel.json` / funções serverless conforme a decisão de arquitetura
+- 🟡 Deploy automático: Vercel (site + API) + workflow `Deploy` (regras + TTL, com testes como trava) + `Smoke test` pós-produção. Pendente: segredo `FIREBASE_SERVICE_ACCOUNT` (docs/DEPLOYMENT.md)
 - ⏳ CSP testada; mover ferramentas de build para `devDependencies`
 
 ## Limitações desta sessão

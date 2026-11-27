@@ -1,27 +1,61 @@
-# Publicação
+# Publicação (deploy automático)
 
-## Regras do Firestore (manual, obrigatório após mudanças em `firestore.rules`)
-1. Acesse https://console.firebase.google.com → projeto `gen-lang-client-0210127410`.
-2. Firestore Database → selecione o banco `ai-studio-aicreatorrewards-904bd291-…` → aba **Regras**.
-3. Cole o conteúdo de `firestore.rules` → **Publicar**.
-4. Valide: logado como seller, tente mudar a taxa de uma loja (o campo deve estar bloqueado); no painel admin, mude plano e taxa e confira o registro em `adminAuditLogs`.
-5. Erro `PERMISSION_DENIED` depois de publicar? Abra o console do navegador: o app registra a operação e o caminho (`Firestore Error: ...`).
+## Como funciona
+Tudo é disparado por um **merge na `main`**. Não há passo manual depois da configuração inicial.
 
-## Frontend (Vercel)
-`npm run build` gera `dist/`. Os endpoints `/api/*` ainda dependem do servidor Express (ver P0-6 em `docs/AUDIT.md`).
+| Etapa | Quem faz | Quando |
+|---|---|---|
+| Testes, build, typecheck e regras no emulador | GitHub Actions `CI` (`.github/workflows/ci.yml`) | Todo push e PR |
+| Site + API (`api/index.ts`) | Integração Vercel ↔ GitHub | Push na `main` = produção; push em branch = preview |
+| Regras do Firestore + TTL de `analyticsEvents` | GitHub Actions `Deploy` (`.github/workflows/deploy.yml`) | Push na `main` que altere `firestore.rules`, ou manualmente em Actions → Deploy → *Run workflow* |
+| Checagem pós-deploy (site, `/api/health`, IA exige login, cabeçalhos) | GitHub Actions `Smoke test` (`.github/workflows/smoke.yml`) | Depois de cada deploy de produção da Vercel |
 
-## API na Vercel (`api/index.ts`)
-1. Vercel → projeto `al-a-ai` → **Settings → General → Framework Preset**: confirme **Vite** (o `vercel.json` já fixa isso).
-2. **Settings → Environment Variables** (Production e Preview):
-   - `GEMINI_API_KEY` — chave do Google AI Studio (sem ela, a geração de ângulos responde com aviso).
-   - `FIREBASE_PROJECT_ID` = `gen-lang-client-0210127410` (opcional; reforço caso o arquivo de config não seja empacotado).
-   - `FIREBASE_ADMIN_EMAILS` = e-mail(s) do admin, separados por vírgula.
-   - Opcionais: `TIKTOK_SHOP_APP_KEY`, `TIKTOK_SHOP_APP_SECRET`.
-3. Abra o PR: a Vercel cria um **deploy de preview**. Teste nele:
-   - `https://<preview>/api/health` → deve responder `{"ok":true}`.
-   - Logado, gere um ângulo de produto com IA e cole um link do TikTok Shop no cadastro de loja.
-   - Deslogado, `POST /api/gemini/angle` deve responder **401**.
-4. Erros: Vercel → Deployments → (deploy) → **Functions / Logs**. `ERR_MODULE_NOT_FOUND` indica import relativo sem `.js` na cadeia de `api/index.ts`.
-5. Rollback: Deployments → deploy anterior → **Promote to Production**.
+**Trava de segurança:** o workflow `Deploy` roda de novo os testes das regras no emulador e **não publica nada se algum falhar**.
 
-O que **não** roda na Vercel: `routes.ts` com SQLite (catálogo do modo demonstração e API legada). Em produção, lojas e produtos são gravados no Firestore.
+> O banco da Mansory é um banco **nomeado** (`ai-studio-aicreatorrewards-…`). O console do Firebase só publica regras no banco padrão, por isso a publicação é feita pela CLI, configurada em `firebase.deploy.json`. Não cole as regras no console.
+
+## Configuração inicial (uma vez, ~10 minutos)
+
+### 1. Conta de serviço no Google Cloud
+1. Acesse https://console.cloud.google.com/iam-admin/serviceaccounts?project=gen-lang-client-0210127410
+2. **Criar conta de serviço** → nome `github-deploy` → **Criar e continuar**.
+3. Conceda os papéis abaixo e conclua:
+   - **Administrador do Firebase Rules** (`roles/firebaserules.admin`): publicar regras.
+   - **Administrador de índices do Cloud Datastore** (`roles/datastore.indexAdmin`): configurar o TTL.
+   - **Consumidor do Service Usage** (`roles/serviceusage.serviceUsageConsumer`): exigido pela CLI do Firebase.
+4. Abra a conta criada → **Chaves** → **Adicionar chave → Criar nova chave → JSON**. Um arquivo `.json` é baixado.
+
+### 2. Segredo no GitHub
+1. https://github.com/lojafirenzer-eng/Al-A-ai/settings/secrets/actions → **New repository secret**.
+2. Nome: `FIREBASE_SERVICE_ACCOUNT`. Valor: o conteúdo **inteiro** do arquivo `.json`.
+3. Salve e **apague o arquivo `.json` do seu computador**. Nunca o coloque no repositório nem no chat.
+
+Sem esse segredo, o workflow `Deploy` não falha: ele mostra um aviso e não publica.
+
+### 3. (Opcional) Aprovação antes de publicar regras
+Settings → Environments → `production` → **Required reviewers**: adicione você. Cada publicação de regras passa a esperar um clique de aprovação.
+
+### 4. Vercel
+- **Settings → General → Framework Preset**: Vite (o `vercel.json` já fixa isso).
+- **Settings → Environment Variables** (Production e Preview): `GEMINI_API_KEY` ✅ (já configurada), `FIREBASE_ADMIN_EMAILS` com o e-mail do admin e, opcionalmente, `FIREBASE_PROJECT_ID` = `gen-lang-client-0210127410`.
+- **Settings → Git**: confirme que a *Production Branch* é `main`.
+
+## Validação
+- GitHub → **Actions**: `CI`, `Deploy` e `Smoke test` verdes.
+- No `Deploy`, o passo *Publish firestore.rules* mostra `Deploy complete!`.
+- Teste rápido no site: logado como seller, a taxa da Mansory aparece travada.
+
+## Quando algo dá errado
+| Sintoma | Causa provável | O que fazer |
+|---|---|---|
+| `Deploy` com aviso "Secret FIREBASE_SERVICE_ACCOUNT ausente" | Segredo não configurado | Passo 2 |
+| `Deploy` falha em *Rules tests (gate)* | Uma mudança nas regras quebrou um teste | Corrigir antes; nada foi publicado |
+| `Deploy` falha com `PERMISSION_DENIED`/`403` | Falta papel na conta de serviço | Revise os 3 papéis do passo 1 |
+| `Smoke test` falha | O deploy de produção quebrou algo | Vercel → Deployments → deploy anterior → **Promote to Production** (rollback em segundos) |
+| Erro `ERR_MODULE_NOT_FOUND` nos logs da função | Import relativo sem `.js` em `api/index.ts` ou `publicApi.ts` | Corrigir o import |
+
+## Rollback das regras
+Reverta o commit de `firestore.rules` com um novo PR e faça o merge: o workflow publica a versão anterior. Em emergência: Actions → Deploy → *Run workflow* a partir de um commit antigo.
+
+## O que não roda na Vercel
+`routes.ts` com SQLite (catálogo do modo demonstração e API legada). Em produção, lojas e produtos são gravados no Firestore.
