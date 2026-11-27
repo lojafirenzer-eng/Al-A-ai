@@ -20,6 +20,13 @@
 - Editar a comissão da loja não reseta mais a taxa definida pelo admin (antes voltava para 3%).
 - Mudança de plano pelo admin é registrada no `adminAuditLogs` e não lança receita fictícia.
 
+### Gestão de usuários
+- Admin → **Usuários**: diretório a partir de `userActivity` + perfis de creator e lojas, busca, filtros, ficha individual com histórico administrativo. Não lista contatos (PII).
+- **Bloqueio de conta** (`accountStatus/{uid}`): o admin bloqueia/reativa com motivo; as regras do Firestore negam qualquer acesso do usuário bloqueado (o admin principal nunca é bloqueado). O usuário vê a tela "Acesso suspenso". Tudo registrado em `adminAuditLogs`.
+
+### Qualidade
+- CI no GitHub Actions (`.github/workflows/ci.yml`): testes, build, typecheck e **19 testes das regras do Firestore no emulador** (`tests/rules/`).
+
 ### Analytics
 - `src/lib/analytics.ts` + regras: `userActivity` (1 doc por usuário) e `analyticsEvents` (lista fechada de eventos, sem PII, gravação única, TTL de 180 dias).
 - Eventos: `session_started`, `login_success`, `logout`, `dashboard_viewed`, `video_submitted`.

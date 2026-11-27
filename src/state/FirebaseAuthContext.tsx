@@ -27,6 +27,7 @@ import {
 } from '../lib/firebaseProductionService.ts';
 import { DASHBOARD_MEDIA, resolveDashboardMediaUrl } from '../lib/dashboardMedia.ts';
 import { trackEvent } from '../lib/analytics.ts';
+import { watchMyAccountStatus, type AccountStatusRecord } from '../lib/accountAdmin.ts';
 import {
   CommissionCampaign,
   CommissionExternalStatusConfirmed,
@@ -98,6 +99,9 @@ interface FirebaseAuthContextValue {
   signInWithGoogle: () => Promise<User | null>;
   logout: () => Promise<void>;
   production: FirebaseProductionData;
+  /** Admin-revoked account (accountStatus/{uid}.status == 'blocked'). */
+  accountBlocked: boolean;
+  accountBlockReason: string;
 }
 
 const FirebaseAuthContext = createContext<FirebaseAuthContextValue | null>(null);
@@ -478,6 +482,7 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
   const [demoMode, setDemoModeState] = useState(false);
+  const [accountStatus, setAccountStatusState] = useState<AccountStatusRecord | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [rawCreators, setRawCreators] = useState<Array<{ id: string; data: Record<string, unknown> }>>([]);
@@ -541,6 +546,16 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
     });
     return () => unsub();
   }, []);
+
+  // Account revocation: firestore.rules already deny a blocked user; this listener
+  // only drives the "conta bloqueada" screen so the UI does not look broken.
+  useEffect(() => {
+    if (!user) {
+      setAccountStatusState(null);
+      return;
+    }
+    return watchMyAccountStatus(user.uid, setAccountStatusState);
+  }, [user?.uid]);
 
   // Public operational listener: Admin-configured community group links & WhatsApp support
   useEffect(() => {
@@ -1328,6 +1343,8 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
         signInWithGoogle,
         logout,
         production,
+        accountBlocked: !isAdmin && accountStatus?.status === 'blocked',
+        accountBlockReason: accountStatus?.status === 'blocked' ? accountStatus.reason : '',
       }}
     >
       {children}

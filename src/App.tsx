@@ -65,6 +65,8 @@ function WorkspaceShell() {
     signInWithGoogle,
     logout,
     production,
+    accountBlocked,
+    accountBlockReason,
   } = useFirebaseAuth();
 
   const {
@@ -213,6 +215,41 @@ function WorkspaceShell() {
   const handleGoToOfficialRegistration = (type: 'marca' | 'creator' = 'creator') => {
     handleOpenRegistration(type, user ? 2 : 1);
   };
+
+  if (accountBlocked && surface !== 'institutional') {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-white px-4 text-[#111111]">
+        <div role="alert" className="w-full max-w-md rounded-2xl border border-[#EEDCFA] bg-white p-6 text-center shadow-xs">
+          <h1 className="font-display text-lg font-bold">Acesso suspenso</h1>
+          <p className="mt-2 text-sm text-[#4A4B57]">
+            Sua conta foi suspensa pela administração da Mansory e não pode acessar a plataforma no momento.
+          </p>
+          {accountBlockReason && (
+            <p className="mt-3 rounded-xl bg-[#F8F2FC] px-3 py-2 text-xs text-[#4A4B57]">
+              Motivo informado: {accountBlockReason}
+            </p>
+          )}
+          <p className="mt-3 text-xs text-[#6E7080]">Se acredita que houve um engano, fale com o suporte.</p>
+          <div className="mt-5 flex justify-center gap-2">
+            <button
+              type="button"
+              onClick={handleReturnToSite}
+              className="min-h-[44px] rounded-full border border-[#EEDCFA] px-4 text-xs font-semibold hover:bg-[#F8F2FC]"
+            >
+              Voltar ao site
+            </button>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="min-h-[44px] rounded-full bg-[#111111] px-4 text-xs font-semibold text-white hover:bg-black"
+            >
+              Sair da conta
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <>

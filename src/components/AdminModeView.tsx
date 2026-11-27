@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Sliders,
   UserCheck,
+  Users,
   Wallet,
 } from 'lucide-react';
 import { computeCreatorScore, getScoreLevel } from '../state/scoreEngine.ts';
@@ -31,6 +32,7 @@ import { AdminExternalOperationsTab } from './admin/AdminExternalOperationsTab.t
 import { AdminMansaryRevenueTab } from './admin/AdminMansaryRevenueTab.tsx';
 import { AdminMarketplaceEconomyControls } from './admin/AdminMarketplaceEconomyControls.tsx';
 import { AdminUsageMetricsPanel } from './admin/AdminUsageMetricsPanel.tsx';
+import { AdminUsersTab } from './admin/AdminUsersTab.tsx';
 import {
   ConfirmDialog,
   DataTable,
@@ -44,6 +46,7 @@ import {
 
 type AdminTab =
   | 'overview'
+  | 'users'
   | 'external_ops'
   | 'triage'
   | 'community'
@@ -360,6 +363,12 @@ export function AdminModeView() {
           mobilePrimary: true,
         },
         {
+          id: 'users',
+          label: 'Usuários',
+          shortLabel: 'Usuários',
+          icon: Users,
+        },
+        {
           id: 'triage',
           label: 'Triagem de Criadores',
           shortLabel: 'Triagem',
@@ -665,6 +674,8 @@ export function AdminModeView() {
         )}
 
         {/* TAB 0B: CENTRAL DE OPERAÇÕES EXTERNAS TIKTOK SHOP & AUDITORIA */}
+        {tab === 'users' && <AdminUsersTab />}
+
         {tab === 'external_ops' && <AdminExternalOperationsTab />}
 
         {/* TAB 0C: GRUPOS DA COMUNIDADE E SUPORTE WHATSAPP */}

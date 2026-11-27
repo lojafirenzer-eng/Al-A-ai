@@ -29,7 +29,8 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 - ✅ P1-2: revisado — produção já zera dados de seed; registro de receita de serviço agora avisa que não é salvo
 - ⏳ Ledger de receita real (coleção Firestore `agencyRevenue`, só admin, imutável)
 - ⏳ Dashboard com métricas reais (cadastros por período, ativos, bloqueados, sellers, creators, vídeos)
-- ⏳ Gestão de usuários com página individual + audit log
+- 🟡 Admin → **Usuários**: lista (busca, filtros creator/seller/sem perfil/bloqueados, paginação), ficha individual, bloquear/reativar com motivo + audit log. Regras testadas no emulador (19/19)
+- ⏳ Usuários: exportação CSV mínima; filtros por data de cadastro/última atividade
 
 ## Fase 5 — Tracking
 - 🟡 `userActivity` + `analyticsEvents` (sem PII, lista fechada, deduplicação, TTL 180 dias) — `docs/ANALYTICS.md`. Pendente: publicar regras + ativar TTL
@@ -43,7 +44,7 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 
 ## Fase 7–9 — UX, performance, custos, deploy
 - ⏳ P1-5: paginar/limitar os 30 listeners `onSnapshot`
-- ⏳ CI (typecheck + testes + build) no GitHub Actions
+- ✅ CI no GitHub Actions: testes, build, typecheck (bloqueante) e testes das regras no emulador do Firestore
 - ⏳ `vercel.json` / funções serverless conforme a decisão de arquitetura
 - ⏳ CSP testada; mover ferramentas de build para `devDependencies`
 

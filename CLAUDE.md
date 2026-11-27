@@ -39,3 +39,9 @@ Leia `EXECUTION_PLAN.md` (status) e `docs/AUDIT.md` (diagnóstico P0–P3).
 
 ## Analytics
 `src/lib/analytics.ts` + `docs/ANALYTICS.md`. Evento novo = mudar `ANALYTICS_EVENTS`, `isAnalyticsEventName()` nas regras e a tabela do doc, juntos. Nunca grave PII nem texto livre em eventos.
+
+## Testes das regras
+Toda mudança em `firestore.rules` precisa de teste em `tests/rules/firestore.rules.test.mjs`. A CI roda no emulador (Java 21 + firebase-tools). Localmente: `npm i --no-save @firebase/rules-unit-testing firebase-tools && npx firebase emulators:exec --only firestore --project demo-mansory "node --test tests/rules/firestore.rules.test.mjs"`.
+
+## Bloqueio de conta
+`accountStatus/{uid}` com `status: 'blocked'` derruba tudo que depende de `isVerifiedEmail()`/`isOwner()` nas regras. O admin principal é isento. A API Express ainda não consulta o bloqueio (só tem endpoints de baixo risco e com limite).
