@@ -1,5 +1,15 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import {
+  EmailAuthProvider,
+  linkWithCredential,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  User,
+} from 'firebase/auth';
+import { translateFirebaseAuthError, validateAdminPassword } from '../lib/firebasePasswordErrors.ts';
 import {
   collection,
   doc,
@@ -97,6 +107,12 @@ interface FirebaseAuthContextValue {
   demoMode: boolean;
   setDemoMode: (next: boolean) => void;
   signInWithGoogle: () => Promise<User | null>;
+  /** E-mail + password sign-in (password must have been linked to the account first). */
+  signInWithPassword: (email: string, password: string) => Promise<{ ok: boolean; message: string }>;
+  /** Adds a password to the signed-in (Google) account so it can also sign in with e-mail + password. */
+  linkPassword: (password: string) => Promise<{ ok: boolean; message: string }>;
+  sendPasswordReset: (email: string) => Promise<{ ok: boolean; message: string }>;
+  hasPasswordLinked: boolean;
   logout: () => Promise<void>;
   production: FirebaseProductionData;
   /** Admin-revoked account (accountStatus/{uid}.status == 'blocked'). */
@@ -1272,6 +1288,45 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
     }
   }
 
+  async function signInWithPassword(email: string, password: string) {
+    setAuthBusy(true);
+    try {
+      await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+      if (auth.currentUser) trackEvent(auth.currentUser.uid, 'login_success', { surface: 'admin' });
+      return { ok: true, message: '' };
+    } catch (error) {
+      return { ok: false, message: translateFirebaseAuthError(error) };
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function linkPassword(password: string) {
+    const current = auth.currentUser;
+    if (!current || !current.email) return { ok: false, message: 'Entre com o Google primeiro.' };
+    const invalid = validateAdminPassword(password);
+    if (invalid) return { ok: false, message: invalid };
+    try {
+      await linkWithCredential(current, EmailAuthProvider.credential(current.email, password));
+      await current.reload();
+      setUser(auth.currentUser);
+      return { ok: true, message: `Senha criada. Agora você também entra com ${current.email} e essa senha.` };
+    } catch (error) {
+      return { ok: false, message: translateFirebaseAuthError(error) };
+    }
+  }
+
+  async function sendPasswordReset(email: string) {
+    try {
+      await sendPasswordResetEmail(auth, email.trim().toLowerCase());
+    } catch (error) {
+      const msg = translateFirebaseAuthError(error);
+      // Do not reveal whether the account exists; only surface configuration/network problems.
+      if (!/incorretos/.test(msg)) return { ok: false, message: msg };
+    }
+    return { ok: true, message: 'Se houver uma conta com senha nesse e-mail, enviamos um link para redefinir.' };
+  }
+
   async function logout(): Promise<void> {
     setAuthBusy(true);
     try {
@@ -1341,6 +1396,10 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
         demoMode,
         setDemoMode,
         signInWithGoogle,
+        signInWithPassword,
+        linkPassword,
+        sendPasswordReset,
+        hasPasswordLinked: Boolean(user?.providerData.some((p) => p.providerId === 'password')),
         logout,
         production,
         accountBlocked: !isAdmin && accountStatus?.status === 'blocked',

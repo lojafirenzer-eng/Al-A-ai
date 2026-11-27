@@ -20,6 +20,10 @@
 - Editar a comissão da loja não reseta mais a taxa definida pelo admin (antes voltava para 3%).
 - Mudança de plano pelo admin é registrada no `adminAuditLogs` e não lança receita fictícia.
 
+### Acesso admin
+- Link direto `/admin`; tela de acesso não revela o e-mail do admin.
+- Login do admin também por **e-mail + senha** (senha criada pelo próprio admin logado com Google; política de senha forte; redefinição por e-mail).
+
 ### Gestão de usuários
 - Admin → **Usuários**: diretório a partir de `userActivity` + perfis de creator e lojas, busca, filtros, ficha individual com histórico administrativo. Não lista contatos (PII).
 - **Bloqueio de conta** (`accountStatus/{uid}`): o admin bloqueia/reativa com motivo; as regras do Firestore negam qualquer acesso do usuário bloqueado (o admin principal nunca é bloqueado). O usuário vê a tela "Acesso suspenso". Tudo registrado em `adminAuditLogs`.

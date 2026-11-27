@@ -37,6 +37,7 @@ import { AdminUsageMetricsPanel } from './admin/AdminUsageMetricsPanel.tsx';
 import { AdminUsersTab } from './admin/AdminUsersTab.tsx';
 import { AdminInsightsTab } from './admin/AdminInsightsTab.tsx';
 import { AdminBrainTab } from './admin/AdminBrainTab.tsx';
+import { AdminPasswordLogin, AdminPasswordSetupCard } from './admin/AdminPasswordLogin.tsx';
 import {
   ConfirmDialog,
   DataTable,
@@ -246,6 +247,8 @@ export function AdminModeView() {
               </button>
             )}
           </div>
+
+          {!user && <AdminPasswordLogin />}
         </div>
       </div>
     );
@@ -524,6 +527,8 @@ export function AdminModeView() {
             />
 
             {!demoMode && <AdminUsageMetricsPanel />}
+
+            {!demoMode && <AdminPasswordSetupCard />}
 
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <KpiCard

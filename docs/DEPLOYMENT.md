@@ -17,7 +17,8 @@ Tudo é disparado por um **merge na `main`**. Não há passo manual depois da co
 ## Acesso ao painel admin
 - Link direto: **`https://al-a-ai.vercel.app/admin`** (também funciona em qualquer deploy de preview: `https://<deploy>.vercel.app/admin`).
 - Pede login com a conta Google de administração (e-mail verificado em `FIREBASE_ADMIN_EMAILS` / `ADMIN_EMAIL` / `isBootstrapAdmin()`). Qualquer outra conta vê só a tela de acesso restrito; a tela não revela qual e-mail é o do admin.
-- **Não existe senha fixa de admin** (decisão de segurança: o painel mostra CPF, CNPJ, Pix e carteiras). Com a migração para o Supabase, o admin poderá entrar também com e-mail + senha forte própria (+ confirmação de e-mail).
+- **Entrar com senha:** além do Google, a tela aceita e-mail + senha. A senha é criada pelo próprio admin, logado com o Google, em Visão geral → **Senha de acesso ao painel** (mínimo 10 caracteres, com letras e números; senhas óbvias como `admin123` são recusadas). Requer, uma vez: Firebase console → **Authentication → Sign-in method → E-mail/senha → Ativar**.
+- **Não existe senha fixa no código** (o painel mostra CPF, CNPJ, Pix e carteiras). O Firebase limita tentativas erradas automaticamente.
 
 ## Configuração inicial (uma vez, ~10 minutos)
 
