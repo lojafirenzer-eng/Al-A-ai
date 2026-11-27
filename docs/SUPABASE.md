@@ -74,9 +74,11 @@ Toda mudança de schema = nova migração em `supabase/migrations/` + teste em `
 ## Aplicar o banco agora (sem esperar o deploy automático)
 Enquanto os segredos do passo 5 não existem, dá para criar as tabelas à mão, uma única vez:
 1. Supabase → **SQL Editor** → **New query**.
-2. Cole o conteúdo inteiro de `supabase/migrations/20261127000000_initial_schema.sql` → **Run**.
-3. Confira em **Table Editor** que as 21 tabelas apareceram, todas com o selo **RLS enabled**.
-Se depois configurar o deploy automático, rode uma vez no seu computador `supabase migration repair --status applied 20261127000000` (ou peça para eu ajustar), para ele não tentar criar as tabelas de novo.
+2. Cole e rode, **nesta ordem**, cada arquivo de `supabase/migrations/` (um por vez, **Run** a cada um):
+   1. `20261127000000_initial_schema.sql`
+   2. `20261127010000_video_metrics.sql`
+3. Confira em **Table Editor** que as 23 tabelas apareceram, todas com o selo **RLS enabled**.
+Se depois configurar o deploy automático, rode uma vez no seu computador `supabase migration repair --status applied 20261127000000 20261127010000` (ou peça para eu ajustar), para ele não tentar criar as tabelas de novo.
 
 ## Testar o login (fase 2)
 Abra `https://<deploy>/?supabase-auth=1`:
