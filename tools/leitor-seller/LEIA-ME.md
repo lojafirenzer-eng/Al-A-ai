@@ -89,5 +89,5 @@ o Claude olha a tela e indica cada clique/digitação; o agente executa numa aba
 - **Nada é criado no TikTok antes da aprovação do admin**: até lá a trava de rede bloqueia qualquer alteração.
 - Ao aprovar, a trava abre por **90 segundos** e no máximo **5 alterações**, só no Seller Center/Affiliate Center.
 - Se aparecer login, CAPTCHA ou verificação, o robô para e pede uma pessoa. Ele não resolve nada disso.
-- Só funciona em lojas cujo dono deu o aceite na Mansory (Configurações da loja).
+- Só funciona em lojas cujo dono deu o aceite na Mansory (aba de cadastro da loja no painel do seller → "Publicação pela Mansory").
 - Atenção: automatizar ações no Seller Center vai contra os termos do TikTok e pode gerar bloqueio da loja.

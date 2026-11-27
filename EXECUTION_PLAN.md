@@ -66,4 +66,4 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 ## Mansory Intelligence
 - ✅ Entrega 1 (2026-11-27): AdsPower → Seller Center → print → Claude → Supabase → painel (lista de produtos). Falta: `ANTHROPIC_API_KEY` na Vercel e o primeiro teste com uma loja real.
 - ⏳ Próximas: demais módulos (pedidos, afiliados/GMV, campanhas, amostras, cupons) por captura; meta de vídeos cruzando amostras enviadas × creators que receberam × vídeos postados (link enviado pelo creator na Mansory).
-- ⏳ Entrega 2 (decisão pendente): criar campanhas/cupons no Seller Center a partir da área do lojista, com aprovação humana antes de publicar.
+- ✅ Entrega 2 (2026-11-27, branch `claude/mansory-intelligence-publicacao`): Claude preenche colaboração direcionada/cupom no Seller Center com a rede travada; admin aprova o print; publicação confirmada na tela grava link/ID na campanha do lojista (origem `mansory_agent`). Falta: aplicar a migração `20261127060000` em produção, aceite do lojista e primeiro teste real acompanhado.
