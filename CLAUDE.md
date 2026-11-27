@@ -33,7 +33,7 @@ npm run build      # build de produção do frontend (dist/)
 Leia `EXECUTION_PLAN.md` (status) e `docs/AUDIT.md` (diagnóstico P0–P3).
 
 ## Decisões de negócio
-- Banco/autenticação: **Firebase** (não migrar para Supabase).
+- Banco/autenticação: **migrando do Firebase para o Supabase** (decisão de 2026-11-26, revisando a anterior). Projeto novo, sem migração de dados; login Google + e-mail/senha. Plano e status em `docs/SUPABASE.md`. Até a fase 3 terminar, o app em produção ainda usa Firebase.
 - **Taxa da Mansory (`agencyFeePct`) e plano (`planId`) da loja são definidos só pelo admin.** Seller começa com 3% e `starter` (`DEFAULT_AGENCY_FEE_PCT`/`DEFAULT_SELLER_PLAN_ID` + `sellerDefaultAgencyFeePct()` nas regras — mudar juntos). A parte do creator nunca passa de (comissão total − taxa Mansory).
 - Mudança de plano não gera receita no ledger: plano alterado ≠ pagamento confirmado.
 
@@ -48,3 +48,9 @@ Toda mudança em `firestore.rules` precisa de teste em `tests/rules/firestore.ru
 
 ## Deploy
 Automático a partir da `main` (`docs/DEPLOYMENT.md`): Vercel publica site+API; o workflow `Deploy` publica `firestore.rules` (banco **nomeado**, via `firebase.deploy.json` — o console não serve) só se os testes das regras passarem; `Smoke test` valida produção. Nunca publique regras à mão sem os testes.
+
+## Supabase
+- Schema: `supabase/migrations/` (só migrações novas; nunca editar uma já aplicada). Testes: `supabase/tests/database/*.test.sql` (pgTAP), rodados na CI (`supabase-db`).
+- Papéis são dados: `admin_users` (admin), `creators` (creator), dono de `stores` (seller). Nunca crie coluna de papel editável pelo usuário.
+- Regras de negócio críticas ficam em triggers `private.guard_*` e constraints, não só em RLS. Helpers em schema `private`.
+- Nunca use a `service_role` key no frontend nem a commite.

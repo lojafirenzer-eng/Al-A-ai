@@ -19,7 +19,9 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 - 🟡 P0-6: `api/index.ts` (Vercel Function) + `vercel.json`. Módulo graph testado com stubs; falta validar no deploy de preview e configurar `GEMINI_API_KEY` na Vercel. Migração SQLite→Firestore **não é necessária**: em produção as lojas já ficam no Firestore
 
 ## Fase 3 — Banco, autenticação e permissões
-- ✅ Decisão: **continuar no Firebase** (2026-11-26)
+- ✅ ~~Continuar no Firebase~~ → **Revisado (2026-11-26): migrar para o Supabase** — ver `docs/SUPABASE.md`
+- ✅ Supabase fase 1: schema + RLS + travas + ledger idempotente + analytics no servidor; **42 testes pgTAP passando na CI**
+- ⛔ Supabase fases 2–5: dependem do projeto criado (URL + anon key) e do OAuth Google — `docs/SUPABASE.md`
 - 🟡 P1-1: taxa da Mansory e plano definidos **só pelo admin** (regras + serviço + API + telas). Pendente: publicar `firestore.rules` no console do Firebase e testar
 - ⏳ P1-3: papéis de admin via custom claims (super_admin/admin) em vez de e-mail fixo; MFA para admin
 - ⏳ P1-4: remover a API de auth legada (SQLite) depois de confirmar que nada externo a usa

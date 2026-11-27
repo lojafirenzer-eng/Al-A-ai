@@ -24,6 +24,11 @@
 - Admin → **Usuários**: diretório a partir de `userActivity` + perfis de creator e lojas, busca, filtros, ficha individual com histórico administrativo. Não lista contatos (PII).
 - **Bloqueio de conta** (`accountStatus/{uid}`): o admin bloqueia/reativa com motivo; as regras do Firestore negam qualquer acesso do usuário bloqueado (o admin principal nunca é bloqueado). O usuário vê a tela "Acesso suspenso". Tudo registrado em `adminAuditLogs`.
 
+### Supabase (fase 1)
+- `supabase/migrations/20261127000000_initial_schema.sql`: 21 tabelas com RLS, papéis por dados (`admin_users`), bloqueio de conta, travas de negócio em triggers (taxa/plano/aprovação só admin, divisão de comissão por constraint, link de vídeo único), extrato e auditoria imutáveis, `idempotency_key` contra premiação duplicada, analytics com agregação no servidor e retenção via `pg_cron`.
+- `supabase/tests/database/security.test.sql`: 42 testes pgTAP; job `supabase-db` na CI.
+- Deploy automático das migrações (`supabase db push`) após os testes, quando os segredos estiverem configurados. Guia: `docs/SUPABASE.md`.
+
 ### Deploy automático
 - `.github/workflows/deploy.yml`: após merge na `main`, testa as regras no emulador e só então publica `firestore.rules` no banco nomeado de produção e garante o TTL de `analyticsEvents` (`firebase.deploy.json`).
 - `.github/workflows/smoke.yml`: após cada deploy de produção da Vercel, confere site, `/api/health`, IA exigindo login e cabeçalhos de segurança.
