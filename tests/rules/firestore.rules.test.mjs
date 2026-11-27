@@ -198,3 +198,44 @@ describe('analytics', () => {
     await assertFails(getDocs(collection(ctx('u2'), 'userActivity')));
   });
 });
+
+describe('bloqueio de conta', () => {
+  const sid = 'b'.repeat(24);
+  const ev = (uid) => ({
+    uid, sessionId: sid, name: 'dashboard_viewed', surface: 'creator',
+    createdAt: serverTimestamp(), expireAt: Timestamp.fromMillis(Date.now() + 180 * 86400000),
+  });
+  const status = (uid, s, email = ADMIN.email) => ({
+    uid, status: s, reason: 'Teste', updatedAt: serverTimestamp(), updatedByEmail: email,
+  });
+
+  test('admin bloqueia; usuário bloqueado perde escrita e leitura de dados próprios', async () => {
+    await seed('stores/store_1', { ...storeDoc('seller1'), createdAt: Timestamp.now(), updatedAt: Timestamp.now() });
+    await assertSucceeds(setDoc(doc(adminDb(), 'accountStatus/seller1'), status('seller1', 'blocked')));
+    const db = ctx('seller1');
+    await assertFails(setDoc(doc(db, 'analyticsEvents/ev_b1'), ev('seller1')));
+    await assertFails(updateDoc(doc(db, 'stores/store_1'), { name: 'Outra', updatedAt: serverTimestamp() }));
+    await assertFails(getDoc(doc(db, 'stores/store_1')));
+    // ...mas consegue ler o próprio status para ver a tela de bloqueio
+    await assertSucceeds(getDoc(doc(db, 'accountStatus/seller1')));
+  });
+
+  test('usuário NÃO se desbloqueia nem bloqueia outro', async () => {
+    await seed('accountStatus/u1', { uid: 'u1', status: 'blocked', reason: 'x', updatedAt: Timestamp.now(), updatedByEmail: ADMIN.email });
+    await assertFails(setDoc(doc(ctx('u1'), 'accountStatus/u1'), status('u1', 'active', 'u1@example.com')));
+    await assertFails(setDoc(doc(ctx('u2'), 'accountStatus/u3'), status('u3', 'blocked', 'u2@example.com')));
+    await assertFails(getDoc(doc(ctx('u2'), 'accountStatus/u1')));
+  });
+
+  test('desbloqueio restaura o acesso', async () => {
+    await assertSucceeds(setDoc(doc(adminDb(), 'accountStatus/u1'), status('u1', 'blocked')));
+    await assertFails(setDoc(doc(ctx('u1'), 'analyticsEvents/ev_c1'), ev('u1')));
+    await assertSucceeds(setDoc(doc(adminDb(), 'accountStatus/u1'), status('u1', 'active')));
+    await assertSucceeds(setDoc(doc(ctx('u1'), 'analyticsEvents/ev_c2'), ev('u1')));
+  });
+
+  test('admin não fica trancado para fora', async () => {
+    await seed('accountStatus/adminUid', { uid: 'adminUid', status: 'blocked', reason: 'x', updatedAt: Timestamp.now(), updatedByEmail: ADMIN.email });
+    await assertSucceeds(getDocs(collection(adminDb(), 'analyticsEvents')));
+  });
+});

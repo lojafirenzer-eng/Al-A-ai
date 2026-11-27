@@ -17,7 +17,17 @@ service cloud.firestore {
     }
 
     function isVerifiedEmail() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (request.auth.token.email == 'aloacaicolinas@gmail.com' || isActiveAccount());
+    }
+
+    // Account revocation: a doc accountStatus/{uid} with status 'blocked' removes
+    // every permission that depends on isVerifiedEmail()/isOwner(). The bootstrap
+    // admin is exempt so the platform can never lock itself out.
+    function isActiveAccount() {
+      return !exists(/databases/$(database)/documents/accountStatus/$(request.auth.uid))
+        || get(/databases/$(database)/documents/accountStatus/$(request.auth.uid)).data.status != 'blocked';
     }
 
     // Bootstrapped Admin account (requires email_verified == true to prevent spoofing)
@@ -1432,6 +1442,25 @@ service cloud.firestore {
         && isValidAdminAuditLog(incoming())
         && incoming().createdAt == request.time;
       allow update: if false;
+      allow delete: if false;
+    }
+
+    // --- ACCOUNT STATUS (admin-managed blocking; audit via adminAuditLogs) ---
+    match /accountStatus/{uid} {
+      // The user may read their own status even when blocked (to show the blocked screen).
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isBootstrapAdmin());
+      allow list: if isBootstrapAdmin();
+
+      allow create, update: if isBootstrapAdmin()
+        && isValidId(uid)
+        && incoming().keys().hasOnly(['uid', 'status', 'reason', 'updatedAt', 'updatedByEmail'])
+        && incoming().keys().hasAll(['uid', 'status', 'reason', 'updatedAt', 'updatedByEmail'])
+        && incoming().uid == uid
+        && incoming().status in ['active', 'blocked']
+        && isBoundedString(incoming().reason, 0, 400)
+        && incoming().updatedAt == request.time
+        && incoming().updatedByEmail == request.auth.token.email;
+
       allow delete: if false;
     }
 
