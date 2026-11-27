@@ -42,6 +42,13 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 - ⏳ `script_copied` / `video_link_clicked` quando existirem botões de copiar roteiro e vídeos de referência
 - ⏳ Agregação diária no servidor quando os eventos passarem de ~3 mil/mês
 
+## Dados de vídeos (TikTok Seller)
+- ✅ Leitor do Seller em `tools/leitor-seller/` (roda no PC do seller; só leitura) + exportação `mansory.seller-video-metrics.v1` (testes na CI)
+- 🟡 Supabase: `video_metrics` + `metric_import_batches` (fonte sempre marcada, sem duplicar leitura, só números) — 11 testes pgTAP
+- 🟡 Tela `/?importar-seller=1`: importação + ranking de vídeos e anúncios que mais vendem
+- ⏳ Levar o ranking para o painel admin e para a área do creator (criativos que mais convertem) após a fase 3 do Supabase
+- ⏳ Integração oficial (TikTok Shop Partner API) quando houver credenciais — `source = 'tiktok_partner_api'` já reservado
+
 ## Fase 6 — Conteúdos, sellers e premiações
 - ⏳ Mover lojas e produtos TikTok do SQLite para o Firestore
 - ⏳ Premiações transacionais com idempotência no servidor

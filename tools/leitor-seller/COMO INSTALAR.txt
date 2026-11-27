@@ -1,0 +1,53 @@
+LEITOR DO SELLER - TIKTOK SHOP
+Como instalar e usar (Windows)
+==============================
+
+O QUE A FERRAMENTA FAZ
+Abre o painel do Seller (seller-br.tiktok.com) num Chrome separado, no seu PC,
+e guarda os numeros: vendas e views por video, cliques, conversao, totais da
+loja, produtos que mais vendem e anuncios GMV Max. Gera planilhas para o Excel.
+So LE: nunca clica em nada nem muda nada na loja.
+
+
+PASSO 1 - Instalar o Node.js (so uma vez)
+  1. Entre em https://nodejs.org
+  2. Baixe a versao "LTS" (botao verde) e instale clicando em "Next" ate o fim.
+
+PASSO 2 - Ter o Google Chrome instalado
+  Se ainda nao tiver: https://www.google.com/chrome
+
+PASSO 3 - Preparar a ferramenta (so uma vez)
+  1. Extraia este .zip numa pasta (botao direito > "Extrair tudo").
+  2. Dentro da pasta, de dois cliques em "0 - Instalar.bat".
+  3. Espere aparecer "Pronto!" e aperte qualquer tecla.
+
+PASSO 4 - Fazer o login no Seller (so uma vez, ou quando o Seller pedir de novo)
+  1. De dois cliques em "1 - Fazer login.bat".
+  2. Vai abrir um Chrome. Entre na sua conta do Seller (resolva o captcha se pedir).
+  3. Abra "Analise de dados > Videos".
+  4. FECHE a janela do Chrome. O login fica guardado.
+
+PASSO 5 - Ler os dados (sempre que quiser)
+  1. De dois cliques em "2 - Ler dados.bat".
+  2. Espere uns minutos (o Chrome fica minimizado).
+     Se aparecer um captcha, a janela vem pra frente: e so resolver.
+  3. As planilhas saem na pasta "planilhas" (abrem no Excel).
+
+  Para so gerar as planilhas de novo, sem ler: "3 - Gerar planilhas.bat".
+
+
+LER TODO DIA SOZINHO (opcional)
+  Use o "Agendador de Tarefas" do Windows para rodar "2 - Ler dados.bat"
+  todo dia de manha.
+
+
+IMPORTANTE
+  - Seus dados ficam so no seu PC, na pasta "dados".
+  - NUNCA mande a pasta "dados" pra ninguem: o seu login fica la dentro.
+  - Para quem programa: veja o LEIA-ME.md (como usar dentro de outra ferramenta).
+
+
+PROBLEMAS COMUNS
+  "Instale o Node.js primeiro"  -> faca o Passo 1 e reinicie o PC.
+  "nao achei o Google Chrome"   -> faca o Passo 2.
+  "o Seller pediu login de novo" -> faca o Passo 4 de novo.

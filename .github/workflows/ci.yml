@@ -26,6 +26,8 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Unit tests
         run: bun run test
+      - name: Leitor do Seller (trava de rede + exportação)
+        run: node tools/leitor-seller/teste.js
       - name: Build
         run: bun run build
       - name: Typecheck

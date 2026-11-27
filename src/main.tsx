@@ -8,12 +8,21 @@ import './index.css';
 const SupabaseAuthPanel = lazy(() =>
   import('./components/auth/SupabaseAuthPanel.tsx').then((m) => ({ default: m.SupabaseAuthPanel }))
 );
-const isSupabaseAuthRoute = new URLSearchParams(window.location.search).has('supabase-auth');
+const SellerDataImportPage = lazy(() =>
+  import('./components/seller/SellerDataImportPage.tsx').then((m) => ({ default: m.SellerDataImportPage }))
+);
+const query = new URLSearchParams(window.location.search);
+const isSupabaseAuthRoute = query.has('supabase-auth');
+const isSellerImportRoute = query.has('importar-seller');
 
 createRoot(document.getElementById('root')!).render(
   isSupabaseAuthRoute ? (
     <Suspense fallback={null}>
       <SupabaseAuthPanel />
+    </Suspense>
+  ) : isSellerImportRoute ? (
+    <Suspense fallback={null}>
+      <SellerDataImportPage />
     </Suspense>
   ) : (
     <App />

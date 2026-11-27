@@ -1,0 +1,17 @@
+{
+  "name": "leitor-seller-tiktok",
+  "version": "1.0.0",
+  "description": "Lê vendas, views e números por vídeo do painel do TikTok Shop Seller (só leitura, no próprio PC)",
+  "main": "lib/seller.js",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "login": "node index.js login",
+    "ler": "node index.js ler",
+    "planilha": "node index.js planilha",
+    "test": "node teste.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

@@ -12,3 +12,7 @@ data/
 *.db
 *.db-wal
 *.db-shm
+
+# Leitor do Seller (local): login do TikTok e dados lidos NUNCA vão para o Git
+tools/leitor-seller/dados/
+tools/leitor-seller/planilhas/

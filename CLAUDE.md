@@ -54,3 +54,6 @@ Automático a partir da `main` (`docs/DEPLOYMENT.md`): Vercel publica site+API; 
 - Papéis são dados: `admin_users` (admin), `creators` (creator), dono de `stores` (seller). Nunca crie coluna de papel editável pelo usuário.
 - Regras de negócio críticas ficam em triggers `private.guard_*` e constraints, não só em RLS. Helpers em schema `private`.
 - Nunca use a `service_role` key no frontend nem a commite.
+
+## Dados de vídeos (Leitor do Seller)
+`tools/leitor-seller/` é um programa **local** (Node + puppeteer-core, Chrome do seller). Só lê o Seller Center; a trava de rede (`decidir`) bloqueia qualquer alteração e precisa continuar testada (`node tools/leitor-seller/teste.js`). Nunca adicione: clique automático, resolução de captcha, envio de login/cookies ou leitura de dados de cliente. A pasta `dados/` (contém o login do TikTok) nunca vai para o Git. A ponte com a plataforma é o arquivo `mansory-videos.json` importado em `/?importar-seller=1` → `video_metrics` (Supabase), sempre com `source`. Métricas externas (vendas/GMV) ≠ analytics interno (`analytics_events`).
