@@ -1,7 +1,7 @@
 /**
  * Firestore security rules tests (run against the local emulator in CI).
  *   npx firebase emulators:exec --only firestore --project demo-mansory \
- *     "node --test tests/rules/"
+ *     "node --test tests/rules/firestore.rules.test.mjs"
  * Needs: @firebase/rules-unit-testing, firebase-tools, Java 21.
  */
 import { after, before, beforeEach, describe, test } from 'node:test';

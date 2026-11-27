@@ -28,8 +28,7 @@ jobs:
         run: bun run test
       - name: Build
         run: bun run build
-      - name: Typecheck (informativo até zerar os erros herdados)
-        continue-on-error: true
+      - name: Typecheck
         run: bun run typecheck
 
   firestore-rules:
@@ -50,4 +49,4 @@ jobs:
       - name: Install rules test tooling (not saved to package.json)
         run: npm install --no-save --legacy-peer-deps @firebase/rules-unit-testing firebase-tools
       - name: Firestore rules tests (emulator)
-        run: npx firebase emulators:exec --only firestore --project demo-mansory "node --test tests/rules/"
+        run: npx firebase emulators:exec --only firestore --project demo-mansory "node --test tests/rules/firestore.rules.test.mjs"
