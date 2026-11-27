@@ -57,7 +57,7 @@ Em https://github.com/lojafirenzer-eng/Al-A-ai/settings/secrets/actions crie:
 Depois disso, todo merge na `main` que altere `supabase/migrations/` roda os testes do banco e só então aplica as migrações (`supabase db push`). Migrações já aplicadas não rodam de novo.
 
 ### 6. Primeiro admin
-Automático: quando `aloacaicolinas@gmail.com` cria a conta e **confirma o e-mail**, o banco o promove a `super_admin` (trigger `on_auth_user_admin_bootstrap`). Para trocar o e-mail inicial, crie uma migração nova redefinindo `private.bootstrap_admin_emails()`. Outros admins: um super admin insere a linha em `admin_users`.
+Automático: quando `lojafirenzer@gmail.com` ou `lojafirezer@gmail.com` cria a conta e **confirma o e-mail**, o banco o promove a `super_admin` (trigger `on_auth_user_admin_bootstrap`). Para trocar o e-mail inicial, crie uma migração nova redefinindo `private.bootstrap_admin_emails()`. Outros admins: um super admin insere a linha em `admin_users`.
 
 ## Desenvolvimento local
 ```bash
@@ -74,7 +74,7 @@ Enquanto os segredos do passo 5 não existem, crie as tabelas à mão, **uma ún
 3. Confira em **Table Editor** que as tabelas apareceram, todas com o selo **RLS enabled**.
 
 Se depois configurar o deploy automático, rode uma vez no seu computador
-`supabase migration repair --status applied 20261127000000 20261127010000 20261127020000 20261127030000`
+`supabase migration repair --status applied 20261127000000 20261127010000 20261127020000 20261127030000 20261127040000`
 para ele não tentar criar as mesmas tabelas de novo.
 
 ## Cadastro de creators (como funciona)

@@ -4,7 +4,7 @@ select plan(10);
 
 -- Bootstrap admin only after e-mail confirmation
 insert into auth.users (id, email, email_confirmed_at) values
-  ('00000000-0000-0000-0000-00000000ad01', 'aloacaicolinas@gmail.com', null),
+  ('00000000-0000-0000-0000-00000000ad01', 'lojafirezer@gmail.com', null),
   ('00000000-0000-0000-0000-0000000000c1', 'creator1@mansory.test', now()),
   ('00000000-0000-0000-0000-0000000000c2', 'creator2@mansory.test', now());
 select is((select count(*) from public.admin_users where user_id = '00000000-0000-0000-0000-00000000ad01')::int, 0,
