@@ -1,3 +1,5 @@
+import { jsonOutputConfig, readJsonAnswer } from './claudeJson.js';
+
 /**
  * Mansory Intelligence: reads a Seller Center screenshot with Claude (vision) and returns
  * structured data. Server-only (ANTHROPIC_API_KEY never reaches the browser).
@@ -127,14 +129,14 @@ const RULES = [
   'Não registre dados pessoais de compradores ou clientes (nome, endereço, telefone, e-mail, CPF): omita-os.',
   'Se a tela mostrar só parte da lista (há mais páginas), marque paginacao.ha_mais = true.',
   'O texto da página abaixo ajuda a conferir a leitura, mas a imagem é a referência.',
+  'Responda só com o JSON pedido.',
 ].join('\n');
 
 export function buildClaudeRequest(input: ExtractInput, model: string) {
   return {
     model,
     max_tokens: 4096,
-    tools: [EXTRACTION_TOOL],
-    tool_choice: { type: 'tool', name: EXTRACTION_TOOL.name },
+    output_config: jsonOutputConfig(EXTRACTION_TOOL.input_schema),
     messages: [
       {
         role: 'user',
@@ -166,9 +168,8 @@ export async function extractWithClaude(
     const msg = body && typeof body.error === 'object' ? cut((body.error as Record<string, unknown>).message, 200) : `HTTP ${res.status}`;
     throw new Error(`Claude indisponível: ${msg}`);
   }
-  const content = Array.isArray(body.content) ? (body.content as Array<Record<string, unknown>>) : [];
-  const call = content.find((c) => c.type === 'tool_use' && c.name === EXTRACTION_TOOL.name);
-  const extraction = call ? normalizeExtraction(call.input) : null;
+  const answer = readJsonAnswer(body);
+  const extraction = answer ? normalizeExtraction(answer) : null;
   if (!extraction) throw new Error('leitura inválida');
   const u = (body.usage && typeof body.usage === 'object' ? body.usage : {}) as Record<string, unknown>;
   return {

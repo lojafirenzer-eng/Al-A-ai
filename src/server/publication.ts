@@ -1,3 +1,5 @@
+import { jsonOutputConfig, readJsonAnswer } from './claudeJson.js';
+
 /**
  * Mansory Intelligence — publication executor brain (server-only).
  * Given a Seller Center screenshot, the flow, the phase and the campaign data, Claude picks ONE next action.
@@ -137,8 +139,7 @@ export function buildActRequest(input: ActInput, model: string) {
   return {
     model,
     max_tokens: 1024,
-    tools: [ACTION_TOOL],
-    tool_choice: { type: 'tool', name: ACTION_TOOL.name },
+    output_config: jsonOutputConfig(ACTION_TOOL.input_schema),
     messages: [
       {
         role: 'user',
@@ -172,9 +173,8 @@ export async function decideNextAction(
   });
   const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
   if (!res.ok || !body) throw new Error(`Claude indisponível (HTTP ${res.status})`);
-  const content = Array.isArray(body.content) ? (body.content as Array<Record<string, unknown>>) : [];
-  const call = content.find((c) => c.type === 'tool_use' && c.name === ACTION_TOOL.name);
-  const action = call ? normalizeAction(call.input) : null;
+  const answer = readJsonAnswer(body);
+  const action = answer ? normalizeAction(answer) : null;
   if (!action) throw new Error('ação inválida');
   const u = (body.usage && typeof body.usage === 'object' ? body.usage : {}) as Record<string, unknown>;
   return {
