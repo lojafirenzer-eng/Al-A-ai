@@ -68,3 +68,21 @@ export function nextStatus(current: JobStatus, action: ActionType, phase: Phase)
   void current;
   return null;
 }
+
+function stable(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`;
+  if (v && typeof v === 'object') {
+    return `{${Object.keys(v as Record<string, unknown>).sort().map((k) => `${JSON.stringify(k)}:${stable((v as Record<string, unknown>)[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(v);
+}
+
+/** True when two briefs carry exactly the same data (key order ignored). */
+export function sameBrief(a: Brief, b: Brief): boolean {
+  return stable(a) === stable(b);
+}
+
+/** History lines handed to Claude (all phases, in order), each ≤ 200 chars. */
+export function historyLines(steps: Array<{ n: number; phase: Phase; action: { tipo: string; motivo?: string } }>): string[] {
+  return steps.map((s) => `${s.n}. [${s.phase}] ${s.action.tipo}${s.action.motivo ? `: ${s.action.motivo}` : ''}`.slice(0, 200));
+}

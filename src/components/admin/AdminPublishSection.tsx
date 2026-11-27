@@ -146,6 +146,8 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
     setRunning(true);
     try {
       await finish(await approveAndPublish({ job, token, adminUid: user.uid, brief: item.brief, onStep }));
+    } catch (e) {
+      setMessage({ ok: false, text: e instanceof Error ? e.message : 'Não foi possível publicar.' });
     } finally {
       setRunning(false);
     }
@@ -231,6 +233,12 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
             </p>
             <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS[selected.status].cls}`}>{STATUS[selected.status].label}</span>
           </div>
+          {Object.keys(selected.brief).length > 0 && (
+            <details className="text-xs">
+              <summary className="cursor-pointer font-semibold">Dados enviados ao preenchimento</summary>
+              <pre className="mt-1 whitespace-pre-wrap rounded-lg bg-slate-50 p-2">{JSON.stringify(selected.brief, null, 2)}</pre>
+            </details>
+          )}
           {selected.summary && <p className="whitespace-pre-wrap rounded-lg bg-[#F8F2FC] p-3 text-xs">{selected.summary}</p>}
           {selected.error && <p className="text-xs text-red-700">{selected.error}</p>}
           {selected.resultLink && (

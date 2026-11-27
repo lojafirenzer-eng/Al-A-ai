@@ -1619,6 +1619,9 @@ create table if not exists public.tiktok_publication_jobs (
   steps_count         integer not null default 0 check (steps_count >= 0),
   input_tokens        integer not null default 0 check (input_tokens >= 0),
   output_tokens       integer not null default 0 check (output_tokens >= 0),
+  -- What Claude filled in (snapshot) and a fingerprint of the campaign/coupon at fill time.
+  brief               jsonb not null default '{}'::jsonb check (jsonb_typeof(brief) = 'object' and pg_column_size(brief) <= 8000),
+  reference_fingerprint text not null default '',
   created_at          timestamptz not null default now(),
   updated_at          timestamptz not null default now()
 );
@@ -1629,13 +1632,31 @@ drop policy if exists tiktok_publication_jobs_admin on public.tiktok_publication
 create policy tiktok_publication_jobs_admin on public.tiktok_publication_jobs
   for all to authenticated using (private.is_admin()) with check (private.is_admin());
 
+-- Fingerprint of what the seller registered (ignores status/link/confirmation fields the result fills in).
+create or replace function private.publication_reference_fingerprint(p_type text, p_id uuid)
+returns text language sql stable security definer set search_path = '' as $$
+  select coalesce(case p_type
+    when 'commission_campaign' then (
+      select md5((to_jsonb(c) - array['id', 'operation_id', 'owner_id', 'created_at', 'updated_at', 'official_link', 'external_id',
+        'internal_status', 'external_status_confirmed', 'confirmed_by', 'confirmed_at', 'confirmation_evidence',
+        'confirmation_source', 'creator_visible'])::text)
+      from public.commission_campaigns c where c.id = p_id)
+    when 'official_coupon' then (
+      select md5((to_jsonb(c) - array['id', 'operation_id', 'owner_id', 'created_at', 'updated_at', 'official_link', 'external_id',
+        'internal_status', 'external_status_confirmed', 'confirmed_by', 'confirmed_at', 'confirmation_evidence',
+        'creator_visible'])::text)
+      from public.official_coupons c where c.id = p_id)
+  end, '');
+$$;
+revoke all on function private.publication_reference_fingerprint(text, uuid) from public, anon, authenticated;
+
 create or replace function private.guard_publication_jobs()
 returns trigger language plpgsql set search_path = '' as $$
 declare
   allowed boolean;
 begin
   if tg_op = 'INSERT' then
-    if new.status <> 'na_fila' or new.approved_by is not null then
+    if new.status <> 'na_fila' or new.approved_by is not null or new.brief <> '{}'::jsonb or new.reference_fingerprint <> '' then
       raise exception 'Tarefa nova começa na fila, sem aprovação.' using errcode = '42501';
     end if;
     if new.requested_by is distinct from (select auth.uid()) then
@@ -1679,9 +1700,19 @@ begin
       raise exception 'Mudança de status não permitida: % → %', old.status, new.status using errcode = '42501';
     end if;
   end if;
+  -- Snapshot: written only when (re)starting the fill; the fingerprint is always computed here.
+  if new.status = 'preenchendo' and old.status in ('na_fila', 'precisa_humano') then
+    new.reference_fingerprint := private.publication_reference_fingerprint(new.reference_type, new.reference_id);
+  elsif new.brief is distinct from old.brief or new.reference_fingerprint is distinct from old.reference_fingerprint then
+    raise exception 'O conteúdo preenchido só é registrado ao começar o preenchimento.' using errcode = '42501';
+  end if;
   if new.status = 'publicando' and old.status = 'aguardando_aprovacao' then
     if new.approved_by is distinct from (select auth.uid()) then
       raise exception 'A publicação exige a aprovação registrada do admin.' using errcode = '42501';
+    end if;
+    if new.reference_fingerprint = '' or new.reference_fingerprint
+       is distinct from private.publication_reference_fingerprint(new.reference_type, new.reference_id) then
+      raise exception 'A campanha ou cupom mudou depois do preenchimento. Recuse e preencha de novo.' using errcode = '42501';
     end if;
     new.approved_at := now();
   elsif new.approved_by is distinct from old.approved_by or new.approved_at is distinct from old.approved_at then
@@ -1702,7 +1733,7 @@ create table if not exists public.tiktok_publication_steps (
   n             integer not null check (n between 1 and 200),
   phase         text not null check (phase in ('preencher', 'publicar')),
   action        jsonb not null check (jsonb_typeof(action) = 'object'),
-  evidence_path text not null default '' check (char_length(evidence_path) <= 300),
+  evidence_path text not null check (char_length(evidence_path) between 1 and 300),
   created_at    timestamptz not null default now(),
   unique (job_id, n)
 );

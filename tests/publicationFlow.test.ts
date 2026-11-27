@@ -41,3 +41,15 @@ test('nextStatus rejects answers from the wrong phase', () => {
   assert.equal(nextStatus('preenchendo', 'publicado_confirmado', 'preencher'), 'falhou');
   assert.equal(nextStatus('publicando', 'formulario_pronto', 'publicar'), null);
 });
+
+test('sameBrief ignores key order but catches any changed value', async () => {
+  const { sameBrief, historyLines } = await import('../src/lib/publicationFlow.ts');
+  assert.equal(sameBrief({ a: 1, b: ['x'] }, { b: ['x'], a: 1 }), true);
+  assert.equal(sameBrief({ comissao_pct: 20 }, { comissao_pct: 25 }), false);
+  assert.equal(sameBrief({ creators: ['Ana'] }, { creators: ['Ana', 'Bia'] }), false);
+  assert.equal(sameBrief({}, { a: 1 }), false);
+  assert.deepEqual(
+    historyLines([{ n: 1, phase: 'preencher', action: { tipo: 'clicar', motivo: 'abre cupons' } }, { n: 2, phase: 'preencher', action: { tipo: 'formulario_pronto', motivo: '' } }]),
+    ['1. [preencher] clicar: abre cupons', '2. [preencher] formulario_pronto'],
+  );
+});

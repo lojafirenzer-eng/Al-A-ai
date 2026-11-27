@@ -5,8 +5,9 @@
  */
 import { supabase } from './supabase.ts';
 import { authedFetch } from './api.ts';
-import { agent, type ExecAction, type ExecFlow } from './sellerAgent.ts';
-import { nextStatus, type ActionType, type Brief, type JobStatus, type Phase } from './publicationFlow.ts';
+import { agent, type ExecFlow } from './sellerAgent.ts';
+import { sameBrief, type Brief, type JobStatus, type Phase } from './publicationFlow.ts';
+import { runSteps, type LoopAction, type LoopDeps } from './publicationLoop.ts';
 import { EVIDENCE_BUCKET } from './intelligenceService.ts';
 
 export const FILL_MAX_STEPS = 40;
@@ -28,22 +29,12 @@ export interface PublicationJob {
   stepsCount: number;
   inputTokens: number;
   outputTokens: number;
+  brief: Brief;
   createdAt: string;
   approvedAt: string | null;
 }
 
-export interface ClaudeAction {
-  tipo: ActionType;
-  motivo: string;
-  x?: number;
-  y?: number;
-  texto?: string;
-  nome?: 'Enter' | 'Tab' | 'Escape' | 'Backspace';
-  direcao?: 'cima' | 'baixo';
-  resumo?: string;
-  id_externo?: string;
-  link?: string;
-}
+export type ClaudeAction = LoopAction;
 
 export interface StepEvent {
   n: number;
@@ -70,6 +61,7 @@ function fromRow(r: Row): PublicationJob {
     stepsCount: Number(r.steps_count) || 0,
     inputTokens: Number(r.input_tokens) || 0,
     outputTokens: Number(r.output_tokens) || 0,
+    brief: (r.brief && typeof r.brief === 'object' ? r.brief : {}) as Brief,
     createdAt: String(r.created_at || ''),
     approvedAt: r.approved_at ? String(r.approved_at) : null,
   };
@@ -113,66 +105,31 @@ async function callAct(body: { imagem: string; fluxo: ExecFlow; fase: Phase; cam
   return { action: out.action, usage: out.usage || { input_tokens: 0, output_tokens: 0 } };
 }
 
-function toExec(a: ClaudeAction): ExecAction | null {
-  if (a.tipo === 'clicar' && typeof a.x === 'number' && typeof a.y === 'number') return { tipo: 'clicar', x: a.x, y: a.y };
-  if (a.tipo === 'digitar' && a.texto) return { tipo: 'digitar', texto: a.texto };
-  if (a.tipo === 'tecla' && a.nome) return { tipo: 'tecla', nome: a.nome };
-  if (a.tipo === 'rolar' && a.direcao) return { tipo: 'rolar', direcao: a.direcao };
-  if (a.tipo === 'esperar') return { tipo: 'esperar' };
-  return null;
-}
-
-/**
- * Runs one phase of the loop. Returns the final job (status decided by `nextStatus`) or throws.
- */
-async function runLoop(p: {
-  job: PublicationJob;
-  token: string;
-  brief: Brief;
-  phase: Phase;
-  maxSteps: number;
-  deadline: number;
-  onStep?: (s: StepEvent) => void;
-}): Promise<{ job: PublicationJob; last: ClaudeAction | null }> {
-  let job = p.job;
-  const history: string[] = [];
-  let n = job.stepsCount;
-  for (let i = 0; i < p.maxSteps; i += 1) {
-    if (Date.now() > p.deadline) return { job: await patchJob(job.id, { status: 'precisa_humano', error: 'Tempo limite da tarefa atingido.' }), last: null };
-    const shot = await agent.execShot(p.token);
-    n += 1;
-    const path = `${job.storeId}/jobs/${job.id}/${n}.jpg`;
-    const bytes = Uint8Array.from(atob(shot.imagem), (c) => c.charCodeAt(0));
-    await supabase.storage.from(EVIDENCE_BUCKET).upload(path, bytes, { contentType: 'image/jpeg', upsert: true });
-    const { action, usage } = await callAct({ imagem: shot.imagem, fluxo: job.flow, fase: p.phase, campanha: p.brief, historico: history });
-    await supabase.from('tiktok_publication_steps').insert({ job_id: job.id, n, phase: p.phase, action, evidence_path: path });
-    p.onStep?.({ n, phase: p.phase, action, evidencePath: path });
-    history.push(`${n}. ${action.tipo}${action.motivo ? `: ${action.motivo}` : ''}`.slice(0, 200));
-    job = await patchJob(job.id, {
-      steps_count: n,
-      input_tokens: job.inputTokens + usage.input_tokens,
-      output_tokens: job.outputTokens + usage.output_tokens,
-    });
-    const status = nextStatus(job.status, action.tipo, p.phase);
-    if (status) {
-      const fields: Row = { status };
-      if (action.tipo === 'formulario_pronto') fields.summary = (action.resumo || '').slice(0, 1500);
-      if (action.tipo === 'publicado_confirmado') {
-        fields.result_external_id = (action.id_externo || '').slice(0, 128);
-        fields.result_link = /^https:\/\//i.test(action.link || '') ? (action.link || '').slice(0, 600) : '';
-      }
-      if (status === 'precisa_humano' || status === 'falhou') fields.error = (action.motivo || 'Parado pelo executor.').slice(0, 500);
-      return { job: await patchJob(job.id, fields), last: action };
-    }
-    const exec = toExec(action);
-    if (exec) await agent.execAct(p.token, exec);
-  }
-  return { job: await patchJob(job.id, { status: 'precisa_humano', error: `Limite de ${p.maxSteps} passos atingido.` }), last: null };
+/** Wires the tested loop (publicationLoop.ts) to the agent, Storage, the API and the tables. */
+function runLoop(p: { job: PublicationJob; token: string; brief: Brief; phase: Phase; maxSteps: number; deadline: number; onStep?: (s: StepEvent) => void }) {
+  const deps: LoopDeps<PublicationJob> = {
+    previousSteps: () => listSteps(p.job.id),
+    shot: () => agent.execShot(p.token),
+    upload: async (path, b64) => {
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const { error } = await supabase.storage.from(EVIDENCE_BUCKET).upload(path, bytes, { contentType: 'image/jpeg', upsert: false });
+      return !error;
+    },
+    decide: (historico, imagem) => callAct({ imagem, fluxo: p.job.flow, fase: p.phase, campanha: p.brief, historico }),
+    saveStep: async (st) => {
+      const { error } = await supabase.from('tiktok_publication_steps').insert({ job_id: p.job.id, n: st.n, phase: st.phase, action: st.action, evidence_path: st.evidencePath });
+      return !error;
+    },
+    patch: (fields) => patchJob(p.job.id, fields),
+    act: async (a) => { await agent.execAct(p.token, a); },
+    onStep: p.onStep,
+  };
+  return runSteps({ job: p.job, phase: p.phase, maxSteps: p.maxSteps, deadline: p.deadline }, deps);
 }
 
 /** Phase A: fill the form with the network lock closed. Leaves the agent session open when awaiting approval. */
 export async function runFill(p: { job: PublicationJob; token: string; profileId: string; brief: Brief; onStep?: (s: StepEvent) => void }): Promise<PublicationJob> {
-  let job = await patchJob(p.job.id, { status: 'preenchendo', error: '' });
+  let job = await patchJob(p.job.id, { status: 'preenchendo', error: '', brief: p.brief });
   try {
     await agent.execStart(p.token, { perfil: p.profileId, fluxo: job.flow });
     const r = await runLoop({ job, token: p.token, brief: p.brief, phase: 'preencher', maxSteps: FILL_MAX_STEPS, deadline: Date.now() + FILL_MAX_MS, onStep: p.onStep });
@@ -197,6 +154,11 @@ export async function approveAndPublish(p: {
   brief: Brief;
   onStep?: (s: StepEvent) => void;
 }): Promise<PublicationJob> {
+  // What is about to be published must be exactly what was filled in and approved.
+  // (The database checks the campaign/coupon itself again: private.publication_reference_fingerprint.)
+  if (!sameBrief(p.brief, p.job.brief)) {
+    throw new Error('A campanha ou cupom mudou depois do preenchimento. Recuse esta tarefa e preencha de novo.');
+  }
   let job = await patchJob(p.job.id, { status: 'publicando', approved_by: p.adminUid });
   try {
     await agent.execPublish(p.token);
