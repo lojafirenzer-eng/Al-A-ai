@@ -8,8 +8,8 @@ insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) value
   ('00000000-0000-0000-0000-00000000000a', 'admin@mansory.test',   now(), '{"full_name":"Admin"}'),
   ('00000000-0000-0000-0000-0000000000c1', 'creator1@mansory.test', now(), '{"full_name":"Creator Um"}'),
   ('00000000-0000-0000-0000-0000000000c2', 'creator2@mansory.test', now(), '{}'),
-  ('00000000-0000-0000-0000-0000000000s1', 'seller1@mansory.test',  now(), '{}'),
-  ('00000000-0000-0000-0000-0000000000s2', 'seller2@mansory.test',  now(), '{}'),
+  ('00000000-0000-0000-0000-0000000000b1', 'seller1@mansory.test',  now(), '{}'),
+  ('00000000-0000-0000-0000-0000000000b2', 'seller2@mansory.test',  now(), '{}'),
   ('00000000-0000-0000-0000-0000000000f0', 'fake-admin@mansory.test', null, '{}');
 insert into public.admin_users (user_id, level) values
   ('00000000-0000-0000-0000-00000000000a', 'super_admin'),
@@ -40,7 +40,7 @@ select throws_ok(
   '42501', null, 'creator não aprovado NÃO envia vídeo');
 
 -- ---------------------------------------------------------------- stores
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000s1","role":"authenticated"}';
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}';
 select lives_ok($$
   insert into public.stores (id, name, category, tiktok_shop_url, avg_commission_pct, creator_net_commission_pct)
   values ('10000000-0000-0000-0000-000000000001', 'Loja Um', 'Beleza', 'https://shop.tiktok.com/loja1', 15, 12) $$,
@@ -66,7 +66,7 @@ select lives_ok($$ update public.stores set avg_commission_pct = 20, creator_net
 select lives_ok($$ insert into public.store_private (store_id, cnpj) values ('10000000-0000-0000-0000-000000000001', '12345678000199') $$,
   'seller grava CNPJ da própria loja');
 
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000s2","role":"authenticated"}';
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}';
 select is((select count(*) from public.stores)::int, 0, 'outro seller NÃO vê loja em triagem');
 select is((select count(*) from public.store_private)::int, 0, 'outro seller NÃO vê CNPJ alheio');
 update public.stores set name = 'Invadida' where id = '10000000-0000-0000-0000-000000000001';
@@ -98,9 +98,9 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-00000000000a","
 
 -- ---------------------------------------------------------------- blocking
 select lives_ok($$ insert into public.account_status (user_id, status, reason, updated_by)
-  values ('00000000-0000-0000-0000-0000000000s1', 'blocked', 'Teste de bloqueio', '00000000-0000-0000-0000-00000000000a') $$,
+  values ('00000000-0000-0000-0000-0000000000b1', 'blocked', 'Teste de bloqueio', '00000000-0000-0000-0000-00000000000a') $$,
   'admin bloqueia conta');
-set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000s1","role":"authenticated"}';
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}';
 select is((select count(*) from public.stores)::int, 0, 'conta bloqueada não lê lojas');
 select is((select count(*) from public.store_private)::int, 0, 'conta bloqueada perde acesso aos próprios dados privados');
 select is((select status from public.account_status), 'blocked', 'bloqueado vê o próprio status (tela de bloqueio)');
@@ -124,7 +124,7 @@ select throws_ok($$ select public.admin_usage_metrics() $$, '42501', null, 'mét
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-00000000000a","role":"authenticated"}';
 select is((select (public.admin_usage_metrics() ->> 'creators')::int), 1, 'admin vê métricas reais');
 reset role;
-select is((select status from public.account_status where user_id = '00000000-0000-0000-0000-0000000000s1'), 'blocked', 'bloqueado NÃO se desbloqueia');
+select is((select status from public.account_status where user_id = '00000000-0000-0000-0000-0000000000b1'), 'blocked', 'bloqueado NÃO se desbloqueia');
 
 select * from finish();
 rollback;
