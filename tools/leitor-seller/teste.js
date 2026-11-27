@@ -165,7 +165,12 @@ assert.equal(ag.tokensIguais('', ''), false);
 // Executor de publicação: fluxos fixos, domínios, ações validadas e trava até a aprovação.
 (async () => {
   const http = require('http');
-  const { FLUXOS, dominioPermitido, validarAcao, criarTrava } = require('./lib/execucao');
+  const { FLUXOS, dominioPermitido, validarAcao, criarTrava, TELA, tokensVisuais } = require('./lib/execucao');
+  // O print vai ao Claude SEM redução (senão as coordenadas que ele devolve não batem com o clique):
+  // blocos de 28 px, no máximo 1568 tokens visuais e 1568 px de lado (docs: vision-coordinates).
+  assert.equal(tokensVisuais(1440, 900), 1716, '1440×900 seria reduzida pela API');
+  assert.ok(tokensVisuais(TELA.largura, TELA.altura) <= 1568 && Math.max(TELA.largura, TELA.altura) <= 1568, 'tela cabe sem redução');
+  assert.equal(TELA.largura % 28, 0); assert.equal(TELA.altura % 28, 0);
   const { criarAgente } = require('./lib/agente');
   assert.deepEqual(Object.keys(FLUXOS), ['colaboracao_direcionada', 'cupom_vendedor']);
   assert.equal(dominioPermitido('https://affiliate.tiktok.com/x'), true);
@@ -175,6 +180,7 @@ assert.equal(ag.tokensIguais('', ''), false);
   assert.equal(dominioPermitido('https://affiliate.tiktok.com.evil.com'), false);
   assert.equal(validarAcao({ tipo: 'clicar', x: 10, y: 10 }).ok, true);
   assert.equal(validarAcao({ tipo: 'clicar', x: 5000, y: 1 }).ok, false);
+  assert.equal(validarAcao({ tipo: 'clicar', x: 1400, y: 10 }).ok, false, 'fora da tela de 1344 px');
   assert.equal(validarAcao({ tipo: 'tecla', nome: 'F12' }).ok, false);
   assert.equal(validarAcao({ tipo: 'tecla', nome: 'Enter' }).ok, true);
   assert.equal(validarAcao({ tipo: 'digitar', texto: 'a'.repeat(501) }).ok, false);

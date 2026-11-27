@@ -55,3 +55,13 @@ test('decideNextAction returns the tool action with usage', async () => {
   assert.equal(r.usage.input_tokens, 900);
   await assert.rejects(decideNextAction(v.value, { apiKey: 'k', model: 'm', fetchImpl: fakeFetch({ content: [{ type: 'text', text: 'oi' }] }) }), /ação inválida/);
 });
+
+test('screen size matches the agent and fits the vision limit without downscaling', async () => {
+  const { SCREEN_W, SCREEN_H, normalizeAction } = await import('../src/server/publication.ts');
+  assert.equal(Math.ceil(SCREEN_W / 28) * Math.ceil(SCREEN_H / 28) <= 1568, true);
+  const fs = await import('node:fs');
+  const agentSrc = fs.readFileSync(new URL('../tools/leitor-seller/lib/execucao.js', import.meta.url), 'utf8');
+  assert.match(agentSrc, new RegExp(`const LARGURA = ${SCREEN_W};`));
+  assert.match(agentSrc, new RegExp(`const ALTURA = ${SCREEN_H};`));
+  assert.equal(normalizeAction({ tipo: 'clicar', x: SCREEN_W, y: 10, motivo: '' }), null);
+});

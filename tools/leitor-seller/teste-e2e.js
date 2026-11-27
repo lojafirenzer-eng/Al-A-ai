@@ -143,7 +143,7 @@ function dimensoesJpeg(b64) {
     await assert.rejects(ex.iniciar({ perfil: 'k1abc23', fluxo: 'cupom_vendedor' }), /já existe/, 'uma sessão por vez');
 
     const shot = await ex.print();
-    assert.deepEqual(dimensoesJpeg(shot.imagem), { largura: 1440, altura: 900 }, 'print tem o tamanho da área de clique (1440×900)');
+    assert.deepEqual(dimensoesJpeg(shot.imagem), { largura: 1344, altura: 840 }, 'print tem o tamanho da área de clique (1344×840)');
 
     let c = await centro('#ir-cupom');
     await ex.agir({ tipo: 'clicar', ...c });

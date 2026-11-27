@@ -20,8 +20,13 @@ const FLUXOS = Object.freeze({
   colaboracao_direcionada: INICIO,
   cupom_vendedor: INICIO,
 });
-const LARGURA = 1440;
-const ALTURA = 900;
+// Tamanho da aba = tamanho do print = espaço das coordenadas do Claude. Múltiplo de 28 e ≤ 1568 tokens
+// visuais, para a API NÃO reduzir a imagem (redução desalinha os cliques). 48 × 30 = 1440 tokens.
+const LARGURA = 1344;
+const ALTURA = 840;
+const TELA = Object.freeze({ largura: LARGURA, altura: ALTURA });
+/** Tokens visuais que a API cobra por uma imagem (blocos de 28 px). PURA. */
+const tokensVisuais = (w, h) => Math.ceil(w / 28) * Math.ceil(h / 28);
 const TECLAS = new Set(['Enter', 'Tab', 'Escape', 'Backspace']);
 const JANELA_MS = 90_000;
 const MAX_ALTERACOES = 5;
@@ -170,4 +175,4 @@ function criarExecutor({ env = process.env } = {}) {
   };
 }
 
-module.exports = { FLUXOS, dominioPermitido, validarAcao, criarTrava, criarExecutor };
+module.exports = { TELA, tokensVisuais, FLUXOS, dominioPermitido, validarAcao, criarTrava, criarExecutor };
