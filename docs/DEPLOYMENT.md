@@ -14,7 +14,7 @@ Tudo é disparado por um **merge na `main`**. Não há passo manual depois da co
 
 ## Acesso ao painel admin
 - Link direto: **`https://al-a-ai.vercel.app/admin`** (também em qualquer preview: `https://<deploy>.vercel.app/admin`).
-- **Login só por e-mail e senha.** A conta vira admin quando existe uma linha em `admin_users` **e** o e-mail está confirmado. O e-mail de administração inicial é promovido automaticamente pelo banco assim que é confirmado (`private.bootstrap_admin_emails()` na migração `20261127020000_app_integration.sql`).
+- **Login só por e-mail e senha.** A conta vira admin quando existe uma linha em `admin_users` **e** o e-mail está confirmado. Os e-mails de administração (`lojafirenzer@gmail.com` e `lojafirezer@gmail.com`) são promovidos automaticamente pelo banco assim que é confirmado (`private.bootstrap_admin_emails()`, migração `20261127040000_admin_emails.sql`).
 - **Primeiro acesso:** em `/admin` → "Primeiro acesso" → e-mail de administração + senha (mín. 8 caracteres, letras e números; senhas óbvias como `admin123` são recusadas) → abra o link de confirmação → volte e entre.
 - Não existe senha fixa no código. O Supabase limita tentativas erradas automaticamente.
 

@@ -6001,7 +6001,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
     try {
       await saveCommunityConfigDb({
-        adminEmail: user?.email || 'aloacaicolinas@gmail.com',
+        adminEmail: user?.email || '',
         supportWhatsappUrl: input.supportWhatsappUrl,
         supportLabel: input.supportLabel,
         groups: input.groups,

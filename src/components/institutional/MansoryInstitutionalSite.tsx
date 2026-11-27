@@ -34,7 +34,13 @@ export function MansoryInstitutionalSite({
   onOpenPlatform,
   onOpenRegistration,
 }: MansoryInstitutionalSiteProps) {
-  const [activeRoute, setActiveRoute] = useState<Exclude<InstitutionalRoute, 'inicio'>>('para-creators');
+  // Direct links (Google OAuth consent screen, footer, e-mails): /privacidade and /termos.
+  const [activeRoute, setActiveRoute] = useState<Exclude<InstitutionalRoute, 'inicio'>>(() => {
+    const path = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : '';
+    if (path === '/privacidade') return 'privacidade';
+    if (path === '/termos') return 'termos';
+    return 'para-creators';
+  });
   const [contactFormType, setContactFormType] = useState<'marca' | 'creator'>('marca');
 
   const [metrics, setMetrics] = useState<InstitutionalMetricItem[]>(() =>
