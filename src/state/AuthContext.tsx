@@ -591,25 +591,30 @@ async function rows(q: PromiseLike<{ data: unknown; error: unknown }>): Promise<
 }
 
 async function loadPlatformData(uid: string, isAdmin: boolean): Promise<RawData> {
-  const own = <T extends { eq: (c: string, v: string) => T }>(q: T, col: string) => (isAdmin ? q : q.eq(col, uid));
+  // Admins read everything; other users only their own rows (RLS enforces the same).
+  const scoped = (table: string, col: string, order: string | null, limit: number) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let q: any = supabase.from(table).select('*');
+    if (!isAdmin && col) q = q.eq(col, uid);
+    if (order) q = q.order(order, { ascending: false });
+    return rows(q.limit(limit));
+  };
   const [creators, scores, wallets, myPrivateRows, stores, products, videos, events, txs, audits, commissions, coupons, samples, extops] =
     await Promise.all([
-      rows(own(supabase.from('creators').select('*'), 'user_id').order('created_at', { ascending: false }).limit(2000)),
-      rows(own(supabase.from('creator_scores').select('*'), 'creator_id').limit(2000)),
-      rows(own(supabase.from('creator_wallets').select('*'), 'creator_id').limit(2000)),
+      scoped('creators', 'user_id', 'created_at', 2000),
+      scoped('creator_scores', 'creator_id', null, 2000),
+      scoped('creator_wallets', 'creator_id', null, 2000),
       rows(supabase.from('creator_private').select('*').eq('user_id', uid).limit(1)),
-      rows(supabase.from('stores').select('*').order('created_at', { ascending: false }).limit(1000)),
-      rows(supabase.from('products').select('*').order('created_at', { ascending: false }).limit(2000)),
-      rows(own(supabase.from('video_submissions').select('*'), 'creator_id').order('created_at', { ascending: false }).limit(1000)),
-      rows(own(supabase.from('score_events').select('*'), 'creator_id').order('created_at', { ascending: false }).limit(500)),
-      rows(own(supabase.from('wallet_transactions').select('*'), 'creator_id').order('created_at', { ascending: false }).limit(500)),
-      isAdmin
-        ? rows(supabase.from('admin_audit_logs').select('*').order('created_at', { ascending: false }).limit(300))
-        : Promise.resolve([] as Row[]),
-      rows(supabase.from('commission_campaigns').select('*').order('updated_at', { ascending: false }).limit(500)),
-      rows(supabase.from('official_coupons').select('*').order('updated_at', { ascending: false }).limit(500)),
-      rows(supabase.from('sample_campaigns').select('*').order('updated_at', { ascending: false }).limit(500)),
-      rows(supabase.from('external_operations').select('*').order('updated_at', { ascending: false }).limit(1000)),
+      scoped('stores', '', 'created_at', 1000),
+      scoped('products', '', 'created_at', 2000),
+      scoped('video_submissions', 'creator_id', 'created_at', 1000),
+      scoped('score_events', 'creator_id', 'created_at', 500),
+      scoped('wallet_transactions', 'creator_id', 'created_at', 500),
+      isAdmin ? scoped('admin_audit_logs', '', 'created_at', 300) : Promise.resolve([] as Row[]),
+      scoped('commission_campaigns', '', 'updated_at', 500),
+      scoped('official_coupons', '', 'updated_at', 500),
+      scoped('sample_campaigns', '', 'updated_at', 500),
+      scoped('external_operations', '', 'updated_at', 1000),
     ]);
   // PII of stores: only the user's own stores (admins open others on demand).
   const ownStoreIds = stores.filter((s) => s.owner_id === uid).map((s) => String(s.id));
