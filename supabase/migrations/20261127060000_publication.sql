@@ -117,6 +117,12 @@ begin
     ) then
       raise exception 'A campanha ou cupom não existe nesta loja.' using errcode = '42501';
     end if;
+    -- One live task per campaign/coupon, and never a second publication of the same one.
+    if exists (select 1 from public.tiktok_publication_jobs j
+               where j.reference_type = new.reference_type and j.reference_id = new.reference_id
+                 and j.status not in ('recusada', 'falhou')) then
+      raise exception 'Já existe tarefa em andamento ou publicação concluída para esta campanha/cupom.' using errcode = '42501';
+    end if;
     return new;
   end if;
 

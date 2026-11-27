@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(24);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-0000-0000-0000000000a8', 'admin-pub@mansory.test', now()),
@@ -71,6 +71,12 @@ select throws_ok($$ update public.tiktok_publication_jobs set status = 'publican
   '42501', null, 'campanha mudou depois do preenchimento: publicação recusada');
 select lives_ok($$ update public.tiktok_publication_jobs set status = 'recusada', rejection_reason = 'campanha mudou' where id = '50000000-0000-0000-0000-000000000002' $$,
   'admin pode recusar e começar de novo');
+select throws_ok($$ insert into public.tiktok_publication_jobs (store_id, flow, reference_type, reference_id)
+  values ('20000000-0000-0000-0000-0000000000e1', 'colaboracao_direcionada', 'commission_campaign', '61000000-0000-0000-0000-000000000001') $$,
+  '42501', null, 'campanha já publicada não ganha segunda tarefa');
+select lives_ok($$ insert into public.tiktok_publication_jobs (store_id, flow, reference_type, reference_id)
+  values ('20000000-0000-0000-0000-0000000000e1', 'colaboracao_direcionada', 'commission_campaign', '61000000-0000-0000-0000-000000000002') $$,
+  'depois de recusada, a campanha pode ter nova tarefa');
 select throws_ok($$ insert into public.tiktok_publication_steps (job_id, n, phase, action, evidence_path)
   values ('50000000-0000-0000-0000-000000000001', 99, 'publicar', '{"tipo":"clicar"}', '') $$,
   '23514', null, 'passo sem print não é aceito');
