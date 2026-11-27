@@ -6,7 +6,7 @@ Decisão (2026-11-26): substituir o Firebase pelo Supabase. Projeto novo, **sem 
 | Fase | Conteúdo | Status |
 |---|---|---|
 | 1 | Banco Postgres completo: tabelas, índices, RLS, travas de negócio, extrato idempotente, analytics no servidor, retenção (`supabase/migrations/`) + 42 testes pgTAP na CI | ✅ Testado na CI |
-| 2 | Cliente Supabase no frontend + login (Google, e-mail/senha, recuperação de senha, confirmação de e-mail) | ⏳ |
+| 2 | Cliente Supabase no frontend + login (Google, e-mail/senha, recuperação de senha, confirmação de e-mail) em `/?supabase-auth=1` | 🟡 Código pronto; depende da configuração no painel (passos 3–4) |
 | 3 | Trocar `firebaseProductionService.ts` e `FirebaseAuthContext.tsx` pelas tabelas do Supabase, tela por tela | ⏳ |
 | 4 | API (`/api/*`) verificando o token do Supabase em vez do Firebase | ⏳ |
 | 5 | Remover Firebase (`firebase`, `firestore.rules`, workflows de regras) | ⏳ |
@@ -27,7 +27,10 @@ O app continua funcionando no Firebase até a fase 3 terminar; não há período
 2. Nome `mansory`, região **South America (São Paulo)**, senha forte do banco (guarde num gerenciador de senhas).
 3. Plano Free serve para começar (limites do plano: ver a página de preços do Supabase).
 
-### 2. Dados que eu preciso (seguros para enviar)
+### 2. Dados do projeto ✅ recebidos
+Projeto `vzxgvgvvxdfadodkrrcc` (URL e publishable key já em `src/lib/supabase.ts`).
+
+#### Referência
 Em **Project Settings → API**:
 - **Project URL** (`https://xxxx.supabase.co`)
 - **anon / publishable key** (é pública, vai no site)
@@ -67,3 +70,16 @@ supabase test db          # 42 testes de RLS e regras de negócio
 supabase db reset         # recria o banco do zero com as migrações
 ```
 Toda mudança de schema = nova migração em `supabase/migrations/` + teste em `supabase/tests/database/`. Nunca edite uma migração já aplicada em produção.
+
+## Aplicar o banco agora (sem esperar o deploy automático)
+Enquanto os segredos do passo 5 não existem, dá para criar as tabelas à mão, uma única vez:
+1. Supabase → **SQL Editor** → **New query**.
+2. Cole o conteúdo inteiro de `supabase/migrations/20261127000000_initial_schema.sql` → **Run**.
+3. Confira em **Table Editor** que as 21 tabelas apareceram, todas com o selo **RLS enabled**.
+Se depois configurar o deploy automático, rode uma vez no seu computador `supabase migration repair --status applied 20261127000000` (ou peça para eu ajustar), para ele não tentar criar as tabelas de novo.
+
+## Testar o login (fase 2)
+Abra `https://<deploy>/?supabase-auth=1`:
+- **Criar conta** com e-mail e senha → chega o e-mail de confirmação → o link volta para a mesma tela já conectado.
+- **Continuar com Google** (após o passo 3).
+- **Esqueci minha senha** → link por e-mail → tela "Criar nova senha".
