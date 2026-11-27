@@ -6,8 +6,9 @@
  *  - Escuta SÓ em 127.0.0.1 (nada de fora do computador alcança o agente).
  *  - Toda chamada exige o CÓDIGO DE PAREAMENTO (mostrado ao abrir o agente; fica em dados/agente.json).
  *  - Só aceita chamadas vindas do site da Mansory (lista fixa de origens).
- *  - Comandos FIXOS: status, abrir login, ler, exportação, registro, agendamento. Não existe comando
- *    para abrir endereço qualquer, clicar, rodar programa ou ler arquivo arbitrário.
+ *  - Comandos FIXOS: status, abrir login, ler, exportação, registro, agendamento, perfis do AdsPower e
+ *    captura de tela de uma página da LISTA FIXA (lib/captura.js). Não existe comando para abrir endereço
+ *    qualquer, clicar, rodar programa ou ler arquivo arbitrário.
  *  - O login do TikTok (dados/navegador) nunca é enviado: só números saem daqui.
  */
 
@@ -51,7 +52,7 @@ function tokensIguais(a, b) {
 }
 
 // ── Estado do agente ────────────────────────────────────────────────────────────────────────────
-function criarAgente({ seller, montarExportacao, porta = PORTA_PADRAO, log = console.log } = {}) {
+function criarAgente({ seller, montarExportacao, captura = null, adspower = null, porta = PORTA_PADRAO, log = console.log } = {}) {
   const arqAgente = () => path.join(seller.dir(), 'agente.json');
   function lerAgente() {
     try { return JSON.parse(fs.readFileSync(arqAgente(), 'utf8')); } catch { return {}; }
@@ -165,6 +166,30 @@ function criarAgente({ seller, montarExportacao, porta = PORTA_PADRAO, log = con
           if (!corpo || !horarioValido(corpo.horario)) return responder(res, 400, { erro: 'horário inválido (use HH:MM)' }, origem);
           const a = gravarAgente({ horarioDiario: corpo.horario || null });
           return responder(res, 200, { horario: a.horarioDiario || null }, origem);
+        }
+        case 'GET /adspower/perfis': {
+          if (!adspower) return responder(res, 404, { erro: 'comando desconhecido' }, origem);
+          const ads = require('./adspower');
+          const perfis = await adspower.listarPerfis({ base: ads.adsBase(), chave: process.env.ADSPOWER_API_KEY || '' });
+          return responder(res, 200, { perfis }, origem);
+        }
+        case 'POST /captura': {
+          if (!captura) return responder(res, 404, { erro: 'comando desconhecido' }, origem);
+          const corpo = await lerCorpo(req);
+          const { PAGINAS } = require('./captura');
+          const { perfilValido } = require('./adspower');
+          if (!corpo || !perfilValido(corpo.perfil) || !Object.prototype.hasOwnProperty.call(PAGINAS, corpo.pagina)) {
+            return responder(res, 400, { erro: 'perfil ou página inválidos' }, origem);
+          }
+          if (tarefa.rodando) return responder(res, 409, { erro: `já está rodando: ${tarefa.rodando}` }, origem);
+          tarefa.rodando = 'captura'; tarefa.desde = new Date().toISOString();
+          try {
+            const r = await captura.capturar({ perfil: corpo.perfil, pagina: corpo.pagina });
+            tarefa.ultimo = { tipo: 'captura', em: new Date().toISOString(), resultado: { sessao: r.sessao, pagina: corpo.pagina } };
+            return responder(res, 200, r, origem);
+          } finally {
+            tarefa.rodando = null; tarefa.desde = null;
+          }
         }
         default: return responder(res, 404, { erro: 'comando desconhecido' }, origem);
       }

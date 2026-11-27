@@ -62,3 +62,8 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 
 ## Limitações desta sessão
 - O ambiente estava sem acesso ao registro npm: **não foi possível rodar `npm install`, build nem o servidor**. O typecheck rodou sem as bibliotecas; os erros restantes vêm todos dos tipos ausentes (iguais antes e depois). Primeira ação da próxima sessão com rede: `npm install && npm run typecheck && npm test && npm run build`.
+
+## Mansory Intelligence
+- ✅ Entrega 1 (2026-11-27): AdsPower → Seller Center → print → Claude → Supabase → painel (lista de produtos). Falta: `ANTHROPIC_API_KEY` na Vercel e o primeiro teste com uma loja real.
+- ⏳ Próximas: demais módulos (pedidos, afiliados/GMV, campanhas, amostras, cupons) por captura; meta de vídeos cruzando amostras enviadas × creators que receberam × vídeos postados (link enviado pelo creator na Mansory).
+- ⏳ Entrega 2 (decisão pendente): criar campanhas/cupons no Seller Center a partir da área do lojista, com aprovação humana antes de publicar.

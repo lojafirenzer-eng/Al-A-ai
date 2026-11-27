@@ -95,3 +95,8 @@ para ele não tentar criar as mesmas tabelas de novo.
 - Branding: página inicial `https://al-a-ai.vercel.app`, privacidade `/privacidade`, termos `/termos`.
 - **Supabase:** Authentication → Sign In / Providers → Google ligado com esse Client ID. O Client Secret fica só no painel do Supabase; se precisar trocar, gere um novo no Google Cloud (Clientes → Mansory Supabase).
 - Membros da organização no Supabase: `lojafirenzer@gmail.com` (Owner) e `lojafirezer@gmail.com` (Owner, convidado).
+
+## Mansory Intelligence (migração `20261127050000_intelligence.sql`)
+- `store_browser_profiles`: perfil do AdsPower ligado a cada loja (só admin).
+- `intelligence_captures`: cada captura (status, loja vista na tela, confiança, dados extraídos, tokens do Claude, erro). Só inserção; não pode ser alterada nem apagada pelo app.
+- Bucket privado `intelligence-evidence` (prints, até 3 MB, JPEG/PNG), só admin. Em `supabase start` local o bucket não é criado (o Storage sobe depois das migrações); em produção, sim.

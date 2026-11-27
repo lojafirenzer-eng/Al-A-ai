@@ -78,8 +78,10 @@ function planilhas() {
   } else if (cmd === 'exportar') {
     exportarMansory();
   } else if (cmd === 'agente') {
+    // Configuração opcional do AdsPower (ADSPOWER_URL, ADSPOWER_API_KEY) num .env AO LADO deste arquivo (nunca vai para o Git).
+    try { process.loadEnvFile(require('path').join(__dirname, '.env')); } catch { /* sem .env: usa o padrão */ }
     const { criarAgente } = require('./lib/agente');
-    const agente = criarAgente({ seller, montarExportacao });
+    const agente = criarAgente({ seller, montarExportacao, captura: require('./lib/captura'), adspower: require('./lib/adspower') });
     const porta = await agente.iniciar();
     console.log('');
     console.log('  AGENTE DO LEITOR LIGADO (deixe esta janela aberta)');

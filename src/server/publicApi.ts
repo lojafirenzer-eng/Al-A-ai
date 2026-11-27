@@ -12,12 +12,14 @@ import express from 'express';
 import { generateCreativeAngle } from './ai.js';
 import { requireAdmin, requireUser } from './supabaseAuth.js';
 import { rateLimit } from './security.js';
+import { extractWithClaude, validateExtractInput } from './intelligence.js';
 import { inspectTikTokShopLink, parsePastedSellerCenterText } from './tiktokShop.js';
 
 export const publicApiRouter = express.Router();
 
 const limitAi = rateLimit({ name: 'ai', windowMs: 60 * 60 * 1000, max: 30 });
 const limitFetch = rateLimit({ name: 'fetch', windowMs: 10 * 60 * 1000, max: 40 });
+const limitIntelligence = rateLimit({ name: 'intelligence', windowMs: 10 * 60 * 1000, max: 20 });
 
 publicApiRouter.get('/health', (_req, res) => {
   res.json({ ok: true });
@@ -64,6 +66,22 @@ publicApiRouter.post('/tiktok-shop/parse-text', requireUser, limitFetch, (req, r
   }
   const extracted = parsePastedSellerCenterText(rawText.slice(0, 12000));
   res.json({ ok: true, extracted });
+});
+
+// Mansory Intelligence: reads a Seller Center screenshot with Claude. Admin only; stores nothing.
+publicApiRouter.post('/intelligence/extract', requireUser, requireAdmin, limitIntelligence, async (req, res) => {
+  const input = validateExtractInput(req.body);
+  if (!input.ok) return res.status(400).json({ error: input.error });
+  const apiKey = process.env.ANTHROPIC_API_KEY || '';
+  if (!apiKey) return res.status(503).json({ error: 'Leitura de prints indisponível: ANTHROPIC_API_KEY não configurada na Vercel.' });
+  try {
+    const result = await extractWithClaude(input.value, { apiKey, model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5' });
+    return res.json(result);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'erro';
+    console.error('[intelligence] extract failed:', message);
+    return res.status(502).json({ error: message === 'leitura inválida' ? 'O Claude não devolveu uma leitura válida deste print.' : 'Falha ao ler o print. Tente de novo.' });
+  }
 });
 
 publicApiRouter.get('/tiktok-shop/audit-status', requireUser, requireAdmin, (_req, res) => {

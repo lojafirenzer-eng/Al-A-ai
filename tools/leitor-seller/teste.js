@@ -89,3 +89,75 @@ assert.equal(ag.tokensIguais('', ''), false);
   await agente.parar();
   console.log('OK — agente local');
 })().catch(e => { console.error(e); process.exit(1); });
+
+// AdsPower: endereço só local, perfil validado, chave só no cabeçalho.
+(async () => {
+  const ads = require('./lib/adspower');
+  assert.equal(ads.adsBase({}), 'http://local.adspower.net:50325');
+  assert.equal(ads.adsBase({ ADSPOWER_URL: 'http://127.0.0.1:50999' }), 'http://127.0.0.1:50999');
+  assert.throws(() => ads.adsBase({ ADSPOWER_URL: 'http://evil.com:50325' }), 'AdsPower só em endereço local');
+  assert.equal(ads.perfilValido('k1abc23'), true);
+  assert.equal(ads.perfilValido('../x'), false);
+  assert.equal(ads.perfilValido(''), false);
+  const ws = 'ws://127.0.0.1:1/devtools/browser/x';
+  assert.equal(ads.parseInicio({ code: 0, data: { ws: { puppeteer: ws } } }).ws, ws);
+  assert.throws(() => ads.parseInicio({ code: -1, msg: 'x' }));
+  const chamadas = [];
+  const falso = (resposta) => async (url, init = {}) => { chamadas.push({ url, headers: init.headers || {} }); return { ok: true, json: async () => resposta }; };
+  const perfis = await ads.listarPerfis({ base: 'http://localhost:50325', fetchImpl: falso({ code: 0, data: { list: [{ user_id: 'k1abc', name: 'Lemon', group_name: 'G' }] } }) });
+  assert.deepEqual(perfis, [{ id: 'k1abc', nome: 'Lemon', grupo: 'G' }]);
+  assert.equal('Authorization' in chamadas[0].headers, false, 'sem chave: sem cabeçalho');
+  await ads.listarPerfis({ base: 'http://localhost:50325', chave: 'abc', fetchImpl: falso({ code: 0, data: { list: [] } }) });
+  assert.equal(chamadas[1].headers.Authorization, 'Bearer abc');
+  const aberto = await ads.abrirPerfil({ base: 'http://localhost:50325', id: 'k1abc', fetchImpl: falso({ code: 0, data: { status: 'Active', ws: { puppeteer: ws } } }) });
+  assert.deepEqual(aberto, { ws, jaAberto: true });
+  await assert.rejects(ads.listarPerfis({ base: 'http://localhost:50325', fetchImpl: async () => { throw new Error('ECONNREFUSED'); } }), /AdsPower não respondeu/);
+  console.log('OK — AdsPower');
+})().catch(e => { console.error(e); process.exit(1); });
+
+// Captura: lista fixa de páginas, tela de login detectada, comandos do agente validados.
+(async () => {
+  const http = require('http');
+  const { PAGINAS, ehTelaDeLogin } = require('./lib/captura');
+  const { criarAgente } = require('./lib/agente');
+  assert.deepEqual(Object.keys(PAGINAS), ['produtos']);
+  assert.equal(ehTelaDeLogin('/account/login'), true);
+  assert.equal(ehTelaDeLogin('/passport/verify'), true);
+  assert.equal(ehTelaDeLogin('/product/manage'), false);
+  const recebidas = [];
+  const captura = { capturar: (p) => { recebidas.push(p); return new Promise(r => setTimeout(() => r({ sessao: 'ok', imagem: 'eA==', texto: 't', endereco: 'https://seller-br.tiktok.com/product/manage', titulo: 'x', capturadoEm: 'agora' }), 300)); } };
+  const adspower = { listarPerfis: async () => [{ id: 'k1abc', nome: 'Lemon', grupo: '' }] };
+  const falsoSeller = { dir: () => seller.dir(), lerConfig: () => ({}), lerTudo: () => ({}), lerVendas: async () => ({}), abrirLogin: async () => ({}) };
+  const agente = criarAgente({ seller: falsoSeller, montarExportacao: () => ({}), captura, adspower, porta: 0, log: () => {} });
+  const porta = await agente.iniciar();
+  const O = 'https://al-a-ai.vercel.app';
+  const chamar = (metodo, caminho, corpo) => new Promise((resolve, reject) => {
+    const headers = { origin: O, 'x-mansory-token': agente.token() };
+    if (corpo) headers['content-type'] = 'application/json';
+    const req = http.request({ host: '127.0.0.1', port: porta, path: caminho, method: metodo, headers }, res => {
+      let d = ''; res.on('data', c => (d += c)); res.on('end', () => resolve({ status: res.statusCode, corpo: d ? JSON.parse(d) : null }));
+    });
+    req.on('error', reject); if (corpo) req.write(JSON.stringify(corpo)); req.end();
+  });
+  const lista = await chamar('GET', '/adspower/perfis');
+  assert.equal(lista.status, 200); assert.equal(lista.corpo.perfis[0].id, 'k1abc');
+  assert.equal((await chamar('POST', '/captura', { perfil: 'k1abc', pagina: 'https://x.com' })).status, 400, 'página fora da lista');
+  assert.equal((await chamar('POST', '/captura', { perfil: '../x', pagina: 'produtos' })).status, 400, 'perfil inválido');
+  const [a, b] = await Promise.all([chamar('POST', '/captura', { perfil: 'k1abc', pagina: 'produtos' }), chamar('POST', '/captura', { perfil: 'k1abc', pagina: 'produtos' })]);
+  assert.deepEqual([a.status, b.status].sort(), [200, 409], 'uma captura por vez');
+  assert.deepEqual(recebidas, [{ perfil: 'k1abc', pagina: 'produtos' }]);
+  assert.equal((a.status === 200 ? a : b).corpo.sessao, 'ok');
+  await agente.parar();
+  console.log('OK — captura e comandos do agente');
+})().catch(e => { console.error(e); process.exit(1); });
+
+// Destino da captura: login ≠ página que não carregou.
+(() => {
+  const { classificarDestino } = require('./lib/captura');
+  assert.equal(classificarDestino('https://seller-br.tiktok.com/product/manage'), 'ok');
+  assert.equal(classificarDestino('https://seller-br.tiktok.com/account/login?redirect=x'), 'login');
+  assert.equal(classificarDestino('https://www.tiktok.com/passport/web/verify'), 'login');
+  assert.equal(classificarDestino('about:blank'), 'falhou');
+  assert.equal(classificarDestino('chrome-error://chromewebdata/'), 'falhou');
+  console.log('OK — destino da captura');
+})();

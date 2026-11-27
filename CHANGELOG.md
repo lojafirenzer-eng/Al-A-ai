@@ -2,6 +2,12 @@
 
 ## [Não publicado] — branch `claude/fundacao-seguranca-auditoria`
 
+### Mansory Intelligence — captura por tela (2026-11-27)
+- Agente local abre perfis do AdsPower e tira print da lista de produtos do Seller Center (só leitura, lista fixa de páginas).
+- `POST /api/intelligence/extract` (só admin): Claude lê o print e devolve tabelas, indicadores, loja visível, campos duvidosos e confiança.
+- Aba Cérebro → "Lojas e captura": ligar perfil à loja, capturar, ver print + dados, histórico e tokens usados.
+- Banco: `store_browser_profiles`, `intelligence_captures` (imutável) e bucket privado de evidências, com testes pgTAP.
+
 ### Migração completa para o Supabase (2026-11-27)
 - **Firebase removido**: `firebase` e `@firebase/eslint-plugin-security-rules` saíram do `package.json`; apagados `src/lib/firebase.ts`, `firebaseProductionService.ts`, `FirebaseAuthContext.tsx`, `firebasePasswordErrors.ts`, `src/server/firebaseAuth.ts`, `firestore.rules`, `firebase*.json`, `security_spec.md`, `eslint.config.js`, testes das regras e os jobs de Firestore da CI/deploy.
 - **Novo** `src/state/AuthContext.tsx` (login Google + e-mail/senha pelo Supabase, admin por `admin_users`, dados lidos sob RLS e recarregados após cada gravação) e `src/lib/platformService.ts` (todas as gravações no Postgres; erros do banco traduzidos para português).

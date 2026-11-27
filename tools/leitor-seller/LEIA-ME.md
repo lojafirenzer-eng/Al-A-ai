@@ -66,3 +66,18 @@ Segurança do agente: escuta só em `127.0.0.1` (nada fora deste PC alcança), e
 pareamento em toda chamada, só aceita chamadas do site da Mansory e só tem comandos fixos (não abre
 endereços arbitrários, não clica, não roda programas). O código fica em `dados/agente.json`; para trocá-lo,
 apague esse arquivo e ligue o agente de novo.
+
+## Capturar lojas pelo AdsPower (Mansory Intelligence)
+O agente também abre perfis do **AdsPower** e tira o print de uma página fixa do Seller Center (hoje: lista de produtos). O print vai para o painel admin, que pede ao Claude (no servidor da Mansory) para ler os dados.
+
+1. No AdsPower: **Configurações → Local API** → confirme que está ativa e anote o endereço (padrão `http://local.adspower.net:50325`).
+2. Se o endereço ou a porta forem diferentes, ou se o AdsPower pedir chave de API, crie um arquivo `.env` nesta pasta com:
+   ```
+   ADSPOWER_URL=http://local.adspower.net:50325
+   ADSPOWER_API_KEY=sua-chave-do-adspower
+   ```
+   Esse arquivo fica só no seu computador (não vai para o Git nem para a Mansory).
+3. Entre na loja do Seller Center dentro de cada perfil do AdsPower (o agente não faz login nem resolve verificação).
+4. Ligue o agente (`5 - Ligar agente do painel.bat`) e use a aba **Cérebro → Lojas e captura** no painel.
+
+Segurança: só endereço local do AdsPower; só páginas da lista fixa; a trava de leitura bloqueia qualquer alteração; o agente abre uma aba nova e a fecha, sem fechar o perfil.

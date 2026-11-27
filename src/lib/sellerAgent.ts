@@ -66,9 +66,26 @@ async function call<T>(token: string, method: 'GET' | 'POST', path: string, body
   }
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (res.status === 401) throw new AgentError('Código de pareamento inválido.', 'unauthorized');
+  if (res.status === 409) throw new AgentError(String(data.erro || 'Já existe uma tarefa em andamento.'), 'busy');
   if (!res.ok) throw new AgentError(String(data.erro || `Erro ${res.status}`), 'other');
   if (data.ok === false) throw new AgentError(String(data.erro || 'Já existe uma tarefa em andamento.'), 'busy');
   return data as T;
+}
+
+export interface AdsPowerProfile {
+  id: string;
+  nome: string;
+  grupo: string;
+}
+
+/** Result of `POST /captura` (tools/leitor-seller/lib/captura.js). */
+export interface CaptureResult {
+  sessao: 'ok' | 'precisa_login';
+  imagem?: string;
+  texto?: string;
+  endereco: string;
+  titulo: string;
+  capturadoEm: string;
 }
 
 export const agent = {
@@ -78,4 +95,6 @@ export const agent = {
   openLogin: (t: string) => call<{ ok: true }>(t, 'POST', '/login'),
   read: (t: string, completa: boolean) => call<{ ok: true }>(t, 'POST', '/ler', { completa }),
   schedule: (t: string, horario: string | null) => call<{ horario: string | null }>(t, 'POST', '/agendamento', { horario }),
+  listProfiles: async (t: string) => (await call<{ perfis: AdsPowerProfile[] }>(t, 'GET', '/adspower/perfis')).perfis,
+  capture: (t: string, body: { perfil: string; pagina: 'produtos' }) => call<CaptureResult>(t, 'POST', '/captura', body),
 };
