@@ -1647,6 +1647,14 @@ begin
     if not exists (select 1 from public.store_browser_profiles p where p.store_id = new.store_id) then
       raise exception 'A loja não tem perfil do AdsPower ligado.' using errcode = '42501';
     end if;
+    if not (
+      (new.flow = 'colaboracao_direcionada' and new.reference_type = 'commission_campaign'
+        and exists (select 1 from public.commission_campaigns c where c.id = new.reference_id and c.store_id = new.store_id))
+      or (new.flow = 'cupom_vendedor' and new.reference_type = 'official_coupon'
+        and exists (select 1 from public.official_coupons c where c.id = new.reference_id and c.store_id = new.store_id))
+    ) then
+      raise exception 'A campanha ou cupom não existe nesta loja.' using errcode = '42501';
+    end if;
     return new;
   end if;
 
@@ -1712,3 +1720,96 @@ grant select, insert on public.tiktok_publication_steps to authenticated;
 revoke update, delete, truncate on public.tiktok_publication_steps from authenticated;
 revoke all on public.tiktok_publication_jobs from anon;
 revoke all on public.tiktok_publication_steps from anon;
+
+
+-- 4. Result of a confirmed publication lands on the seller's own record -------------------------------
+-- Admins cannot edit seller campaigns (RLS + guard_external_operations_admin). The only path is this
+-- trigger: when a job goes publicando → concluida (verified on screen after admin approval), the
+-- referenced campaign/coupon and its external operation get the link, ID and source 'mansory_agent'.
+create or replace function private.apply_publication_result()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  op_id uuid;
+  evidence text := format('Publicado pelo agente Mansory com aprovação do admin; confirmado na tela (tarefa %s).', new.id);
+  to_internal text;
+  to_external text;
+begin
+  if not (old.status = 'publicando' and new.status = 'concluida') then
+    return new;
+  end if;
+  if new.reference_type = 'commission_campaign' then
+    to_internal := 'Convite enviado';
+    to_external := 'Colaboração ativa e comissão confirmada';
+    update public.commission_campaigns c set
+      official_link = case when new.result_link <> '' then new.result_link else c.official_link end,
+      external_id = case when new.result_external_id <> '' then new.result_external_id else c.external_id end,
+      internal_status = to_internal,
+      external_status_confirmed = to_external,
+      confirmed_by = 'Agente Mansory',
+      confirmed_at = now(),
+      confirmation_evidence = evidence,
+      confirmation_source = 'mansory_agent',
+      updated_at = now()
+    where c.id = new.reference_id and c.store_id = new.store_id
+    returning c.operation_id into op_id;
+  else
+    to_internal := 'Disponível para Creators';
+    to_external := 'Cupom confirmado no TikTok Shop';
+    update public.official_coupons c set
+      official_link = case when new.result_link <> '' then new.result_link else c.official_link end,
+      external_id = case when new.result_external_id <> '' then new.result_external_id else c.external_id end,
+      internal_status = to_internal,
+      external_status_confirmed = to_external,
+      confirmed_by = 'Agente Mansory',
+      confirmed_at = now(),
+      confirmation_evidence = evidence,
+      updated_at = now()
+    where c.id = new.reference_id and c.store_id = new.store_id
+    returning c.operation_id into op_id;
+  end if;
+  if op_id is not null then
+    perform set_config('mansory.applying_publication', 'on', true);
+    update public.external_operations o set
+      official_link = case when new.result_link <> '' then new.result_link else o.official_link end,
+      external_id = case when new.result_external_id <> '' then new.result_external_id else o.external_id end,
+      internal_status = to_internal,
+      external_status_confirmed = to_external,
+      confirmed_by = 'Agente Mansory',
+      confirmation_evidence = evidence,
+      confirmation_source = 'mansory_agent',
+      history = o.history || jsonb_build_array(jsonb_build_object(
+        'timestamp', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+        'actor', 'Agente Mansory', 'actorRole', 'Sistema',
+        'action', 'Publicado no TikTok Shop pelo agente (aprovado pelo admin)',
+        'fromInternal', o.internal_status, 'toInternal', to_internal,
+        'fromExternal', o.external_status_confirmed, 'toExternal', to_external,
+        'evidence', evidence)),
+      updated_at = now()
+    where o.id = op_id;
+    perform set_config('mansory.applying_publication', 'off', true);
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.apply_publication_result() from public, anon, authenticated;
+drop trigger if exists apply_publication_result on public.tiktok_publication_jobs;
+create trigger apply_publication_result after update on public.tiktok_publication_jobs
+  for each row execute function private.apply_publication_result();
+
+-- The admin guard on external operations lets only the trigger above through (flag set inside it;
+-- PostgREST clients cannot run SET).
+create or replace function private.guard_external_operations_admin()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if coalesce(current_setting('mansory.applying_publication', true), '') = 'on' then
+    return new;
+  end if;
+  if private.is_admin() and old.owner_id <> (select auth.uid()) then
+    if (to_jsonb(new) - array['divergence_flag', 'divergence_note', 'history', 'updated_at'])
+       is distinct from (to_jsonb(old) - array['divergence_flag', 'divergence_note', 'history', 'updated_at']) then
+      raise exception 'A administração só registra divergências nas operações do seller.' using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end;
+$$;

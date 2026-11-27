@@ -9,6 +9,7 @@ insert into public.admin_users (user_id, level) values ('00000000-0000-0000-0000
 insert into public.stores (id, owner_id, name, category, tiktok_shop_url, avg_commission_pct, creator_net_commission_pct)
 values ('20000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000b8', 'Lemon Caps', 'Beleza', 'https://shop.tiktok.com/lc', 15, 12);
 insert into public.store_browser_profiles (store_id, adspower_profile_id) values ('20000000-0000-0000-0000-0000000000e1', 'k1abc23');
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b8","role":"authenticated"}';
 insert into public.external_operations (id, owner_id, store_id, operation_type, reference_title)
 values ('60000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b8', '20000000-0000-0000-0000-0000000000e1', 'comissao', 'Black Friday');
 insert into public.commission_campaigns (id, operation_id, owner_id, store_id, campaign_name, collaboration_mode, desired_commission_pct)
