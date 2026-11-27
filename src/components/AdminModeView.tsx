@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  BarChart3,
   Crown,
   Download,
   ExternalLink,
@@ -33,6 +34,7 @@ import { AdminMansaryRevenueTab } from './admin/AdminMansaryRevenueTab.tsx';
 import { AdminMarketplaceEconomyControls } from './admin/AdminMarketplaceEconomyControls.tsx';
 import { AdminUsageMetricsPanel } from './admin/AdminUsageMetricsPanel.tsx';
 import { AdminUsersTab } from './admin/AdminUsersTab.tsx';
+import { AdminInsightsTab } from './admin/AdminInsightsTab.tsx';
 import {
   ConfirmDialog,
   DataTable,
@@ -47,6 +49,7 @@ import {
 type AdminTab =
   | 'overview'
   | 'users'
+  | 'insights'
   | 'external_ops'
   | 'triage'
   | 'community'
@@ -369,6 +372,12 @@ export function AdminModeView() {
           icon: Users,
         },
         {
+          id: 'insights',
+          label: 'Inteligência',
+          shortLabel: 'Dados',
+          icon: BarChart3,
+        },
+        {
           id: 'triage',
           label: 'Triagem de Criadores',
           shortLabel: 'Triagem',
@@ -675,6 +684,8 @@ export function AdminModeView() {
 
         {/* TAB 0B: CENTRAL DE OPERAÇÕES EXTERNAS TIKTOK SHOP & AUDITORIA */}
         {tab === 'users' && <AdminUsersTab />}
+
+        {tab === 'insights' && <AdminInsightsTab />}
 
         {tab === 'external_ops' && <AdminExternalOperationsTab />}
 

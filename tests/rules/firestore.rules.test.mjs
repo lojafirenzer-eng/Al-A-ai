@@ -159,6 +159,11 @@ describe('analytics', () => {
     await assertSucceeds(setDoc(doc(ctx('u1'), 'analyticsEvents/ev_1'), ev('u1')));
   });
 
+  test('aceita tiktok_link_clicked com loja', async () => {
+    await assertSucceeds(setDoc(doc(ctx('u1'), 'analyticsEvents/ev_t1'),
+      ev('u1', { name: 'tiktok_link_clicked', entityType: 'store', entityId: 'store_1' })));
+  });
+
   test('NÃO grava evento em nome de outro, fora da lista ou com PII', async () => {
     const db = ctx('u1');
     await assertFails(setDoc(doc(db, 'analyticsEvents/ev_2'), ev('u2')));

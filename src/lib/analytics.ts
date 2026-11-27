@@ -13,6 +13,9 @@ import {
   doc,
   getCountFromServer,
   getDoc,
+  getDocs,
+  limit,
+  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -21,6 +24,9 @@ import {
   where,
 } from 'firebase/firestore';
 import { db } from './firebase.ts';
+import type { RecentEvent } from './analyticsAggregate.ts';
+export { rankEntities, usersPerEvent } from './analyticsAggregate.ts';
+export type { EntityRanking, RecentEvent } from './analyticsAggregate.ts';
 
 /** Keep in sync with isAnalyticsEventName() in firestore.rules and docs/ANALYTICS.md. */
 export const ANALYTICS_EVENTS = [
@@ -31,6 +37,7 @@ export const ANALYTICS_EVENTS = [
   'product_viewed',
   'video_submitted',
   'video_link_clicked',
+  'tiktok_link_clicked',
   'script_copied',
   'search_performed',
   'filter_applied',
@@ -199,3 +206,37 @@ export async function fetchUsageMetrics(): Promise<UsageMetrics> {
     computedAt: now,
   };
 }
+
+/** Hard cap per refresh: each event read costs 1 Firestore read. */
+export const RECENT_EVENTS_CAP = 3000;
+
+/**
+ * Admin-only. Most recent events in the window (single-field range on createdAt:
+ * no composite index required). Aggregation happens in the browser.
+ * `truncated` = the cap was hit, so older events of the window are not counted.
+ */
+export async function fetchRecentEvents(days = 30): Promise<{ events: RecentEvent[]; truncated: boolean }> {
+  const since = Timestamp.fromMillis(Date.now() - days * 24 * 60 * 60 * 1000);
+  const snap = await getDocs(
+    query(
+      collection(db, 'analyticsEvents'),
+      where('createdAt', '>=', since),
+      orderBy('createdAt', 'desc'),
+      limit(RECENT_EVENTS_CAP)
+    )
+  );
+  const events = snap.docs.map((d) => {
+    const x = d.data();
+    return {
+      uid: String(x.uid || ''),
+      name: x.name as RecentEvent['name'],
+      surface: String(x.surface || ''),
+      page: String(x.page || ''),
+      entityType: String(x.entityType || ''),
+      entityId: String(x.entityId || ''),
+      createdAt: x.createdAt instanceof Timestamp ? x.createdAt.toDate() : new Date(0),
+    };
+  });
+  return { events, truncated: snap.docs.length >= RECENT_EVENTS_CAP };
+}
+

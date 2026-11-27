@@ -1475,7 +1475,7 @@ service cloud.firestore {
     function isAnalyticsEventName(v) {
       return v in [
         'session_started', 'login_success', 'logout', 'dashboard_viewed',
-        'product_viewed', 'video_submitted', 'video_link_clicked', 'script_copied',
+        'product_viewed', 'video_submitted', 'video_link_clicked', 'tiktok_link_clicked', 'script_copied',
         'search_performed', 'filter_applied'
       ];
     }

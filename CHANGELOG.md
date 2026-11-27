@@ -29,7 +29,8 @@
 
 ### Analytics
 - `src/lib/analytics.ts` + regras: `userActivity` (1 doc por usuário) e `analyticsEvents` (lista fechada de eventos, sem PII, gravação única, TTL de 180 dias).
-- Eventos: `session_started`, `login_success`, `logout`, `dashboard_viewed`, `video_submitted`.
+- Eventos: `session_started`, `login_success`, `logout`, `dashboard_viewed`, `video_submitted`, `product_viewed`, `search_performed` (sem gravar o texto), `filter_applied`, `tiktok_link_clicked`.
+- Admin → **Inteligência**: jornada do creator (cadastro → aprovação → 1º vídeo → vídeo aprovado), uso das funcionalidades (incluindo o que ninguém usa), produtos e lojas com mais interesse, períodos de 7/30/90 dias.
 - Admin → Visão geral: painel "Uso real da plataforma" (DAU, WAU, MAU, novos em 7/30 dias, só 1 sessão, inativos), carregado sob demanda.
 - Admin: "registrar receita de serviço" não mostra mais sucesso falso em produção (o registro não era salvo).
 

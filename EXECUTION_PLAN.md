@@ -35,8 +35,10 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 ## Fase 5 — Tracking
 - 🟡 `userActivity` + `analyticsEvents` (sem PII, lista fechada, deduplicação, TTL 180 dias) — `docs/ANALYTICS.md`. Pendente: publicar regras + ativar TTL
 - 🟡 Painel admin "Uso real da plataforma": DAU/WAU/MAU, novos 7/30d, só 1 sessão, inativos
-- ⏳ Disparar `product_viewed`, `video_link_clicked`, `script_copied`, `search_performed`, `filter_applied` nas telas
-- ⏳ Funis e ranking de conteúdos/produtos a partir de `analyticsEvents`
+- 🟡 Eventos nas telas do creator: `product_viewed`, `search_performed` (sem o texto), `filter_applied`, `tiktok_link_clicked`
+- 🟡 Admin → **Inteligência**: jornada do creator (funil real), uso das funcionalidades, produtos e lojas com mais interesse
+- ⏳ `script_copied` / `video_link_clicked` quando existirem botões de copiar roteiro e vídeos de referência
+- ⏳ Agregação diária no servidor quando os eventos passarem de ~3 mil/mês
 
 ## Fase 6 — Conteúdos, sellers e premiações
 - ⏳ Mover lojas e produtos TikTok do SQLite para o Firestore

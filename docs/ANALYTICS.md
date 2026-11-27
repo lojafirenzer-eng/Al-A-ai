@@ -24,8 +24,12 @@ Tracking próprio no Firestore, sem ferramentas de terceiros. Código em `src/li
 | `logout` | Antes de sair | — |
 | `dashboard_viewed` | Abrir ou trocar de painel (creator/seller/admin) | `page` = painel |
 | `video_submitted` | Envio de vídeo aceito | `entityType=product`, `entityId` |
+| `product_viewed` | Creator abre os roteiros de um produto (Lojas & produtos) | `entityType=product`, `entityId` |
+| `search_performed` | Busca de produtos (1,2 s após parar de digitar, ≥ 2 caracteres). **O texto buscado não é gravado** | `page` |
+| `filter_applied` | Filtro de categoria ou de loja | `entityType=category\|store`, `entityId` |
+| `tiktok_link_clicked` | Creator abre a loja no TikTok Shop | `entityType=store`, `entityId` |
 
-Já liberados nas regras, mas ainda sem disparo: `product_viewed`, `video_link_clicked`, `script_copied`, `search_performed`, `filter_applied`. Para adicionar um evento novo, mude **juntos** `ANALYTICS_EVENTS` (`analytics.ts`), `isAnalyticsEventName()` (regras) e esta tabela.
+Já liberados nas regras, mas ainda sem disparo (falta a ação na interface): `video_link_clicked`, `script_copied`. Para adicionar um evento novo, mude **juntos** `ANALYTICS_EVENTS` (`analytics.ts`), `isAnalyticsEventName()` (regras) e esta tabela.
 
 ## Definições das métricas (painel Admin → Visão geral)
 | Métrica | Definição exata |
@@ -38,6 +42,14 @@ Já liberados nas regras, mas ainda sem disparo: `product_viewed`, `video_link_c
 | Inativos há +30 dias | Rastreados − MAU |
 
 "Sessão" aqui = aba aberta com o usuário logado, com no mínimo 5 minutos entre sessões contadas. Não confunda com visualizações de página nem com vendas.
+
+## Admin → Inteligência
+- **Jornada do creator:** perfis cadastrados → aprovados → com ≥ 1 vídeo enviado → com ≥ 1 vídeo aprovado. Vem dos registros reais de `creators` e `videoSubmissions` (todo o histórico), não de eventos.
+- **Uso das funcionalidades:** usuários distintos por evento no período, sobre a base de quem abriu a plataforma (`session_started`). Mostra também o que **ninguém usou**.
+- **Produtos com mais interesse:** creators distintos com `product_viewed` por produto (e total de aberturas).
+- **Lojas mais acessadas:** creators distintos com `tiktok_link_clicked` por loja.
+- Leitura sob demanda dos eventos mais recentes do período, com teto de 3.000 eventos por atualização (cada evento lido = 1 leitura do Firestore). Se o teto for atingido, o painel avisa. Acima disso, o próximo passo é uma agregação diária no servidor.
+- Interesse ≠ venda: cliques não são conversões.
 
 ## Custos (estimativa)
 - Por usuário/sessão: 1 leitura + 1 gravação em `userActivity` + 1–3 gravações de eventos.
