@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(22);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-0000-0000-0000000000a8', 'admin-pub@mansory.test', now()),
@@ -13,7 +13,8 @@ set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b8","
 insert into public.external_operations (id, owner_id, store_id, operation_type, reference_title)
 values ('60000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b8', '20000000-0000-0000-0000-0000000000e1', 'comissao', 'Black Friday');
 insert into public.commission_campaigns (id, operation_id, owner_id, store_id, campaign_name, collaboration_mode, desired_commission_pct)
-values ('61000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b8', '20000000-0000-0000-0000-0000000000e1', 'Black Friday', 'Target Collaboration', 20);
+values ('61000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b8', '20000000-0000-0000-0000-0000000000e1', 'Black Friday', 'Target Collaboration', 20),
+       ('61000000-0000-0000-0000-000000000002', null, '00000000-0000-0000-0000-0000000000b8', '20000000-0000-0000-0000-0000000000e1', 'Natal', 'Target Collaboration', 15);
 
 set local role authenticated;
 
@@ -39,8 +40,12 @@ select throws_ok($$ insert into public.tiktok_publication_jobs (store_id, flow, 
   '42501', null, 'tarefa exige campanha existente da própria loja');
 select throws_ok($$ update public.tiktok_publication_jobs set status = 'concluida' where id = '50000000-0000-0000-0000-000000000001' $$,
   '42501', null, 'na_fila não pula para concluida');
-update public.tiktok_publication_jobs set status = 'preenchendo' where id = '50000000-0000-0000-0000-000000000001';
+update public.tiktok_publication_jobs set status = 'preenchendo', brief = '{"comissao_pct": 20}' where id = '50000000-0000-0000-0000-000000000001';
+select ok((select reference_fingerprint <> '' from public.tiktok_publication_jobs where id = '50000000-0000-0000-0000-000000000001'),
+  'ao preencher, o banco anota a versão da campanha');
 update public.tiktok_publication_jobs set status = 'aguardando_aprovacao' where id = '50000000-0000-0000-0000-000000000001';
+select throws_ok($$ update public.tiktok_publication_jobs set brief = '{"comissao_pct": 30}' where id = '50000000-0000-0000-0000-000000000001' $$,
+  '42501', null, 'o conteúdo preenchido não muda depois do preenchimento');
 select throws_ok($$ update public.tiktok_publication_jobs set status = 'publicando' where id = '50000000-0000-0000-0000-000000000001' $$,
   '42501', null, 'publicar exige aprovação registrada');
 select lives_ok($$ update public.tiktok_publication_jobs set status = 'publicando', approved_by = '00000000-0000-0000-0000-0000000000a8' where id = '50000000-0000-0000-0000-000000000001' $$,
@@ -54,6 +59,21 @@ select is((select confirmation_source || '|' || jsonb_array_length(history) from
   'operação externa recebe a confirmação e uma linha no histórico');
 select throws_ok($$ update public.tiktok_publication_jobs set status = 'preenchendo' where id = '50000000-0000-0000-0000-000000000001' $$,
   '42501', null, 'tarefa concluída não muda');
+-- Campanha alterada pelo lojista depois do preenchimento: publicar é recusado.
+insert into public.tiktok_publication_jobs (id, store_id, flow, reference_type, reference_id)
+  values ('50000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-0000000000e1', 'colaboracao_direcionada', 'commission_campaign', '61000000-0000-0000-0000-000000000002');
+update public.tiktok_publication_jobs set status = 'preenchendo', brief = '{"comissao_pct": 15}' where id = '50000000-0000-0000-0000-000000000002';
+update public.tiktok_publication_jobs set status = 'aguardando_aprovacao' where id = '50000000-0000-0000-0000-000000000002';
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000b8","role":"authenticated"}';
+update public.commission_campaigns set desired_commission_pct = 25 where id = '61000000-0000-0000-0000-000000000002';
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000a8","role":"authenticated"}';
+select throws_ok($$ update public.tiktok_publication_jobs set status = 'publicando', approved_by = '00000000-0000-0000-0000-0000000000a8' where id = '50000000-0000-0000-0000-000000000002' $$,
+  '42501', null, 'campanha mudou depois do preenchimento: publicação recusada');
+select lives_ok($$ update public.tiktok_publication_jobs set status = 'recusada', rejection_reason = 'campanha mudou' where id = '50000000-0000-0000-0000-000000000002' $$,
+  'admin pode recusar e começar de novo');
+select throws_ok($$ insert into public.tiktok_publication_steps (job_id, n, phase, action, evidence_path)
+  values ('50000000-0000-0000-0000-000000000001', 99, 'publicar', '{"tipo":"clicar"}', '') $$,
+  '23514', null, 'passo sem print não é aceito');
 select throws_ok($$ update public.external_operations set official_link = 'https://x.test' where id = '60000000-0000-0000-0000-000000000001' $$,
   '42501', null, 'admin continua sem editar a operação do lojista à mão');
 select throws_ok($$ update public.tiktok_publication_steps set phase = 'publicar' $$, '42501', null, 'passos não podem ser alterados');
