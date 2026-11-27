@@ -14,6 +14,7 @@ import { parseSellerExport } from '../../lib/sellerImport.ts';
 import { importSellerExport } from '../../lib/sellerImportService.ts';
 import { supabase } from '../../lib/supabase.ts';
 import { AdminCaptureSection } from './AdminCaptureSection.tsx';
+import { AdminPublishSection } from './AdminPublishSection.tsx';
 
 type Conn = 'checking' | 'online' | 'offline' | 'unauthorized' | 'no-token';
 
@@ -321,6 +322,9 @@ export function AdminBrainTab() {
 
           {/* 3b. Mansory Intelligence: AdsPower profiles and screenshot captures */}
           {session && <AdminCaptureSection token={token} stores={stores} busy={running} />}
+
+          {/* 3c. Mansory Intelligence: publication of collaborations and coupons (admin approves) */}
+          {session && <AdminPublishSection token={token} stores={stores} busy={running} />}
 
           {notice && (
             <p role={notice.ok ? 'status' : 'alert'} className={`rounded-xl px-4 py-3 text-xs ${notice.ok ? 'bg-[#F8F2FC]' : 'bg-red-50 text-red-800'}`}>

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
 import { useAuth } from '../../state/AuthContext.tsx';
+import { SellerAutomationConsent } from './SellerAutomationConsent.tsx';
 import { StoreProfile } from '../../state/types.ts';
 import { formatBRL, safeHttpHref } from '../../lib/format.ts';
 import {
@@ -578,6 +579,8 @@ export function TikTokShopRealOnboardingTab() {
           </div>
         </div>
       </div>
+
+      <SellerAutomationConsent stores={realStores.map((s) => ({ id: s.id, name: s.name }))} />
 
       {/* Main 2-Column Workbench */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">

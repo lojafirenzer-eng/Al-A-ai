@@ -1912,3 +1912,25 @@ export async function saveCommunityConfig(params: {
   changed();
   return parseCommunityConfig(data, new Date().toISOString());
 }
+
+// ---------------------------------------------------------------------------
+// Automation consent (Mansory Intelligence publication). Only the store owner
+// can give or withdraw it (private.guard_store_automation_consent).
+// ---------------------------------------------------------------------------
+
+export async function getStoreAutomationConsent(storeIds: string[]): Promise<Record<string, string | null>> {
+  if (!storeIds.length) return {};
+  const { data, error } = await supabase.from('stores').select('id, automation_consent_at').in('id', storeIds);
+  if (error) throw new Error('Não foi possível ler o aceite da automação.');
+  const out: Record<string, string | null> = {};
+  for (const r of (data || []) as Array<{ id: string; automation_consent_at: string | null }>) out[r.id] = r.automation_consent_at;
+  return out;
+}
+
+export async function setStoreAutomationConsent(storeId: string, uid: string, consent: boolean): Promise<void> {
+  const { error } = await supabase
+    .from('stores')
+    .update(consent ? { automation_consent_at: new Date().toISOString(), automation_consent_by: uid } : { automation_consent_at: null, automation_consent_by: null })
+    .eq('id', storeId);
+  if (error) throw new Error(error.code === '42501' ? 'Só o dono da loja pode dar ou retirar o aceite.' : 'Não foi possível salvar o aceite.');
+}
