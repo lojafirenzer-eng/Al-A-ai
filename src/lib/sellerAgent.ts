@@ -88,6 +88,14 @@ export interface CaptureResult {
   capturadoEm: string;
 }
 
+export type ExecFlow = 'colaboracao_direcionada' | 'cupom_vendedor';
+export type ExecAction =
+  | { tipo: 'clicar'; x: number; y: number }
+  | { tipo: 'digitar'; texto: string }
+  | { tipo: 'tecla'; nome: 'Enter' | 'Tab' | 'Escape' | 'Backspace' }
+  | { tipo: 'rolar'; direcao: 'cima' | 'baixo' }
+  | { tipo: 'esperar' };
+
 export const agent = {
   status: (t: string) => call<AgentStatus>(t, 'GET', '/status'),
   log: (t: string, n = 40) => call<{ eventos: AgentLogEvent[] }>(t, 'GET', `/registro?n=${n}`),
@@ -97,4 +105,10 @@ export const agent = {
   schedule: (t: string, horario: string | null) => call<{ horario: string | null }>(t, 'POST', '/agendamento', { horario }),
   listProfiles: async (t: string) => (await call<{ perfis: AdsPowerProfile[] }>(t, 'GET', '/adspower/perfis')).perfis,
   capture: (t: string, body: { perfil: string; pagina: 'produtos' }) => call<CaptureResult>(t, 'POST', '/captura', body),
+  // Publication executor (tools/leitor-seller/lib/execucao.js)
+  execStart: (t: string, body: { perfil: string; fluxo: ExecFlow }) => call<{ endereco: string }>(t, 'POST', '/execucao/iniciar', body),
+  execShot: (t: string) => call<{ imagem: string; endereco: string; titulo: string }>(t, 'POST', '/execucao/print', {}),
+  execAct: (t: string, acao: ExecAction) => call<{ endereco: string }>(t, 'POST', '/execucao/acao', { acao }),
+  execPublish: (t: string) => call<{ ok: true }>(t, 'POST', '/execucao/publicar', {}),
+  execEnd: (t: string) => call<{ ok: true }>(t, 'POST', '/execucao/encerrar', {}),
 };

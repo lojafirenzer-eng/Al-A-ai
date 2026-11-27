@@ -161,3 +161,82 @@ assert.equal(ag.tokensIguais('', ''), false);
   assert.equal(classificarDestino('chrome-error://chromewebdata/'), 'falhou');
   console.log('OK — destino da captura');
 })();
+
+// Executor de publicação: fluxos fixos, domínios, ações validadas e trava até a aprovação.
+(async () => {
+  const http = require('http');
+  const { FLUXOS, dominioPermitido, validarAcao, criarTrava, TELA, tokensVisuais } = require('./lib/execucao');
+  // O print vai ao Claude SEM redução (senão as coordenadas que ele devolve não batem com o clique):
+  // blocos de 28 px, no máximo 1568 tokens visuais e 1568 px de lado (docs: vision-coordinates).
+  assert.equal(tokensVisuais(1440, 900), 1716, '1440×900 seria reduzida pela API');
+  assert.ok(tokensVisuais(TELA.largura, TELA.altura) <= 1568 && Math.max(TELA.largura, TELA.altura) <= 1568, 'tela cabe sem redução');
+  assert.equal(TELA.largura % 28, 0); assert.equal(TELA.altura % 28, 0);
+  const { criarAgente } = require('./lib/agente');
+  assert.deepEqual(Object.keys(FLUXOS), ['colaboracao_direcionada', 'cupom_vendedor']);
+  assert.equal(dominioPermitido('https://affiliate.tiktok.com/x'), true);
+  assert.equal(dominioPermitido('https://affiliate-br.tiktok.com/x'), true);
+  assert.equal(dominioPermitido('https://seller-br.tiktok.com/homepage'), true);
+  assert.equal(dominioPermitido('https://evil.com'), false);
+  assert.equal(dominioPermitido('https://affiliate.tiktok.com.evil.com'), false);
+  assert.equal(validarAcao({ tipo: 'clicar', x: 10, y: 10 }).ok, true);
+  assert.equal(validarAcao({ tipo: 'clicar', x: 5000, y: 1 }).ok, false);
+  assert.equal(validarAcao({ tipo: 'clicar', x: 1400, y: 10 }).ok, false, 'fora da tela de 1344 px');
+  assert.equal(validarAcao({ tipo: 'tecla', nome: 'F12' }).ok, false);
+  assert.equal(validarAcao({ tipo: 'tecla', nome: 'Enter' }).ok, true);
+  assert.equal(validarAcao({ tipo: 'digitar', texto: 'a'.repeat(501) }).ok, false);
+  assert.equal(validarAcao({ tipo: 'rolar', direcao: 'baixo' }).ok, true);
+  assert.equal(validarAcao({ tipo: 'abrir', url: 'https://x' }).ok, false);
+
+  let t = 0;
+  const trava = criarTrava({ agora: () => t });
+  const W = 'https://seller-br.tiktok.com/api/v1/affiliate/target_collaboration/create';
+  assert.equal(trava.modo(), 'leitura');
+  assert.equal(trava.permitir({ metodo: 'POST', url: W }).permitir, false, 'leitura bloqueia criação');
+  assert.equal(trava.permitir({ metodo: 'GET', url: 'https://seller-br.tiktok.com/homepage' }).permitir, true);
+  // Affiliate Center e demais hosts do TikTok também ficam travados antes da aprovação.
+  const A = 'https://affiliate.tiktok.com/api/v1/oec/affiliate/seller/target_collaboration/create';
+  assert.equal(trava.permitir({ metodo: 'POST', url: A }).permitir, false, 'leitura bloqueia criação no Affiliate Center');
+  assert.equal(trava.permitir({ metodo: 'PUT', url: 'https://affiliate.tiktok.com/api/v1/x' }).permitir, false, 'PUT no Affiliate Center bloqueado');
+  assert.equal(trava.permitir({ metodo: 'POST', url: 'https://oec-api.tiktokv.com/api/v1/coupon/create' }).permitir, false, 'criação em outro host do TikTok bloqueada');
+  assert.equal(trava.permitir({ metodo: 'POST', url: 'https://affiliate.tiktok.com/api/v1/creator/search' }).permitir, true, 'busca por POST continua liberada');
+  assert.equal(trava.permitir({ metodo: 'GET', url: 'https://affiliate.tiktok.com/connection/target-invitation' }).permitir, true, 'abrir páginas do Affiliate Center');
+  trava.abrirPublicacao();
+  assert.equal(trava.modo(), 'publicacao');
+  for (let i = 0; i < 5; i++) assert.equal(trava.permitir({ metodo: 'POST', url: W }).permitir, true, `alteração ${i + 1} liberada`);
+  assert.equal(trava.permitir({ metodo: 'POST', url: W }).permitir, false, '6ª alteração bloqueada');
+  trava.abrirPublicacao();
+  assert.equal(trava.permitir({ metodo: 'POST', url: 'https://seller.tiktokglobalshop.com/api/v1/promotion/create' }).permitir, false, 'loja fora da lista permitida bloqueada');
+  t = 91_000;
+  assert.equal(trava.permitir({ metodo: 'POST', url: W }).permitir, false, 'janela de 90 s expira');
+  assert.equal(trava.modo(), 'leitura');
+
+  let ativo = false;
+  const executor = {
+    ativo: () => ativo,
+    iniciar: async () => { ativo = true; return { endereco: 'https://seller-br.tiktok.com/homepage' }; },
+    print: async () => ({ imagem: 'eA==', endereco: 'x', titulo: 't' }),
+    agir: async () => ({ endereco: 'x' }),
+    publicar: async () => ({ ok: true }),
+    encerrar: async () => { ativo = false; return { ok: true }; },
+  };
+  const falsoSeller = { dir: () => seller.dir(), lerConfig: () => ({}), lerTudo: () => ({}), lerVendas: async () => ({}), abrirLogin: async () => ({}) };
+  const agente = criarAgente({ seller: falsoSeller, montarExportacao: () => ({}), executor, porta: 0, log: () => {} });
+  const porta = await agente.iniciar();
+  const chamar = (caminho, corpo) => new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port: porta, path: caminho, method: 'POST', headers: { origin: 'https://al-a-ai.vercel.app', 'x-mansory-token': agente.token(), 'content-type': 'application/json' } }, res => {
+      let d = ''; res.on('data', c => (d += c)); res.on('end', () => resolve({ status: res.statusCode, corpo: d ? JSON.parse(d) : null }));
+    });
+    req.on('error', reject); req.write(JSON.stringify(corpo || {})); req.end();
+  });
+  assert.equal((await chamar('/execucao/acao', { acao: { tipo: 'clicar', x: 1, y: 1 } })).status, 409, 'sem sessão');
+  assert.equal((await chamar('/execucao/iniciar', { perfil: 'k1abc', fluxo: 'apagar_loja' })).status, 400, 'fluxo fora da lista');
+  assert.equal((await chamar('/execucao/iniciar', { perfil: 'k1abc', fluxo: 'cupom_vendedor' })).status, 200);
+  assert.equal((await chamar('/execucao/iniciar', { perfil: 'k1abc', fluxo: 'cupom_vendedor' })).status, 409, 'uma sessão por vez');
+  assert.equal((await chamar('/execucao/acao', { acao: { tipo: 'tecla', nome: 'F12' } })).status, 400, 'ação inválida');
+  assert.equal((await chamar('/execucao/acao', { acao: { tipo: 'clicar', x: 100, y: 100 } })).status, 200);
+  assert.equal((await chamar('/execucao/print')).corpo.imagem, 'eA==');
+  assert.equal((await chamar('/execucao/publicar')).status, 200);
+  assert.equal((await chamar('/execucao/encerrar')).status, 200);
+  await agente.parar();
+  console.log('OK — executor de publicação');
+})().catch(e => { console.error(e); process.exit(1); });

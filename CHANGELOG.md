@@ -2,6 +2,14 @@
 
 ## [Não publicado] — branch `claude/fundacao-seguranca-auditoria`
 
+### Mansory Intelligence — publicação no Seller Center (2026-11-27)
+- Agente local: executor de publicação (`lib/execucao.js`) com fluxos fixos, trava de rede em modo leitura até a aprovação e janela curta (90 s, 5 alterações) para publicar.
+- `POST /api/intelligence/act` (só admin): o Claude olha o print e devolve uma ação por vez; nunca clica no botão final na fase de preencher.
+- Aba Cérebro → "Publicar no Seller Center": fila de tarefas, prints de cada passo, aprovar/recusar.
+- Painel do seller: aceite da publicação pela Mansory (dar e retirar).
+- Endurecimento: trava cobre o Affiliate Center; print em 1344×840 (sem redução pela API); passo sem print para a tarefa; publicação recusada se a campanha mudou depois do preenchimento; uma tarefa viva por campanha; E2E com Chrome real (`teste-e2e.js`).
+- Banco: aceite na loja, `tiktok_publication_jobs` (transições fixas, aprovação obrigatória), `tiktok_publication_steps` (imutável), confirmação `mansory_agent` gravada por trigger na campanha/cupom do lojista. +17 testes pgTAP.
+
 ### Mansory Intelligence — captura por tela (2026-11-27)
 - Agente local abre perfis do AdsPower e tira print da lista de produtos do Seller Center (só leitura, lista fixa de páginas).
 - `POST /api/intelligence/extract` (só admin): Claude lê o print e devolve tabelas, indicadores, loja visível, campos duvidosos e confiança.

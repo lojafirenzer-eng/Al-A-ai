@@ -13,6 +13,7 @@ import { generateCreativeAngle } from './ai.js';
 import { requireAdmin, requireUser } from './supabaseAuth.js';
 import { rateLimit } from './security.js';
 import { extractWithClaude, validateExtractInput } from './intelligence.js';
+import { decideNextAction, validateActInput } from './publication.js';
 import { inspectTikTokShopLink, parsePastedSellerCenterText } from './tiktokShop.js';
 
 export const publicApiRouter = express.Router();
@@ -20,6 +21,7 @@ export const publicApiRouter = express.Router();
 const limitAi = rateLimit({ name: 'ai', windowMs: 60 * 60 * 1000, max: 30 });
 const limitFetch = rateLimit({ name: 'fetch', windowMs: 10 * 60 * 1000, max: 40 });
 const limitIntelligence = rateLimit({ name: 'intelligence', windowMs: 10 * 60 * 1000, max: 20 });
+const limitAct = rateLimit({ name: 'intelligence-act', windowMs: 10 * 60 * 1000, max: 120 });
 
 publicApiRouter.get('/health', (_req, res) => {
   res.json({ ok: true });
@@ -81,6 +83,21 @@ publicApiRouter.post('/intelligence/extract', requireUser, requireAdmin, limitIn
     const message = err instanceof Error ? err.message : 'erro';
     console.error('[intelligence] extract failed:', message);
     return res.status(502).json({ error: message === 'leitura inválida' ? 'O Claude não devolveu uma leitura válida deste print.' : 'Falha ao ler o print. Tente de novo.' });
+  }
+});
+
+// Mansory Intelligence — publication: Claude picks the next action on the Seller Center screen. Admin only.
+publicApiRouter.post('/intelligence/act', requireUser, requireAdmin, limitAct, async (req, res) => {
+  const input = validateActInput(req.body);
+  if (!input.ok) return res.status(400).json({ error: input.error });
+  const apiKey = process.env.ANTHROPIC_API_KEY || '';
+  if (!apiKey) return res.status(503).json({ error: 'Executor indisponível: ANTHROPIC_API_KEY não configurada na Vercel.' });
+  try {
+    return res.json(await decideNextAction(input.value, { apiKey, model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'erro';
+    console.error('[intelligence] act failed:', message);
+    return res.status(502).json({ error: message === 'ação inválida' ? 'O Claude não devolveu uma ação válida.' : 'Falha ao decidir a próxima ação. Tente de novo.' });
   }
 });
 

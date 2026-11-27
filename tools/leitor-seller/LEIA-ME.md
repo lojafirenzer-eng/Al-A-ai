@@ -81,3 +81,22 @@ O agente também abre perfis do **AdsPower** e tira o print de uma página fixa 
 4. Ligue o agente (`5 - Ligar agente do painel.bat`) e use a aba **Cérebro → Lojas e captura** no painel.
 
 Segurança: só endereço local do AdsPower; só páginas da lista fixa; a trava de leitura bloqueia qualquer alteração; o agente abre uma aba nova e a fecha, sem fechar o perfil.
+
+## Publicar campanhas e cupons (Mansory Intelligence, entrega 2)
+Com o agente ligado, o admin pode levar uma campanha ou cupom da Mansory para o Seller Center da loja:
+o Claude olha a tela e indica cada clique/digitação; o agente executa numa aba nova do perfil do AdsPower.
+
+- **Nada é criado no TikTok antes da aprovação do admin**: até lá a trava de rede bloqueia qualquer alteração.
+- Ao aprovar, a trava abre por **90 segundos** e no máximo **5 alterações**, só no Seller Center/Affiliate Center.
+- Se aparecer login, CAPTCHA ou verificação, o robô para e pede uma pessoa. Ele não resolve nada disso.
+- Só funciona em lojas cujo dono deu o aceite na Mansory (aba de cadastro da loja no painel do seller → "Publicação pela Mansory").
+- Atenção: automatizar ações no Seller Center pode contrariar os termos do TikTok e gerar bloqueio da loja. Leia os termos do vendedor (Seller Center → Academy/Políticas) antes de ligar.
+- Teste de ponta a ponta sem tocar o TikTok (Chrome real, páginas locais no lugar do Seller Center): `node teste-e2e.js`.
+
+### Checklist do primeiro teste real
+1. Migração `20261127060000` aplicada (merge do PR → workflow Deploy).
+2. `ANTHROPIC_API_KEY` configurada na Vercel (só servidor).
+3. Agente atualizado e ligado neste PC; AdsPower com a API local ligada; perfil da loja logado no Seller Center.
+4. Dono da loja deu o aceite (painel do seller → "Publicação pela Mansory").
+5. Campanha ou cupom de teste cadastrado pelo dono da loja (algo que ele aceite ver publicado de verdade).
+6. Admin acompanha: preencher → conferir o print e os "dados enviados" → aprovar → conferir a confirmação na tela e no Seller Center.

@@ -8,7 +8,9 @@
  *  - Só aceita chamadas vindas do site da Mansory (lista fixa de origens).
  *  - Comandos FIXOS: status, abrir login, ler, exportação, registro, agendamento, perfis do AdsPower e
  *    captura de tela de uma página da LISTA FIXA (lib/captura.js). Não existe comando para abrir endereço
- *    qualquer, clicar, rodar programa ou ler arquivo arbitrário.
+ *    qualquer, rodar programa ou ler arquivo arbitrário.
+ *  - Executor de publicação (lib/execucao.js): fluxos FIXOS, ações validadas, trava de leitura até o admin
+ *    aprovar; a aprovação abre só uma janela curta de alterações.
  *  - O login do TikTok (dados/navegador) nunca é enviado: só números saem daqui.
  */
 
@@ -52,7 +54,7 @@ function tokensIguais(a, b) {
 }
 
 // ── Estado do agente ────────────────────────────────────────────────────────────────────────────
-function criarAgente({ seller, montarExportacao, captura = null, adspower = null, porta = PORTA_PADRAO, log = console.log } = {}) {
+function criarAgente({ seller, montarExportacao, captura = null, adspower = null, executor = null, porta = PORTA_PADRAO, log = console.log } = {}) {
   const arqAgente = () => path.join(seller.dir(), 'agente.json');
   function lerAgente() {
     try { return JSON.parse(fs.readFileSync(arqAgente(), 'utf8')); } catch { return {}; }
@@ -181,7 +183,7 @@ function criarAgente({ seller, montarExportacao, captura = null, adspower = null
           if (!corpo || !perfilValido(corpo.perfil) || !Object.prototype.hasOwnProperty.call(PAGINAS, corpo.pagina)) {
             return responder(res, 400, { erro: 'perfil ou página inválidos' }, origem);
           }
-          if (tarefa.rodando) return responder(res, 409, { erro: `já está rodando: ${tarefa.rodando}` }, origem);
+          if (tarefa.rodando || (executor && executor.ativo())) return responder(res, 409, { erro: `já está rodando: ${tarefa.rodando || 'publicação'}` }, origem);
           tarefa.rodando = 'captura'; tarefa.desde = new Date().toISOString();
           try {
             const r = await captura.capturar({ perfil: corpo.perfil, pagina: corpo.pagina });
@@ -189,6 +191,36 @@ function criarAgente({ seller, montarExportacao, captura = null, adspower = null
             return responder(res, 200, r, origem);
           } finally {
             tarefa.rodando = null; tarefa.desde = null;
+          }
+        }
+        case 'POST /execucao/iniciar':
+        case 'POST /execucao/print':
+        case 'POST /execucao/acao':
+        case 'POST /execucao/publicar':
+        case 'POST /execucao/encerrar': {
+          if (!executor) return responder(res, 404, { erro: 'comando desconhecido' }, origem);
+          const corpo = await lerCorpo(req);
+          if (corpo === null) return responder(res, 400, { erro: 'corpo inválido' }, origem);
+          const { FLUXOS, validarAcao } = require('./execucao');
+          const { perfilValido } = require('./adspower');
+          const passo = rota.slice('POST /execucao/'.length);
+          try {
+            if (passo === 'iniciar') {
+              if (!perfilValido(corpo.perfil) || !Object.prototype.hasOwnProperty.call(FLUXOS, corpo.fluxo)) {
+                return responder(res, 400, { erro: 'perfil ou fluxo inválidos' }, origem);
+              }
+              if (executor.ativo() || tarefa.rodando) return responder(res, 409, { erro: 'já existe uma tarefa em andamento' }, origem);
+              return responder(res, 200, await executor.iniciar({ perfil: corpo.perfil, fluxo: corpo.fluxo }), origem);
+            }
+            if (passo === 'encerrar') return responder(res, 200, await executor.encerrar(), origem);
+            if (!executor.ativo()) return responder(res, 409, { erro: 'sem sessão de publicação' }, origem);
+            if (passo === 'print') return responder(res, 200, await executor.print(), origem);
+            if (passo === 'publicar') return responder(res, 200, await executor.publicar(), origem);
+            const v = validarAcao(corpo.acao);
+            if (!v.ok) return responder(res, 400, { erro: v.erro }, origem);
+            return responder(res, 200, await executor.agir(v.acao), origem);
+          } catch (e) {
+            return responder(res, e && e.status === 409 ? 409 : 500, { erro: String(e && e.message || e).slice(0, 200) }, origem);
           }
         }
         default: return responder(res, 404, { erro: 'comando desconhecido' }, origem);

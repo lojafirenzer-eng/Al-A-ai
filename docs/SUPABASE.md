@@ -100,3 +100,9 @@ para ele não tentar criar as mesmas tabelas de novo.
 - `store_browser_profiles`: perfil do AdsPower ligado a cada loja (só admin).
 - `intelligence_captures`: cada captura (status, loja vista na tela, confiança, dados extraídos, tokens do Claude, erro). Só inserção; não pode ser alterada nem apagada pelo app.
 - Bucket privado `intelligence-evidence` (prints, até 3 MB, JPEG/PNG), só admin. Em `supabase start` local o bucket não é criado (o Storage sobe depois das migrações); em produção, sim.
+
+## Publicação no Seller Center (migração `20261127060000_publication.sql`)
+- `stores.automation_consent_at/by`: aceite do dono da loja para a Mansory publicar. Só o dono dá ou retira (`private.guard_store_automation_consent`).
+- `tiktok_publication_jobs` (só admin): tarefa de colaboração ou cupom. Nasce `na_fila` e só com aceite, perfil do AdsPower e campanha/cupom da própria loja; transições fixas; `publicando` exige `approved_by = auth.uid()`; estados finais não mudam.
+- `tiktok_publication_steps` (só admin, imutável): cada ação decidida pelo Claude, com o print no bucket `intelligence-evidence` (`<loja>/jobs/<tarefa>/<n>.jpg`).
+- `private.apply_publication_result`: ao ir de `publicando` para `concluida`, grava link, ID e `confirmation_source = 'mansory_agent'` na campanha/cupom e na operação externa (com linha no histórico).

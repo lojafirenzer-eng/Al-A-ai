@@ -623,7 +623,7 @@ export type SampleRequestTrackingStatus =
   | 'concluida';
 
 export type ExternalOperationType = 'comissao' | 'cupom' | 'amostra' | 'pedido_amostra';
-export type ExternalConfirmationSource = 'pending' | 'seller_manual' | 'tiktok_official_api';
+export type ExternalConfirmationSource = 'pending' | 'seller_manual' | 'tiktok_official_api' | 'mansory_agent';
 
 export interface ExternalOperationHistoryItem {
   timestamp: string;
