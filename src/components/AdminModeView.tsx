@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
+  Brain,
   Crown,
   Download,
   ExternalLink,
@@ -35,6 +36,7 @@ import { AdminMarketplaceEconomyControls } from './admin/AdminMarketplaceEconomy
 import { AdminUsageMetricsPanel } from './admin/AdminUsageMetricsPanel.tsx';
 import { AdminUsersTab } from './admin/AdminUsersTab.tsx';
 import { AdminInsightsTab } from './admin/AdminInsightsTab.tsx';
+import { AdminBrainTab } from './admin/AdminBrainTab.tsx';
 import {
   ConfirmDialog,
   DataTable,
@@ -50,6 +52,7 @@ type AdminTab =
   | 'overview'
   | 'users'
   | 'insights'
+  | 'brain'
   | 'external_ops'
   | 'triage'
   | 'community'
@@ -376,6 +379,12 @@ export function AdminModeView() {
           icon: BarChart3,
         },
         {
+          id: 'brain',
+          label: 'Cérebro (Leitor do Seller)',
+          shortLabel: 'Cérebro',
+          icon: Brain,
+        },
+        {
           id: 'triage',
           label: 'Triagem de Criadores',
           shortLabel: 'Triagem',
@@ -684,6 +693,8 @@ export function AdminModeView() {
         {tab === 'users' && <AdminUsersTab />}
 
         {tab === 'insights' && <AdminInsightsTab />}
+
+        {tab === 'brain' && <AdminBrainTab />}
 
         {tab === 'external_ops' && <AdminExternalOperationsTab />}
 

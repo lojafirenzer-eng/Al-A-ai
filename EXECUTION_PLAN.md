@@ -47,7 +47,8 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 - 🟡 Supabase: `video_metrics` + `metric_import_batches` (fonte sempre marcada, sem duplicar leitura, só números) — 11 testes pgTAP
 - 🟡 Tela `/?importar-seller=1`: importação + ranking de vídeos e anúncios que mais vendem
 - ⏳ Levar o ranking para o painel admin e para a área do creator (criativos que mais convertem) após a fase 3 do Supabase
-- ⏳ Integração oficial (TikTok Shop Partner API) quando houver credenciais — `source = 'tiktok_partner_api'` já reservado
+- ~~Integração oficial~~ **Descartada pelo negócio (2026-11-27)**
+- 🟡 Admin → **Cérebro**: agente local pareado (status, login no Seller, ler agora/rápida, leitura diária, registro, envio ao banco). Agente testado (origem, código, comandos fixos, 1 tarefa por vez)
 
 ## Fase 6 — Conteúdos, sellers e premiações
 - ⏳ Mover lojas e produtos TikTok do SQLite para o Firestore

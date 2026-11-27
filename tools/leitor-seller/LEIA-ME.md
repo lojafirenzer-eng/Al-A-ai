@@ -52,3 +52,17 @@ const dados = seller.lerTudo();
    cookie ou dado de cliente (a pasta `dados/navegador` nunca sai do seu PC).
 
 Formato do arquivo: `mansory.seller-video-metrics.v1` (ver `lib/exportar.js`).
+
+## Comandar pelo painel admin (agente)
+1. Dê dois cliques em `5 - Ligar agente do painel.bat` e **deixe a janela aberta**.
+2. Copie o **código de pareamento** que aparece na janela.
+3. No painel admin da Mansory (`/admin`) → **Cérebro (Leitor do Seller)** → cole o código → **Conectar**
+   (use o Chrome ou o Edge deste mesmo computador; se o navegador perguntar se o site pode acessar
+   dispositivos da rede local, clique em **Permitir**).
+4. Pelo painel: **Login no Seller**, **Ler agora**, **Leitura rápida**, **Leitura diária às HH:MM**,
+   **Enviar última leitura** para o banco e o **registro** de tudo que o leitor fez.
+
+Segurança do agente: escuta só em `127.0.0.1` (nada fora deste PC alcança), exige o código de
+pareamento em toda chamada, só aceita chamadas do site da Mansory e só tem comandos fixos (não abre
+endereços arbitrários, não clica, não roda programas). O código fica em `dados/agente.json`; para trocá-lo,
+apague esse arquivo e ligue o agente de novo.

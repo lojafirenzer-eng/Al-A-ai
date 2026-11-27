@@ -36,6 +36,7 @@ Leia `EXECUTION_PLAN.md` (status) e `docs/AUDIT.md` (diagnóstico P0–P3).
 - Banco/autenticação: **migrando do Firebase para o Supabase** (decisão de 2026-11-26, revisando a anterior). Projeto novo, sem migração de dados; login Google + e-mail/senha. Plano e status em `docs/SUPABASE.md`. Até a fase 3 terminar, o app em produção ainda usa Firebase.
 - **Taxa da Mansory (`agencyFeePct`) e plano (`planId`) da loja são definidos só pelo admin.** Seller começa com 3% e `starter` (`DEFAULT_AGENCY_FEE_PCT`/`DEFAULT_SELLER_PLAN_ID` + `sellerDefaultAgencyFeePct()` nas regras — mudar juntos). A parte do creator nunca passa de (comissão total − taxa Mansory).
 - Mudança de plano não gera receita no ledger: plano alterado ≠ pagamento confirmado.
+- **Sem API oficial do TikTok Shop** (decisão de 2026-11-27): dados de vídeos vêm do Leitor do Seller, comandado pelo admin na aba **Cérebro** (agente local).
 
 ## Analytics
 `src/lib/analytics.ts` + `docs/ANALYTICS.md`. Evento novo = mudar `ANALYTICS_EVENTS`, `isAnalyticsEventName()` nas regras e a tabela do doc, juntos. Nunca grave PII nem texto livre em eventos.
@@ -57,3 +58,4 @@ Automático a partir da `main` (`docs/DEPLOYMENT.md`): Vercel publica site+API; 
 
 ## Dados de vídeos (Leitor do Seller)
 `tools/leitor-seller/` é um programa **local** (Node + puppeteer-core, Chrome do seller). Só lê o Seller Center; a trava de rede (`decidir`) bloqueia qualquer alteração e precisa continuar testada (`node tools/leitor-seller/teste.js`). Nunca adicione: clique automático, resolução de captcha, envio de login/cookies ou leitura de dados de cliente. A pasta `dados/` (contém o login do TikTok) nunca vai para o Git. A ponte com a plataforma é o arquivo `mansory-videos.json` importado em `/?importar-seller=1` → `video_metrics` (Supabase), sempre com `source`. Métricas externas (vendas/GMV) ≠ analytics interno (`analytics_events`).
+Agente local (`tools/leitor-seller/lib/agente.js`): só `127.0.0.1`, código de pareamento obrigatório, lista fixa de origens e de comandos. Nunca adicione comando que receba URL, caminho de arquivo ou código para executar. Cliente no painel: `src/lib/sellerAgent.ts`; aba `AdminBrainTab`.

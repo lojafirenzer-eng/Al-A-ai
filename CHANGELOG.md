@@ -29,6 +29,8 @@
 - Supabase: `video_metrics` (vendas, pedidos, views, cliques, CTR, conversão, custo/ROI de anúncio por vídeo, sempre com fonte e data da leitura; reimportação não duplica; `metrics` só aceita números) e `metric_import_batches`; função `top_videos`.
 - Tela `/?importar-seller=1`: importa o arquivo e mostra os vídeos e anúncios que mais vendem (7 e 28 dias).
 
+- Admin → **Cérebro (Leitor do Seller)**: controle total do leitor pelo painel via agente local (`5 - Ligar agente do painel.bat`): login no Seller, leituras, agendamento diário, registro de atividade e envio da última leitura ao banco. O agente escuta só em 127.0.0.1, exige código de pareamento e só aceita comandos fixos do site da Mansory.
+
 ### Supabase (fase 1)
 - `supabase/migrations/20261127000000_initial_schema.sql`: 21 tabelas com RLS, papéis por dados (`admin_users`), bloqueio de conta, travas de negócio em triggers (taxa/plano/aprovação só admin, divisão de comissão por constraint, link de vídeo único), extrato e auditoria imutáveis, `idempotency_key` contra premiação duplicada, analytics com agregação no servidor e retenção via `pg_cron`.
 - `supabase/tests/database/security.test.sql`: 42 testes pgTAP; job `supabase-db` na CI.

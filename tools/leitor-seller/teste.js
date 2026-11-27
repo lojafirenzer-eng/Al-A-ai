@@ -37,3 +37,55 @@ assert.equal('creator_handle' in ex.videos[0].metrics, false);
 assert.equal(ex.ads[0].ad_roi, 2.5);
 assert.equal(JSON.stringify(ex).includes('@x'), false);
 console.log('OK — exportação para a Mansory');
+
+// Agente local: origens, código de pareamento e agendamento.
+const { criarAgente, _test: ag } = require('./lib/agente');
+assert.equal(ag.origemPermitida('https://al-a-ai.vercel.app'), true);
+assert.equal(ag.origemPermitida('https://al-a-ai-git-claude-x-mansory4.vercel.app'), true);
+assert.equal(ag.origemPermitida('https://al-a-ai.vercel.app.evil.com'), false);
+assert.equal(ag.origemPermitida('https://evil-mansory4.vercel.app'), false);
+assert.equal(ag.origemPermitida(undefined), false);
+assert.equal(ag.horarioValido('07:30'), true);
+assert.equal(ag.horarioValido('24:00'), false);
+const nove = Date.parse('2026-11-27T12:00:00Z'); // 09:00 em Brasília
+assert.equal(ag.deveRodarAgendada({ horario: '08:30', ultimoDia: null, ms: nove }), true);
+assert.equal(ag.deveRodarAgendada({ horario: '08:30', ultimoDia: '2026-11-27', ms: nove }), false);
+assert.equal(ag.deveRodarAgendada({ horario: '10:00', ultimoDia: null, ms: nove }), false);
+assert.equal(ag.tokensIguais('abc', 'abc'), true);
+assert.equal(ag.tokensIguais('abc', 'abd'), false);
+assert.equal(ag.tokensIguais('', ''), false);
+
+(async () => {
+  const http = require('http');
+  const chamar = (porta, { metodo = 'GET', caminho = '/status', origem, token, corpo } = {}) => new Promise((resolve, reject) => {
+    const headers = {};
+    if (origem) headers.origin = origem;
+    if (token) headers['x-mansory-token'] = token;
+    if (corpo) headers['content-type'] = 'application/json';
+    const req = http.request({ host: '127.0.0.1', port: porta, path: caminho, method: metodo, headers }, res => {
+      let d = ''; res.on('data', c => (d += c)); res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, corpo: d ? JSON.parse(d || '{}') : null }));
+    });
+    req.on('error', reject);
+    if (corpo) req.write(JSON.stringify(corpo));
+    req.end();
+  });
+  const falsoSeller = { dir: () => seller.dir(), lerConfig: () => ({ logadoEm: null, ultimaLeitura: null }), lerTudo: () => ({}), lerVendas: () => new Promise(r => setTimeout(() => r({ videos: 0 }), 400)), abrirLogin: async () => ({}) };
+  const agente = criarAgente({ seller: falsoSeller, montarExportacao: () => ({ format: 'x', videos: [], ads: [] }), porta: 0, log: () => {} });
+  const porta = await agente.iniciar();
+  const O = 'https://al-a-ai.vercel.app';
+  assert.equal((await chamar(porta, {})).status, 403, 'sem origem: recusado');
+  assert.equal((await chamar(porta, { origem: 'https://evil.com', token: agente.token() })).status, 403, 'origem estranha: recusado');
+  assert.equal((await chamar(porta, { origem: O })).status, 401, 'sem código: recusado');
+  assert.equal((await chamar(porta, { origem: O, token: 'errado' })).status, 401, 'código errado: recusado');
+  const pre = await chamar(porta, { metodo: 'OPTIONS', origem: O });
+  assert.equal(pre.status, 204); assert.equal(pre.headers['access-control-allow-private-network'], 'true');
+  const st = await chamar(porta, { origem: O, token: agente.token() });
+  assert.equal(st.status, 200); assert.equal(st.corpo.agente, 'leitor-seller');
+  assert.equal((await chamar(porta, { origem: O, token: agente.token(), metodo: 'POST', caminho: '/agendamento', corpo: { horario: '99:99' } })).status, 400);
+  assert.equal((await chamar(porta, { origem: O, token: agente.token(), metodo: 'POST', caminho: '/agendamento', corpo: { horario: '07:30' } })).corpo.horario, '07:30');
+  assert.equal((await chamar(porta, { origem: O, token: agente.token(), caminho: '/abrir?url=https://x' })).status, 404, 'sem comandos arbitrários');
+  assert.equal((await chamar(porta, { origem: O, token: agente.token(), metodo: 'POST', caminho: '/ler', corpo: { completa: false } })).status, 202);
+  assert.equal((await chamar(porta, { origem: O, token: agente.token(), metodo: 'POST', caminho: '/ler', corpo: {} })).corpo.ok, false, 'uma tarefa por vez');
+  await agente.parar();
+  console.log('OK — agente local');
+})().catch(e => { console.error(e); process.exit(1); });

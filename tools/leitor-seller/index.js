@@ -5,6 +5,7 @@
  *   node index.js ler       lê os números (janela minimizada; captcha → aparece para você resolver)
  *   node index.js planilha  gera as planilhas (.csv) na pasta "planilhas"
  *   node index.js exportar  gera planilhas/mansory-videos.json para importar no painel da Mansory
+ *   node index.js agente    deixa o painel admin da Mansory comandar o leitor (deixe a janela aberta)
  *
  * Para usar dentro de outra ferramenta: const seller = require('./lib/seller');
 const { montarExportacao } = require('./lib/exportar');
@@ -76,7 +77,19 @@ function planilhas() {
     planilhas();
   } else if (cmd === 'exportar') {
     exportarMansory();
+  } else if (cmd === 'agente') {
+    const { criarAgente } = require('./lib/agente');
+    const agente = criarAgente({ seller, montarExportacao });
+    const porta = await agente.iniciar();
+    console.log('');
+    console.log('  AGENTE DO LEITOR LIGADO (deixe esta janela aberta)');
+    console.log(`  Endereço local: http://127.0.0.1:${porta}`);
+    console.log(`  Código de pareamento: ${agente.token()}`);
+    console.log('');
+    console.log('  No painel admin da Mansory: Cérebro (Leitor) -> cole o código acima -> Conectar.');
+    console.log('  Para desligar, feche esta janela.');
+    await new Promise(() => {});
   } else {
-    console.log('Use: node index.js login | ler | planilha | exportar');
+    console.log('Use: node index.js login | ler | planilha | exportar | agente');
   }
 })().catch(e => { console.error('Erro: ' + e.message); process.exitCode = 1; });

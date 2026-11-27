@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase.ts';
 import { MAX_IMPORT_BYTES, parseSellerExport, type ParsedSellerExport } from '../../lib/sellerImport.ts';
+import { importSellerExport } from '../../lib/sellerImportService.ts';
 
 interface StoreOption {
   id: string;
@@ -25,7 +26,6 @@ interface TopVideo {
 const brl = (n: number | null) =>
   n == null ? '—' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const int = (n: number | null) => (n == null ? '—' : n.toLocaleString('pt-BR'));
-const CHUNK = 500;
 
 /**
  * Import of the "Leitor do Seller" export + ranking of best-selling videos (Supabase).
@@ -110,32 +110,7 @@ export function SellerDataImportPage() {
     setBusy(true);
     setMessage(null);
     try {
-      const { data: batch, error: batchErr } = await supabase
-        .from('metric_import_batches')
-        .insert({
-          store_id: storeId || null,
-          source: 'tiktok_seller_center_local',
-          file_name: fileName,
-          format: 'mansory.seller-video-metrics.v1',
-          rows_count: parsed.rows.length,
-          read_at: parsed.readAt,
-          imported_by: session.user.id,
-        })
-        .select('id')
-        .single();
-      if (batchErr || !batch) throw batchErr || new Error('batch');
-      for (let i = 0; i < parsed.rows.length; i += CHUNK) {
-        const chunk = parsed.rows.slice(i, i + CHUNK).map((r) => ({
-          ...r,
-          store_id: storeId || null,
-          batch_id: batch.id,
-          imported_by: session.user.id,
-        }));
-        const { error } = await supabase
-          .from('video_metrics')
-          .upsert(chunk, { onConflict: 'store_id,tiktok_video_id,kind,period,collected_on,source' });
-        if (error) throw error;
-      }
+      await importSellerExport({ parsed, storeId: storeId || null, userId: session.user.id, fileName });
       setMessage({
         ok: true,
         text: `${parsed.rows.length} linhas importadas (${parsed.organicCount} de vídeos, ${parsed.adCount} de anúncios). Reimportar o mesmo arquivo não duplica nada.`,
