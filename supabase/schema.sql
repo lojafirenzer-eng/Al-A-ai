@@ -1590,6 +1590,14 @@ drop trigger if exists guard_store_automation_consent on public.stores;
 create trigger guard_store_automation_consent before update on public.stores
   for each row execute function private.guard_store_automation_consent();
 
+-- 1b. Confirmation by the Mansory agent (verified on screen after an admin-approved publication) --------
+alter table public.commission_campaigns drop constraint if exists commission_campaigns_confirmation_source_check;
+alter table public.commission_campaigns add constraint commission_campaigns_confirmation_source_check
+  check (confirmation_source in ('pending', 'seller_manual', 'tiktok_official_api', 'mansory_agent'));
+alter table public.external_operations drop constraint if exists external_operations_confirmation_source_check;
+alter table public.external_operations add constraint external_operations_confirmation_source_check
+  check (confirmation_source in ('pending', 'seller_manual', 'tiktok_official_api', 'mansory_agent'));
+
 -- 2. Jobs ---------------------------------------------------------------------------------------------
 create table if not exists public.tiktok_publication_jobs (
   id                  uuid primary key default gen_random_uuid(),
