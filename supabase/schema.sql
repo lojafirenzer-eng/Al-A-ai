@@ -1648,7 +1648,9 @@ returns text language sql stable security definer set search_path = '' as $$
       from public.official_coupons c where c.id = p_id)
   end, '');
 $$;
-revoke all on function private.publication_reference_fingerprint(text, uuid) from public, anon, authenticated;
+revoke all on function private.publication_reference_fingerprint(text, uuid) from public, anon;
+-- Called by private.guard_publication_jobs (runs as the caller); schema private is not exposed by the Data API.
+grant execute on function private.publication_reference_fingerprint(text, uuid) to authenticated;
 
 create or replace function private.guard_publication_jobs()
 returns trigger language plpgsql set search_path = '' as $$
