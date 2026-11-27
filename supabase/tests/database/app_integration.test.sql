@@ -22,8 +22,10 @@ select throws_ok($$ insert into public.creators (name, tiktok_handle) values ('O
   '@ já cadastrado é recusado (sem diferenciar maiúsculas)');
 
 -- Video review: only admin, atomic, no double credit
-reset role;
+-- Approval is an admin action (guard trigger), so it runs as the admin.
+set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-00000000ad01","role":"authenticated"}';
 update public.creators set verification_status = 'Aprovado' where user_id = '00000000-0000-0000-0000-0000000000c1';
+reset role;
 insert into public.video_submissions (id, creator_id, product_name, tiktok_url, canonical_url)
 values ('30000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000c1', 'Sérum', 'https://www.tiktok.com/video/123', 'https://www.tiktok.com/video/123');
 
