@@ -18,7 +18,7 @@ export function translateFirebaseAuthError(err: unknown): string {
     case 'auth/provider-already-linked':
     case 'auth/credential-already-in-use':
     case 'auth/email-already-in-use':
-      return 'Esta conta já tem senha. Use "Esqueci minha senha" para trocar.';
+      return 'Este e-mail já tem conta. Use "Esqueci minha senha" para criar ou trocar a senha.';
     case 'auth/network-request-failed':
       return 'Sem conexão. Verifique a internet e tente de novo.';
     default:

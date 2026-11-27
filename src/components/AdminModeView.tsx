@@ -12,7 +12,6 @@ import {
   LayoutDashboard,
   Link2,
   Lock,
-  LogIn,
   MessageSquare,
   Radio,
   RotateCcw,
@@ -65,7 +64,7 @@ type AdminTab =
   | 'economy';
 
 export function AdminModeView() {
-  const { user, authReady, authBusy, isAdmin, demoMode, setDemoMode, signInWithGoogle, logout } =
+  const { user, authReady, authBusy, isAdmin, demoMode, setDemoMode, logout, refreshUser } =
     useFirebaseAuth();
 
   const {
@@ -210,45 +209,42 @@ export function AdminModeView() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5 text-xs text-[#4A4B57] space-y-1.5">
-            {/* Security: never reveal which e-mail is the admin account. */}
-            {user ? (
-              <p>
-                A conta <span className="font-mono text-red-700">{user.email}</span> não tem acesso administrativo.
-              </p>
-            ) : (
-              <p>Entre com a conta Google de administração da Mansory.</p>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-2">
-            {!user ? (
+          {/* Admin access is e-mail + password only (no Google). Never reveal which e-mail is the admin. */}
+          {user ? (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5 text-xs text-[#4A4B57]">
+                {user.emailVerified ? (
+                  <p>
+                    A conta <span className="font-mono text-red-700">{user.email}</span> não tem acesso administrativo.
+                  </p>
+                ) : (
+                  <p>
+                    Confirme o e-mail <span className="font-mono">{user.email}</span> pelo link que enviamos e depois clique em
+                    "Já confirmei".
+                  </p>
+                )}
+              </div>
+              {!user.emailVerified && (
+                <button
+                  type="button"
+                  onClick={() => void refreshUser()}
+                  className="min-h-[48px] w-full rounded-full bg-[#0F1016] px-5 text-sm font-semibold text-white"
+                >
+                  Já confirmei
+                </button>
+              )}
               <button
                 type="button"
                 disabled={authBusy}
-                onClick={() => void signInWithGoogle()}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all disabled:opacity-60"
+                onClick={() => void logout()}
+                className="min-h-[48px] w-full rounded-full border border-[#0F1016] px-5 text-sm font-semibold text-[#0F1016] disabled:opacity-60"
               >
-                <LogIn className="h-4 w-4" />
-                {authBusy ? 'Conectando...' : 'Entrar com Google (Admin)'}
+                Sair e entrar com outra conta
               </button>
-            ) : (
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={async () => {
-                  await logout();
-                  await signInWithGoogle();
-                }}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0F1016] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#132652] transition-colors disabled:opacity-60"
-              >
-                <LogIn className="h-4 w-4 text-[#38BDF8]" />
-                Trocar para conta administradora
-              </button>
-            )}
-          </div>
-
-          {!user && <AdminPasswordLogin />}
+            </div>
+          ) : (
+            <AdminPasswordLogin />
+          )}
         </div>
       </div>
     );

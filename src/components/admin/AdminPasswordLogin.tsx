@@ -1,16 +1,27 @@
 import { useState, type FormEvent } from 'react';
 import { useFirebaseAuth } from '../../state/FirebaseAuthContext.tsx';
 
-/** E-mail + password sign-in on the admin gate (works after the admin created a password). */
+/** Admin gate: e-mail + password only (sign in, first access, forgot password). */
 export function AdminPasswordLogin() {
-  const { signInWithPassword, sendPasswordReset, authBusy } = useFirebaseAuth();
+  const { signInWithPassword, sendPasswordReset, createPasswordAccount, authBusy } = useFirebaseAuth();
+  const [mode, setMode] = useState<'login' | 'first'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [password2, setPassword2] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setMsg(null);
+    if (mode === 'first') {
+      if (password !== password2) {
+        setMsg({ ok: false, text: 'As duas senhas não são iguais.' });
+        return;
+      }
+      const r = await createPasswordAccount(email, password);
+      setMsg({ ok: r.ok, text: r.message });
+      return;
+    }
     const r = await signInWithPassword(email, password);
     if (!r.ok) setMsg({ ok: false, text: r.message });
   }
@@ -24,33 +35,65 @@ export function AdminPasswordLogin() {
     setMsg({ ok: r.ok, text: r.message });
   }
 
+  const input = 'mt-1 w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-sm font-normal';
+
   return (
     <form onSubmit={onSubmit} className="space-y-2.5 text-left" noValidate>
-      <div className="flex items-center gap-3 text-[11px] text-[#6E7080]" aria-hidden="true">
-        <span className="h-px flex-1 bg-[#E2E8F0]" /> ou com e-mail e senha <span className="h-px flex-1 bg-[#E2E8F0]" />
-      </div>
       <label className="block text-xs font-semibold text-[#0F1016]">
         E-mail
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" className="mt-1 w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-sm font-normal" />
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" className={input} />
       </label>
       <label className="block text-xs font-semibold text-[#0F1016]">
-        Senha
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" className="mt-1 w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-sm font-normal" />
+        {mode === 'first' ? 'Crie uma senha' : 'Senha'}
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete={mode === 'first' ? 'new-password' : 'current-password'}
+          className={input}
+        />
       </label>
+      {mode === 'first' && (
+        <label className="block text-xs font-semibold text-[#0F1016]">
+          Repita a senha
+          <input type="password" value={password2} onChange={(e) => setPassword2(e.target.value)} autoComplete="new-password" className={input} />
+          <span className="mt-1 block text-[11px] font-normal text-[#6E7080]">Mínimo 10 caracteres, com letras e números.</span>
+        </label>
+      )}
       {msg && (
         <p role={msg.ok ? 'status' : 'alert'} className={`rounded-xl px-3 py-2 text-xs ${msg.ok ? 'bg-[#F8F2FC] text-[#0F1016]' : 'bg-red-50 text-red-800'}`}>
           {msg.text}
         </p>
       )}
-      <button type="submit" disabled={authBusy || !email || !password} className="min-h-[48px] w-full rounded-full border border-[#0F1016] px-5 text-sm font-semibold text-[#0F1016] hover:bg-[#FAFAFA] disabled:opacity-50">
-        {authBusy ? 'Entrando…' : 'Entrar com senha'}
+      <button
+        type="submit"
+        disabled={authBusy || !email || !password}
+        className="min-h-[48px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 text-sm font-semibold text-white disabled:opacity-50"
+      >
+        {authBusy ? 'Aguarde…' : mode === 'first' ? 'Criar acesso' : 'Entrar'}
       </button>
-      <button type="button" onClick={() => void onForgot()} className="block text-xs text-[#4A4B57] underline">
-        Esqueci minha senha
-      </button>
-      <p className="text-[11px] text-[#6E7080]">
-        Primeiro acesso? Entre com o Google e crie a senha em Visão geral → "Senha de acesso ao painel".
-      </p>
+      <div className="flex flex-wrap justify-between gap-2 text-xs text-[#4A4B57]">
+        {mode === 'login' ? (
+          <>
+            <button type="button" onClick={() => void onForgot()} className="underline">
+              Esqueci minha senha
+            </button>
+            <button type="button" onClick={() => { setMode('first'); setMsg(null); }} className="underline">
+              Primeiro acesso
+            </button>
+          </>
+        ) : (
+          <button type="button" onClick={() => { setMode('login'); setMsg(null); }} className="underline">
+            Já tenho senha: entrar
+          </button>
+        )}
+      </div>
+      {mode === 'first' && (
+        <p className="text-[11px] text-[#6E7080]">
+          Use o e-mail de administração. Depois de criar, confirme pelo link enviado ao e-mail. Se aparecer que o e-mail já tem
+          conta, use "Esqueci minha senha" para definir a senha.
+        </p>
+      )}
     </form>
   );
 }

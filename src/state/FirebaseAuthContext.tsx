@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  createUserWithEmailAndPassword,
   EmailAuthProvider,
+  sendEmailVerification,
   linkWithCredential,
   onAuthStateChanged,
   sendPasswordResetEmail,
@@ -112,6 +114,10 @@ interface FirebaseAuthContextValue {
   /** Adds a password to the signed-in (Google) account so it can also sign in with e-mail + password. */
   linkPassword: (password: string) => Promise<{ ok: boolean; message: string }>;
   sendPasswordReset: (email: string) => Promise<{ ok: boolean; message: string }>;
+  /** First access without Google: creates an e-mail/password account and sends the confirmation e-mail. */
+  createPasswordAccount: (email: string, password: string) => Promise<{ ok: boolean; message: string }>;
+  /** Reloads the user (e.g. after clicking the e-mail confirmation link). */
+  refreshUser: () => Promise<void>;
   hasPasswordLinked: boolean;
   logout: () => Promise<void>;
   production: FirebaseProductionData;
@@ -494,6 +500,7 @@ function mapFirestoreExternalOperation(
 
 export function FirebaseAuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [userVersion, setUserVersion] = useState(0);
   const [authReady, setAuthReady] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -1316,6 +1323,30 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
     }
   }
 
+  async function createPasswordAccount(email: string, password: string) {
+    const invalid = validateAdminPassword(password);
+    if (invalid) return { ok: false, message: invalid };
+    setAuthBusy(true);
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
+      await sendEmailVerification(cred.user);
+      return { ok: true, message: 'Conta criada. Abra o link de confirmação que enviamos para o seu e-mail.' };
+    } catch (error) {
+      return { ok: false, message: translateFirebaseAuthError(error) };
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function refreshUser() {
+    if (!auth.currentUser) return;
+    await auth.currentUser.reload();
+    // Force a fresh ID token so Firestore rules see email_verified = true.
+    await auth.currentUser.getIdToken(true);
+    setUser(auth.currentUser);
+    setUserVersion((v) => v + 1); // same object, new emailVerified: force re-render
+  }
+
   async function sendPasswordReset(email: string) {
     try {
       await sendPasswordResetEmail(auth, email.trim().toLowerCase());
@@ -1399,6 +1430,8 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
         signInWithPassword,
         linkPassword,
         sendPasswordReset,
+        createPasswordAccount,
+        refreshUser,
         hasPasswordLinked: Boolean(user?.providerData.some((p) => p.providerId === 'password')),
         logout,
         production,
