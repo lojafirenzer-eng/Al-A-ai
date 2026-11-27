@@ -53,6 +53,14 @@ function validarAcao(a) {
   }
 }
 
+/**
+ * Na aba de publicação a trava vale para TODO host do TikTok (Seller Center, Affiliate Center, APIs),
+ * não só para os hosts da loja como na leitura — a colaboração direcionada é criada no Affiliate Center.
+ */
+function hostTravado(host) {
+  return seller.HOST_TIKTOK.test(host) && !seller.SUBDOMINIO_INFRA.test(host);
+}
+
 /** Trava de rede da aba de publicação. PURA (relógio injetável). */
 function criarTrava({ agora = Date.now } = {}) {
   let abertaAte = 0;
@@ -63,7 +71,7 @@ function criarTrava({ agora = Date.now } = {}) {
     abrirPublicacao() { abertaAte = agora() + JANELA_MS; usadas = 0; },
     fecharPublicacao() { abertaAte = 0; },
     permitir({ metodo = 'GET', url = '' } = {}) {
-      const d = seller.decidir({ metodo, url, modo: 'leitura' });
+      const d = seller.decidir({ metodo, url, modo: 'leitura', loja: hostTravado });
       if (d.permitir) return d;
       if (modo() === 'publicacao' && dominioPermitido(url)) {
         usadas += 1;
@@ -125,7 +133,13 @@ function criarExecutor({ env = process.env } = {}) {
           seller.registrar({ tipo: 'publicacao-fora', url: semConsulta(url) });
         }
       });
+      // networkidle2 pode estourar em páginas com conexões longas: o critério é onde a aba ficou.
       await page.goto(FLUXOS[fluxo], { waitUntil: 'networkidle2', timeout: 45_000 }).catch(() => {});
+      if (!dominioPermitido(page.url()) || s.encerrada) {
+        const motivo = s.encerrada ? s.motivo : 'o Seller Center não carregou';
+        await encerrar();
+        const e = new Error(motivo); e.status = 502; throw e;
+      }
       seller.registrar({ tipo: 'publicacao-inicio', fluxo, url: semConsulta(page.url()) });
       return { endereco: semConsulta(page.url()) };
     },

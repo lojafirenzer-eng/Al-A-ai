@@ -187,6 +187,13 @@ assert.equal(ag.tokensIguais('', ''), false);
   assert.equal(trava.modo(), 'leitura');
   assert.equal(trava.permitir({ metodo: 'POST', url: W }).permitir, false, 'leitura bloqueia criação');
   assert.equal(trava.permitir({ metodo: 'GET', url: 'https://seller-br.tiktok.com/homepage' }).permitir, true);
+  // Affiliate Center e demais hosts do TikTok também ficam travados antes da aprovação.
+  const A = 'https://affiliate.tiktok.com/api/v1/oec/affiliate/seller/target_collaboration/create';
+  assert.equal(trava.permitir({ metodo: 'POST', url: A }).permitir, false, 'leitura bloqueia criação no Affiliate Center');
+  assert.equal(trava.permitir({ metodo: 'PUT', url: 'https://affiliate.tiktok.com/api/v1/x' }).permitir, false, 'PUT no Affiliate Center bloqueado');
+  assert.equal(trava.permitir({ metodo: 'POST', url: 'https://oec-api.tiktokv.com/api/v1/coupon/create' }).permitir, false, 'criação em outro host do TikTok bloqueada');
+  assert.equal(trava.permitir({ metodo: 'POST', url: 'https://affiliate.tiktok.com/api/v1/creator/search' }).permitir, true, 'busca por POST continua liberada');
+  assert.equal(trava.permitir({ metodo: 'GET', url: 'https://affiliate.tiktok.com/connection/target-invitation' }).permitir, true, 'abrir páginas do Affiliate Center');
   trava.abrirPublicacao();
   assert.equal(trava.modo(), 'publicacao');
   for (let i = 0; i < 5; i++) assert.equal(trava.permitir({ metodo: 'POST', url: W }).permitir, true, `alteração ${i + 1} liberada`);

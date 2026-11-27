@@ -88,7 +88,7 @@ function ehLoja(host) {
  * Na janela de login nada é bloqueado: é você mexendo, como num Chrome normal. Na leitura
  * automática a trava age nos dados da loja: lá passa só consulta.
  */
-function decidir({ metodo = 'GET', url = '', modo = 'leitura' } = {}) {
+function decidir({ metodo = 'GET', url = '', modo = 'leitura', loja = ehLoja } = {}) {
   let u;
   try { u = new URL(url); } catch { return { permitir: false, motivo: 'endereço inválido' }; }
   if (u.protocol === 'data:' || u.protocol === 'blob:') return { permitir: true };
@@ -97,7 +97,7 @@ function decidir({ metodo = 'GET', url = '', modo = 'leitura' } = {}) {
   const m = String(metodo).toUpperCase();
   let caminho;
   try { caminho = decodeURIComponent(u.pathname); } catch { caminho = u.pathname; }
-  if (!ehLoja(u.hostname)) return { permitir: true };
+  if (!loja(u.hostname.toLowerCase())) return { permitir: true };
   const ehApi = /\/api\//i.test(caminho) || /^api/i.test(u.hostname);
   if (METODOS_LEITURA.has(m)) {
     if (ehApi && ESCRITA_GET.test(caminho)) return { permitir: false, motivo: 'pedido com cara de alteração' };
@@ -801,6 +801,8 @@ function lerTudo() {
 }
 
 module.exports = {
+  HOST_TIKTOK,
+  SUBDOMINIO_INFRA,
   abrirLogin, lerVendas, lerTudo, lerConfig, vendasPorDia, dir, usarPasta, URL_VIDEOS, decidir, registrar,
   _test: { decidir, extrairVendas, linhasDaListaDeVideos, linhasDosAnuncios, totaisDaLoja, produtosDaLista, numero, corpoComDias, trocarPagina, diferencaDeRetratos, mesclarVendas, semConsulta },
 };
