@@ -1,0 +1,145 @@
+-- Mansory Intelligence (delivery 2): publication jobs in the Seller Center, their steps, and the store
+-- owner's consent to automation. Admin-only jobs; consent only by the owner. Additive and idempotent.
+
+-- 1. Owner consent on the store ----------------------------------------------------------------------
+alter table public.stores add column if not exists automation_consent_at timestamptz;
+alter table public.stores add column if not exists automation_consent_by uuid references auth.users(id) on delete set null;
+
+create or replace function private.guard_store_automation_consent()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.automation_consent_at is distinct from old.automation_consent_at
+     or new.automation_consent_by is distinct from old.automation_consent_by then
+    if (select auth.uid()) is distinct from old.owner_id then
+      raise exception 'Só o dono da loja pode dar ou retirar o aceite da automação.' using errcode = '42501';
+    end if;
+    if new.automation_consent_at is not null and new.automation_consent_by is distinct from (select auth.uid()) then
+      raise exception 'O aceite precisa ser registrado pelo próprio dono.' using errcode = '42501';
+    end if;
+    if new.automation_consent_at is null then
+      new.automation_consent_by := null;
+    else
+      new.automation_consent_at := now();
+    end if;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists guard_store_automation_consent on public.stores;
+create trigger guard_store_automation_consent before update on public.stores
+  for each row execute function private.guard_store_automation_consent();
+
+-- 2. Jobs ---------------------------------------------------------------------------------------------
+create table if not exists public.tiktok_publication_jobs (
+  id                  uuid primary key default gen_random_uuid(),
+  store_id            uuid not null references public.stores(id) on delete cascade,
+  flow                text not null check (flow in ('colaboracao_direcionada', 'cupom_vendedor')),
+  reference_type      text not null check (reference_type in ('commission_campaign', 'official_coupon')),
+  reference_id        uuid not null,
+  sample_campaign_id  uuid,
+  status              text not null default 'na_fila' check (status in
+                        ('na_fila', 'preenchendo', 'aguardando_aprovacao', 'publicando', 'concluida', 'recusada', 'precisa_humano', 'falhou')),
+  requested_by        uuid not null default auth.uid() references auth.users(id) on delete restrict,
+  approved_by         uuid references auth.users(id) on delete restrict,
+  approved_at         timestamptz,
+  rejection_reason    text not null default '' check (char_length(rejection_reason) <= 300),
+  result_external_id  text not null default '' check (char_length(result_external_id) <= 128),
+  result_link         text not null default '' check (result_link = '' or (result_link ~ '^https://' and char_length(result_link) <= 600)),
+  summary             text not null default '' check (char_length(summary) <= 1500),
+  error               text not null default '' check (char_length(error) <= 500),
+  steps_count         integer not null default 0 check (steps_count >= 0),
+  input_tokens        integer not null default 0 check (input_tokens >= 0),
+  output_tokens       integer not null default 0 check (output_tokens >= 0),
+  created_at          timestamptz not null default now(),
+  updated_at          timestamptz not null default now()
+);
+create index if not exists tiktok_publication_jobs_store_idx on public.tiktok_publication_jobs (store_id, created_at desc);
+alter table public.tiktok_publication_jobs enable row level security;
+
+drop policy if exists tiktok_publication_jobs_admin on public.tiktok_publication_jobs;
+create policy tiktok_publication_jobs_admin on public.tiktok_publication_jobs
+  for all to authenticated using (private.is_admin()) with check (private.is_admin());
+
+create or replace function private.guard_publication_jobs()
+returns trigger language plpgsql set search_path = '' as $$
+declare
+  allowed boolean;
+begin
+  if tg_op = 'INSERT' then
+    if new.status <> 'na_fila' or new.approved_by is not null then
+      raise exception 'Tarefa nova começa na fila, sem aprovação.' using errcode = '42501';
+    end if;
+    if new.requested_by is distinct from (select auth.uid()) then
+      raise exception 'A tarefa é registrada em nome de quem a pediu.' using errcode = '42501';
+    end if;
+    if not exists (select 1 from public.stores s where s.id = new.store_id and s.automation_consent_at is not null) then
+      raise exception 'O dono da loja ainda não deu o aceite da automação.' using errcode = '42501';
+    end if;
+    if not exists (select 1 from public.store_browser_profiles p where p.store_id = new.store_id) then
+      raise exception 'A loja não tem perfil do AdsPower ligado.' using errcode = '42501';
+    end if;
+    return new;
+  end if;
+
+  -- UPDATE
+  if old.status in ('concluida', 'recusada', 'falhou') then
+    raise exception 'Tarefa encerrada não pode ser alterada.' using errcode = '42501';
+  end if;
+  if new.store_id <> old.store_id or new.flow <> old.flow or new.reference_type <> old.reference_type
+     or new.reference_id <> old.reference_id or new.requested_by <> old.requested_by
+     or new.created_at <> old.created_at then
+    raise exception 'Dados de origem da tarefa não podem mudar.' using errcode = '42501';
+  end if;
+  if new.status <> old.status then
+    allowed := (old.status, new.status) in (
+      ('na_fila', 'preenchendo'),
+      ('preenchendo', 'aguardando_aprovacao'), ('preenchendo', 'precisa_humano'), ('preenchendo', 'falhou'),
+      ('aguardando_aprovacao', 'publicando'), ('aguardando_aprovacao', 'recusada'),
+      ('publicando', 'concluida'), ('publicando', 'precisa_humano'), ('publicando', 'falhou'),
+      ('precisa_humano', 'preenchendo'), ('precisa_humano', 'falhou'), ('precisa_humano', 'recusada')
+    );
+    if not allowed then
+      raise exception 'Mudança de status não permitida: % → %', old.status, new.status using errcode = '42501';
+    end if;
+  end if;
+  if new.status = 'publicando' and old.status = 'aguardando_aprovacao' then
+    if new.approved_by is distinct from (select auth.uid()) then
+      raise exception 'A publicação exige a aprovação registrada do admin.' using errcode = '42501';
+    end if;
+    new.approved_at := now();
+  elsif new.approved_by is distinct from old.approved_by or new.approved_at is distinct from old.approved_at then
+    raise exception 'A aprovação só é registrada ao publicar.' using errcode = '42501';
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+drop trigger if exists guard_publication_jobs on public.tiktok_publication_jobs;
+create trigger guard_publication_jobs before insert or update on public.tiktok_publication_jobs
+  for each row execute function private.guard_publication_jobs();
+
+-- 3. Steps (append-only) -------------------------------------------------------------------------------
+create table if not exists public.tiktok_publication_steps (
+  id            uuid primary key default gen_random_uuid(),
+  job_id        uuid not null references public.tiktok_publication_jobs(id) on delete cascade,
+  n             integer not null check (n between 1 and 200),
+  phase         text not null check (phase in ('preencher', 'publicar')),
+  action        jsonb not null check (jsonb_typeof(action) = 'object'),
+  evidence_path text not null default '' check (char_length(evidence_path) <= 300),
+  created_at    timestamptz not null default now(),
+  unique (job_id, n)
+);
+alter table public.tiktok_publication_steps enable row level security;
+drop policy if exists tiktok_publication_steps_admin_select on public.tiktok_publication_steps;
+create policy tiktok_publication_steps_admin_select on public.tiktok_publication_steps
+  for select to authenticated using (private.is_admin());
+drop policy if exists tiktok_publication_steps_admin_insert on public.tiktok_publication_steps;
+create policy tiktok_publication_steps_admin_insert on public.tiktok_publication_steps
+  for insert to authenticated with check (private.is_admin());
+
+grant select, insert, update on public.tiktok_publication_jobs to authenticated;
+revoke delete, truncate on public.tiktok_publication_jobs from authenticated;
+grant select, insert on public.tiktok_publication_steps to authenticated;
+revoke update, delete, truncate on public.tiktok_publication_steps from authenticated;
+revoke all on public.tiktok_publication_jobs from anon;
+revoke all on public.tiktok_publication_steps from anon;
