@@ -41,11 +41,11 @@ Data: 2026-11-26 · Commit auditado: `0a3a7f5` (main) · Branch de trabalho: `cl
 | # | Problema | Evidência |
 |---|---|---|
 | P1-1 | **Seller define a própria taxa da Mansory e o próprio plano.** As regras permitiam que o dono da loja alterasse `agencyFeePct` (0–20%) e `planId` sem pagamento nem aprovação | 🟡 Corrigido (decisão: só o admin define). Regras, serviço, API e telas ajustados; falta publicar as regras e testar |
-| P1-2 | **Números fictícios no painel admin.** A aba de receita (MRR, ledger da agência) lê `state.agencyRevenueLedger` / `mrrCohort` do `localStorage` semeado | `AdminMansaryRevenueTab.tsx` |
+| P1-2 | ~~Números fictícios no painel admin~~ **Revisado:** no modo Produção Real o app já zera os registros de seed (ledger da agência, cupons, desafios etc.), e o MRR é um simulador rotulado como tal. Restava um problema: "registrar receita de serviço" mostrava sucesso sem salvar nada | ✅ Corrigido: em produção, avisa que o registro não é salvo. Pendente: ledger de receita real no Firestore |
 | P1-3 | **Admin único, fixo no código** (`aloacaicolinas@gmail.com`), repetido em 3 lugares. Não há papéis (super admin / admin / operador), não há MFA e não há como revogar sem editar código | `firebase.ts`, `firestore.rules`, agora também `FIREBASE_ADMIN_EMAILS` |
 | P1-4 | **Dois sistemas de autenticação paralelos.** O Express tem usuários, senhas e tokens próprios (SQLite) que ninguém usa; o app usa o Firebase. Superfície de ataque sem benefício | `auth.ts`, `/api/auth/*` |
 | P1-5 | **30 listeners `onSnapshot` sem `limit()`.** O admin escuta coleções inteiras em tempo real; custo e memória crescem linearmente com a base (cada documento alterado = leituras cobradas para cada admin conectado) | `FirebaseAuthContext.tsx` |
-| P1-6 | **Sem tracking de uso.** Não é possível responder "quantos usam de verdade", retenção nem funil | inexistente |
+| P1-6 | **Sem tracking de uso.** Não era possível responder "quantos usam de verdade", retenção nem funil | 🟡 Base implementada (`docs/ANALYTICS.md`): DAU/WAU/MAU no admin. Funis ainda pendentes |
 | P1-7 | **Sem testes nem CI.** O `lint` é só `tsc --noEmit`; nada roda automaticamente | `package.json` |
 | P1-8 | **Rate limit apenas em memória.** O que foi adicionado agora é por processo; em várias instâncias serverless é só um freio | `security.ts` |
 

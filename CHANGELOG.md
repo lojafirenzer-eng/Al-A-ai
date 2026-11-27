@@ -20,6 +20,12 @@
 - Editar a comissão da loja não reseta mais a taxa definida pelo admin (antes voltava para 3%).
 - Mudança de plano pelo admin é registrada no `adminAuditLogs` e não lança receita fictícia.
 
+### Analytics
+- `src/lib/analytics.ts` + regras: `userActivity` (1 doc por usuário) e `analyticsEvents` (lista fechada de eventos, sem PII, gravação única, TTL de 180 dias).
+- Eventos: `session_started`, `login_success`, `logout`, `dashboard_viewed`, `video_submitted`.
+- Admin → Visão geral: painel "Uso real da plataforma" (DAU, WAU, MAU, novos em 7/30 dias, só 1 sessão, inativos), carregado sob demanda.
+- Admin: "registrar receita de serviço" não mostra mais sucesso falso em produção (o registro não era salvo).
+
 ### Infraestrutura
 - `api/index.ts`: Vercel Function com os endpoints sem banco (health, IA, inspeção de links TikTok). Antes, `/api/*` provavelmente não existia no site publicado.
 - `vercel.json`: framework Vite fixado, rewrite `/api/*` → função, `firebase-applet-config.json` incluído na função.
@@ -33,4 +39,4 @@
 
 ### Qualidade
 - Scripts `npm test` e `npm run typecheck`; `tests/firebaseAuth.test.ts` com 6 casos (token válido, admin, chave errada, kid desconhecido, `alg` alterado, payload adulterado, aud/iss/exp/iat inválidos, lixo).
-- Documentação: `docs/AUDIT.md`, `EXECUTION_PLAN.md`, `CLAUDE.md`, `CHANGELOG.md`.
+- Documentação: `docs/AUDIT.md`, `docs/ANALYTICS.md`, `docs/DEPLOYMENT.md`, `EXECUTION_PLAN.md`, `CLAUDE.md`, `CHANGELOG.md`.

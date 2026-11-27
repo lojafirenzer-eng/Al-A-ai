@@ -30,6 +30,7 @@ import { AdminCommunityConfigPanel } from './admin/AdminCommunityConfigPanel.tsx
 import { AdminExternalOperationsTab } from './admin/AdminExternalOperationsTab.tsx';
 import { AdminMansaryRevenueTab } from './admin/AdminMansaryRevenueTab.tsx';
 import { AdminMarketplaceEconomyControls } from './admin/AdminMarketplaceEconomyControls.tsx';
+import { AdminUsageMetricsPanel } from './admin/AdminUsageMetricsPanel.tsx';
 import {
   ConfirmDialog,
   DataTable,
@@ -496,6 +497,8 @@ export function AdminModeView() {
                 </button>
               }
             />
+
+            {!demoMode && <AdminUsageMetricsPanel />}
 
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <KpiCard

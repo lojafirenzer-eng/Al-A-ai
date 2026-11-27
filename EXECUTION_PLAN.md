@@ -26,13 +26,16 @@ Legenda: ✅ feito e testado · 🟡 feito, pendente de validação · ⏳ pende
 - ⏳ P2: tornar `walletTransactions` realmente imutável (sem delete)
 
 ## Fase 4 — Painel administrativo
-- ⏳ P1-2: tirar números fictícios das abas admin (receita/MRR) ou rotulá-los como "simulação"
+- ✅ P1-2: revisado — produção já zera dados de seed; registro de receita de serviço agora avisa que não é salvo
+- ⏳ Ledger de receita real (coleção Firestore `agencyRevenue`, só admin, imutável)
 - ⏳ Dashboard com métricas reais (cadastros por período, ativos, bloqueados, sellers, creators, vídeos)
 - ⏳ Gestão de usuários com página individual + audit log
 
 ## Fase 5 — Tracking
-- ⏳ Coleção `analyticsEvents` com esquema e nomes padronizados, sem PII, gravação com limite
-- ⏳ DAU/WAU/MAU, retenção e funil no admin
+- 🟡 `userActivity` + `analyticsEvents` (sem PII, lista fechada, deduplicação, TTL 180 dias) — `docs/ANALYTICS.md`. Pendente: publicar regras + ativar TTL
+- 🟡 Painel admin "Uso real da plataforma": DAU/WAU/MAU, novos 7/30d, só 1 sessão, inativos
+- ⏳ Disparar `product_viewed`, `video_link_clicked`, `script_copied`, `search_performed`, `filter_applied` nas telas
+- ⏳ Funis e ranking de conteúdos/produtos a partir de `analyticsEvents`
 
 ## Fase 6 — Conteúdos, sellers e premiações
 - ⏳ Mover lojas e produtos TikTok do SQLite para o Firestore

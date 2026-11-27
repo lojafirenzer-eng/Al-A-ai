@@ -1435,6 +1435,80 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // =========================================================================
+    // PRODUCT ANALYTICS (docs/ANALYTICS.md) — write-once from client, admin-read
+    // =========================================================================
+    function isAnalyticsSurface(v) {
+      return v in ['creator', 'seller', 'admin', 'institutional', 'registration'];
+    }
+
+    // Keep in sync with ANALYTICS_EVENTS in src/lib/analytics.ts
+    function isAnalyticsEventName(v) {
+      return v in [
+        'session_started', 'login_success', 'logout', 'dashboard_viewed',
+        'product_viewed', 'video_submitted', 'video_link_clicked', 'script_copied',
+        'search_performed', 'filter_applied'
+      ];
+    }
+
+    function isOptionalKey(data, key, maxLen) {
+      return !(key in data)
+        || (data[key] is string && data[key].size() <= maxLen && data[key].matches('^[a-zA-Z0-9_\\-]*$'));
+    }
+
+    // One doc per user: powers DAU/WAU/MAU via count() aggregations.
+    match /userActivity/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isBootstrapAdmin());
+      allow list: if isBootstrapAdmin();
+
+      allow create: if isOwner(uid)
+        && isValidId(uid)
+        && incoming().keys().hasOnly(['uid', 'firstSeenAt', 'lastSeenAt', 'sessionsCount', 'lastSurface'])
+        && incoming().keys().hasAll(['uid', 'firstSeenAt', 'lastSeenAt', 'sessionsCount', 'lastSurface'])
+        && incoming().uid == uid
+        && incoming().firstSeenAt == request.time
+        && incoming().lastSeenAt == request.time
+        && incoming().sessionsCount == 1
+        && isAnalyticsSurface(incoming().lastSurface);
+
+      // At most one bump every 5 minutes, +1 session at a time (anti-inflation).
+      allow update: if isOwner(uid)
+        && isValidId(uid)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lastSeenAt', 'sessionsCount', 'lastSurface'])
+        && incoming().lastSeenAt == request.time
+        && request.time > existing().lastSeenAt + duration.value(5, 'm')
+        && incoming().sessionsCount == existing().sessionsCount + 1
+        && isAnalyticsSurface(incoming().lastSurface);
+
+      allow delete: if false;
+    }
+
+    // Allow-listed product events. No PII, no free text. TTL on expireAt.
+    match /analyticsEvents/{eventId} {
+      allow get, list: if isBootstrapAdmin();
+
+      allow create: if isVerifiedEmail()
+        && isValidId(eventId)
+        && incoming().keys().hasAll(['uid', 'sessionId', 'name', 'surface', 'createdAt', 'expireAt'])
+        && incoming().keys().hasOnly([
+          'uid', 'sessionId', 'name', 'surface', 'page', 'entityType', 'entityId', 'createdAt', 'expireAt'
+        ])
+        && incoming().uid == request.auth.uid
+        && incoming().sessionId is string
+        && incoming().sessionId.matches('^[a-f0-9]{24}$')
+        && isAnalyticsEventName(incoming().name)
+        && isAnalyticsSurface(incoming().surface)
+        && isOptionalKey(incoming(), 'page', 64)
+        && isOptionalKey(incoming(), 'entityType', 32)
+        && isOptionalKey(incoming(), 'entityId', 120)
+        && incoming().createdAt == request.time
+        && incoming().expireAt is timestamp
+        && incoming().expireAt > request.time + duration.value(170, 'd')
+        && incoming().expireAt < request.time + duration.value(190, 'd');
+
+      allow update, delete: if false;
+    }
+
     // --- PLATFORM OPERATIONAL CONFIG (Non-PII Community Group Links & Support) ---
     match /platformConfig/{configId} {
       allow get: if isValidId(configId)

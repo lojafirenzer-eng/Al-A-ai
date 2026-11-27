@@ -13,6 +13,7 @@ import { AppMode } from './state/types.ts';
 import { FirebaseAuthProvider, useFirebaseAuth } from './state/FirebaseAuthContext.tsx';
 import { CreatorRewardsProvider, useCreatorRewardsStore } from './state/useCreatorRewardsStore.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+import { touchUserActivity, trackEvent, type AnalyticsSurface } from './lib/analytics.ts';
 import {
   AppNotificationsProvider,
   AppNotificationWatcher,
@@ -102,6 +103,19 @@ function WorkspaceShell() {
     }
     return 'creator';
   };
+
+  // Product analytics (docs/ANALYTICS.md): signed-in, real (non-demo) usage only.
+  const analyticsSurface: AnalyticsSurface =
+    surface === 'platform' ? state.mode : surface === 'registration' ? 'registration' : 'institutional';
+  useEffect(() => {
+    if (!authReady || !user || demoMode) return;
+    void touchUserActivity(user.uid, analyticsSurface);
+    trackEvent(user.uid, 'session_started', { surface: analyticsSurface });
+  }, [authReady, user?.uid, demoMode]);
+  useEffect(() => {
+    if (!authReady || !user || demoMode || surface !== 'platform') return;
+    trackEvent(user.uid, 'dashboard_viewed', { surface: analyticsSurface, page: state.mode });
+  }, [authReady, user?.uid, demoMode, surface, state.mode]);
 
   // Enforce strict role isolation for non-admin accounts (only Admin accesses all 3 environments)
   useEffect(() => {

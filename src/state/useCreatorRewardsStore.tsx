@@ -1,4 +1,5 @@
 import { authedFetch } from '../lib/api.ts';
+import { trackEvent } from '../lib/analytics.ts';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
   computeCreatorScore,
@@ -2084,6 +2085,13 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         notes: input.notes,
       }).then((res) => {
         notify(res.message, res.ok ? 'success' : 'error');
+        if (res.ok) {
+          trackEvent(user.uid, 'video_submitted', {
+            surface: 'creator',
+            entityType: 'product',
+            entityId: product.id,
+          });
+        }
       });
 
       return {
@@ -4275,6 +4283,14 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
   function recordGrowthServiceFee(amountBrl: number, description: string): ActionResult {
     if (!Number.isFinite(amountBrl) || amountBrl <= 0) {
       return { ok: false, message: 'Informe um valor positivo.' };
+    }
+    // Honesty: in production this ledger is not persisted (no Firestore collection yet).
+    // Do not show a "registered" confirmation for revenue that is not saved anywhere.
+    if (isProductionLive) {
+      const msg =
+        'O registro de receita ainda não é salvo no Firebase. Use o Modo Teste para simular ou registre fora da plataforma.';
+      notify(msg, 'info');
+      return { ok: false, message: msg };
     }
     setState((prev) => {
       const auditEntry = pushAudit(

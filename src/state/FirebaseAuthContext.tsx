@@ -26,6 +26,7 @@ import {
   timestampToIso,
 } from '../lib/firebaseProductionService.ts';
 import { DASHBOARD_MEDIA, resolveDashboardMediaUrl } from '../lib/dashboardMedia.ts';
+import { trackEvent } from '../lib/analytics.ts';
 import {
   CommissionCampaign,
   CommissionExternalStatusConfirmed,
@@ -1243,6 +1244,7 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
     setAuthError('');
     try {
       const result = await signInWithPopup(auth, googleProvider);
+      trackEvent(result.user.uid, 'login_success', { surface: 'institutional' });
       return result.user;
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Não foi possível entrar com o Google.';
@@ -1258,6 +1260,8 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
   async function logout(): Promise<void> {
     setAuthBusy(true);
     try {
+      // Must be recorded before signOut (writes require an authenticated user).
+      if (auth.currentUser) trackEvent(auth.currentUser.uid, 'logout', { surface: 'institutional' });
       await signOut(auth);
       setDemoModeState(false);
     } finally {

@@ -36,3 +36,6 @@ Leia `EXECUTION_PLAN.md` (status) e `docs/AUDIT.md` (diagnóstico P0–P3).
 - Banco/autenticação: **Firebase** (não migrar para Supabase).
 - **Taxa da Mansory (`agencyFeePct`) e plano (`planId`) da loja são definidos só pelo admin.** Seller começa com 3% e `starter` (`DEFAULT_AGENCY_FEE_PCT`/`DEFAULT_SELLER_PLAN_ID` + `sellerDefaultAgencyFeePct()` nas regras — mudar juntos). A parte do creator nunca passa de (comissão total − taxa Mansory).
 - Mudança de plano não gera receita no ledger: plano alterado ≠ pagamento confirmado.
+
+## Analytics
+`src/lib/analytics.ts` + `docs/ANALYTICS.md`. Evento novo = mudar `ANALYTICS_EVENTS`, `isAnalyticsEventName()` nas regras e a tabela do doc, juntos. Nunca grave PII nem texto livre em eventos.
