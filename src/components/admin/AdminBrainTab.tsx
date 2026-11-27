@@ -13,6 +13,7 @@ import {
 import { parseSellerExport } from '../../lib/sellerImport.ts';
 import { importSellerExport } from '../../lib/sellerImportService.ts';
 import { supabase } from '../../lib/supabase.ts';
+import { AdminCaptureSection } from './AdminCaptureSection.tsx';
 
 type Conn = 'checking' | 'online' | 'offline' | 'unauthorized' | 'no-token';
 
@@ -32,6 +33,7 @@ const EVENT_LABEL: Record<string, string> = {
   'janela-login': 'Janela de login aberta',
   'janela-fechada': 'Janela de login fechada',
   recarregar: 'Página recarregada',
+  captura: 'Print tirado (Intelligence)',
 };
 
 /**
@@ -316,6 +318,9 @@ export function AdminBrainTab() {
               </div>
             )}
           </section>
+
+          {/* 3b. Mansory Intelligence: AdsPower profiles and screenshot captures */}
+          {session && <AdminCaptureSection token={token} stores={stores} busy={running} />}
 
           {notice && (
             <p role={notice.ok ? 'status' : 'alert'} className={`rounded-xl px-4 py-3 text-xs ${notice.ok ? 'bg-[#F8F2FC]' : 'bg-red-50 text-red-800'}`}>
