@@ -801,6 +801,6 @@ function lerTudo() {
 }
 
 module.exports = {
-  abrirLogin, lerVendas, lerTudo, lerConfig, vendasPorDia, dir, usarPasta, URL_VIDEOS,
+  abrirLogin, lerVendas, lerTudo, lerConfig, vendasPorDia, dir, usarPasta, URL_VIDEOS, decidir, registrar,
   _test: { decidir, extrairVendas, linhasDaListaDeVideos, linhasDosAnuncios, totaisDaLoja, produtosDaLista, numero, corpoComDias, trocarPagina, diferencaDeRetratos, mesclarVendas, semConsulta },
 };
