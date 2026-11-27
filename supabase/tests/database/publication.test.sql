@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(12);
 
 insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-0000-0000-0000000000a8', 'admin-pub@mansory.test', now()),
@@ -42,5 +42,9 @@ select throws_ok($$ update public.tiktok_publication_jobs set status = 'preenche
   '42501', null, 'tarefa concluída não muda');
 select throws_ok($$ update public.tiktok_publication_steps set phase = 'publicar' $$, '42501', null, 'passos não podem ser alterados');
 
+select ok((select pg_get_constraintdef(oid) from pg_constraint where conname = 'commission_campaigns_confirmation_source_check') like '%mansory_agent%',
+  'campanha aceita confirmação pelo agente da Mansory');
+select ok((select pg_get_constraintdef(oid) from pg_constraint where conname = 'external_operations_confirmation_source_check') like '%mansory_agent%',
+  'operação externa aceita confirmação pelo agente da Mansory');
 select * from finish();
 rollback;
