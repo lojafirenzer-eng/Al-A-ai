@@ -33,7 +33,7 @@ https://github.com/lojafirenzer-eng/Al-A-ai/settings/secrets/actions → **New r
 Sem esses segredos, o `Deploy` não falha: mostra um aviso e não aplica nada. Opcional: Settings → Environments → `production` → **Required reviewers** para aprovar cada aplicação.
 
 ### Vercel
-- **Settings → Environment Variables** (Production e Preview): `GEMINI_API_KEY` ✅. Opcional: `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (o servidor já usa os valores públicos do projeto por padrão). **Nunca** cadastre a `service_role` key.
+- **Settings → Environment Variables** (Production e Preview): `GEMINI_API_KEY` ✅ e `ANTHROPIC_API_KEY` (leitura dos prints do Mansory Intelligence; opcional `ANTHROPIC_MODEL`, padrão `claude-sonnet-5-5`). Opcional: `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (o servidor já usa os valores públicos do projeto por padrão). **Nunca** cadastre a `service_role` key.
 - **Settings → Git**: *Production Branch* = `main`.
 
 ## Validação
