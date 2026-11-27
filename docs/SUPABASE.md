@@ -74,7 +74,7 @@ Enquanto os segredos do passo 5 não existem, crie as tabelas à mão, **uma ún
 3. Confira em **Table Editor** que as tabelas apareceram, todas com o selo **RLS enabled**.
 
 Se depois configurar o deploy automático, rode uma vez no seu computador
-`supabase migration repair --status applied 20261127000000 20261127010000 20261127020000`
+`supabase migration repair --status applied 20261127000000 20261127010000 20261127020000 20261127030000`
 para ele não tentar criar as mesmas tabelas de novo.
 
 ## Cadastro de creators (como funciona)
