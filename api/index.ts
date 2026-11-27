@@ -16,7 +16,7 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(securityHeaders);
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '4mb' })); // prints do Mansory Intelligence (limite da Vercel: 4,5 MB)
 
 // The demo catalog stored in SQLite is not available on serverless:
 // answer with an empty catalog so the UI keeps working in demo mode.
