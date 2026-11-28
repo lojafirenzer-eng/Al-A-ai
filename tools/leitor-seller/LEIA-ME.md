@@ -55,8 +55,8 @@ Formato do arquivo: `mansory.seller-video-metrics.v1` (ver `lib/exportar.js`).
 
 ## Comandar pelo painel admin (agente)
 1. Dê dois cliques em `5 - Ligar agente do painel.bat` e **deixe a janela aberta**.
-2. Copie o **código de pareamento** que aparece na janela.
-3. No painel admin da Mansory (`/admin`) → **Cérebro (Leitor do Seller)** → cole o código → **Conectar**
+2. O agente abre sozinho o painel da Mansory no navegador, já conectado (o código vai no fim do endereço, depois do `#`, que não sai do seu navegador). Se não abrir: copie o **código de pareamento** da janela e
+3. no painel admin da Mansory (`/admin`) → **Cérebro (Leitor do Seller)** → cole o código → **Conectar**
    (use o Chrome ou o Edge deste mesmo computador; se o navegador perguntar se o site pode acessar
    dispositivos da rede local, clique em **Permitir**).
 4. Pelo painel: **Login no Seller**, **Ler agora**, **Leitura rápida**, **Leitura diária às HH:MM**,

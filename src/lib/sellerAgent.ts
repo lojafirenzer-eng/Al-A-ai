@@ -2,7 +2,10 @@
  * Client for the local "Leitor do Seller" agent (tools/leitor-seller/lib/agente.js).
  * The agent listens only on 127.0.0.1 and requires the pairing code on every call.
  */
+import { readPairingFromHash } from './agentPairing.ts';
+
 export const AGENT_URL = 'http://127.0.0.1:47321';
+
 const TOKEN_KEY = 'mansory.leitor.token';
 
 export interface AgentStatus {
@@ -33,6 +36,23 @@ export function getSavedAgentToken(): string {
   } catch {
     return '';
   }
+}
+
+/**
+ * If the page was opened by the agent (/admin#parear=<code>), saves the code, removes it from the
+ * address bar and returns true. Called once when the admin area mounts.
+ */
+export function consumePairingFromUrl(): boolean {
+  if (typeof window === 'undefined') return false;
+  const code = readPairingFromHash(window.location.hash);
+  if (!code) return false;
+  saveAgentToken(code);
+  try {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  } catch {
+    /* ignore */
+  }
+  return true;
 }
 
 export function saveAgentToken(token: string): void {

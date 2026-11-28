@@ -248,3 +248,36 @@ assert.equal(ag.tokensIguais('', ''), false);
   await agente.parar();
   console.log('OK — executor de publicação');
 })().catch(e => { console.error(e); process.exit(1); });
+
+// Os .bat rodam no Prompt de Comando do Windows: lá não existe /dev/null (o certo é nul).
+{
+  const fs = require('fs');
+  const path = require('path');
+  for (const f of fs.readdirSync(__dirname).filter(n => n.endsWith('.bat'))) {
+    const t = fs.readFileSync(path.join(__dirname, f), 'utf8');
+    assert.equal(/\/dev\/null/.test(t), false, `${f} usa /dev/null (não existe no Windows)`);
+  }
+  console.log('OK — arquivos .bat do Windows');
+}
+
+// index.js precisa carregar sem erro: "exportar" sem leitura feita só avisa (antes: montarExportacao is not defined).
+{
+  const { spawnSync } = require('child_process');
+  const r = spawnSync(process.execPath, [require('path').join(__dirname, 'index.js'), 'exportar'], { encoding: 'utf8', timeout: 20000 });
+  assert.equal(/is not defined|ReferenceError/.test(r.stdout + r.stderr), false, `index.js quebrou: ${(r.stdout + r.stderr).slice(0, 200)}`);
+  console.log('OK — index.js carrega (comando exportar)');
+}
+
+// Pareamento automático: o agente abre o painel com o código no fragmento (#), que não vai ao servidor.
+{
+  const { urlPareamento, comandoAbrir } = require('./lib/pareamento');
+  const url = urlPareamento('abcDEF0123456789xyz');
+  assert.equal(url, 'https://al-a-ai.vercel.app/admin#parear=abcDEF0123456789xyz');
+  assert.throws(() => urlPareamento('curto'), /código/);
+  assert.throws(() => urlPareamento('abc&def0123456789xyz'), /código/);
+  assert.deepEqual(comandoAbrir('win32', url), { cmd: 'rundll32', args: ['url.dll,FileProtocolHandler', url] });
+  assert.deepEqual(comandoAbrir('darwin', url), { cmd: 'open', args: [url] });
+  assert.deepEqual(comandoAbrir('linux', url), { cmd: 'xdg-open', args: [url] });
+  assert.throws(() => comandoAbrir('win32', 'https://outro-site.com/#parear=abcDEF0123456789xyz'), /painel/);
+  console.log('OK — pareamento automático');
+}

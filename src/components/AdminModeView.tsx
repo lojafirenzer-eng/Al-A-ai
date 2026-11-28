@@ -36,6 +36,7 @@ import { AdminUsageMetricsPanel } from './admin/AdminUsageMetricsPanel.tsx';
 import { AdminUsersTab } from './admin/AdminUsersTab.tsx';
 import { AdminInsightsTab } from './admin/AdminInsightsTab.tsx';
 import { AdminBrainTab } from './admin/AdminBrainTab.tsx';
+import { consumePairingFromUrl } from '../lib/sellerAgent.ts';
 import { AdminPasswordLogin, AdminPasswordSetupCard } from './admin/AdminPasswordLogin.tsx';
 import {
   ConfirmDialog,
@@ -85,7 +86,8 @@ export function AdminModeView() {
     undoAuditAction,
   } = useCreatorRewardsStore();
 
-  const [tab, setTab] = useState<AdminTab>('overview');
+  // Opened by the local agent with a pairing code → save it and go straight to the Brain tab.
+  const [tab, setTab] = useState<AdminTab>(() => (consumePairingFromUrl() ? 'brain' : 'overview'));
   const [auditOpen, setAuditOpen] = useState(false);
 
   // Filters
