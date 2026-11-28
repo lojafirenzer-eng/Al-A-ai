@@ -259,3 +259,11 @@ assert.equal(ag.tokensIguais('', ''), false);
   }
   console.log('OK — arquivos .bat do Windows');
 }
+
+// index.js precisa carregar sem erro: "exportar" sem leitura feita só avisa (antes: montarExportacao is not defined).
+{
+  const { spawnSync } = require('child_process');
+  const r = spawnSync(process.execPath, [require('path').join(__dirname, 'index.js'), 'exportar'], { encoding: 'utf8', timeout: 20000 });
+  assert.equal(/is not defined|ReferenceError/.test(r.stdout + r.stderr), false, `index.js quebrou: ${(r.stdout + r.stderr).slice(0, 200)}`);
+  console.log('OK — index.js carrega (comando exportar)');
+}

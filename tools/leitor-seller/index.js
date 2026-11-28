@@ -8,6 +8,12 @@
  *   node index.js agente    deixa o painel admin da Mansory comandar o leitor (deixe a janela aberta)
  *
  * Para usar dentro de outra ferramenta: const seller = require('./lib/seller');
+ *   await seller.abrirLogin();  await seller.lerVendas();  seller.lerTudo();
+ */
+
+const fs = require('fs');
+const path = require('path');
+const seller = require('./lib/seller');
 const { montarExportacao } = require('./lib/exportar');
 
 function exportarMansory() {
@@ -24,12 +30,6 @@ function exportarMansory() {
   console.log('No painel da Mansory: Importar dados do Seller -> escolha este arquivo.');
   return arq;
 }
- *   await seller.abrirLogin();  await seller.lerVendas();  seller.lerTudo();
- */
-
-const fs = require('fs');
-const path = require('path');
-const seller = require('./lib/seller');
 
 function csv(nome, linhas) {
   if (!linhas.length) return null;
