@@ -267,3 +267,17 @@ assert.equal(ag.tokensIguais('', ''), false);
   assert.equal(/is not defined|ReferenceError/.test(r.stdout + r.stderr), false, `index.js quebrou: ${(r.stdout + r.stderr).slice(0, 200)}`);
   console.log('OK — index.js carrega (comando exportar)');
 }
+
+// Pareamento automático: o agente abre o painel com o código no fragmento (#), que não vai ao servidor.
+{
+  const { urlPareamento, comandoAbrir } = require('./lib/pareamento');
+  const url = urlPareamento('abcDEF0123456789xyz');
+  assert.equal(url, 'https://al-a-ai.vercel.app/admin#parear=abcDEF0123456789xyz');
+  assert.throws(() => urlPareamento('curto'), /código/);
+  assert.throws(() => urlPareamento('abc&def0123456789xyz'), /código/);
+  assert.deepEqual(comandoAbrir('win32', url), { cmd: 'rundll32', args: ['url.dll,FileProtocolHandler', url] });
+  assert.deepEqual(comandoAbrir('darwin', url), { cmd: 'open', args: [url] });
+  assert.deepEqual(comandoAbrir('linux', url), { cmd: 'xdg-open', args: [url] });
+  assert.throws(() => comandoAbrir('win32', 'https://outro-site.com/#parear=abcDEF0123456789xyz'), /painel/);
+  console.log('OK — pareamento automático');
+}

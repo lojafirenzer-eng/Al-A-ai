@@ -88,7 +88,14 @@ function planilhas() {
     console.log(`  Endereço local: http://127.0.0.1:${porta}`);
     console.log(`  Código de pareamento: ${agente.token()}`);
     console.log('');
-    console.log('  No painel admin da Mansory: Cérebro (Leitor) -> cole o código acima -> Conectar.');
+    // Abre o painel já pareado no navegador padrão (MANSORY_NAO_ABRIR_PAINEL=1 desliga).
+    const abriu = !process.env.MANSORY_NAO_ABRIR_PAINEL && require('./lib/pareamento').abrirPainel(agente.token());
+    if (abriu) {
+      console.log('  O painel da Mansory foi aberto no navegador e já se conecta sozinho.');
+      console.log('  (Se ele não abrir, no painel: Cérebro (Leitor) -> cole o código acima -> Conectar.)');
+    } else {
+      console.log('  No painel admin da Mansory: Cérebro (Leitor) -> cole o código acima -> Conectar.');
+    }
     console.log('  Para desligar, feche esta janela.');
     await new Promise(() => {});
   } else {
