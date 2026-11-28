@@ -111,6 +111,14 @@ assert.equal(ag.tokensIguais('', ''), false);
   assert.equal(chamadas[1].headers.Authorization, 'Bearer abc');
   const aberto = await ads.abrirPerfil({ base: 'http://localhost:50325', id: 'k1abc', fetchImpl: falso({ code: 0, data: { status: 'Active', ws: { puppeteer: ws } } }) });
   assert.deepEqual(aberto, { ws, jaAberto: true });
+  // Nomes de perfil com e-mail ou login:senha nunca saem do agente (iriam para o painel e para o banco).
+  const sujos = await ads.listarPerfis({ base: 'http://localhost:50325', fetchImpl: falso({ code: 0, data: { list: [
+    { user_id: 'k1aaaa11', serial_number: '101', name: 'Loja Teste TikTok fulano@exemplo.com outro@exemplo.com:senhaFicticia1 fulano@1' },
+    { user_id: 'k1bbbb22', serial_number: '102', name: 'loja seller usuario:SenhaFicticia2' },
+  ] } }) });
+  assert.equal(/@|senhaFicticia1|SenhaFicticia2/.test(JSON.stringify(sujos)), false, 'sem e-mail nem senha no nome');
+  assert.match(sujos[0].nome, /^#101 Loja Teste TikTok/);
+  assert.match(sujos[1].nome, /^#102 loja seller/);
   await assert.rejects(ads.listarPerfis({ base: 'http://localhost:50325', fetchImpl: async () => { throw new Error('ECONNREFUSED'); } }), /AdsPower não respondeu/);
   console.log('OK — AdsPower');
 })().catch(e => { console.error(e); process.exit(1); });

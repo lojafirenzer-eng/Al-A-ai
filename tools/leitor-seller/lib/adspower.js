@@ -46,13 +46,30 @@ async function chamar({ base, chave, caminho, fetchImpl = globalThis.fetch }) {
   }
 }
 
+/**
+ * Nome do perfil sem dados de conta: muita gente guarda e-mail e "login:senha" no nome do perfil.
+ * Esse nome vai para o painel e vira rótulo no banco, então tudo que parece e-mail ou login:senha
+ * é retirado. PURA.
+ */
+function nomeSeguro(p) {
+  const bruto = String(p.name || '');
+  const limpo = bruto
+    .split(/\s+/)
+    .filter(t => t && !t.includes('@') && !/\S:\S/.test(t))
+    .join(' ')
+    .trim();
+  const numero = String(p.serial_number || '').replace(/\D/g, '').slice(0, 10);
+  const nome = [numero ? `#${numero}` : '', limpo].filter(Boolean).join(' ');
+  return (nome || String(p.user_id || '')).slice(0, 120);
+}
+
 async function listarPerfis({ base, chave, fetchImpl } = {}) {
   const j = await chamar({ base, chave, fetchImpl, caminho: '/api/v1/user/list?page=1&page_size=100' });
   if (!j || j.code !== 0) throw new Error(`AdsPower recusou a lista de perfis${j && j.msg ? `: ${String(j.msg).slice(0, 120)}` : ''}`);
   const lista = (j.data && Array.isArray(j.data.list)) ? j.data.list : [];
   return lista
     .filter(p => perfilValido(String(p.user_id || '')))
-    .map(p => ({ id: String(p.user_id), nome: String(p.name || p.serial_number || p.user_id).slice(0, 120), grupo: String(p.group_name || '').slice(0, 120) }));
+    .map(p => ({ id: String(p.user_id), nome: nomeSeguro(p), grupo: nomeSeguro({ name: p.group_name }) }));
 }
 
 /** Usa o perfil já aberto ou abre. `jaAberto` diz se o perfil já estava aberto (então não o fechamos). */
@@ -66,4 +83,4 @@ async function abrirPerfil({ base, chave, id, fetchImpl } = {}) {
   return { ...parseInicio(inicio), jaAberto: false };
 }
 
-module.exports = { adsBase, perfilValido, parseInicio, listarPerfis, abrirPerfil };
+module.exports = { adsBase, perfilValido, parseInicio, nomeSeguro, listarPerfis, abrirPerfil };
