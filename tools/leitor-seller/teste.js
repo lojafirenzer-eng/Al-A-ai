@@ -248,3 +248,14 @@ assert.equal(ag.tokensIguais('', ''), false);
   await agente.parar();
   console.log('OK — executor de publicação');
 })().catch(e => { console.error(e); process.exit(1); });
+
+// Os .bat rodam no Prompt de Comando do Windows: lá não existe /dev/null (o certo é nul).
+{
+  const fs = require('fs');
+  const path = require('path');
+  for (const f of fs.readdirSync(__dirname).filter(n => n.endsWith('.bat'))) {
+    const t = fs.readFileSync(path.join(__dirname, f), 'utf8');
+    assert.equal(/\/dev\/null/.test(t), false, `${f} usa /dev/null (não existe no Windows)`);
+  }
+  console.log('OK — arquivos .bat do Windows');
+}
