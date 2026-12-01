@@ -1,7 +1,7 @@
 export const TIKTOK_SELLER_CENTER_URL = 'https://seller-br.tiktok.com';
 export const TIKTOK_AFFILIATE_CENTER_URL = 'https://affiliate.tiktok.com';
 
-// Same rule as the database check for official TikTok links
+// Exact match with Firestore security rule isEmptyOrTikTokHttpsUrl
 const OFFICIAL_TIKTOK_HTTPS_REGEX =
   /^https:\/\/([a-zA-Z0-9-]+\.)*(tiktok\.com|tiktokv\.com)(\/.*|\?.*)?$/;
 
@@ -90,34 +90,54 @@ export function extractExternalRefFromUrl(url: string): string {
   }
 }
 
-export const COMMISSION_GUIDED_STEPS = [
-  'Acesse o TikTok Shop Affiliate Center com a conta oficial da sua loja.',
-  'Crie uma Target Collaboration (ou Open Collaboration, conforme a modalidade definida).',
-  'Selecione o produto oficial correspondente a esta campanha.',
-  'Configure a comissão desejada exatamente conforme o percentual combinado.',
-  'Selecione os Creators participantes ou defina o grupo elegível.',
-  'Envie ou publique a colaboração dentro do TikTok Shop.',
-  'Copie o link oficial da colaboração gerado pelo TikTok Shop.',
-  'Cole o link oficial abaixo na campanha da Mansory e confirme quando a comissão estiver ativa no TikTok.',
-];
+export function formatCollaborationModePtBr(mode: string): string {
+  if (mode === 'Open Collaboration') return 'Colaboração Aberta';
+  if (mode === 'Target Collaboration') return 'Colaboração Direcionada';
+  return mode;
+}
+
+export function formatCreatorTierPtBr(tier: string): string {
+  if (tier === 'Creator Afiliado') return 'Criador Afiliado';
+  if (tier === 'Creator Verificado') return 'Criador Verificado';
+  return tier;
+}
+
+export function formatTikTokStatusPtBr(status: string): string {
+  if (!status) return status;
+  if (status === 'Free Samples habilitado e confirmado') {
+    return 'Amostras Grátis habilitadas e confirmadas';
+  }
+  if (status === 'Disponível para Creators') {
+    return 'Disponível para Criadores';
+  }
+  if (status === 'Aguardando aceite do Creator') {
+    return 'Aguardando aceite do Criador';
+  }
+  return status
+    .replace(/\bFree Samples\b/g, 'Amostras Grátis')
+    .replace(/\bOpen Collaboration\b/g, 'Colaboração Aberta')
+    .replace(/\bTarget Collaboration\b/g, 'Colaboração Direcionada')
+    .replace(/\bCreators\b/g, 'Criadores')
+    .replace(/\bCreator\b/g, 'Criador')
+    .replace(/\bSellers\b/g, 'Lojistas')
+    .replace(/\bSeller\b/g, 'Lojista');
+}
 
 export const SAMPLE_GUIDED_STEPS = [
-  'Acesse o TikTok Shop Affiliate Center com a conta oficial da loja.',
-  'Crie ou edite uma Open Collaboration ou Target Collaboration.',
+  'Acesse a Central de Afiliados do TikTok Shop com a conta oficial da loja.',
+  'Crie ou edite uma Colaboração Aberta ou Colaboração Direcionada.',
   'Selecione o produto oficial desta campanha de amostras.',
-  'Habilite a opção Free Samples (Amostras Grátis) no produto.',
+  'Habilite a opção de Amostras Grátis no produto.',
   'Defina a quantidade real disponível de amostras.',
-  'Configure o modo de aprovação (Manual ou Automática) no TikTok Shop.',
   'Salve ou envie a colaboração oficial no TikTok Shop.',
   'Copie o link oficial gerado pelo TikTok Shop.',
-  'Cole o link oficial abaixo na Mansory para liberar o botão "SOLICITAR AMOSTRA NO TIKTOK SHOP" ao Creator.',
+  'Cole o link oficial abaixo na Mansory: esse será o link recebido pelo criador ao aceitar participar da campanha de amostra.',
 ];
 
 export const COUPON_GUIDED_STEPS = [
-  'Acesse a Central do Vendedor (TikTok Shop Seller Center) na aba Promoções / Cupons.',
-  'Crie e ative o cupom oficial dentro da sua conta TikTok Shop com o desconto, compra mínima e validade.',
-  'Copie o link oficial da oferta ou da loja (quando disponível no TikTok Shop).',
-  'Registre os dados reais e cole o link oficial aqui na Mansory, confirmando somente após o cupom estar ativo no TikTok.',
+  'Acesse a Central do Vendedor do TikTok Shop na aba Promoções / Cupons.',
+  'Crie e ative o cupom oficial dentro da sua conta TikTok Shop com o desconto, quantidade e validade.',
+  'Registre os dados reais aqui na Mansory e confirme após o cupom estar ativo no TikTok.',
 ];
 
 export interface TikTokIntegrationAuditReport {
@@ -148,49 +168,42 @@ export const DEFAULT_LOCAL_AUDIT_REPORT: TikTokIntegrationAuditReport = {
   auditedAt: new Date().toISOString(),
   partnerApiConfigured: false,
   summary:
-    'Modo Fluxo Externo Assistido ativo: a Mansory não possui integração oficial TikTok Shop Partner API autenticada para executar alterações diretas na conta do Seller.',
+    'Modo Fluxo Externo Assistido ativo: a Mansory não possui integração oficial autenticada de parceiros do TikTok Shop para executar alterações diretas na conta do lojista.',
   availableApis: [
     {
-      endpoint: 'POST /api/tiktok-shop/inspect-link',
+      endpoint: 'Leitura assistida de links oficiais (/api/tiktok-shop/inspect-link)',
       scope:
-        'Leitura assistida de metadados públicos e extração de IDs canônicos de links oficiais do TikTok Shop (sujeito à verificação anti-robô).',
+        'Leitura assistida de dados públicos e extração de identificadores de links oficiais do TikTok Shop (sujeito à verificação anti-robô).',
       status: 'ativo',
     },
     {
-      endpoint: 'POST /api/tiktok-shop/parse-text',
-      scope: 'Análise assistida de texto copiado da Central do Vendedor para preencher cadastro de produtos.',
-      status: 'ativo',
-    },
-    {
-      endpoint: 'TikTok Shop Partner Open API (Affiliate / Promotions / Samples)',
-      scope: 'Criação remota de Target/Open Collaboration, cupons de loja e aprovação direta de Free Samples.',
+      endpoint: 'Integração Oficial de Parceiros do TikTok Shop (Afiliados / Promoções / Amostras)',
+      scope: 'Criação remota de cupons de loja e gestão direta de Amostras Grátis.',
       status: 'nao_configurada',
     },
   ],
-  permissions: ['Nenhuma permissão OAuth da TikTok Shop Partner API autorizada'],
+  permissions: ['Nenhuma permissão oficial de integração do TikTok Shop autorizada'],
   tokensAndAuth: {
     sellerOAuthConnected: false,
     activeTokensCount: 0,
-    note: 'Nenhuma conta Seller TikTok Shop possui token OAuth ativo na Mansory. Todas as configurações oficiais devem ser feitas diretamente no TikTok Shop Seller / Affiliate Center.',
+    note: 'Nenhuma conta de lojista do TikTok Shop possui autorização automática ativa na Mansory. Todas as configurações oficiais devem ser feitas diretamente na Central do Vendedor ou de Afiliados do TikTok Shop.',
   },
   webhooks: {
     configured: false,
     activeSubscriptions: [],
-    note: 'Nenhum webhook oficial de pedidos, comissões ou amostras do TikTok Shop está conectado no momento.',
+    note: 'Nenhuma notificação automática oficial de pedidos ou amostras do TikTok Shop está conectada no momento.',
   },
   syncableOperations: [
     'Validação de domínio oficial TikTok / TikTok Shop (HTTPS)',
-    'Extração de ID de produto e identificador de loja a partir de links oficiais',
-    'Leitura de metadados públicos quando não bloqueados por verificação anti-robô',
-    'Persistência no banco Supabase (Postgres com RLS) de campanhas, links oficiais, status interno, status externo confirmado e histórico auditável',
+    'Extração de identificador de loja a partir de links oficiais',
+    'Leitura de dados públicos quando não bloqueados por verificação anti-robô',
+    'Armazenamento em tempo real de campanhas de cupons e amostras, links oficiais, situação interna, situação externa confirmada e histórico auditável',
   ],
   humanInterventionOperations: [
-    'Criar ou alterar Target Collaboration / Open Collaboration para aumento de comissão no TikTok Shop Affiliate Center',
-    'Gerar e copiar o link oficial da colaboração para disponibilizar ao Creator na Mansory',
-    'Criar, ativar ou encerrar Cupons de Desconto dentro da conta oficial do Seller no TikTok Shop',
-    'Habilitar Free Samples, definir estoque e escolher aprovação manual ou automática no TikTok Shop',
-    'Solicitação efetiva da amostra pelo Creator diretamente na página oficial do TikTok Shop',
-    'Aprovação ou recusa manual da amostra pelo Seller dentro do TikTok Shop e registro do resultado/evidência na Mansory',
-    'Confirmação de envio e entrega do pedido de amostra com protocolo/ID oficial do TikTok Shop',
+    'Criar, ativar ou encerrar Cupons de Desconto dentro da conta oficial do lojista no TikTok Shop',
+    'Habilitar Amostras Grátis e definir estoque real no TikTok Shop',
+    'Gerar e copiar o link oficial da colaboração de Amostras Grátis para disponibilizar ao criador na Mansory',
+    'Aceitação e solicitação efetiva da amostra pelo criador diretamente na página oficial do TikTok Shop',
+    'Confirmação de envio e entrega do pedido de amostra com protocolo oficial do TikTok Shop',
   ],
 };

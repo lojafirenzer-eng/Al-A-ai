@@ -1,29 +1,20 @@
-import { authedFetch } from '../../lib/api.ts';
 import { useEffect, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
-  ClipboardPaste,
   ExternalLink,
-  ImagePlus,
   Link2,
   Loader2,
-  Package,
   Pencil,
-  ShieldAlert,
-  Sparkles,
   Store,
   Trash2,
   Upload,
 } from 'lucide-react';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
-import { useAuth } from '../../state/AuthContext.tsx';
-import { SellerAutomationConsent } from './SellerAutomationConsent.tsx';
 import { StoreProfile } from '../../state/types.ts';
-import { formatBRL, safeHttpHref } from '../../lib/format.ts';
+import { safeHttpHref } from '../../lib/format.ts';
 import {
   DASHBOARD_MEDIA,
-  DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY,
   DASHBOARD_STORE_BANNERS_BY_CATEGORY,
 } from '../../lib/dashboardMedia.ts';
 
@@ -39,10 +30,6 @@ const CATEGORIES = [
 
 const DEFAULT_STORE_BANNERS: Record<string, string> = {
   ...DASHBOARD_STORE_BANNERS_BY_CATEGORY,
-};
-
-const DEFAULT_PRODUCT_IMAGES: Record<string, string> = {
-  ...DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY,
 };
 
 interface LinkInspectResponse {
@@ -102,26 +89,6 @@ function readAndCompressImage(file: File, maxDim = 900): Promise<string> {
   });
 }
 
-function ProductThumb({ src, alt }: { src: string; alt: string }) {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) {
-    return (
-      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-400">
-        <Package className="h-6 w-6" aria-hidden="true" />
-      </div>
-    );
-  }
-  return (
-    <img
-      src={src}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className="h-16 w-16 shrink-0 rounded-lg border border-slate-200 object-cover bg-slate-50"
-    />
-  );
-}
-
 export function TikTokShopRealOnboardingTab() {
   const {
     state,
@@ -133,16 +100,11 @@ export function TikTokShopRealOnboardingTab() {
     registerRealTikTokStore,
     updateRealTikTokStore,
     deleteRealTikTokStore,
-    importRealTikTokProduct,
-    deleteRealTikTokProduct,
   } = useCreatorRewardsStore();
-  // The Mansory fee is defined only by the administration (enforced by private.guard_stores in supabase/migrations).
-  const { isAdmin: canEditAgencyFee } = useAuth();
 
   const realStores = state.stores.filter((s) => s.isRealRegistered);
-  const realProducts = state.products.filter((p) => p.isRealImported);
 
-  // ==================== SECTION 1: REAL STORE REGISTRATION ====================
+  // ==================== REAL STORE REGISTRATION ====================
   const [editingStoreId, setEditingStoreId] = useState<string | null>(null);
   const [storeUrl, setStoreUrl] = useState('');
   const [storeName, setStoreName] = useState('');
@@ -153,7 +115,7 @@ export function TikTokShopRealOnboardingTab() {
   const [storeContactEmail, setStoreContactEmail] = useState('');
   const [storeContactWhatsapp, setStoreContactWhatsapp] = useState('');
   const [storeDescription, setStoreDescription] = useState('');
-  const [storeCommissionPct, setStoreCommissionPct] = useState('15');
+  const [storeCommissionPct, setStoreCommissionPct] = useState('10');
   const [storeAgencyFeePct, setStoreAgencyFeePct] = useState('3');
   const [storeSampleStock, setStoreSampleStock] = useState('20');
   const [storeMinScore, setStoreMinScore] = useState('0');
@@ -167,38 +129,6 @@ export function TikTokShopRealOnboardingTab() {
   } | null>(null);
   const [savingStore, setSavingStore] = useState(false);
   const [storeFormError, setStoreFormError] = useState('');
-
-  // ==================== SECTION 2: DIRECT PRODUCT LINK IMPORTER ====================
-  const [targetStoreId, setTargetStoreId] = useState<string>(
-    activeSellerStore.isRealRegistered ? activeSellerStore.id : realStores[0]?.id || ''
-  );
-  const [productUrl, setProductUrl] = useState('');
-  const [inspectingProduct, setInspectingProduct] = useState(false);
-  const [inspectError, setInspectError] = useState('');
-  const [inspection, setInspection] = useState<LinkInspectResponse | null>(null);
-
-  // Smart paste helper when TikTok shows Security Check
-  const [showSmartPaste, setShowSmartPaste] = useState(false);
-  const [pastedText, setPastedText] = useState('');
-  const [parsingText, setParsingText] = useState(false);
-
-  // Product review form fields
-  const [prodName, setProdName] = useState('');
-  const [prodPrice, setProdPrice] = useState('');
-  const [prodCategory, setProdCategory] = useState('Beleza & Skincare');
-  const [prodImageUrl, setProdImageUrl] = useState('');
-  const [prodDescription, setProdDescription] = useState('');
-  const [prodBaseComm, setProdBaseComm] = useState('12');
-  const [prodElevatedComm, setProdElevatedComm] = useState('15');
-  const [prodDailyLimit, setProdDailyLimit] = useState('3');
-  const [prodTargetVideos, setProdTargetVideos] = useState('15');
-  const [prodMinScore, setProdMinScore] = useState('0');
-  const [prodSamples, setProdSamples] = useState('10');
-  const [prodAcceptsAi, setProdAcceptsAi] = useState(true);
-  const [prodAcceptsLives, setProdAcceptsLives] = useState(true);
-  const [prodGenAiAngle, setProdGenAiAngle] = useState(true);
-  const [savingProduct, setSavingProduct] = useState(false);
-  const [productFormError, setProductFormError] = useState('');
 
   // Pre-fill store registration fields from Brand Step 1 official onboarding
   useEffect(() => {
@@ -220,18 +150,9 @@ export function TikTokShopRealOnboardingTab() {
     }
   }, [brandOnboardingDraft, editingStoreId]);
 
-  // Keep targetStoreId synced when a new real store is registered or selected
-  useEffect(() => {
-    if (activeSellerStore.isRealRegistered) {
-      setTargetStoreId(activeSellerStore.id);
-    } else if (realStores.length > 0 && !realStores.some((s) => s.id === targetStoreId)) {
-      setTargetStoreId(realStores[0].id);
-    }
-  }, [activeSellerStore.id, activeSellerStore.isRealRegistered, realStores.length]);
-
   const creatorNetPreview = Math.max(
     1,
-    Number((Number(storeCommissionPct || 15) - Number(storeAgencyFeePct || 3)).toFixed(1))
+    Number((Number(storeCommissionPct || 10) - Number(storeAgencyFeePct || 3)).toFixed(1))
   );
 
   async function handleInspectStoreLink() {
@@ -247,7 +168,7 @@ export function TikTokShopRealOnboardingTab() {
     setStoreInspectMsg(null);
     setStoreFormError('');
     try {
-      const resp = await authedFetch('/api/tiktok-shop/inspect-link', {
+      const resp = await fetch('/api/tiktok-shop/inspect-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: trimmed }),
@@ -266,15 +187,10 @@ export function TikTokShopRealOnboardingTab() {
       if (data.extracted.description && !storeDescription) {
         setStoreDescription(data.extracted.description);
       }
-      if (data.linkType === 'product' && data.productId && !productUrl) {
-        setProductUrl(trimmed);
-      }
       setStoreInspectMsg({
         tone: data.status === 'extracted' ? 'ok' : 'warn',
         text: data.shopHandle
           ? `Link oficial validado (${data.shopHandle}). Confirme os dados abaixo e salve o cadastro real da loja.`
-          : data.productId
-          ? `Link do TikTok Shop validado (Produto ID ${data.productId}). Preencha o nome da sua loja abaixo e salve — também já preenchemos este link no importador de produto.`
           : data.diagnostics.message,
       });
     } catch {
@@ -295,8 +211,8 @@ export function TikTokShopRealOnboardingTab() {
     setStoreContactEmail(store.contactEmail || '');
     setStoreContactWhatsapp(store.contactWhatsapp || '');
     setStoreDescription(store.description || '');
-    setStoreCommissionPct(String(store.avgCommissionPct || 15));
-    setStoreAgencyFeePct(String(store.agencyFeePct ?? 3));
+    setStoreCommissionPct(String(store.avgCommissionPct || 10));
+    setStoreAgencyFeePct(String(store.agencyFeePct || 3));
     setStoreSampleStock(String(store.sampleStockTotal || 0));
     setStoreMinScore(String(store.minScoreRequired || 0));
     setStoreAcceptsAi(store.acceptsAiVideos);
@@ -317,7 +233,7 @@ export function TikTokShopRealOnboardingTab() {
     setStoreContactEmail('');
     setStoreContactWhatsapp('');
     setStoreDescription('');
-    setStoreCommissionPct('15');
+    setStoreCommissionPct('10');
     setStoreAgencyFeePct('3');
     setStoreSampleStock('20');
     setStoreMinScore('0');
@@ -326,136 +242,6 @@ export function TikTokShopRealOnboardingTab() {
     setStoreBannerUrl('');
     setStoreFormError('');
     setStoreInspectMsg(null);
-  }
-
-  async function handleSaveStore(e: React.FormEvent) {
-    e.preventDefault();
-    setStoreFormError('');
-    if (storeName.trim().length < 2) {
-      setStoreFormError('Informe o nome oficial da sua loja no TikTok Shop.');
-      return;
-    }
-    if (!storeUrl.trim().startsWith('http')) {
-      setStoreFormError('Cole o link oficial da loja ou produto do TikTok Shop (começando com https://).');
-      return;
-    }
-
-    setSavingStore(true);
-    const payload = {
-      name: storeName.trim(),
-      tiktokShopUrl: storeUrl.trim(),
-      tiktokHandle: storeHandle.trim() || undefined,
-      cnpj: storeCnpj.trim() || undefined,
-      category: storeCategory,
-      contactName: storeContactName.trim() || undefined,
-      contactEmail: storeContactEmail.trim() || undefined,
-      contactWhatsapp: storeContactWhatsapp.trim() || undefined,
-      description: storeDescription.trim() || undefined,
-      avgCommissionPct: Number(storeCommissionPct || 15),
-      agencyFeePct: Number(storeAgencyFeePct || 3),
-      sampleStockTotal: Number(storeSampleStock || 0),
-      minScoreRequired: Number(storeMinScore || 0),
-      acceptsAiVideos: storeAcceptsAi,
-      acceptsLives: storeAcceptsLives,
-      bannerImageUrl:
-        storeBannerUrl.trim() ||
-        DEFAULT_STORE_BANNERS[storeCategory] ||
-        DASHBOARD_MEDIA.storeBeauty,
-    };
-
-    try {
-      const res = editingStoreId
-        ? await updateRealTikTokStore(editingStoreId, payload)
-        : await registerRealTikTokStore(payload);
-
-      if (!res.ok) {
-        setStoreFormError(res.message);
-        return;
-      }
-
-      const saved = res.data as StoreProfile | undefined;
-      if (saved?.id) {
-        setTargetStoreId(saved.id);
-        setProdCategory(saved.category);
-        setProdBaseComm(String(saved.creatorNetCommissionPct));
-        setProdElevatedComm(String(Math.min(40, saved.creatorNetCommissionPct + 5)));
-      }
-      resetStoreForm();
-      clearBrandOnboardingDraft();
-    } finally {
-      setSavingStore(false);
-    }
-  }
-
-  async function handleInspectProductLink(e?: React.FormEvent) {
-    if (e) e.preventDefault();
-    const trimmed = productUrl.trim();
-    if (!trimmed) {
-      setInspectError('Cole o link do produto no TikTok Shop para importar.');
-      return;
-    }
-
-    setInspectingProduct(true);
-    setInspectError('');
-    setProductFormError('');
-    try {
-      const resp = await authedFetch('/api/tiktok-shop/inspect-link', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: trimmed }),
-      });
-      const data = (await resp.json().catch(() => ({}))) as LinkInspectResponse & { error?: string };
-      if (!resp.ok) {
-        setInspectError(data.error || 'Link inválido. Use um link oficial do TikTok Shop.');
-        setInspection(null);
-        return;
-      }
-
-      setInspection(data);
-      if (data.extracted.name) setProdName(data.extracted.name);
-      if (data.extracted.priceBrl) setProdPrice(String(data.extracted.priceBrl));
-      if (data.extracted.category) setProdCategory(data.extracted.category);
-      if (data.extracted.imageUrl) setProdImageUrl(data.extracted.imageUrl);
-      if (data.extracted.description) setProdDescription(data.extracted.description);
-      if (data.extracted.commissionPct) setProdBaseComm(String(data.extracted.commissionPct));
-
-      // If TikTok blocked automated reading via Security Check, open Smart Paste helper automatically
-      if (data.status === 'captcha_protected') {
-        setShowSmartPaste(true);
-      }
-    } catch {
-      setInspectError('Falha ao conectar com o servidor de importação.');
-    } finally {
-      setInspectingProduct(false);
-    }
-  }
-
-  async function handleParsePastedText() {
-    if (!pastedText.trim()) return;
-    setParsingText(true);
-    try {
-      const resp = await authedFetch('/api/tiktok-shop/parse-text', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: pastedText }),
-      });
-      const data = (await resp.json().catch(() => ({}))) as {
-        extracted?: LinkInspectResponse['extracted'];
-      };
-      if (resp.ok && data.extracted) {
-        if (data.extracted.name) setProdName(data.extracted.name);
-        if (data.extracted.priceBrl) setProdPrice(String(data.extracted.priceBrl));
-        if (data.extracted.category) setProdCategory(data.extracted.category);
-        if (data.extracted.description) setProdDescription(data.extracted.description);
-        if (data.extracted.imageUrl) setProdImageUrl(data.extracted.imageUrl);
-        if (data.extracted.commissionPct) setProdBaseComm(String(data.extracted.commissionPct));
-        if (data.extracted.sellerName && !storeName && realStores.length === 0) {
-          setStoreName(data.extracted.sellerName);
-        }
-      }
-    } finally {
-      setParsingText(false);
-    }
   }
 
   async function handleImageFileSelect(
@@ -477,75 +263,57 @@ export function TikTokShopRealOnboardingTab() {
     }
   }
 
-  async function handleSaveImportedProduct(e: React.FormEvent) {
+  async function handleSaveStore(e: React.FormEvent) {
     e.preventDefault();
-    setProductFormError('');
-
-    if (!targetStoreId) {
-      setProductFormError(
-        'Cadastre sua loja real no Passo 1 acima primeiro para vincular este produto à sua loja.'
-      );
+    setStoreFormError('');
+    if (storeName.trim().length < 2) {
+      setStoreFormError('Informe o nome oficial da sua loja no TikTok Shop.');
       return;
     }
-    if (!productUrl.trim().startsWith('http')) {
-      setProductFormError('Cole o link oficial do produto no TikTok Shop.');
-      return;
-    }
-    if (prodName.trim().length < 3) {
-      setProductFormError('Informe o nome do produto antes de publicar.');
+    if (!storeUrl.trim().startsWith('http')) {
+      setStoreFormError('Cole o link oficial da loja do TikTok Shop (começando com https://).');
       return;
     }
 
-    setSavingProduct(true);
+    setSavingStore(true);
+    const payload = {
+      name: storeName.trim(),
+      tiktokShopUrl: storeUrl.trim(),
+      tiktokHandle: storeHandle.trim() || undefined,
+      cnpj: storeCnpj.trim() || undefined,
+      category: storeCategory,
+      contactName: storeContactName.trim() || undefined,
+      contactEmail: storeContactEmail.trim() || undefined,
+      contactWhatsapp: storeContactWhatsapp.trim() || undefined,
+      description: storeDescription.trim() || undefined,
+      avgCommissionPct: Number(storeCommissionPct || 10),
+      agencyFeePct: Number(storeAgencyFeePct || 3),
+      sampleStockTotal: Number(storeSampleStock || 0),
+      minScoreRequired: Number(storeMinScore || 0),
+      acceptsAiVideos: storeAcceptsAi,
+      acceptsLives: storeAcceptsLives,
+      bannerImageUrl:
+        storeBannerUrl.trim() ||
+        DEFAULT_STORE_BANNERS[storeCategory] ||
+        DASHBOARD_MEDIA.storeBeauty,
+    };
+
     try {
-      const res = await importRealTikTokProduct({
-        storeId: targetStoreId,
-        tiktokUrl: productUrl.trim(),
-        canonicalUrl: inspection?.canonicalUrl || productUrl.trim(),
-        tiktokProductId: inspection?.productId || undefined,
-        name: prodName.trim(),
-        category: prodCategory,
-        priceBrl: Number(prodPrice || 0),
-        imageUrl:
-          prodImageUrl.trim() ||
-          DEFAULT_PRODUCT_IMAGES[prodCategory] ||
-          DASHBOARD_MEDIA.productSerum,
-        description: prodDescription.trim() || undefined,
-        baseCommissionPct: Number(prodBaseComm || 10),
-        elevatedCommissionPct: Number(prodElevatedComm || 15),
-        dailyLimit: Number(prodDailyLimit || 3),
-        targetValidVideos: Number(prodTargetVideos || 15),
-        minScoreRequired: Number(prodMinScore || 0),
-        samplesAvailable: Number(prodSamples || 0),
-        acceptsAiVideos: prodAcceptsAi,
-        acceptsLives: prodAcceptsLives,
-        extractionStatus: inspection?.status || 'manual',
-        generateAiAngle: prodGenAiAngle,
-      });
+      const res = editingStoreId
+        ? await updateRealTikTokStore(editingStoreId, payload)
+        : await registerRealTikTokStore(payload);
 
       if (!res.ok) {
-        setProductFormError(res.message);
+        setStoreFormError(res.message);
         return;
       }
 
-      // Reset product import form for next product
-      setProductUrl('');
-      setInspection(null);
-      setProdName('');
-      setProdPrice('');
-      setProdImageUrl('');
-      setProdDescription('');
-      setPastedText('');
-      setShowSmartPaste(false);
+      resetStoreForm();
+      clearBrandOnboardingDraft();
     } finally {
-      setSavingProduct(false);
+      setSavingStore(false);
     }
   }
-
-  const previewProdImage =
-    prodImageUrl.trim() ||
-    DEFAULT_PRODUCT_IMAGES[prodCategory] ||
-    DASHBOARD_MEDIA.productSerum;
 
   return (
     <div className="space-y-8">
@@ -554,16 +322,15 @@ export function TikTokShopRealOnboardingTab() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-1.5">
             <p className="text-xs font-semibold text-indigo-700">
-              Integração Direta TikTok Shop · Banco de Dados Persistente
+              Integração Oficial TikTok Shop · Banco de Dados Persistente
             </p>
             <h2 className="text-xl font-bold text-slate-900 text-balance">
-              Cadastro Real da Loja & Importação de Produtos pelo Link do TikTok Shop
+              Cadastro Real da Loja no TikTok Shop
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Cadastre sua loja oficial do TikTok Shop com o link da loja e importe produtos
-              diretamente pelos links da Central do Vendedor ou da vitrine TikTok Shop. Tudo fica
-              salvo no banco de dados da plataforma e publicado imediatamente na vitrine dos
-              criadores.
+              Cadastre sua loja oficial do TikTok Shop com o link da loja e os dados comerciais
+              padrão. Tudo fica salvo no banco de dados da plataforma para ativação de campanhas de
+              cupons e amostras com os criadores.
             </p>
           </div>
           <div className="flex items-center gap-6 text-xs text-slate-600 font-mono tabular-nums">
@@ -571,789 +338,337 @@ export function TikTokShopRealOnboardingTab() {
               <span className="font-sans text-slate-500 block">Lojas reais salvas</span>
               <span className="text-lg font-bold text-slate-900">{realStores.length}</span>
             </div>
-            <div className="h-8 w-px bg-slate-200" aria-hidden="true" />
-            <div>
-              <span className="font-sans text-slate-500 block">Produtos importados</span>
-              <span className="text-lg font-bold text-emerald-700">{realProducts.length}</span>
-            </div>
           </div>
         </div>
       </div>
 
-      <SellerAutomationConsent stores={realStores.map((s) => ({ id: s.id, name: s.name }))} />
+      {/* Store Registration Form */}
+      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <p className="text-xs font-semibold text-slate-500">Cadastro Real da Loja</p>
+            <h3 className="text-base font-bold text-slate-900">
+              {editingStoreId
+                ? 'Editar Loja TikTok Shop Cadastrada'
+                : 'Cadastrar Loja Oficial do TikTok Shop'}
+            </h3>
+          </div>
+          {editingStoreId && (
+            <button
+              type="button"
+              onClick={resetStoreForm}
+              className="text-xs font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0"
+            >
+              Cancelar edição
+            </button>
+          )}
+        </div>
 
-      {/* Main 2-Column Workbench */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        {/* LEFT COLUMN (6 cols): STEP 1 — REAL STORE REGISTRATION */}
-        <section className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <p className="text-xs font-semibold text-slate-500">Passo 1 · Cadastro Real</p>
-              <h3 className="text-base font-bold text-slate-900">
-                {editingStoreId
-                  ? 'Editar Loja TikTok Shop Cadastrada'
-                  : 'Cadastrar Loja Oficial do TikTok Shop'}
-              </h3>
-            </div>
-            {editingStoreId && (
+        <form onSubmit={handleSaveStore} className="space-y-4">
+          {/* Store Link + Verify Button */}
+          <div>
+            <label
+              htmlFor="real-store-url"
+              className="block text-xs font-semibold text-slate-700"
+            >
+              Link da Loja no TikTok Shop *
+            </label>
+            <div className="mt-1.5 flex gap-2">
+              <input
+                id="real-store-url"
+                type="url"
+                required
+                value={storeUrl}
+                onChange={(e) => setStoreUrl(e.target.value)}
+                placeholder="https://www.tiktok.com/@sualoja"
+                className="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+              />
               <button
                 type="button"
-                onClick={resetStoreForm}
-                className="text-xs font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0"
+                disabled={storeInspecting}
+                onClick={handleInspectStoreLink}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60 whitespace-nowrap shrink-0"
               >
-                Cancelar edição
+                {storeInspecting ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Link2 className="h-3.5 w-3.5" />
+                )}
+                Verificar link
               </button>
+            </div>
+            {storeInspectMsg && (
+              <div
+                className={`mt-2 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
+                  storeInspectMsg.tone === 'ok'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                    : storeInspectMsg.tone === 'warn'
+                    ? 'border-amber-200 bg-amber-50 text-amber-900'
+                    : 'border-red-200 bg-red-50 text-red-800'
+                }`}
+              >
+                {storeInspectMsg.tone === 'ok' ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                ) : (
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                )}
+                <span>{storeInspectMsg.text}</span>
+              </div>
             )}
           </div>
 
-          <form onSubmit={handleSaveStore} className="space-y-4">
-            {/* Store Link + Verify Button */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label
-                htmlFor="real-store-url"
+                htmlFor="real-store-name"
                 className="block text-xs font-semibold text-slate-700"
               >
-                Link da Loja no TikTok Shop *
+                Nome Oficial da Loja *
               </label>
-              <div className="mt-1.5 flex gap-2">
-                <input
-                  id="real-store-url"
-                  type="url"
-                  required
-                  value={storeUrl}
-                  onChange={(e) => setStoreUrl(e.target.value)}
-                  placeholder="https://www.tiktok.com/@sualoja ou link de produto/loja"
-                  className="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  disabled={storeInspecting}
-                  onClick={handleInspectStoreLink}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60 whitespace-nowrap shrink-0"
-                >
-                  {storeInspecting ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Link2 className="h-3.5 w-3.5" />
-                  )}
-                  Verificar link
-                </button>
-              </div>
-              {storeInspectMsg && (
-                <div
-                  className={`mt-2 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
-                    storeInspectMsg.tone === 'ok'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                      : storeInspectMsg.tone === 'warn'
-                      ? 'border-amber-200 bg-amber-50 text-amber-900'
-                      : 'border-red-200 bg-red-50 text-red-800'
-                  }`}
-                >
-                  {storeInspectMsg.tone === 'ok' ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  ) : (
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  )}
-                  <span>{storeInspectMsg.text}</span>
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="real-store-name"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Nome Oficial da Loja *
-                </label>
-                <input
-                  id="real-store-name"
-                  type="text"
-                  required
-                  value={storeName}
-                  onChange={(e) => setStoreName(e.target.value)}
-                  placeholder="Ex.: Minha Loja Oficial BR"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="real-store-handle"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  @ da Loja no TikTok (opcional)
-                </label>
-                <input
-                  id="real-store-handle"
-                  type="text"
-                  value={storeHandle}
-                  onChange={(e) => setStoreHandle(e.target.value)}
-                  placeholder="@sualojaoficial"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="real-store-category"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Categoria Principal *
-                </label>
-                <select
-                  id="real-store-category"
-                  value={storeCategory}
-                  onChange={(e) => setStoreCategory(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-                >
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="real-store-cnpj"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  CNPJ ou CPF Empresarial
-                </label>
-                <input
-                  id="real-store-cnpj"
-                  type="text"
-                  value={storeCnpj}
-                  onChange={(e) => setStoreCnpj(e.target.value)}
-                  placeholder="00.000.000/0001-00"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">Responsável</label>
-                <input
-                  type="text"
-                  value={storeContactName}
-                  onChange={(e) => setStoreContactName(e.target.value)}
-                  placeholder="Nome completo"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">E-mail</label>
-                <input
-                  type="email"
-                  value={storeContactEmail}
-                  onChange={(e) => setStoreContactEmail(e.target.value)}
-                  placeholder="contato@loja.com"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">WhatsApp</label>
-                <input
-                  type="tel"
-                  value={storeContactWhatsapp}
-                  onChange={(e) => setStoreContactWhatsapp(e.target.value)}
-                  placeholder="(11) 99999-9999"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Commission & Operational Parameters */}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Comissão Total (%)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={60}
-                  step="0.5"
-                  value={storeCommissionPct}
-                  onChange={(e) => setStoreCommissionPct(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Taxa Agência (%)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={20}
-                  step="0.5"
-                  value={storeAgencyFeePct}
-                  onChange={(e) => setStoreAgencyFeePct(e.target.value)}
-                  disabled={!canEditAgencyFee}
-                  aria-describedby="agency-fee-hint"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums disabled:bg-slate-100 disabled:text-slate-500"
-                />
-                {!canEditAgencyFee && (
-                  <p id="agency-fee-hint" className="mt-1 text-[11px] text-slate-500">
-                    Definida pela administração Mansory.
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">Amostras (un.)</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={storeSampleStock}
-                  onChange={(e) => setStoreSampleStock(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">Pontuação Mínima</label>
-                <select
-                  value={storeMinScore}
-                  onChange={(e) => setStoreMinScore(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs"
-                >
-                  <option value="0">0 (Todos)</option>
-                  <option value="400">400 (Prata+)</option>
-                  <option value="600">600 (Ouro+)</option>
-                  <option value="800">800 (Diamante)</option>
-                </select>
-              </div>
-            </div>
-
-            <p className="text-xs text-slate-600 font-mono tabular-nums">
-              Divisão líquida configurada:{' '}
-              <strong className="text-emerald-700">{creatorNetPreview}% Criador</strong> ·{' '}
-              <strong className="text-slate-900">{storeAgencyFeePct}% Mansory</strong>
-            </p>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Descrição da loja para os criadores
-              </label>
-              <textarea
-                rows={2}
-                value={storeDescription}
-                onChange={(e) => setStoreDescription(e.target.value)}
-                placeholder="Diferenciais da loja, prazo de envio de amostras, foco de conversão no TikTok Shop..."
+              <input
+                id="real-store-name"
+                type="text"
+                required
+                value={storeName}
+                onChange={(e) => setStoreName(e.target.value)}
+                placeholder="Ex.: Minha Loja Oficial BR"
                 className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
               />
             </div>
 
-            {/* Banner upload or URL */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
-              <div className="flex items-center gap-3 min-w-0">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-indigo-700 hover:text-indigo-800 whitespace-nowrap shrink-0">
-                  <Upload className="h-3.5 w-3.5" />
-                  Subir capa da loja (opcional)
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    className="hidden"
-                    onChange={(e) =>
-                      handleImageFileSelect(
-                        e.target.files?.[0],
-                        setStoreBannerUrl,
-                        setStoreFormError
-                      )
-                    }
-                  />
-                </label>
-                {storeBannerUrl && (
-                  <span className="truncate text-emerald-700 font-medium">
-                    Imagem selecionada
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-4 text-slate-700">
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={storeAcceptsAi}
-                    onChange={(e) => setStoreAcceptsAi(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
-                  />
-                  Vídeos IA
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={storeAcceptsLives}
-                    onChange={(e) => setStoreAcceptsLives(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
-                  />
-                  Transmissões ao Vivo
-                </label>
-              </div>
+            <div>
+              <label
+                htmlFor="real-store-handle"
+                className="block text-xs font-semibold text-slate-700"
+              >
+                @ da Loja no TikTok (opcional)
+              </label>
+              <input
+                id="real-store-handle"
+                type="text"
+                value={storeHandle}
+                onChange={(e) => setStoreHandle(e.target.value)}
+                placeholder="@sualojaoficial"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+              />
             </div>
-
-            {storeFormError && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{storeFormError}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={savingStore}
-              className="inline-flex w-full min-h-[42px] items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors"
-            >
-              {savingStore ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Store className="h-4 w-4" />
-              )}
-              {editingStoreId ? 'Salvar Alterações da Loja' : 'Cadastrar Loja Real do TikTok Shop'}
-            </button>
-          </form>
-        </section>
-
-        {/* RIGHT COLUMN (6 cols): STEP 2 — DIRECT PRODUCT IMPORT BY TIKTOK SHOP LINK */}
-        <section className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-          <div className="border-b border-slate-100 pb-4">
-            <p className="text-xs font-semibold text-emerald-700">
-              Passo 2 · Importação Direta por Link
-            </p>
-            <h3 className="text-base font-bold text-slate-900">
-              Importar Produto pelo Link do TikTok Shop
-            </h3>
           </div>
 
-          {/* Target Store Selector */}
-          <div>
-            <label
-              htmlFor="import-target-store"
-              className="block text-xs font-semibold text-slate-700"
-            >
-              Loja Real de Destino *
-            </label>
-            {realStores.length === 0 ? (
-              <div className="mt-1.5 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-                <span>
-                  Cadastre sua loja real no <strong>Passo 1</strong> ao lado antes de salvar o
-                  produto. Você já pode testar a leitura do link do produto abaixo agora mesmo.
-                </span>
-              </div>
-            ) : (
-              <select
-                id="import-target-store"
-                value={targetStoreId}
-                onChange={(e) => {
-                  setTargetStoreId(e.target.value);
-                  setActiveSellerStoreId(e.target.value);
-                }}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-indigo-600 focus:outline-none"
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="real-store-category"
+                className="block text-xs font-semibold text-slate-700"
               >
-                {realStores.map((st) => (
-                  <option key={st.id} value={st.id}>
-                    {st.name} · {st.category} ({st.creatorNetCommissionPct}% criador)
+                Categoria Principal *
+              </label>
+              <select
+                id="real-store-category"
+                value={storeCategory}
+                onChange={(e) => setStoreCategory(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
                   </option>
                 ))}
               </select>
-            )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="real-store-cnpj"
+                className="block text-xs font-semibold text-slate-700"
+              >
+                CNPJ ou CPF Empresarial
+              </label>
+              <input
+                id="real-store-cnpj"
+                type="text"
+                value={storeCnpj}
+                onChange={(e) => setStoreCnpj(e.target.value)}
+                placeholder="00.000.000/0001-00"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+              />
+            </div>
           </div>
 
-          {/* Link Input + Server-Side Inspector */}
-          <form onSubmit={handleInspectProductLink} className="space-y-2.5">
-            <label
-              htmlFor="tiktok-product-link"
-              className="block text-xs font-semibold text-slate-700"
-            >
-              Link do Produto no TikTok Shop (Central do Vendedor, vitrine ou link curto vt.tiktok.com) *
-            </label>
-            <div className="flex gap-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">Responsável</label>
               <input
-                id="tiktok-product-link"
-                type="url"
-                required
-                value={productUrl}
-                onChange={(e) => setProductUrl(e.target.value)}
-                placeholder="https://www.tiktok.com/view/product/1737775416995710283?..."
-                className="flex-1 min-w-0 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 font-mono text-xs text-[#0F1016] focus:border-[#0B1530] focus:outline-none"
+                type="text"
+                value={storeContactName}
+                onChange={(e) => setStoreContactName(e.target.value)}
+                placeholder="Nome completo"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
               />
-              <button
-                type="submit"
-                disabled={inspectingProduct}
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 whitespace-nowrap shrink-0 transition-all"
-              >
-                {inspectingProduct ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Lendo link...
-                  </>
-                ) : (
-                  <>
-                    <Link2 className="h-3.5 w-3.5" />
-                    Ler Link
-                  </>
-                )}
-              </button>
             </div>
-            {inspectError && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{inspectError}</span>
-              </div>
-            )}
-          </form>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">E-mail</label>
+              <input
+                type="email"
+                value={storeContactEmail}
+                onChange={(e) => setStoreContactEmail(e.target.value)}
+                placeholder="contato@loja.com"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">WhatsApp</label>
+              <input
+                type="tel"
+                value={storeContactWhatsapp}
+                onChange={(e) => setStoreContactWhatsapp(e.target.value)}
+                placeholder="(11) 99999-9999"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+              />
+            </div>
+          </div>
 
-          {/* Real Server Extraction Diagnostics */}
-          {inspection && (
-            <div
-              className={`rounded-lg border p-3.5 text-xs space-y-2 ${
-                inspection.status === 'extracted'
-                  ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
-                  : 'border-amber-200 bg-amber-50/70 text-amber-950'
-              }`}
-            >
-              <div className="flex items-start gap-2">
-                {inspection.status === 'extracted' ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                ) : (
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-                )}
-                <div className="space-y-1 min-w-0 flex-1">
-                  <p className="font-semibold">
-                    {inspection.status === 'extracted'
-                      ? 'Produto identificado e metadados extraídos'
-                      : inspection.status === 'partial'
-                      ? 'Link oficial validado com extração parcial'
-                      : 'Link oficial validado · TikTok ativou Verificação de Segurança'}
-                  </p>
-                  <p className="leading-relaxed opacity-90">{inspection.diagnostics.message}</p>
-                </div>
-              </div>
+          {/* Standard Commission & Operational Parameters */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Comissão Padrão (%)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={60}
+                step="0.5"
+                value={storeCommissionPct}
+                onChange={(e) => setStoreCommissionPct(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Taxa Agência (%)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={20}
+                step="0.5"
+                value={storeAgencyFeePct}
+                onChange={(e) => setStoreAgencyFeePct(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">Amostras (un.)</label>
+              <input
+                type="number"
+                min={0}
+                value={storeSampleStock}
+                onChange={(e) => setStoreSampleStock(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">Pontuação Mínima</label>
+              <select
+                value={storeMinScore}
+                onChange={(e) => setStoreMinScore(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs"
+              >
+                <option value="0">0 (Todos)</option>
+                <option value="400">400 (Prata+)</option>
+                <option value="600">600 (Ouro+)</option>
+                <option value="800">800 (Diamante)</option>
+              </select>
+            </div>
+          </div>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-black/10 pt-2 font-mono text-[11px] tabular-nums">
-                {inspection.productId && (
-                  <span>
-                    ID: <strong>{inspection.productId}</strong>
-                  </span>
-                )}
-                {inspection.source && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>
-                      Origem:{' '}
-                      {inspection.source === 'seller_center'
-                        ? 'Central do Vendedor'
-                        : inspection.source}
-                    </span>
-                  </>
-                )}
-                <span aria-hidden="true">·</span>
-                <a
-                  href={safeHttpHref(inspection.canonicalUrl)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 underline underline-offset-2"
-                >
-                  Abrir no TikTok Shop <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
+          <p className="text-xs text-slate-600 font-mono tabular-nums">
+            Comissão padrão configurada:{' '}
+            <strong className="text-emerald-700">{creatorNetPreview}% Criador</strong> ·{' '}
+            <strong className="text-slate-900">{storeAgencyFeePct}% Mansory</strong>
+          </p>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Descrição da loja para os criadores
+            </label>
+            <textarea
+              rows={2}
+              value={storeDescription}
+              onChange={(e) => setStoreDescription(e.target.value)}
+              placeholder="Diferenciais da loja, prazo de envio de amostras, foco de conversão no TikTok Shop..."
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+            />
+          </div>
+
+          {/* Banner upload or URL */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+            <div className="flex items-center gap-3 min-w-0">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-indigo-700 hover:text-indigo-800 whitespace-nowrap shrink-0">
+                <Upload className="h-3.5 w-3.5" />
+                Subir capa da loja (opcional)
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="hidden"
+                  onChange={(e) =>
+                    handleImageFileSelect(
+                      e.target.files?.[0],
+                      setStoreBannerUrl,
+                      setStoreFormError
+                    )
+                  }
+                />
+              </label>
+              {storeBannerUrl && (
+                <span className="truncate text-emerald-700 font-medium">
+                  Imagem selecionada
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-4 text-slate-700">
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={storeAcceptsAi}
+                  onChange={(e) => setStoreAcceptsAi(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                />
+                Vídeos IA
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={storeAcceptsLives}
+                  onChange={(e) => setStoreAcceptsLives(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                />
+                Transmissões ao Vivo
+              </label>
+            </div>
+          </div>
+
+          {storeFormError && (
+            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{storeFormError}</span>
             </div>
           )}
 
-          {/* Smart Paste from Seller Center */}
-          <div className="space-y-2">
-            <button
-              type="button"
-              onClick={() => setShowSmartPaste((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900"
-            >
-              <ClipboardPaste className="h-3.5 w-3.5" />
-              {showSmartPaste
-                ? 'Ocultar colagem inteligente da Central do Vendedor'
-                : 'TikTok pediu Verificação de Segurança? Colar texto da Central do Vendedor para preencher automaticamente'}
-            </button>
-
-            {showSmartPaste && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
-                <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Abra o produto na sua Central do Vendedor ou aplicativo TikTok Shop, selecione e
-                  copie o título, preço (R$) e descrição, e cole abaixo. O sistema extrai
-                  automaticamente os campos.
-                </p>
-                <textarea
-                  rows={3}
-                  value={pastedText}
-                  onChange={(e) => setPastedText(e.target.value)}
-                  placeholder="Ex.: Kit Sérum Facial Vitamina C 30ml&#10;R$ 89,90&#10;Comissão: 15%&#10;Hidratação profunda com entrega rápida..."
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  disabled={parsingText || !pastedText.trim()}
-                  onClick={handleParsePastedText}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-                >
-                  {parsingText ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
-                  )}
-                  Extrair título, preço e comissão
-                </button>
-              </div>
+          <button
+            type="submit"
+            disabled={savingStore}
+            className="inline-flex w-full min-h-[42px] items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors"
+          >
+            {savingStore ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Store className="h-4 w-4" />
             )}
-          </div>
-
-          {/* Product Details Form */}
-          <form onSubmit={handleSaveImportedProduct} className="space-y-4 border-t border-slate-100 pt-4">
-            <div className="flex items-start gap-3">
-              <ProductThumb src={previewProdImage} alt={prodName || 'Prévia do produto'} />
-              <div className="flex-1 min-w-0 space-y-2">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Foto do Produto (Endereço da imagem ou envio de arquivo)
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  <input
-                    type="text"
-                    value={prodImageUrl.startsWith('data:image/') ? '' : prodImageUrl}
-                    onChange={(e) => setProdImageUrl(e.target.value)}
-                    placeholder="https://... ou envie uma foto ao lado"
-                    className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-                  />
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 whitespace-nowrap shrink-0">
-                    <ImagePlus className="h-3.5 w-3.5" />
-                    Enviar foto
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      className="hidden"
-                      onChange={(e) =>
-                        handleImageFileSelect(
-                          e.target.files?.[0],
-                          setProdImageUrl,
-                          setProductFormError
-                        )
-                      }
-                    />
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="imp-prod-name" className="block text-xs font-semibold text-slate-700">
-                Nome do Produto no TikTok Shop *
-              </label>
-              <input
-                id="imp-prod-name"
-                type="text"
-                required
-                value={prodName}
-                onChange={(e) => setProdName(e.target.value)}
-                placeholder="Nome exato do produto exibido no carrinho TikTok Shop"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div>
-                <label
-                  htmlFor="imp-prod-price"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Preço (R$) *
-                </label>
-                <input
-                  id="imp-prod-price"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  required
-                  value={prodPrice}
-                  onChange={(e) => setProdPrice(e.target.value)}
-                  placeholder="89.90"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="imp-prod-cat"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Categoria
-                </label>
-                <select
-                  id="imp-prod-cat"
-                  value={prodCategory}
-                  onChange={(e) => setProdCategory(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
-                >
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Principais benefícios e diretrizes para criadores
-              </label>
-              <textarea
-                rows={2}
-                value={prodDescription}
-                onChange={(e) => setProdDescription(e.target.value)}
-                placeholder="Diferenciais, público-alvo, prova visual recomendada no vídeo 9:16..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Comissão Base (%)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={60}
-                  value={prodBaseComm}
-                  onChange={(e) => setProdBaseComm(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs tabular-nums"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Comissão Meta (%)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={60}
-                  value={prodElevatedComm}
-                  onChange={(e) => setProdElevatedComm(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs tabular-nums"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Meta Vídeos
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={200}
-                  value={prodTargetVideos}
-                  onChange={(e) => setProdTargetVideos(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs tabular-nums"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Amostras (un.)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  value={prodSamples}
-                  onChange={(e) => setProdSamples(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs tabular-nums"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 text-xs text-slate-700">
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600">
-                  Limite diário por criador
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={20}
-                  value={prodDailyLimit}
-                  onChange={(e) => setProdDailyLimit(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs tabular-nums"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600">
-                  Pontuação mínima
-                </label>
-                <select
-                  value={prodMinScore}
-                  onChange={(e) => setProdMinScore(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs"
-                >
-                  <option value="0">0 pts (Todos)</option>
-                  <option value="400">400 pts (Prata+)</option>
-                  <option value="600">600 pts (Ouro+)</option>
-                  <option value="800">800 pts (Diamante)</option>
-                </select>
-              </div>
-              <div className="flex flex-col justify-end gap-1.5 pt-1">
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={prodAcceptsAi}
-                    onChange={(e) => setProdAcceptsAi(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
-                  />
-                  Aceita Vídeos IA
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={prodAcceptsLives}
-                    onChange={(e) => setProdAcceptsLives(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
-                  />
-                  Aceita Transmissões ao Vivo
-                </label>
-              </div>
-            </div>
-
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={prodGenAiAngle}
-                onChange={(e) => setProdGenAiAngle(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600"
-              />
-              Gerar ângulo criativo 9:16 e comando de vídeo IA automaticamente ao importar
-            </label>
-
-            {productFormError && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{productFormError}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={savingProduct}
-              className="inline-flex w-full min-h-[42px] items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 transition-all"
-            >
-              {savingProduct ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Package className="h-4 w-4" />
-              )}
-              Importar Produto e Publicar no Catálogo Mansory
-            </button>
-          </form>
-        </section>
-      </div>
+            {editingStoreId ? 'Salvar Alterações da Loja' : 'Cadastrar Loja Real do TikTok Shop'}
+          </button>
+        </form>
+      </section>
 
       {/* SAVED REAL STORES TABLE */}
       <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
@@ -1381,8 +696,8 @@ export function TikTokShopRealOnboardingTab() {
 
         {realStores.length === 0 ? (
           <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-5 py-6 text-center text-xs text-slate-600">
-            Nenhuma loja real cadastrada ainda. Preencha o <strong>Passo 1</strong> acima com o
-            link da sua loja do TikTok Shop para ativar seu cadastro real.
+            Nenhuma loja real cadastrada ainda. Preencha o formulário acima com o link da sua loja
+            do TikTok Shop para ativar seu cadastro real.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -1391,15 +706,13 @@ export function TikTokShopRealOnboardingTab() {
                 <tr className="border-b border-slate-200 text-slate-500">
                   <th className="py-2 pr-4 font-semibold">Loja & Link TikTok Shop</th>
                   <th className="py-2 px-3 font-semibold">Categoria / CNPJ</th>
-                  <th className="py-2 px-3 font-semibold text-right">Comissão Líq.</th>
-                  <th className="py-2 px-3 font-semibold text-right">Produtos</th>
+                  <th className="py-2 px-3 font-semibold text-right">Comissão Padrão</th>
                   <th className="py-2 pl-3 font-semibold text-right">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {realStores.map((st) => {
                   const isActive = activeSellerStore.id === st.id;
-                  const count = realProducts.filter((p) => p.storeId === st.id).length;
                   return (
                     <tr key={st.id} className="hover:bg-slate-50/70">
                       <td className="py-3 pr-4">
@@ -1432,18 +745,12 @@ export function TikTokShopRealOnboardingTab() {
                       <td className="py-3 px-3 text-right font-mono font-bold text-emerald-700 tabular-nums">
                         {st.creatorNetCommissionPct}%
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-semibold text-slate-900 tabular-nums">
-                        {count}
-                      </td>
                       <td className="py-3 pl-3 text-right">
                         <div className="inline-flex items-center gap-2">
                           {!isActive && (
                             <button
                               type="button"
-                              onClick={() => {
-                                setActiveSellerStoreId(st.id);
-                                setTargetStoreId(st.id);
-                              }}
+                              onClick={() => setActiveSellerStoreId(st.id)}
                               className="rounded-md border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
                             >
                               Usar no painel
@@ -1470,94 +777,6 @@ export function TikTokShopRealOnboardingTab() {
                     </tr>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      {/* IMPORTED REAL PRODUCTS TABLE */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              Produtos Importados do TikTok Shop ({realProducts.length})
-            </h3>
-            <p className="text-xs text-slate-500">
-              Todos os produtos abaixo já estão disponíveis na aba Produtos e Ângulos Criativos para
-              divulgação pelos criadores.
-            </p>
-          </div>
-        </div>
-
-        {realProducts.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-5 py-6 text-center text-xs text-slate-600">
-            Nenhum produto importado pelo link do TikTok Shop ainda. Cole o link do seu produto no{' '}
-            <strong>Passo 2</strong> acima e clique em <strong>Ler Link</strong>.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-2 pr-4 font-semibold">Produto</th>
-                  <th className="py-2 px-3 font-semibold">Loja / ID TikTok</th>
-                  <th className="py-2 px-3 font-semibold text-right">Preço</th>
-                  <th className="py-2 px-3 font-semibold text-right">Comissão</th>
-                  <th className="py-2 pl-3 font-semibold text-right">Ações</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {realProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 pr-4">
-                      <div className="flex items-center gap-3">
-                        <ProductThumb src={p.imageUrl} alt={p.name} />
-                        <div className="min-w-0">
-                          <p className="font-bold text-slate-900 truncate max-w-[300px]">
-                            {p.name}
-                          </p>
-                          <p className="text-[11px] text-slate-500">
-                            {p.category} · {p.angles.length} roteiro(s) · Limite {p.dailyLimit}/dia
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-3 px-3">
-                      <p className="font-medium text-slate-800">{p.sellerName}</p>
-                      <p className="font-mono text-[11px] text-slate-500 tabular-nums">
-                        {p.tiktokProductId ? `ID ${p.tiktokProductId}` : 'Link direto'}
-                      </p>
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono font-bold text-slate-900 tabular-nums">
-                      {formatBRL(p.priceBrl)}
-                    </td>
-                    <td className="py-3 px-3 text-right font-mono font-semibold text-emerald-700 tabular-nums">
-                      {p.baseCommissionPct}% → {p.elevatedCommissionPct}%
-                    </td>
-                    <td className="py-3 pl-3 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        <a
-                          href={safeHttpHref(p.tiktokShopUrl || p.affiliateLink)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-slate-700 hover:bg-slate-100 whitespace-nowrap"
-                        >
-                          Link TikTok
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => void deleteRealTikTokProduct(p.id)}
-                          className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2.5 py-1 text-red-700 hover:bg-red-50 whitespace-nowrap"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                          Remover
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
               </tbody>
             </table>
           </div>

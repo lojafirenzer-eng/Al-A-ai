@@ -20,8 +20,10 @@ import { db } from './db.ts';
 import { DASHBOARD_MEDIA, resolveDashboardMediaUrl } from '../lib/dashboardMedia.ts';
 import {
   extractIdsFromTikTokUrl,
+  inspectTikTokShopLink,
   isAllowedTikTokUrl,
   isSafeImageUrl,
+  parsePastedSellerCenterText,
 } from './tiktokShop.ts';
 import {
   approveVideoSubmissionTx,
@@ -32,26 +34,8 @@ import {
   recordAuditLog,
   recordNotification,
 } from './rewards.ts';
-import { type AuthRequest as UserRequest, optionalUser, requireUser } from './supabaseAuth.ts';
-import { isProduction, rateLimit } from './security.ts';
-import { publicApiRouter } from './publicApi.ts';
 
 export const apiRouter = express.Router();
-
-// Stateless endpoints (health, IA, TikTok link inspection) — also deployed on Vercel.
-apiRouter.use(publicApiRouter);
-
-// --- Abuse brakes (per-process; see docs/SECURITY.md) ---
-const limitAuth = rateLimit({ name: 'auth', windowMs: 15 * 60 * 1000, max: 20 });
-const limitWrite = rateLimit({ name: 'write', windowMs: 10 * 60 * 1000, max: 60 });
-
-/** Can the caller manage this legacy SQLite store? (owner or admin) */
-function canManageRealStore(req: UserRequest, row: { owner_uid?: string | null }): boolean {
-  const user = req.authUser;
-  if (!user) return false;
-  if (user.isAdmin) return true;
-  return Boolean(row.owner_uid) && row.owner_uid === user.uid;
-}
 
 function parseSafeJsonArray(raw: string | null | undefined): string[] {
   if (!raw) return [];
@@ -73,7 +57,25 @@ function isValidHttpUrl(urlStr: string): boolean {
 }
 
 // Health & Auth Status
+apiRouter.get('/health', (_req, res) => {
+  res.json({ ok: true });
+});
 
+apiRouter.post('/gemini/angle', async (req, res) => {
+  const { productName, category, priceBrl, targetAudience, existingAngles } = req.body ?? {};
+  const cleanName = String(productName || '').trim();
+  if (!cleanName) {
+    return res.status(400).json({ error: 'Informe o nome do produto para gerar o ângulo.' });
+  }
+  const result = await generateCreativeAngle({
+    productName: cleanName,
+    category: String(category || 'TikTok Shop'),
+    priceBrl: Number(priceBrl || 79.9),
+    targetAudience: String(targetAudience || ''),
+    existingAngles: Array.isArray(existingAngles) ? existingAngles.map(String) : [],
+  });
+  res.json(result);
+});
 
 apiRouter.get('/auth/status', (_req, res) => {
   res.json({
@@ -112,7 +114,7 @@ apiRouter.get('/public/referral/:code', (req, res) => {
 });
 
 // Auth: Register Creator or Seller
-apiRouter.post('/auth/register', limitAuth, (req, res) => {
+apiRouter.post('/auth/register', (req, res) => {
   const { email, password, name, role, referralCode, storeName } = req.body ?? {};
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanName = String(name || '').trim();
@@ -217,7 +219,7 @@ apiRouter.post('/auth/register', limitAuth, (req, res) => {
 });
 
 // Auth: Login Creator / Seller
-apiRouter.post('/auth/login', limitAuth, (req, res) => {
+apiRouter.post('/auth/login', (req, res) => {
   const { email, password } = req.body ?? {};
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPass = String(password || '');
@@ -255,10 +257,7 @@ apiRouter.post('/auth/login', limitAuth, (req, res) => {
 });
 
 // Auth: Non-admin Demo Role Preview Session (creator@demo.local or seller@demo.local)
-apiRouter.post('/auth/demo-session', limitAuth, (req, res) => {
-  if (isProduction() && process.env.ALLOW_DEMO_SESSIONS !== 'true') {
-    return res.status(404).json({ error: 'Recurso indisponível.' });
-  }
+apiRouter.post('/auth/demo-session', (req, res) => {
   const { role } = req.body ?? {};
   if (role !== 'creator' && role !== 'seller') {
     return res.status(400).json({ error: 'Acesso demonstrativo disponível apenas para Creator ou Seller.' });
@@ -285,11 +284,7 @@ apiRouter.post('/auth/demo-session', limitAuth, (req, res) => {
 });
 
 // Auth: First-Run Admin Claim (when ADMIN_PASSCODE env is unset and no admin exists yet)
-apiRouter.post('/auth/admin/claim', limitAuth, (req, res) => {
-  // Security: "first visitor becomes admin" must never be reachable on a public deploy.
-  if (isProduction() && process.env.ALLOW_ADMIN_CLAIM !== 'true') {
-    return res.status(404).json({ error: 'Recurso indisponível.' });
-  }
+apiRouter.post('/auth/admin/claim', (req, res) => {
   if (isAdminClaimed()) {
     return res.status(403).json({
       error: 'O acesso administrativo já foi reivindicado ou configurado via variável de ambiente.',
@@ -333,7 +328,7 @@ apiRouter.post('/auth/admin/claim', limitAuth, (req, res) => {
 });
 
 // Auth: Admin Login
-apiRouter.post('/auth/admin/login', limitAuth, (req, res) => {
+apiRouter.post('/auth/admin/login', (req, res) => {
   if (!isAdminClaimed()) {
     return res.status(400).json({ error: 'Configure a senha administrativa primeiro.' });
   }
@@ -2081,7 +2076,6 @@ interface RealStoreRow {
   min_score_required: number;
   banner_image_url: string;
   plan_id: string;
-  owner_uid?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -2218,10 +2212,87 @@ function mapRealProductRow(row: RealProductRow) {
   };
 }
 
+apiRouter.post('/tiktok-shop/inspect-link', async (req, res) => {
+  const rawUrl = String(req.body?.url || '').trim();
+  if (!rawUrl) {
+    return res.status(400).json({ error: 'Cole o link da loja ou produto do TikTok Shop.' });
+  }
+  if (rawUrl.length > 2500) {
+    return res.status(400).json({ error: 'URL excede o tamanho máximo suportado.' });
+  }
 
+  try {
+    const result = await inspectTikTokShopLink(rawUrl);
+    res.json(result);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Não foi possível validar o link do TikTok Shop.';
+    res.status(400).json({ error: msg });
+  }
+});
 
+apiRouter.post('/tiktok-shop/parse-text', (req, res) => {
+  const rawText = String(req.body?.text || '').trim();
+  if (!rawText) {
+    return res.status(400).json({ error: 'Cole o texto copiado da página do produto.' });
+  }
+  const extracted = parsePastedSellerCenterText(rawText.slice(0, 12000));
+  res.json({ ok: true, extracted });
+});
 
-apiRouter.get('/tiktok-shop/stores', optionalUser, (req: UserRequest, res) => {
+apiRouter.get('/tiktok-shop/audit-status', (_req, res) => {
+  const hasPartnerAppKey = Boolean(process.env.TIKTOK_SHOP_APP_KEY);
+  const hasPartnerAppSecret = Boolean(process.env.TIKTOK_SHOP_APP_SECRET);
+  const hasWebhookSecret = Boolean(process.env.TIKTOK_SHOP_WEBHOOK_SECRET);
+  const partnerApiConfigured = hasPartnerAppKey && hasPartnerAppSecret;
+
+  res.json({
+    auditedAt: new Date().toISOString(),
+    partnerApiConfigured,
+    summary: partnerApiConfigured
+      ? 'Credenciais da integração oficial detectadas, porém alterações diretas ainda exigem autorização oficial da loja.'
+      : 'Modo Fluxo Externo Assistido ativo: a Mansory não possui integração oficial autenticada de parceiros do TikTok Shop para executar alterações diretas na conta do lojista.',
+    availableApis: [
+      {
+        endpoint: 'Leitura assistida de links oficiais (/api/tiktok-shop/inspect-link)',
+        scope: 'Leitura assistida de dados públicos e extração de identificadores oficiais de links do TikTok Shop (sujeito à verificação anti-robô do TikTok).',
+        status: 'ativo',
+      },
+      {
+        endpoint: 'Integração Oficial de Parceiros do TikTok Shop (Afiliados / Promoções / Amostras)',
+        scope: 'Criação remota de colaborações, cupons de loja e gestão direta de Amostras Grátis.',
+        status: partnerApiConfigured ? 'credencial_sem_oauth' : 'nao_configurada',
+      },
+    ],
+    permissions: partnerApiConfigured
+      ? ['Credenciais de aplicativo presentes no servidor (sem autorização oficial de loja conectada)']
+      : ['Nenhuma permissão oficial de integração do TikTok Shop autorizada'],
+    tokensAndAuth: {
+      sellerOAuthConnected: false,
+      activeTokensCount: 0,
+      note: 'Nenhuma conta de lojista do TikTok Shop possui autorização automática ativa na Mansory. Todas as configurações oficiais devem ser feitas diretamente na Central do Vendedor ou de Afiliados do TikTok Shop.',
+    },
+    webhooks: {
+      configured: hasWebhookSecret,
+      activeSubscriptions: [],
+      note: 'Nenhuma notificação automática oficial de pedidos ou amostras do TikTok Shop está conectada no momento.',
+    },
+    syncableOperations: [
+      'Validação de domínio oficial TikTok / TikTok Shop (HTTPS)',
+      'Extração de identificador de loja a partir de links oficiais',
+      'Leitura de dados públicos quando não bloqueados por verificação anti-robô',
+      'Armazenamento em tempo real de campanhas de cupons e amostras, links oficiais, situação interna, situação externa confirmada e histórico auditável',
+    ],
+    humanInterventionOperations: [
+      'Criar, ativar ou encerrar Cupons de Desconto dentro da conta oficial do lojista no TikTok Shop',
+      'Habilitar Amostras Grátis e definir estoque real no TikTok Shop',
+      'Gerar e copiar o link oficial da colaboração de Amostras Grátis para disponibilizar ao criador na Mansory',
+      'Aceitação e solicitação efetiva da amostra pelo criador diretamente na página oficial do TikTok Shop',
+      'Confirmação de envio e entrega do pedido de amostra com protocolo oficial do TikTok Shop',
+    ],
+  });
+});
+
+apiRouter.get('/tiktok-shop/stores', (_req, res) => {
   const storeRows = db
     .prepare('SELECT * FROM tiktok_real_stores ORDER BY created_at DESC')
     .all() as RealStoreRow[];
@@ -2235,19 +2306,12 @@ apiRouter.get('/tiktok-shop/stores', optionalUser, (req: UserRequest, res) => {
   }
 
   res.json({
-    stores: storeRows.map((s) => {
-      const mapped = mapRealStoreRow(s, countByStore.get(s.id) || 0);
-      if (canManageRealStore(req, s)) return mapped;
-      // Seller PII (CNPJ, contact) is only for the owner and the administration.
-      const { cnpj: _cnpj, contactName: _cn, contactEmail: _ce, contactWhatsapp: _cw, ...publicFields } =
-        mapped as typeof mapped & Record<string, unknown>;
-      return publicFields;
-    }),
+    stores: storeRows.map((s) => mapRealStoreRow(s, countByStore.get(s.id) || 0)),
     products: productRows.map(mapRealProductRow),
   });
 });
 
-apiRouter.post('/tiktok-shop/stores', requireUser, limitWrite, (req: UserRequest, res) => {
+apiRouter.post('/tiktok-shop/stores', (req, res) => {
   const b = req.body ?? {};
   const name = String(b.name || '').trim().slice(0, 120);
   const tiktokShopUrl = String(b.tiktokShopUrl || '').trim().slice(0, 2200);
@@ -2261,12 +2325,9 @@ apiRouter.post('/tiktok-shop/stores', requireUser, limitWrite, (req: UserRequest
     String(b.bannerImageUrl || '').trim(),
     DASHBOARD_MEDIA.storeBeauty
   );
-  // Commercial terms (plan + Mansory fee) are defined only by the administration.
-  const callerIsAdmin = Boolean(req.authUser?.isAdmin);
-  const planId =
-    callerIsAdmin && ['starter', 'standard', 'pro', 'enterprise'].includes(String(b.planId))
-      ? String(b.planId)
-      : 'starter';
+  const planId = ['starter', 'standard', 'pro', 'enterprise'].includes(String(b.planId))
+    ? String(b.planId)
+    : 'starter';
 
   if (name.length < 2) {
     return res.status(400).json({ error: 'Informe o nome oficial da loja no TikTok Shop.' });
@@ -2283,7 +2344,7 @@ apiRouter.post('/tiktok-shop/stores', requireUser, limitWrite, (req: UserRequest
   const tiktokHandle = String(b.tiktokHandle || ids.shopHandle || '').trim().slice(0, 64);
 
   const avgCommissionPct = Math.max(1, Math.min(60, Number(b.avgCommissionPct ?? 15)));
-  const agencyFeePct = callerIsAdmin ? Math.max(0, Math.min(20, Number(b.agencyFeePct ?? 3))) : 3;
+  const agencyFeePct = Math.max(0, Math.min(20, Number(b.agencyFeePct ?? 3)));
   const creatorNetCommissionPct = Math.max(1, Number((avgCommissionPct - agencyFeePct).toFixed(1)));
   const sampleStockTotal = Math.max(0, Math.min(100000, Math.round(Number(b.sampleStockTotal ?? 0))));
   const minScoreRequired = Math.max(0, Math.min(1000, Math.round(Number(b.minScoreRequired ?? 0))));
@@ -2296,9 +2357,8 @@ apiRouter.post('/tiktok-shop/stores', requireUser, limitWrite, (req: UserRequest
     `INSERT INTO tiktok_real_stores (
       id, name, tiktok_shop_url, tiktok_handle, cnpj, category, contact_name, contact_email,
       contact_whatsapp, description, avg_commission_pct, agency_fee_pct, creator_net_commission_pct,
-      sample_stock_total, accepts_ai_videos, accepts_lives, min_score_required, banner_image_url, plan_id,
-      owner_uid
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      sample_stock_total, accepts_ai_videos, accepts_lives, min_score_required, banner_image_url, plan_id
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
     id,
     name,
@@ -2318,22 +2378,18 @@ apiRouter.post('/tiktok-shop/stores', requireUser, limitWrite, (req: UserRequest
     acceptsLives,
     minScoreRequired,
     bannerImageUrl,
-    planId,
-    req.authUser!.uid
+    planId
   );
 
   const created = db.prepare('SELECT * FROM tiktok_real_stores WHERE id = ?').get(id) as RealStoreRow;
   res.status(201).json({ ok: true, store: mapRealStoreRow(created, 0) });
 });
 
-apiRouter.put('/tiktok-shop/stores/:id', requireUser, limitWrite, (req: UserRequest, res) => {
+apiRouter.put('/tiktok-shop/stores/:id', (req, res) => {
   const id = String(req.params.id || '').trim();
   const existing = db.prepare('SELECT * FROM tiktok_real_stores WHERE id = ?').get(id) as
     | RealStoreRow
     | undefined;
-  if (existing && !canManageRealStore(req, existing)) {
-    return res.status(403).json({ error: 'Você não tem permissão para alterar esta loja.' });
-  }
   if (!existing) {
     return res.status(404).json({ error: 'Loja real não encontrada.' });
   }
@@ -2355,9 +2411,7 @@ apiRouter.put('/tiktok-shop/stores/:id', requireUser, limitWrite, (req: UserRequ
   }
 
   const avgCommissionPct = Math.max(1, Math.min(60, Number(b.avgCommissionPct ?? existing.avg_commission_pct)));
-  const agencyFeePct = req.authUser?.isAdmin
-    ? Math.max(0, Math.min(20, Number(b.agencyFeePct ?? existing.agency_fee_pct)))
-    : existing.agency_fee_pct;
+  const agencyFeePct = Math.max(0, Math.min(20, Number(b.agencyFeePct ?? existing.agency_fee_pct)));
   const creatorNetCommissionPct = Math.max(1, Number((avgCommissionPct - agencyFeePct).toFixed(1)));
 
   db.prepare(
@@ -2398,14 +2452,8 @@ apiRouter.put('/tiktok-shop/stores/:id', requireUser, limitWrite, (req: UserRequ
   res.json({ ok: true, store: mapRealStoreRow(updated, countRow.c) });
 });
 
-apiRouter.delete('/tiktok-shop/stores/:id', requireUser, limitWrite, (req: UserRequest, res) => {
+apiRouter.delete('/tiktok-shop/stores/:id', (req, res) => {
   const id = String(req.params.id || '').trim();
-  const target = db.prepare('SELECT owner_uid FROM tiktok_real_stores WHERE id = ?').get(id) as
-    | { owner_uid: string | null }
-    | undefined;
-  if (target && !canManageRealStore(req, target)) {
-    return res.status(403).json({ error: 'Você não tem permissão para remover esta loja.' });
-  }
   const r = db.prepare('DELETE FROM tiktok_real_stores WHERE id = ?').run(id);
   if (r.changes === 0) {
     return res.status(404).json({ error: 'Loja real não encontrada.' });
@@ -2413,7 +2461,7 @@ apiRouter.delete('/tiktok-shop/stores/:id', requireUser, limitWrite, (req: UserR
   res.json({ ok: true, id });
 });
 
-apiRouter.post('/tiktok-shop/products', requireUser, limitWrite, async (req: UserRequest, res) => {
+apiRouter.post('/tiktok-shop/products', async (req, res) => {
   const b = req.body ?? {};
   const storeId = String(b.storeId || '').trim();
   const tiktokUrl = String(b.tiktokUrl || '').trim().slice(0, 2500);
@@ -2433,9 +2481,6 @@ apiRouter.post('/tiktok-shop/products', requireUser, limitWrite, async (req: Use
     .get(storeId) as RealStoreRow | undefined;
   if (!storeRow) {
     return res.status(404).json({ error: 'Loja real selecionada não foi encontrada no banco.' });
-  }
-  if (!canManageRealStore(req, storeRow)) {
-    return res.status(403).json({ error: 'Você só pode importar produtos para a sua própria loja.' });
   }
 
   const urlCheck = isAllowedTikTokUrl(tiktokUrl, true);
@@ -2547,16 +2592,8 @@ apiRouter.post('/tiktok-shop/products', requireUser, limitWrite, async (req: Use
   res.status(201).json({ ok: true, product: mapRealProductRow(created) });
 });
 
-apiRouter.delete('/tiktok-shop/products/:id', requireUser, limitWrite, (req: UserRequest, res) => {
+apiRouter.delete('/tiktok-shop/products/:id', (req, res) => {
   const id = String(req.params.id || '').trim();
-  const parent = db
-    .prepare(
-      'SELECT s.owner_uid FROM tiktok_real_products p JOIN tiktok_real_stores s ON s.id = p.store_id WHERE p.id = ?'
-    )
-    .get(id) as { owner_uid: string | null } | undefined;
-  if (parent && !canManageRealStore(req, parent)) {
-    return res.status(403).json({ error: 'Você não tem permissão para remover este produto.' });
-  }
   const r = db.prepare('DELETE FROM tiktok_real_products WHERE id = ?').run(id);
   if (r.changes === 0) {
     return res.status(404).json({ error: 'Produto importado não encontrado.' });

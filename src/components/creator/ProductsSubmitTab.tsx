@@ -81,13 +81,7 @@ export function ProductCard({
 }: ProductCardProps) {
   const lockedByScore = activeCreatorScore < product.minScoreRequired;
   const limitReached = product.todayCount >= product.dailyLimit;
-  const progressPct = Math.min(
-    100,
-    Math.round((product.validVideosCount / Math.max(1, product.targetValidVideos)) * 100)
-  );
-  const currentComm = product.upgraded15Confirmed
-    ? product.elevatedCommissionPct
-    : product.baseCommissionPct;
+  const currentComm = product.baseCommissionPct;
 
   return (
     <div
@@ -142,7 +136,7 @@ export function ProductCard({
 
           <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 font-mono tabular-nums">
             <span>
-              Comissão: <strong className="text-emerald-700">{currentComm}%</strong>
+              Comissão padrão: <strong className="text-emerald-700">{currentComm}%</strong>
               {product.agencyCommissionPct
                 ? ` (+${product.agencyCommissionPct}% ag.)`
                 : ''}
@@ -164,24 +158,6 @@ export function ProductCard({
                 <span>{product.samplesAvailable} amostras</span>
               </>
             )}
-          </div>
-
-          <div className="mt-2.5">
-            <div className="flex justify-between text-[11px] text-slate-500 mb-1">
-              <span>
-                Progressão {product.baseCommissionPct}% → {product.elevatedCommissionPct}% (
-                {product.validVideosCount}/{product.targetValidVideos} vídeos válidos)
-              </span>
-              <span className="font-mono tabular-nums">{progressPct}%</span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded bg-slate-100">
-              <div
-                className={`h-full transition-all ${
-                  product.upgraded15Confirmed ? 'bg-emerald-500' : 'bg-indigo-600'
-                }`}
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
           </div>
 
           {product.extraBonusNote && (
@@ -479,12 +455,13 @@ export function VideoSubmissionWorkspace({
           <h2 className="text-lg font-bold text-gray-900">
             {scopedStore
               ? `Enviar Vídeo para ${scopedStore.name}`
-              : 'Enviar Vídeos para Revisão do Admin'}
+              : 'Enviar Vídeos para Revisão'}
           </h2>
           <p className="mt-1 text-xs text-gray-600 max-w-2xl leading-relaxed">
             Cole o link oficial do seu vídeo no TikTok. Cada link é verificado contra duplicidade e
-            entra automaticamente na fila de <strong>revisão manual do Admin</strong>. Após aprovação,
-            suas Moedas de Criador (CC) e pontos no ranking são creditados na sua conta.
+            entra automaticamente na fila de <strong>revisão manual da equipe</strong>. Após
+            aprovação, suas Moedas de Criador (CC) e pontos na classificação são creditados na sua
+            conta.
           </p>
         </div>
 
@@ -529,22 +506,17 @@ export function VideoSubmissionWorkspace({
               >
                 {productOptions.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} — {p.sellerName} ({p.todayCount}/{p.dailyLimit} hoje · Score ≥{' '}
+                    {p.name} — {p.sellerName} ({p.todayCount}/{p.dailyLimit} hoje · Pontuação ≥{' '}
                     {p.minScoreRequired})
                   </option>
                 ))}
               </select>
               {selectedProductObj && (
                 <p className="mt-1.5 text-xs text-gray-500 font-mono tabular-nums">
-                  {formatBRL(selectedProductObj.priceBrl)} · Comissão{' '}
+                  {formatBRL(selectedProductObj.priceBrl)} · Comissão padrão{' '}
                   <strong className="text-emerald-700">
-                    {selectedProductObj.upgraded15Confirmed
-                      ? selectedProductObj.elevatedCommissionPct
-                      : selectedProductObj.baseCommissionPct}
-                    %
-                  </strong>{' '}
-                  · Meta 15%: {selectedProductObj.validVideosCount}/
-                  {selectedProductObj.targetValidVideos} vídeos
+                    {selectedProductObj.baseCommissionPct}%
+                  </strong>
                 </p>
               )}
             </div>
@@ -608,13 +580,13 @@ export function VideoSubmissionWorkspace({
               type="submit"
               className="min-h-[48px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
             >
-              Enviar Link para Revisão do Admin
+              Enviar Link para Revisão
             </button>
           </form>
 
           {/* Latest Submission Status Card */}
           <div className="lg:col-span-2 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 space-y-4">
-            <h3 className="text-sm font-bold text-gray-900">Status do Último Vídeo Enviado</h3>
+            <h3 className="text-sm font-bold text-gray-900">Situação do Último Vídeo Enviado</h3>
             {latestVideo ? (
               <>
                 <div className="flex items-baseline justify-between gap-2 border-b border-gray-100 pb-3">
@@ -630,10 +602,10 @@ export function VideoSubmissionWorkspace({
                       }`}
                     >
                       {latestVideo.status === 'revisao_humana'
-                        ? 'Aguardando revisão do Admin'
+                        ? 'Aguardando revisão da equipe'
                         : latestVideo.status === 'aprovado'
-                        ? 'Aprovado pelo Admin'
-                        : 'Reprovado pelo Admin'}
+                        ? 'Aprovado pela equipe'
+                        : 'Reprovado pela equipe'}
                     </p>
                   </div>
                   <p className="font-mono text-xl font-bold tabular-nums text-gray-900 shrink-0">
@@ -763,7 +735,7 @@ export function VideoSubmissionWorkspace({
                       }`}
                     >
                       {v.status === 'revisao_humana'
-                        ? 'Aguardando Admin'
+                        ? 'Em análise'
                         : v.status === 'aprovado'
                         ? 'Aprovado'
                         : 'Reprovado'}
@@ -836,7 +808,7 @@ export function VideoSubmissionWorkspace({
                           }
                         >
                           {v.status === 'revisao_humana'
-                            ? 'Aguardando Admin'
+                            ? 'Em análise'
                             : v.status === 'aprovado'
                             ? 'Aprovado'
                             : 'Reprovado'}

@@ -5,7 +5,6 @@ import {
   ExternalLink,
   Gavel,
   LayoutDashboard,
-  Link2,
   PlusCircle,
   Radio,
   Sparkles,
@@ -15,14 +14,11 @@ import {
   Wallet,
 } from 'lucide-react';
 import { computeCreatorScore, getScoreLevel } from '../state/scoreEngine.ts';
-import { CreatorRecord, LiveBoostRequest, ProductItem } from '../state/types.ts';
+import { CreatorRecord, LiveBoostRequest } from '../state/types.ts';
 import { useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
 import { useAuth } from '../state/AuthContext.tsx';
 import { formatBRL, safeHttpHref } from '../lib/format.ts';
-import {
-  DASHBOARD_MEDIA,
-  DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY,
-} from '../lib/dashboardMedia.ts';
+import { DASHBOARD_MEDIA } from '../lib/dashboardMedia.ts';
 import { CreatorScoreEmblem } from './CreatorScoreEmblem.tsx';
 import {
   SellerCampaignWalletTab,
@@ -68,11 +64,10 @@ export function SellerModeView({
   const { user, isAdmin, signInWithGoogle, logout } = useAuth();
   const {
     state,
+    showLiveArea,
     brandOnboardingDraft,
     activeSellerStore,
     activeSellerPlan,
-    createVideoCampaign,
-    updateProductMinScore,
     createCouponOffer,
     createSampleOpportunity,
     selectSampleAuctionWinners,
@@ -90,35 +85,27 @@ export function SellerModeView({
       setSubTab('tiktok_import');
     }
   }, [brandOnboardingDraft]);
-  const [campaignsSection, setCampaignsSection] = useState<'tiktok_official' | 'mansory_cc'>(
-    'tiktok_official'
-  );
-  const [prefillCommissionProductId, setPrefillCommissionProductId] = useState<string | null>(null);
 
-  // New Video Campaign Form
-  const [campName, setCampName] = useState('');
-  const [campCategory, setCampCategory] = useState('Beleza & Skincare');
-  const [campPrice, setCampPrice] = useState('99.90');
-  const [campLink, setCampLink] = useState('https://shop.tiktok.com/affiliate/novo-produto');
-  const [campDailyLimit, setCampDailyLimit] = useState('3');
-  const [campTargetVideos, setCampTargetVideos] = useState('15');
-  const [campMinScore, setCampMinScore] = useState('400');
-  const [showCampForm, setShowCampForm] = useState(false);
+  useEffect(() => {
+    if (subTab === 'lives' && !showLiveArea) {
+      setSubTab('overview');
+    }
+  }, [subTab, showLiveArea]);
 
-  // New Coupon Form
+  // New Coupon Form (Mansory CC)
   const [cpnTitle, setCpnTitle] = useState('Cupom R$ 25 de desconto');
   const [cpnDiscount, setCpnDiscount] = useState('25');
   const [cpnCostCC, setCpnCostCC] = useState('18');
-  const [cpnQuota, setCpnQuota] = useState('20');
+  const [cpnQuota] = useState('20');
   const [showCpnForm, setShowCpnForm] = useState(false);
 
-  // New Sample Form
+  // New Sample Form (Mansory CC)
   const [smpMode, setSmpMode] = useState<'auction' | 'full_redemption'>('auction');
   const [smpName, setSmpName] = useState('');
-  const [smpValue, setSmpValue] = useState('119.90');
+  const [smpValue] = useState('119.90');
   const [smpCostCC, setSmpCostCC] = useState('40');
   const [smpUnits, setSmpUnits] = useState('10');
-  const [smpMinScore, setSmpMinScore] = useState('400');
+  const [smpMinScore] = useState('400');
   const [showSmpForm, setShowSmpForm] = useState(false);
 
   // New Live Campaign Form
@@ -162,34 +149,30 @@ export function SellerModeView({
   } | null>(null);
 
   const realStores = state.stores.filter((s) => s.isRealRegistered);
-  const realProducts = state.products.filter((p) => p.isRealImported);
   const totalVideosValid = state.products.reduce((s, p) => s + p.validVideosCount, 0);
   const pendingVideosCount = state.videos.filter((v) => v.status === 'revisao_humana').length;
   const totalGmv = state.creators.reduce((s, c) => s + c.gmvTotalBrl, 0);
   const pendingBoostsCount = state.liveBoosts.filter((b) => b.status === 'pendente').length;
-  const readyFor15Products = state.products.filter(
-    (p) => p.validVideosCount >= p.targetValidVideos && !p.upgraded15Confirmed
-  );
   const openAuctions = state.sampleOpportunities.filter(
     (o) => o.mode === 'auction' && o.status === 'aberta'
   );
+  const totalCouponsAndSamples =
+    state.officialCoupons.length + state.sampleCampaigns.length;
 
   const filteredCreators = useMemo(() => {
     return state.creators.filter((c) => {
       const score = computeCreatorScore(c.scoreIndicators, state.scoreWeights);
       if (score < minScoreFilter) return false;
       if (nicheFilter !== 'Todos' && !c.niches.includes(nicheFilter)) return false;
-      if (liveFilter === 'com_live' && !c.hasLiveHistory) return false;
+      if (showLiveArea && liveFilter === 'com_live' && !c.hasLiveHistory) return false;
       if (c.gmvTotalBrl < minGmvFilter) return false;
       if (availFilter && !c.availableForSamples) return false;
       return true;
     });
-  }, [state.creators, state.scoreWeights, minScoreFilter, nicheFilter, liveFilter, minGmvFilter, availFilter]);
+  }, [state.creators, state.scoreWeights, minScoreFilter, nicheFilter, showLiveArea, liveFilter, minGmvFilter, availFilter]);
 
   const checklistSteps: OperationalStep[] = useMemo(() => {
     const hasRealStore = realStores.length > 0;
-    const hasRealProduct = realProducts.length > 0;
-    const hasCampaigns = state.products.length > 0;
     const hasVideos = totalVideosValid > 0 || pendingVideosCount > 0;
     const hasBudget = state.campaignWalletBalanceBrl > 0;
 
@@ -211,32 +194,20 @@ export function SellerModeView({
         onAction: () => setSubTab('tiktok_import'),
       },
       {
-        id: 'step-import',
-        number: 3,
-        title: 'Importar produtos',
-        done: hasRealProduct,
-        actionLabel: 'Importar link',
-        onAction: () => setSubTab('tiktok_import'),
-      },
-      {
-        id: 'step-review',
-        number: 4,
-        title: 'Revisar produtos',
-        done: hasCampaigns,
-        actionLabel: 'Ajustar critérios',
-        onAction: () => setSubTab('creators'),
-      },
-      {
         id: 'step-campaigns',
-        number: 5,
-        title: 'Configurar campanhas',
-        done: state.coupons.length > 0 || state.sampleOpportunities.length > 0,
+        number: 3,
+        title: 'Configurar cupons e amostras',
+        done:
+          state.officialCoupons.length > 0 ||
+          state.sampleCampaigns.length > 0 ||
+          state.coupons.length > 0 ||
+          state.sampleOpportunities.length > 0,
         actionLabel: 'Gerir campanhas',
         onAction: () => setSubTab('campaigns'),
       },
       {
         id: 'step-creators',
-        number: 6,
+        number: 4,
         title: 'Acompanhar criadores',
         done: state.creators.length > 0,
         actionLabel: 'Conectar criadores',
@@ -244,7 +215,7 @@ export function SellerModeView({
       },
       {
         id: 'step-videos',
-        number: 7,
+        number: 5,
         title: 'Acompanhar vídeos',
         done: hasVideos,
         actionLabel: 'Ver campanhas',
@@ -252,7 +223,7 @@ export function SellerModeView({
       },
       {
         id: 'step-results',
-        number: 8,
+        number: 6,
         title: 'Consultar resultados',
         done: hasBudget && totalGmv > 0,
         actionLabel: 'Abrir carteira',
@@ -261,8 +232,8 @@ export function SellerModeView({
     ];
   }, [
     realStores.length,
-    realProducts.length,
-    state.products.length,
+    state.officialCoupons.length,
+    state.sampleCampaigns.length,
     state.coupons.length,
     state.sampleOpportunities.length,
     state.creators.length,
@@ -286,27 +257,29 @@ export function SellerModeView({
         },
         {
           id: 'tiktok_import',
-          label: 'Loja & Produtos TikTok',
-          shortLabel: 'TikTok Shop',
+          label: 'Minha Loja TikTok',
+          shortLabel: 'Minha Loja',
           icon: Store,
-          badge: realProducts.length || undefined,
           mobilePrimary: true,
         },
         {
           id: 'campaigns',
-          label: 'Campanhas e Amostras',
+          label: 'Cupons e Amostras',
           shortLabel: 'Campanhas',
           icon: Award,
-          badge: readyFor15Products.length || undefined,
           mobilePrimary: true,
         },
-        {
-          id: 'lives',
-          label: 'Campanhas ao Vivo',
-          shortLabel: 'Lives',
-          icon: Radio,
-          badge: pendingBoostsCount || undefined,
-        },
+        ...(showLiveArea
+          ? [
+              {
+                id: 'lives',
+                label: 'Campanhas ao Vivo',
+                shortLabel: 'Ao Vivo',
+                icon: Radio,
+                badge: pendingBoostsCount || undefined,
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -325,26 +298,6 @@ export function SellerModeView({
       ],
     },
   ];
-
-  function handleCreateCamp(e: React.FormEvent) {
-    e.preventDefault();
-    if (!campName.trim()) return;
-    createVideoCampaign({
-      name: campName,
-      category: campCategory,
-      storeId: activeSellerStore.id,
-      sellerName: activeSellerStore.name,
-      priceBrl: Number(campPrice),
-      affiliateLink: campLink,
-      dailyLimit: Number(campDailyLimit),
-      targetValidVideos: Number(campTargetVideos),
-      minScoreRequired: Number(campMinScore),
-      imageUrl:
-        DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY[campCategory] || DASHBOARD_MEDIA.productSerum,
-    });
-    setCampName('');
-    setShowCampForm(false);
-  }
 
   function handleCreateCoupon(e: React.FormEvent) {
     e.preventDefault();
@@ -459,7 +412,7 @@ export function SellerModeView({
             statusLabel="Pendência de cadastro da marca"
             title={`Conclua os dados de ${activeSellerStore.name} para ativar vitrine e campanhas`}
             completedItems={['Acesso ao Portal do Lojista liberado']}
-            pendingItems={['Dados da marca', 'Link TikTok Shop', 'Catálogo de produtos']}
+            pendingItems={['Dados da marca', 'Link TikTok Shop']}
             actionLabel="Ir para página de cadastro"
             onAction={() => onGoToOfficialRegistration?.()}
           />
@@ -470,7 +423,7 @@ export function SellerModeView({
           <div className="space-y-6">
             <PageHeader
               title={`Visão Geral — ${activeSellerStore.name}`}
-              description={`Plano ${activeSellerPlan.name} · Tarifa de recarga ${activeSellerPlan.rechargeFeePct}% · Comissão acordada: ${activeSellerStore.creatorNetCommissionPct}% Criador + ${activeSellerStore.agencyFeePct}% Mansory.`}
+              description={`Plano ${activeSellerPlan.name} · Tarifa de recarga ${activeSellerPlan.rechargeFeePct}% · Comissão padrão: ${activeSellerStore.creatorNetCommissionPct}% Criador + ${activeSellerStore.agencyFeePct}% Mansory.`}
               secondaryAction={
                 activeSellerStore.tiktokShopUrl ? (
                   <a
@@ -486,11 +439,11 @@ export function SellerModeView({
               primaryAction={
                 <button
                   type="button"
-                  onClick={() => setSubTab('tiktok_import')}
+                  onClick={() => setSubTab('campaigns')}
                   className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
                 >
-                  <Link2 className="h-4 w-4" />
-                  Importar Produto TikTok
+                  <PlusCircle className="h-4 w-4" />
+                  Criar Cupom ou Amostra
                 </button>
               }
             />
@@ -505,33 +458,33 @@ export function SellerModeView({
                 onClick={() => setSubTab('wallet')}
               />
               <KpiCard
-                label="Produtos & Campanhas"
-                value={state.products.length}
-                hint={`${realProducts.length} importado(s) do TikTok Shop`}
-                onClick={() => setSubTab('tiktok_import')}
+                label="Cupons & Amostras"
+                value={totalCouponsAndSamples}
+                hint={`${state.officialCoupons.length} cupom(ns) · ${state.sampleCampaigns.length} amostra(s)`}
+                onClick={() => setSubTab('campaigns')}
               />
               <KpiCard
                 label="Vídeos na Operação"
                 value={totalVideosValid}
                 hint={
                   pendingVideosCount > 0
-                    ? `${pendingVideosCount} aguardando revisão do Admin`
+                    ? `${pendingVideosCount} aguardando revisão da equipe`
                     : 'Sem pendências de aprovação'
                 }
                 tone={pendingVideosCount > 0 ? 'amber' : 'default'}
                 onClick={() => setSubTab('campaigns')}
               />
               <KpiCard
-                label="GMV & Ranking Orgânico"
+                label="Vendas e Classificação"
                 value={formatBRL(totalGmv)}
                 hint={`Nota orgânica da loja: ${activeSellerStore.organicScore}/100`}
                 onClick={() => setSubTab('creators')}
               />
             </div>
 
-            {/* 8-Step Guided Checklist */}
+            {/* 6-Step Guided Checklist */}
             <StepChecklist
-              title="Jornada Operacional do Lojista (8 Etapas)"
+              title="Jornada Operacional do Lojista (6 Etapas)"
               steps={checklistSteps}
             />
 
@@ -540,7 +493,7 @@ export function SellerModeView({
               <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-bold text-[#0F1016]">
-                    Pendências de Campanhas & Amostras
+                    Pendências de Cupons & Amostras
                   </h2>
                   <button
                     type="button"
@@ -551,36 +504,12 @@ export function SellerModeView({
                   </button>
                 </div>
 
-                {readyFor15Products.length === 0 && openAuctions.length === 0 ? (
+                {openAuctions.length === 0 ? (
                   <p className="text-xs text-[#6E7080] py-3">
-                    Nenhuma evolução de comissão para 15% ou leilão pendente no momento.
+                    Nenhum leilão de amostra pendente no momento.
                   </p>
                 ) : (
                   <div className="space-y-2.5">
-                    {readyFor15Products.map((p) => (
-                      <div
-                        key={p.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0B1530]/20 bg-[#0B1530]/[0.04] p-3 text-xs"
-                      >
-                        <div className="min-w-0">
-                          <p className="font-semibold text-[#0F1016] truncate">{p.name}</p>
-                          <p className="text-[#4A4B57]">
-                            Meta atingida: {p.validVideosCount}/{p.targetValidVideos} vídeos válidos
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPrefillCommissionProductId(p.id);
-                            setCampaignsSection('tiktok_official');
-                            setSubTab('campaigns');
-                          }}
-                          className="min-h-[38px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-1.5 font-semibold text-white hover:from-[#132652] hover:to-[#0B1530] shrink-0"
-                        >
-                          Configurar {p.elevatedCommissionPct}% no TikTok
-                        </button>
-                      </div>
-                    ))}
                     {openAuctions.slice(0, 3).map((opp) => (
                       <div
                         key={opp.id}
@@ -607,23 +536,41 @@ export function SellerModeView({
 
               <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
                 <h2 className="text-sm font-bold text-[#0F1016]">
-                  Impulsos ao Vivo & Diretório de Criadores
+                  {showLiveArea
+                    ? 'Impulsos ao Vivo & Diretório de Criadores'
+                    : 'Diretório de Criadores & Conexões'}
                 </h2>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5">
-                    <p className="text-[#6E7080]">Pedidos de Impulso Live</p>
-                    <p className="mt-1 font-mono text-xl font-bold text-[#0F1016]">
-                      {pendingBoostsCount}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setSubTab('lives')}
-                      className="mt-2 font-semibold text-[#0B1530] hover:underline"
-                    >
-                      Analisar pedidos →
-                    </button>
-                  </div>
+                  {showLiveArea ? (
+                    <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5">
+                      <p className="text-[#6E7080]">Pedidos de Impulso ao Vivo</p>
+                      <p className="mt-1 font-mono text-xl font-bold text-[#0F1016]">
+                        {pendingBoostsCount}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSubTab('lives')}
+                        className="mt-2 font-semibold text-[#0B1530] hover:underline"
+                      >
+                        Analisar pedidos →
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5">
+                      <p className="text-[#6E7080]">Conexão Inteligente</p>
+                      <p className="mt-1 font-mono text-xl font-bold text-[#0F1016]">
+                        {state.creators.filter((c) => c.availableForSamples).length}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSubTab('matching')}
+                        className="mt-2 font-semibold text-[#0B1530] hover:underline"
+                      >
+                        Conectar criadores →
+                      </button>
+                    </div>
+                  )}
                   <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5">
                     <p className="text-[#6E7080]">Criadores elegíveis</p>
                     <p className="mt-1 font-mono text-xl font-bold text-[#0F1016]">
@@ -647,12 +594,12 @@ export function SellerModeView({
           </div>
         )}
 
-        {/* TAB 1: LOJA REAL & IMPORTAR LINK */}
+        {/* TAB 1: MINHA LOJA TIKTOK */}
         {subTab === 'tiktok_import' && (
           <div className="space-y-4">
             <PageHeader
-              title="Loja Real & Importação TikTok Shop"
-              description="Cadastre sua loja oficial, importe produtos diretamente pelo link do TikTok Shop e revise os dados antes de publicar."
+              title="Minha Loja no TikTok Shop"
+              description="Cadastre e mantenha atualizados os dados oficiais da sua loja no TikTok Shop."
             />
             <TikTokShopRealOnboardingTab />
           </div>
@@ -691,176 +638,31 @@ export function SellerModeView({
           </div>
         )}
 
-        {/* TAB 5: CAMPANHAS E AMOSTRAS */}
+        {/* TAB 5: CAMPANHAS — APENAS CUPONS E AMOSTRAS */}
         {subTab === 'campaigns' && (
           <div className="space-y-6">
             <PageHeader
-              title="Campanhas, Comissões, Cupons e Amostras"
-              description="Gerencie o fluxo oficial assistido no TikTok Shop separadamente dos benefícios internos em Moedas de Criador (CC)."
+              title="Campanhas — Cupons e Amostras"
+              description="Gerencie seus cupons oficiais e campanhas de amostras grátis do TikTok Shop e benefícios internos em Moedas de Criador (CC)."
               secondaryAction={
-                campaignsSection === 'mansory_cc' ? (
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowCpnForm((v) => !v)}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA]"
-                    >
-                      <PlusCircle className="h-4 w-4" /> Cupom CC
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowSmpForm((v) => !v)}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA]"
-                    >
-                      <PlusCircle className="h-4 w-4" /> Amostra CC
-                    </button>
-                  </div>
-                ) : undefined
-              }
-              primaryAction={
-                campaignsSection === 'mansory_cc' ? (
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => setShowCampForm((v) => !v)}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+                    onClick={() => setShowCpnForm((v) => !v)}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA]"
                   >
-                    <PlusCircle className="h-4 w-4" /> Nova Campanha de Vídeo
+                    <PlusCircle className="h-4 w-4" /> Cupom CC
                   </button>
-                ) : undefined
+                  <button
+                    type="button"
+                    onClick={() => setShowSmpForm((v) => !v)}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA]"
+                  >
+                    <PlusCircle className="h-4 w-4" /> Amostra CC
+                  </button>
+                </div>
               }
             />
-
-            {/* Clear Separation: Official TikTok Shop Flow vs Internal Mansory CC Benefits */}
-            <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F1F5FA] p-1 w-fit">
-              <button
-                type="button"
-                onClick={() => setCampaignsSection('tiktok_official')}
-                className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition ${
-                  campaignsSection === 'tiktok_official'
-                    ? 'bg-[#0F1016] text-white shadow-xs'
-                    : 'text-[#4A4B57] hover:text-[#0F1016]'
-                }`}
-              >
-                Operações Oficiais TikTok Shop ({state.commissionCampaigns.length + state.officialCoupons.length + state.sampleCampaigns.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setCampaignsSection('mansory_cc')}
-                className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition ${
-                  campaignsSection === 'mansory_cc'
-                    ? 'bg-[#0F1016] text-white shadow-xs'
-                    : 'text-[#4A4B57] hover:text-[#0F1016]'
-                }`}
-              >
-                Benefícios Internos Mansory · Moedas CC ({state.products.length})
-              </button>
-            </div>
-
-            {campaignsSection === 'tiktok_official' && (
-              <TikTokExternalCampaignsPanel
-                prefillCommissionProductId={prefillCommissionProductId}
-                onClearPrefill={() => setPrefillCommissionProductId(null)}
-              />
-            )}
-
-            {campaignsSection === 'mansory_cc' && (
-              <div className="space-y-6">
-            {showCampForm && (
-              <form
-                onSubmit={handleCreateCamp}
-                className="rounded-xl border border-gray-200 bg-white p-5 space-y-4"
-              >
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-gray-900">Nova Campanha de Vídeo</h3>
-                  <button
-                    type="button"
-                    onClick={() => setShowCampForm(false)}
-                    className="text-xs font-medium text-gray-500 hover:text-gray-900"
-                  >
-                    Fechar
-                  </button>
-                </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
-                      Nome do produto TikTok Shop *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={campName}
-                      onChange={(e) => setCampName(e.target.value)}
-                      placeholder="Ex.: Sérum Vitamina C 15%"
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm focus:border-[#0B1530] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">Categoria</label>
-                    <input
-                      type="text"
-                      value={campCategory}
-                      onChange={(e) => setCampCategory(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm focus:border-[#0B1530] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">Preço (R$)</label>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      step="0.01"
-                      value={campPrice}
-                      onChange={(e) => setCampPrice(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 font-mono text-sm focus:border-[#0B1530] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
-                      Meta vídeos p/ 15%
-                    </label>
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      value={campTargetVideos}
-                      onChange={(e) => setCampTargetVideos(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 font-mono text-sm focus:border-[#0B1530] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
-                      Pontuação mínima (0–1000)
-                    </label>
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      value={campMinScore}
-                      onChange={(e) => setCampMinScore(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 font-mono text-sm focus:border-[#0B1530] focus:outline-none"
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
-                      Link oficial afiliado
-                    </label>
-                    <input
-                      type="url"
-                      inputMode="url"
-                      value={campLink}
-                      onChange={(e) => setCampLink(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm focus:border-[#0B1530] focus:outline-none"
-                    />
-                  </div>
-                  <div className="flex items-end">
-                    <button
-                      type="submit"
-                      className="min-h-[44px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
-                    >
-                      Publicar Campanha
-                    </button>
-                  </div>
-                </div>
-              </form>
-            )}
 
             {showCpnForm && (
               <form
@@ -868,7 +670,7 @@ export function SellerModeView({
                 className="rounded-xl border border-gray-200 bg-white p-5 space-y-4"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-gray-900">Lançar Cupom de Criador</h3>
+                  <h3 className="text-sm font-bold text-gray-900">Lançar Cupom de Criador (CC)</h3>
                   <button
                     type="button"
                     onClick={() => setShowCpnForm(false)}
@@ -928,7 +730,7 @@ export function SellerModeView({
                 className="rounded-xl border border-gray-200 bg-white p-5 space-y-4"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-gray-900">Publicar Amostra ou Leilão</h3>
+                  <h3 className="text-sm font-bold text-gray-900">Publicar Amostra ou Leilão (CC)</h3>
                   <button
                     type="button"
                     onClick={() => setShowSmpForm(false)}
@@ -994,176 +796,64 @@ export function SellerModeView({
               </form>
             )}
 
-            {/* Campaigns & 15% upgrades DataTable */}
-            <DataTable<ProductItem>
-              rows={state.products}
-              rowKey={(p) => p.id}
-              searchPlaceholder="Buscar campanha por produto ou loja..."
-              searchPredicate={(p, q) =>
-                p.name.toLowerCase().includes(q) ||
-                p.sellerName.toLowerCase().includes(q) ||
-                p.category.toLowerCase().includes(q)
-              }
-              emptyTitle="Nenhuma campanha encontrada"
-              emptyDescription="Importe um produto do TikTok Shop ou crie sua primeira campanha de vídeo."
-              columns={[
-                {
-                  key: 'product',
-                  header: 'Produto / Loja',
-                  render: (p) => (
-                    <div className="min-w-0">
-                      <p className="font-semibold text-gray-900">{p.name}</p>
-                      <p className="text-[11px] text-gray-500">
-                        {p.sellerName} · {formatBRL(p.priceBrl)}
-                      </p>
-                    </div>
-                  ),
-                },
-                {
-                  key: 'videos',
-                  header: 'Vídeos / Meta',
-                  render: (p) => (
-                    <span className="font-mono font-semibold text-gray-900">
-                      {p.validVideosCount} / {p.targetValidVideos}
-                    </span>
-                  ),
-                },
-                {
-                  key: 'minScore',
-                  header: 'Pontuação mín.',
-                  render: (p) => <span className="font-mono">{p.minScoreRequired} pts</span>,
-                },
-                {
-                  key: 'commission',
-                  header: 'Evolução da Comissão',
-                  render: (p) => {
-                    const readyFor15 =
-                      p.validVideosCount >= p.targetValidVideos && !p.upgraded15Confirmed;
-                    if (p.upgraded15Confirmed) {
-                      return <StatusText tone="success" label="Comissão 15% ativa" />;
-                    }
-                    if (readyFor15) {
-                      return (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPrefillCommissionProductId(p.id);
-                            setCampaignsSection('tiktok_official');
-                          }}
-                          className="min-h-[36px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-3.5 py-1 text-xs font-semibold text-white hover:from-[#132652] hover:to-[#0B1530]"
-                        >
-                          Configurar {p.elevatedCommissionPct}% no TikTok
-                        </button>
-                      );
-                    }
-                    return (
-                      <StatusText
-                        tone="neutral"
-                        label={`Em progresso (${p.baseCommissionPct}%)`}
-                      />
-                    );
-                  },
-                },
-              ]}
-              renderMobileCard={(p) => {
-                const readyFor15 =
-                  p.validVideosCount >= p.targetValidVideos && !p.upgraded15Confirmed;
-                return (
-                  <div className="space-y-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#0F1016]">{p.name}</p>
-                        <p className="text-xs text-[#6E7080]">
-                          {p.sellerName} · {formatBRL(p.priceBrl)}
-                        </p>
-                      </div>
-                      <span className="font-mono text-xs font-bold text-[#0F1016] shrink-0">
-                        {p.validVideosCount}/{p.targetValidVideos} víd.
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E2E8F0]">
-                      <span className="text-xs text-[#6E7080] font-mono">
-                        Pontuação ≥ {p.minScoreRequired} pts
-                      </span>
-                      {p.upgraded15Confirmed ? (
-                        <StatusText tone="success" label="Comissão confirmada no TikTok" />
-                      ) : readyFor15 ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPrefillCommissionProductId(p.id);
-                            setCampaignsSection('tiktok_official');
-                          }}
-                          className="min-h-[40px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-1.5 text-xs font-semibold text-white"
-                        >
-                          Configurar {p.elevatedCommissionPct}% no TikTok
-                        </button>
-                      ) : (
-                        <StatusText tone="neutral" label={`Base ${p.baseCommissionPct}%`} />
-                      )}
-                    </div>
-                  </div>
-                );
-              }}
-            />
+            <TikTokExternalCampaignsPanel />
 
-            {/* Active Auctions Control */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
-              <div className="flex items-center gap-2">
-                <Gavel className="h-4 w-4 text-[#0B1530]" />
-                <h2 className="text-sm font-bold text-[#0F1016]">
-                  Leilões de Amostras (Seleção Ponderada 40/30/20/10)
-                </h2>
-              </div>
-              <div className="space-y-3">
-                {state.sampleOpportunities
-                  .filter((o) => o.mode === 'auction')
-                  .map((opp) => (
-                    <div
-                      key={opp.id}
-                      className="rounded-xl border border-[#E2E8F0] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
-                    >
-                      <div>
-                        <p className="text-sm font-bold text-[#0F1016]">{opp.productName}</p>
-                        <div className="text-[#6E7080] mt-0.5 flex flex-wrap items-center gap-2">
-                          <span>
-                            {opp.bids.length} lance(s) · {opp.unitsRemaining}/{opp.unitsTotal} un
-                          </span>
-                          <StatusText
-                            tone={opp.status === 'aberta' ? 'success' : 'neutral'}
-                            label={opp.status}
-                          />
+            {/* Active Sample Auctions Control (CC) */}
+            {state.sampleOpportunities.some((o) => o.mode === 'auction') && (
+              <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Gavel className="h-4 w-4 text-[#0B1530]" />
+                  <h2 className="text-sm font-bold text-[#0F1016]">
+                    Leilões de Amostras (Seleção Ponderada 40/30/20/10)
+                  </h2>
+                </div>
+                <div className="space-y-3">
+                  {state.sampleOpportunities
+                    .filter((o) => o.mode === 'auction')
+                    .map((opp) => (
+                      <div
+                        key={opp.id}
+                        className="rounded-xl border border-[#E2E8F0] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
+                      >
+                        <div>
+                          <p className="text-sm font-bold text-[#0F1016]">{opp.productName}</p>
+                          <div className="text-[#6E7080] mt-0.5 flex flex-wrap items-center gap-2">
+                            <span>
+                              {opp.bids.length} lance(s) · {opp.unitsRemaining}/{opp.unitsTotal} un
+                            </span>
+                            <StatusText
+                              tone={opp.status === 'aberta' ? 'success' : 'neutral'}
+                              label={opp.status}
+                            />
+                          </div>
                         </div>
+                        {opp.status === 'aberta' && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirmAction({
+                                title: 'Encerrar leilão e selecionar vencedores',
+                                description: `Deseja selecionar os criadores vencedores para "${opp.productName}"? Os demais participantes receberão 100% das Moedas de volta.`,
+                                confirmLabel: 'Selecionar vencedores',
+                                tone: 'emerald',
+                                onConfirm: () => selectSampleAuctionWinners(opp.id),
+                              })
+                            }
+                            className="min-h-[42px] rounded-full bg-[#0F1016] px-5 py-2 font-semibold text-white hover:bg-[#132652] transition-colors shrink-0"
+                          >
+                            Selecionar vencedores e devolver moedas
+                          </button>
+                        )}
                       </div>
-                      {opp.status === 'aberta' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setConfirmAction({
-                              title: 'Encerrar leilão e selecionar vencedores',
-                              description: `Deseja selecionar os criadores vencedores para "${opp.productName}"? Os demais participantes receberão 100% das Moedas de volta.`,
-                              confirmLabel: 'Selecionar vencedores',
-                              tone: 'emerald',
-                              onConfirm: () => selectSampleAuctionWinners(opp.id),
-                            })
-                          }
-                          className="min-h-[42px] rounded-full bg-[#0F1016] px-5 py-2 font-semibold text-white hover:bg-[#132652] transition-colors shrink-0"
-                        >
-                          Selecionar vencedores e devolver moedas
-                        </button>
-                      )}
-                    </div>
-                  ))}
-              </div>
-            </div>
+                    ))}
+                </div>
               </div>
             )}
           </div>
         )}
 
         {/* TAB 6: TRANSMISSÕES AO VIVO */}
-        {subTab === 'lives' && (
+        {subTab === 'lives' && showLiveArea && (
           <div className="space-y-6">
             <PageHeader
               title="Campanhas de Transmissão ao Vivo"
@@ -1187,7 +877,7 @@ export function SellerModeView({
                     required
                     value={lcpTitle}
                     onChange={(e) => setLcpTitle(e.target.value)}
-                    placeholder="Ex.: Maratona Skincare de Inverno"
+                    placeholder="Ex.: Maratona de Beleza de Inverno"
                     className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
                   />
                 </div>
@@ -1388,37 +1078,8 @@ export function SellerModeView({
           <div className="space-y-6">
             <PageHeader
               title="Criadores, Pontuação e Avaliações"
-              description="Defina a pontuação mínima das suas campanhas, filtre criadores por nicho/vendas e registre avaliações de entrega."
+              description="Filtre criadores por nicho, pontuação ou vendas e registre avaliações de entrega."
             />
-
-            {/* Campaign minScore Editor */}
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <h2 className="text-sm font-bold text-gray-900 mb-3">
-                Pontuação Mínima por Campanha
-              </h2>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {state.products.map((p) => (
-                  <div
-                    key={p.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 p-3 text-xs"
-                  >
-                    <span className="font-medium text-gray-900 truncate flex-1 min-w-[140px]">
-                      {p.name}
-                    </span>
-                    <select
-                      value={p.minScoreRequired}
-                      onChange={(e) => updateProductMinScore(p.id, Number(e.target.value))}
-                      className="min-h-[38px] rounded-lg border border-gray-200 bg-white px-2.5 py-1 font-mono text-xs shrink-0"
-                    >
-                      <option value={0}>0 pts (Bronze+)</option>
-                      <option value={400}>400 pts (Prata+)</option>
-                      <option value={600}>600 pts (Ouro+)</option>
-                      <option value={800}>800 pts (Diamante)</option>
-                    </select>
-                  </div>
-                ))}
-              </div>
-            </div>
 
             {/* Combined Filters */}
             <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-4">
@@ -1453,17 +1114,19 @@ export function SellerModeView({
                   </select>
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-gray-500">Histórico ao Vivo</label>
-                  <select
-                    value={liveFilter}
-                    onChange={(e) => setLiveFilter(e.target.value as 'todos' | 'com_live')}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5"
-                  >
-                    <option value="todos">Todos</option>
-                    <option value="com_live">Com transmissões ao vivo</option>
-                  </select>
-                </div>
+                {showLiveArea && (
+                  <div>
+                    <label className="mb-1 block text-gray-500">Histórico ao Vivo</label>
+                    <select
+                      value={liveFilter}
+                      onChange={(e) => setLiveFilter(e.target.value as 'todos' | 'com_live')}
+                      className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5"
+                    >
+                      <option value="todos">Todos</option>
+                      <option value="com_live">Com transmissões ao vivo</option>
+                    </select>
+                  </div>
+                )}
 
                 <div>
                   <label className="mb-1 block text-gray-500">Vendas mínimas (R$)</label>
@@ -1531,7 +1194,7 @@ export function SellerModeView({
                         {formatBRL(c.gmvTotalBrl)}
                       </p>
                       <p className="text-[11px] text-gray-500">
-                        {c.validVideosTotal} vídeos · {c.liveCount} lives
+                        {c.validVideosTotal} vídeos{showLiveArea ? ` · ${c.liveCount} transmissões` : ''}
                       </p>
                     </div>
                   ),
@@ -1589,7 +1252,7 @@ export function SellerModeView({
                     </div>
                     <div className="flex items-center justify-between text-xs text-gray-600 pt-2 border-t border-gray-100">
                       <span>
-                        {c.validVideosTotal} víd. · {c.liveCount} lives ·{' '}
+                        {c.validVideosTotal} víd.{showLiveArea ? ` · ${c.liveCount} transm.` : ''} ·{' '}
                         <strong className="font-mono text-gray-900">{formatBRL(c.gmvTotalBrl)}</strong>
                       </span>
                       <button

@@ -15,6 +15,7 @@ import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
 import { ExternalOperationType, ExternalTikTokOperation } from '../../state/types.ts';
 import {
   DEFAULT_LOCAL_AUDIT_REPORT,
+  formatTikTokStatusPtBr,
   TikTokIntegrationAuditReport,
 } from '../../lib/tiktokExternal.ts';
 import { formatDateTimeBR, safeHttpHref } from '../../lib/format.ts';
@@ -155,7 +156,7 @@ export function AdminExternalOperationsTab() {
       flag,
       divergenceNote ||
         (flag
-          ? 'Divergência sinalizada para o Seller verificar na conta oficial TikTok Shop.'
+          ? 'Divergência sinalizada para o lojista verificar na conta oficial TikTok Shop.'
           : 'Divergência encerrada após verificação.')
     );
     setBusy(false);
@@ -229,8 +230,8 @@ export function AdminExternalOperationsTab() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Central de Operações Externas & Auditoria TikTok Shop"
-        description="Monitoramento global de comissões, cupons oficiais, amostras grátis e pedidos com rastreabilidade entre status interno da Mansory e status confirmado no TikTok Shop."
+        title="Central de Operações Externas e Auditoria TikTok Shop"
+        description="Monitoramento global de cupons oficiais, amostras grátis e pedidos com rastreabilidade entre a situação interna na Mansory e a situação confirmada no TikTok Shop."
         primaryAction={
           <button
             type="button"
@@ -250,12 +251,12 @@ export function AdminExternalOperationsTab() {
         <Lock className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
         <div>
           <p className="font-bold text-gray-900">
-            Governança Estrita: Somente Leitura nas Configurações da Loja do Seller
+            Governança Estrita: Somente Leitura nas Configurações da Loja do Lojista
           </p>
           <p className="mt-0.5 text-gray-600">
-            O Admin acompanha todo o histórico de links, datas, responsáveis e evidências e pode{' '}
-            <strong>sinalizar ou encerrar divergências</strong> para auditoria. O Admin não altera
-            comissões, cupons ou configurações externas da loja de um Seller sem autorização.
+            A administração acompanha todo o histórico de links, datas, responsáveis e evidências e
+            pode <strong>sinalizar ou encerrar divergências</strong> para auditoria, sem alterar
+            cupons ou configurações externas da loja de um lojista sem autorização.
           </p>
         </div>
       </div>
@@ -298,7 +299,7 @@ export function AdminExternalOperationsTab() {
       <DataTable<ExternalTikTokOperation>
         rows={filteredOps}
         rowKey={(op) => op.id}
-        searchPlaceholder="Buscar por loja, produto, creator, ID interno ou ID externo..."
+        searchPlaceholder="Buscar por loja, produto, criador, código interno ou código externo..."
         searchPredicate={(op, q) =>
           op.storeName.toLowerCase().includes(q) ||
           (op.productName || '').toLowerCase().includes(q) ||
@@ -309,11 +310,6 @@ export function AdminExternalOperationsTab() {
         }
         filters={[
           { id: 'all', label: 'Todos os tipos', count: ops.length },
-          {
-            id: 'comissao',
-            label: 'Comissões',
-            count: ops.filter((o) => o.operationType === 'comissao').length,
-          },
           {
             id: 'cupom',
             label: 'Cupons Oficiais',
@@ -337,7 +333,7 @@ export function AdminExternalOperationsTab() {
           setDivergenceNote(op.divergenceNote || '');
         }}
         emptyTitle="Nenhuma operação externa encontrada neste filtro"
-        emptyDescription="Selecione outro indicador ou aguarde novos registros dos Sellers."
+        emptyDescription="Selecione outro indicador ou aguarde novos registros dos lojistas."
         columns={[
           {
             key: 'op',
@@ -356,14 +352,14 @@ export function AdminExternalOperationsTab() {
                 </div>
                 <p className="font-semibold text-gray-900 truncate max-w-xs">{op.referenceTitle}</p>
                 <p className="text-[11px] text-gray-500">
-                  {op.storeName} · {op.creatorName || 'Grupo elegível'}
+                  {op.storeName} · {formatTikTokStatusPtBr(op.creatorName || 'Grupo elegível')}
                 </p>
               </div>
             ),
           },
           {
             key: 'internal',
-            header: 'Status Interno (Mansory)',
+            header: 'Situação Interna (Mansory)',
             render: (op) => (
               <StatusText
                 tone={
@@ -377,13 +373,13 @@ export function AdminExternalOperationsTab() {
                     ? 'danger'
                     : 'warning'
                 }
-                label={op.internalStatus}
+                label={formatTikTokStatusPtBr(op.internalStatus)}
               />
             ),
           },
           {
             key: 'external',
-            header: 'Status Externo (TikTok Shop)',
+            header: 'Situação Externa (TikTok Shop)',
             render: (op) => (
               <StatusText
                 tone={
@@ -394,7 +390,7 @@ export function AdminExternalOperationsTab() {
                     ? 'success'
                     : 'neutral'
                 }
-                label={op.externalStatusConfirmed}
+                label={formatTikTokStatusPtBr(op.externalStatusConfirmed)}
               />
             ),
           },
@@ -425,11 +421,12 @@ export function AdminExternalOperationsTab() {
             </div>
             <div className="grid grid-cols-1 gap-1 pt-2 border-t border-gray-100 text-xs">
               <p>
-                <span className="text-gray-500">Mansory:</span> <strong>{op.internalStatus}</strong>
+                <span className="text-gray-500">Mansory:</span>{' '}
+                <strong>{formatTikTokStatusPtBr(op.internalStatus)}</strong>
               </p>
               <p>
                 <span className="text-gray-500">TikTok Shop:</span>{' '}
-                <strong>{op.externalStatusConfirmed}</strong>
+                <strong>{formatTikTokStatusPtBr(op.externalStatusConfirmed)}</strong>
               </p>
             </div>
           </div>
@@ -447,7 +444,7 @@ export function AdminExternalOperationsTab() {
               Auditoria Técnica de Integrações TikTok Shop
             </div>
             <h2 className="mt-1 text-base font-bold text-gray-900">
-              Estado Real das APIs, Permissões, Tokens e Webhooks
+              Estado Real das Integrações, Permissões e Notificações
             </h2>
             <p className="mt-0.5 text-xs text-gray-600">{auditReport.summary}</p>
           </div>
@@ -464,25 +461,25 @@ export function AdminExternalOperationsTab() {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4 text-xs">
           <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-            <p className="text-[10px] font-semibold uppercase text-gray-500">Modo Arquitetural</p>
+            <p className="text-[10px] font-semibold uppercase text-gray-500">Modo Operacional</p>
             <p className="mt-1 font-bold text-gray-900">Fluxo Externo Assistido</p>
           </div>
           <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
             <p className="text-[10px] font-semibold uppercase text-gray-500">
-              Tokens OAuth Partner API
+              Autorização Oficial
             </p>
             <p className="mt-1 font-bold text-amber-800">
               {auditReport.tokensAndAuth.sellerOAuthConnected
-                ? `Conectado (${auditReport.tokensAndAuth.activeTokensCount} token(s))`
-                : 'Não configurados (0 tokens)'}
+                ? `Conectado (${auditReport.tokensAndAuth.activeTokensCount} acesso(s))`
+                : 'Não configurada (0 acessos)'}
             </p>
           </div>
           <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
             <p className="text-[10px] font-semibold uppercase text-gray-500">
-              Webhooks TikTok Shop
+              Notificações Automáticas
             </p>
             <p className="mt-1 font-bold text-amber-800">
-              {auditReport.webhooks.configured ? 'Ativos' : 'Não configurados'}
+              {auditReport.webhooks.configured ? 'Ativas' : 'Não configuradas'}
             </p>
           </div>
           <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
@@ -496,7 +493,7 @@ export function AdminExternalOperationsTab() {
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-2 text-xs">
-          <p className="font-bold text-gray-900">APIs e Endpoints Auditados</p>
+          <p className="font-bold text-gray-900">Integrações e Rotas Auditadas</p>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
             {auditReport.availableApis.map((api) => (
               <div key={api.endpoint} className="rounded-lg border border-gray-200 bg-white p-3">
@@ -511,7 +508,7 @@ export function AdminExternalOperationsTab() {
                       api.status === 'ativo'
                         ? 'Ativo (leitura assistida)'
                         : api.status === 'credencial_sem_oauth'
-                        ? 'Credencial sem OAuth Seller'
+                        ? 'Credencial sem autorização do lojista'
                         : 'Não configurada'
                     }
                   />
@@ -587,29 +584,31 @@ export function AdminExternalOperationsTab() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-gray-500">Creator(s)</dt>
-                <dd className="mt-0.5 text-gray-800">{liveSelectedOp.creatorName || '—'}</dd>
+                <dt className="text-[10px] font-semibold uppercase text-gray-500">Criador(es)</dt>
+                <dd className="mt-0.5 text-gray-800">
+                  {formatTikTokStatusPtBr(liveSelectedOp.creatorName || '—')}
+                </dd>
               </div>
               <div>
                 <dt className="text-[10px] font-semibold uppercase text-gray-500">Responsável</dt>
                 <dd className="mt-0.5 text-gray-800">
-                  {liveSelectedOp.confirmedBy || 'Aguardando confirmação do Seller'}
+                  {liveSelectedOp.confirmedBy || 'Aguardando confirmação do lojista'}
                 </dd>
               </div>
               <div>
                 <dt className="text-[10px] font-semibold uppercase text-gray-500">
-                  Status Interno (Mansory)
+                  Situação Interna (Mansory)
                 </dt>
                 <dd className="mt-0.5 font-semibold text-gray-900">
-                  {liveSelectedOp.internalStatus}
+                  {formatTikTokStatusPtBr(liveSelectedOp.internalStatus)}
                 </dd>
               </div>
               <div>
                 <dt className="text-[10px] font-semibold uppercase text-gray-500">
-                  Status Externo (TikTok Shop)
+                  Situação Externa (TikTok Shop)
                 </dt>
                 <dd className="mt-0.5 font-semibold text-gray-900">
-                  {liveSelectedOp.externalStatusConfirmed}
+                  {formatTikTokStatusPtBr(liveSelectedOp.externalStatusConfirmed)}
                 </dd>
               </div>
               <div className="col-span-2">
@@ -647,10 +646,10 @@ export function AdminExternalOperationsTab() {
             <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
               <p className="font-bold text-gray-900 flex items-center gap-1.5">
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
-                Sinalização de Divergência (Somente Auditoria Admin)
+                Sinalização de Divergência (Somente Auditoria Administrativa)
               </p>
               <p className="text-[11px] text-gray-500">
-                Esta ação registra uma nota de auditoria para o Seller revisar a operação no TikTok
+                Esta ação registra uma nota de auditoria para o lojista revisar a operação no TikTok
                 Shop, sem modificar configurações da loja.
               </p>
               <textarea
@@ -668,7 +667,7 @@ export function AdminExternalOperationsTab() {
                     onClick={() => void handleToggleDivergence(true)}
                     className="min-h-[40px] flex-1 rounded-full bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-60 transition-colors"
                   >
-                    Sinalizar Divergência ao Seller
+                    Sinalizar Divergência ao Lojista
                   </button>
                 ) : (
                   <button
@@ -696,28 +695,39 @@ export function AdminExternalOperationsTab() {
                     className="rounded-lg border border-gray-200 bg-white p-3 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-gray-900">{h.action}</span>
+                      <span className="font-semibold text-gray-900">
+                        {formatTikTokStatusPtBr(h.action)}
+                      </span>
                       <span className="font-mono text-[10px] text-gray-500">
                         {formatDateTimeBR(h.timestamp)}
                       </span>
                     </div>
                     <p className="text-[11px] text-gray-600">
-                      {h.actorRole}: <strong>{h.actor}</strong>
+                      {h.actorRole === 'Seller'
+                        ? 'Lojista'
+                        : h.actorRole === 'Admin'
+                        ? 'Administrador'
+                        : h.actorRole}
+                      : <strong>{h.actor}</strong>
                     </p>
                     {h.toInternal && (
                       <p className="text-[11px] text-gray-600">
-                        Mansory: {h.fromInternal ? `${h.fromInternal} → ` : ''}
-                        <strong>{h.toInternal}</strong>
+                        Mansory:{' '}
+                        {h.fromInternal ? `${formatTikTokStatusPtBr(h.fromInternal)} → ` : ''}
+                        <strong>{formatTikTokStatusPtBr(h.toInternal)}</strong>
                       </p>
                     )}
                     {h.toExternal && (
                       <p className="text-[11px] text-gray-600">
-                        TikTok Shop: {h.fromExternal ? `${h.fromExternal} → ` : ''}
-                        <strong>{h.toExternal}</strong>
+                        TikTok Shop:{' '}
+                        {h.fromExternal ? `${formatTikTokStatusPtBr(h.fromExternal)} → ` : ''}
+                        <strong>{formatTikTokStatusPtBr(h.toExternal)}</strong>
                       </p>
                     )}
                     {h.evidence && (
-                      <p className="text-[11px] text-gray-500 italic">Evidência: {h.evidence}</p>
+                      <p className="text-[11px] text-gray-500 italic">
+                        Evidência: {formatTikTokStatusPtBr(h.evidence)}
+                      </p>
                     )}
                   </div>
                 ))}

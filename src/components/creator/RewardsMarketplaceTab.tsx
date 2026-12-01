@@ -57,7 +57,6 @@ export function RewardsMarketplaceTab({
 
   const officialCount =
     state.sampleCampaigns.filter((c) => c.creatorVisible).length +
-    state.commissionCampaigns.filter((c) => c.creatorVisible).length +
     state.officialCoupons.filter((c) => c.creatorVisible).length;
 
   const auctionOpps = state.sampleOpportunities.filter((o) => o.mode === 'auction');

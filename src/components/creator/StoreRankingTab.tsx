@@ -576,7 +576,7 @@ export function StoreRankingTab({
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-emerald-600 shrink-0" />
                 <h2 className="text-sm font-bold text-gray-900">
-                  Ranking Orgânico por Mérito ({organicStores.length})
+                  Classificação Orgânica por Mérito ({organicStores.length})
                 </h2>
               </div>
               <span className="text-xs text-gray-500">
@@ -621,7 +621,7 @@ export function StoreRankingTab({
                             <span className="font-mono tabular-nums">
                               {stProducts.length || st.productsCount} produtos
                             </span>{' '}
-                            · Score ≥{' '}
+                            · Pontuação ≥{' '}
                             <span className="font-mono tabular-nums">{st.minScoreRequired}</span>
                           </p>
 

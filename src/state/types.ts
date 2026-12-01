@@ -827,6 +827,7 @@ export interface CommunityConfig {
   supportWhatsappUrl: string;
   supportLabel: string;
   groups: CommunityGroupConfig[];
+  showLiveArea?: boolean;
   updatedByEmail?: string;
   updatedAt?: string;
 }

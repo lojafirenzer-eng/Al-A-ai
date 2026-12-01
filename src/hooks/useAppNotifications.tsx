@@ -226,7 +226,6 @@ export function AppNotificationWatcher() {
     const currentCampaignIds = new Set<string>([
       ...state.products.map((p) => `prod:${p.id}`),
       ...state.sampleCampaigns.map((c) => `smp:${c.id}`),
-      ...state.commissionCampaigns.map((c) => `com:${c.id}`),
     ]);
 
     if (!initializedRef.current) {
@@ -288,9 +287,6 @@ export function AppNotificationWatcher() {
           } else if (id.startsWith('smp:')) {
             const c = state.sampleCampaigns.find((item) => `smp:${item.id}` === id);
             if (c) latestTitle = c.productName;
-          } else if (id.startsWith('com:')) {
-            const c = state.commissionCampaigns.find((item) => `com:${item.id}` === id);
-            if (c) latestTitle = c.campaignName;
           }
         }
       }
@@ -316,7 +312,6 @@ export function AppNotificationWatcher() {
     state.videos,
     state.products,
     state.sampleCampaigns,
-    state.commissionCampaigns,
     sendAppNotification,
   ]);
 
