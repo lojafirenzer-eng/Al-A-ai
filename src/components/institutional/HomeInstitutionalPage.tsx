@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import {
   BRAND_SOLUTIONS,
   CREATOR_BENEFITS,
@@ -221,8 +221,8 @@ export function HomeInstitutionalPage({
             <div className="lg:col-span-7 flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8">
               <div className="flex items-start justify-between gap-4 border-b border-line pb-6">
                 <div>
-                  <span className="font-mono text-xs font-semibold tracking-[0.08em] text-brand-strong tabular-nums">
-                    {ECOSYSTEM_PILLARS[0].index} — {ECOSYSTEM_PILLARS[0].tag}
+                  <span className="text-sm font-semibold text-brand-strong">
+                    {ECOSYSTEM_PILLARS[0].tag}
                   </span>
                   <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-[1.75rem]">
                     {ECOSYSTEM_PILLARS[0].title}
@@ -253,11 +253,8 @@ export function HomeInstitutionalPage({
                   className="flex-1 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8 flex flex-col justify-between"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <span className="font-mono text-xs font-semibold tracking-[0.08em] text-brand-strong tabular-nums">
-                      {pillar.index} — {pillar.tag}
-                    </span>
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-subtle border border-line font-mono text-xs font-bold text-brand-strong tabular-nums">
-                      0{idx + 2}
+                    <span className="text-sm font-semibold text-brand-strong">
+                      {pillar.tag}
                     </span>
                   </div>
                   <div className="mt-5">
@@ -275,8 +272,8 @@ export function HomeInstitutionalPage({
             <article className="lg:col-span-12 rounded-2xl bg-ink p-6 text-white shadow-xl sm:p-8 lg:p-10">
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
                 <div className="lg:col-span-4">
-                  <span className="font-mono text-xs font-semibold tracking-[0.08em] text-brand-bright tabular-nums">
-                    {ECOSYSTEM_PILLARS[3].index} — {ECOSYSTEM_PILLARS[3].tag}
+                  <span className="text-sm font-semibold text-brand-bright">
+                    {ECOSYSTEM_PILLARS[3].tag}
                   </span>
                   <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-white sm:text-[1.75rem]">
                     {ECOSYSTEM_PILLARS[3].title}
@@ -503,9 +500,7 @@ export function HomeInstitutionalPage({
                     key={solution}
                     className="flex items-start gap-3.5 border-b border-subtle py-4 text-[0.95rem] text-ink"
                   >
-                    <span className="font-mono text-xs font-bold text-brand tabular-nums mt-1">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
                     <span>{solution}</span>
                   </li>
                 ))}

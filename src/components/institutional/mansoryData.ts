@@ -95,7 +95,7 @@ export const DEFAULT_SOCIAL_LINKS: SocialLinksConfig = {
 export const ECOSYSTEM_PILLARS = [
   {
     index: '01',
-    tag: 'CRIADORES',
+    tag: 'Criadores',
     title: 'Rede preparada para criar e vender todos os dias',
     description:
       'Formamos e apoiamos criadores brasileiros para produzir vídeos autênticos, recomendar produtos certos e gerar comissões recorrentes no TikTok Shop.',
@@ -103,7 +103,7 @@ export const ECOSYSTEM_PILLARS = [
   },
   {
     index: '02',
-    tag: 'MARCAS',
+    tag: 'Marcas',
     title: 'Operação comercial orientada a pedidos',
     description:
       'Aproximamos lojas e marcas de uma rede selecionada de afiliados e campanhas focadas em conversão, não apenas em visualizações.',
@@ -111,7 +111,7 @@ export const ECOSYSTEM_PILLARS = [
   },
   {
     index: '03',
-    tag: 'CONTEÚDO E VENDAS',
+    tag: 'Conteúdo e vendas',
     title: 'Vídeos e lives feitos para converter',
     description:
       'Unimos roteiros validados, criadores ativos, inteligência criativa e transmissões ao vivo planejadas para transformar audiência em vendas.',
@@ -119,7 +119,7 @@ export const ECOSYSTEM_PILLARS = [
   },
   {
     index: '04',
-    tag: 'OPERAÇÃO E TECNOLOGIA',
+    tag: 'Operação e tecnologia',
     title: 'Gestão centralizada para crescer com previsibilidade',
     description:
       'Plataforma própria para acompanhar vídeos, comissões, amostras, campanhas e resultados em tempo real, com controle total da operação.',

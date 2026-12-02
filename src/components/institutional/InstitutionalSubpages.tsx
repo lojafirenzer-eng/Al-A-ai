@@ -300,8 +300,8 @@ export function InstitutionalSubpages({
                       key={benefit}
                       className="flex items-start gap-4 border-b border-subtle py-4 text-base text-ink last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
                     >
-                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-subtle border border-line font-mono text-xs font-bold text-brand-strong tabular-nums">
-                        {String(idx + 1).padStart(2, '0')}
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-strong" aria-hidden="true">
+                        <Check className="h-4 w-4" />
                       </span>
                       <span className="pt-0.5">{benefit}</span>
                     </li>
@@ -313,7 +313,7 @@ export function InstitutionalSubpages({
             {/* Transparent Mechanics */}
             <div className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-3">
               <div className="rounded-2xl border border-line bg-white p-7 shadow-sm">
-                <p className="font-mono text-xs font-bold text-brand-strong">01 · MOEDAS DE CRIADOR</p>
+                <p className="text-sm font-semibold text-brand-strong">Moedas de Criador</p>
                 <h3 className="mt-3 font-display text-xl font-bold text-ink">
                   Ganhe créditos a cada entrega
                 </h3>
@@ -327,8 +327,8 @@ export function InstitutionalSubpages({
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-white/15 blur-2xl"
                 />
-                <p className="relative z-10 font-mono text-xs font-bold text-line">
-                  02 · PONTUAÇÃO DO CRIADOR
+                <p className="relative z-10 text-sm font-semibold text-line">
+                  Pontuação do Criador
                 </p>
                 <h3 className="relative z-10 mt-3 font-display text-xl font-bold">
                   Crescimento por desempenho real
@@ -343,8 +343,8 @@ export function InstitutionalSubpages({
                   aria-hidden="true"
                   className="pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full bg-brand/25 blur-2xl"
                 />
-                <p className="relative z-10 font-mono text-xs font-bold text-brand-bright">
-                  03 · VENDAS AO VIVO
+                <p className="relative z-10 text-sm font-semibold text-brand-bright">
+                  Vendas ao vivo
                 </p>
                 <h3 className="relative z-10 mt-3 font-display text-xl font-bold">
                   Recompensas e Impulso ao Vivo
@@ -538,8 +538,8 @@ export function InstitutionalSubpages({
                       key={sol}
                       className="flex items-start gap-4 border-b border-subtle py-4 text-base text-ink last:border-b-0"
                     >
-                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-subtle border border-line font-mono text-xs font-bold text-brand-strong tabular-nums">
-                        {String(idx + 1).padStart(2, '0')}
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-strong" aria-hidden="true">
+                        <Check className="h-4 w-4" />
                       </span>
                       <span className="pt-0.5">{sol}</span>
                     </li>
@@ -673,7 +673,7 @@ export function InstitutionalSubpages({
                   }`}
                 >
                   <span
-                    className={`font-mono text-xs font-bold tracking-[0.08em] tabular-nums ${
+                    className={`text-sm font-semibold ${
                       pillar.tone === 'ink'
                         ? 'text-brand-bright'
                         : pillar.tone === 'teal-soft'
@@ -681,7 +681,7 @@ export function InstitutionalSubpages({
                         : 'text-brand-strong'
                     }`}
                   >
-                    {pillar.index} — {pillar.tag}
+                    {pillar.tag}
                   </span>
                   <h2 className="mt-3 font-display text-2xl font-bold tracking-[-0.03em]">
                     {pillar.title}
@@ -710,7 +710,7 @@ export function InstitutionalSubpages({
                     key={item.step}
                     className="rounded-3xl border border-line bg-white p-6 space-y-3 shadow-sm"
                   >
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-subtle border border-line font-mono text-xs font-bold text-brand-strong tabular-nums">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-sm font-semibold text-brand-strong tabular-nums">
                       {item.step}
                     </span>
                     <h3 className="font-display text-xl font-bold text-ink">{item.title}</h3>
