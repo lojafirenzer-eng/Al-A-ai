@@ -56,7 +56,7 @@ export function InstitutionalSubpages({
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <p className="text-sm font-semibold text-brand-strong">
-                FAZER PARTE DA MANSORY
+                Fazer parte da Mansory
               </p>
               <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-ink text-balance sm:text-[3.5rem]">
                 Escolha como você quer{' '}
@@ -79,7 +79,7 @@ export function InstitutionalSubpages({
                 />
                 <div className="relative z-10 p-8 sm:p-10">
                   <p className="text-sm font-semibold text-line">
-                    01 — PARA CRIADORES DE CONTEÚDO
+                    Para criadores de conteúdo
                   </p>
                   <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] sm:text-[2.25rem]">
                     Quero ser Criador
@@ -132,7 +132,7 @@ export function InstitutionalSubpages({
                 />
                 <div className="relative z-10 p-8 sm:p-10">
                   <p className="text-sm font-semibold text-brand-bright">
-                    02 — PARA MARCAS E LOJISTAS
+                    Para marcas e lojistas
                   </p>
                   <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] sm:text-[2.25rem]">
                     Quero crescer com a Mansory
@@ -181,7 +181,7 @@ export function InstitutionalSubpages({
             <div className="mt-10 rounded-2xl border border-line bg-white p-6 shadow-sm sm:p-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="text-sm font-semibold text-brand-strong">
-                  ACESSO RÁPIDO À PLATAFORMA
+                  Acesso rápido à plataforma
                 </p>
                 <p className="mt-1 font-display text-lg font-bold text-ink">
                   Já tem conta cadastrada na Mansory?
@@ -228,7 +228,7 @@ export function InstitutionalSubpages({
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-6">
                 <p className="text-sm font-semibold text-brand-strong">
-                  PARA CRIADORES
+                  Para criadores
                 </p>
                 <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-ink text-balance sm:text-[3.4rem]">
                   Transforme seus vídeos em{' '}
@@ -286,7 +286,7 @@ export function InstitutionalSubpages({
             <div className="mt-16 border-t border-line pt-14">
               <div className="max-w-2xl">
                 <p className="text-sm font-semibold text-brand-strong">
-                  BENEFÍCIOS DA REDE
+                  Benefícios da rede
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-ink">
                   O que você encontra na Mansory
@@ -372,7 +372,7 @@ export function InstitutionalSubpages({
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
                 <p className="text-sm font-semibold text-brand-strong">
-                  CADASTRO OFICIAL
+                  Cadastro oficial
                 </p>
                 <h2
                   id="creators-next-step-title"
@@ -482,7 +482,7 @@ export function InstitutionalSubpages({
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-6">
                 <p className="text-sm font-semibold text-brand-strong">
-                  PARA MARCAS E LOJISTAS
+                  Para marcas e lojistas
                 </p>
                 <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-ink text-balance sm:text-[3.3rem]">
                   Sua marca precisa de mais do que alcance.{' '}
@@ -524,7 +524,7 @@ export function InstitutionalSubpages({
             <div className="mt-16 border-t border-line pt-14">
               <div className="max-w-2xl">
                 <p className="text-sm font-semibold text-brand-strong">
-                  ESCOPO OPERACIONAL
+                  Escopo operacional
                 </p>
                 <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.04em] text-ink">
                   Soluções completas para estruturar e escalar no TikTok Shop
@@ -553,7 +553,7 @@ export function InstitutionalSubpages({
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="text-sm font-semibold text-brand-strong">
-                    PLANOS COMERCIAIS
+                    Planos comerciais
                   </p>
                   <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.04em] text-ink">
                     Planos sob medida para o momento da sua loja
@@ -646,7 +646,7 @@ export function InstitutionalSubpages({
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <p className="text-sm font-semibold text-brand-strong">
-                NOSSO ECOSSISTEMA
+                Nosso ecossistema
               </p>
               <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-ink text-balance sm:text-[3.5rem]">
                 Mais do que uma agência.{' '}
@@ -725,7 +725,7 @@ export function InstitutionalSubpages({
               <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                 <div className="max-w-xl">
                   <p className="text-sm font-semibold text-brand-strong">
-                    AMBIENTE DIGITAL MANSORY
+                    Ambiente digital Mansory
                   </p>
                   <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
                     Tecnologia para conectar oportunidades.
@@ -768,7 +768,7 @@ export function InstitutionalSubpages({
             <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
               <div className="lg:col-span-7">
                 <p className="text-sm font-semibold text-brand-strong">
-                  SOBRE A MANSORY CO
+                  Sobre a Mansory Co
                 </p>
                 <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-ink text-balance sm:text-[3.5rem]">
                   Acreditamos no poder de{' '}
@@ -822,7 +822,7 @@ export function InstitutionalSubpages({
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
                 <p className="text-sm font-semibold text-brand-strong">
-                  ATENDIMENTO MANSORY
+                  Atendimento Mansory
                 </p>
                 <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-[-0.04em] text-ink text-balance sm:text-[3.1rem]">
                   Fale direto com a{' '}
@@ -874,7 +874,7 @@ export function InstitutionalSubpages({
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <div className="rounded-2xl border border-line bg-white p-7 shadow-sm sm:p-10">
             <p className="text-sm font-semibold text-brand-strong">
-              GOVERNANÇA E CONFORMIDADE
+              Governança e conformidade
             </p>
             <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-ink sm:text-[2.75rem]">
               {route === 'privacidade'

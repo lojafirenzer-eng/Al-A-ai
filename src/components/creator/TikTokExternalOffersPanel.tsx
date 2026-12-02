@@ -260,7 +260,7 @@ export function TikTokExternalOffersPanel({
                               : 'bg-ink text-white hover:bg-brand-strong'
                           }`}
                         >
-                          SOLICITAR AMOSTRA NO TIKTOK SHOP
+                          Solicitar amostra no TikTok Shop
                           <ExternalLink className="h-4 w-4" />
                         </a>
                       ) : (

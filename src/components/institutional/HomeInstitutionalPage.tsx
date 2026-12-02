@@ -77,7 +77,7 @@ export function HomeInstitutionalPage({
             {/* Hero Copy */}
             <div className="lg:col-span-6">
               <p className="text-sm font-semibold text-brand-strong sm:text-[0.8125rem]">
-                MANSORY CO — CRIAÇÃO. COMÉRCIO. CRESCIMENTO.
+                Mansory Co — Criação. Comércio. Crescimento.
               </p>
 
               <h1 className="mt-4 font-display text-[2.25rem] font-bold leading-[1.06] tracking-[-0.04em] text-ink text-balance sm:text-[3.25rem] lg:text-[4rem]">
@@ -134,8 +134,8 @@ export function HomeInstitutionalPage({
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/50 to-transparent"
                 />
-                <figcaption className="absolute inset-x-2.5 bottom-3 rounded-full bg-white/95 px-3 py-2 text-center text-[0.68rem] font-bold tracking-[0.06em] text-ink sm:inset-x-3.5 sm:bottom-5 sm:text-xs">
-                  CONTEÚDO QUE CONECTA.
+                <figcaption className="absolute inset-x-2.5 bottom-3 rounded-full bg-white/95 px-3 py-2 text-center text-[0.68rem] font-semibold text-ink sm:inset-x-3.5 sm:bottom-5 sm:text-xs">
+                  Conteúdo que conecta.
                 </figcaption>
               </figure>
 
@@ -151,8 +151,8 @@ export function HomeInstitutionalPage({
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/35 to-transparent"
                 />
-                <figcaption className="absolute inset-x-2.5 top-3 rounded-full bg-white/95 px-3 py-2 text-center text-[0.68rem] font-bold tracking-[0.06em] text-ink sm:inset-x-3.5 sm:top-5 sm:text-xs">
-                  ESTRUTURA QUE VENDE.
+                <figcaption className="absolute inset-x-2.5 top-3 rounded-full bg-white/95 px-3 py-2 text-center text-[0.68rem] font-semibold text-ink sm:inset-x-3.5 sm:top-5 sm:text-xs">
+                  Estrutura que vende.
                 </figcaption>
               </figure>
 
@@ -192,7 +192,7 @@ export function HomeInstitutionalPage({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
               <p className="text-sm font-semibold text-brand-strong">
-                NOSSO ECOSSISTEMA
+                Nosso ecossistema
               </p>
               <h2
                 id="ecosystem-title"
@@ -313,7 +313,7 @@ export function HomeInstitutionalPage({
             <article className="flex flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-brand-strong via-brand to-brand-bright text-white shadow-xl shadow-brand/20">
               <div className="flex-1 p-6 sm:p-9">
                 <p className="text-sm font-semibold text-line">
-                  PARA CRIADORES
+                  Para criadores
                 </p>
                 <h2 className="mt-3 font-display text-2xl font-bold leading-[1.08] tracking-[-0.04em] text-balance sm:text-[2.3rem]">
                   Você cria. A Mansory abre portas reais no TikTok Shop.
@@ -346,7 +346,7 @@ export function HomeInstitutionalPage({
             <article className="flex flex-col overflow-hidden rounded-2xl bg-ink text-white shadow-xl">
               <div className="flex-1 p-6 sm:p-9">
                 <p className="text-sm font-semibold text-brand-bright">
-                  PARA MARCAS
+                  Para marcas
                 </p>
                 <h2 className="mt-3 font-display text-2xl font-bold leading-[1.08] tracking-[-0.04em] text-balance sm:text-[2.3rem]">
                   Sua marca estruturada para vender com criadores.
@@ -395,7 +395,7 @@ export function HomeInstitutionalPage({
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-5">
               <p className="text-sm font-semibold text-brand-strong">
-                PARA CRIADORES
+                Para criadores
               </p>
               <h2
                 id="creators-section-title"
@@ -463,7 +463,7 @@ export function HomeInstitutionalPage({
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-5">
               <p className="text-sm font-semibold text-brand-strong">
-                PARA MARCAS
+                Para marcas
               </p>
               <h2
                 id="brands-section-title"
@@ -524,7 +524,7 @@ export function HomeInstitutionalPage({
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-brand-strong">
-              COMO FUNCIONA
+              Como funciona
             </p>
             <h2
               id="how-it-works-title"
@@ -564,7 +564,7 @@ export function HomeInstitutionalPage({
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <p className="text-sm font-semibold text-brand-strong">
-                TECNOLOGIA E PLATAFORMA
+                Tecnologia e plataforma
               </p>
               <h2
                 id="platform-title"
@@ -619,7 +619,7 @@ export function HomeInstitutionalPage({
                 </div>
                 <div className="p-4">
                   <p className="text-xs font-semibold text-brand-strong">
-                    AMBIENTE DO CRIADOR
+                    Ambiente do criador
                   </p>
                   <p className="mt-1 font-display text-sm font-bold text-ink">
                     Catálogo, Vídeos, Amostras, Moedas de Criador e Recompensas ao Vivo
@@ -637,7 +637,7 @@ export function HomeInstitutionalPage({
                 </div>
                 <div className="p-4">
                   <p className="text-xs font-semibold text-ink">
-                    AMBIENTE DO LOJISTA E ADMINISTRAÇÃO
+                    Ambiente do lojista e administração
                   </p>
                   <p className="mt-1 font-display text-sm font-bold text-ink">
                     Cadastro Real de Loja, Campanhas, Orçamento Segregado e Auditoria Operacional
@@ -667,7 +667,7 @@ export function HomeInstitutionalPage({
 
             <div className="lg:col-span-8 max-w-2xl">
               <p className="text-sm font-semibold text-brand-strong">
-                MANIFESTO MANSORY CO
+                Manifesto Mansory Co
               </p>
               <h2
                 id="manifesto-title"
@@ -700,7 +700,7 @@ export function HomeInstitutionalPage({
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5">
               <p className="text-sm font-semibold text-brand-strong">
-                CONTATO
+                Contato
               </p>
               <h2
                 id="home-contact-title"
@@ -739,7 +739,7 @@ export function HomeInstitutionalPage({
         />
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold text-line">
-            MANSORY CO — CRIAÇÃO. COMÉRCIO. CRESCIMENTO.
+            Mansory Co — Criação. Comércio. Crescimento.
           </p>
           <h2 className="mx-auto mt-4 max-w-4xl font-display text-3xl font-bold leading-[1.06] tracking-[-0.04em] text-balance sm:text-[3.3rem] lg:text-[4rem]">
             O próximo movimento começa aqui.
