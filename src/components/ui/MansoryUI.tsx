@@ -1034,6 +1034,15 @@ export function ConfirmDialog({
   );
 }
 
+export interface OperationalStep {
+  id: string;
+  number: number;
+  title: string;
+  done: boolean;
+  actionLabel: string;
+  onAction: () => void;
+}
+
 export function StepChecklist({
   title,
   steps,
