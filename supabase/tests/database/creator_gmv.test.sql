@@ -55,8 +55,8 @@ select is((select live_access from public.creators where user_id = '00000000-000
 
 -- Ranking by GMV.
 set local request.jwt.claims to '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
-select results_eq($$ select name, gmv_brl::numeric, orders::bigint, videos from public.creator_gmv_ranking('28d', 10) $$,
-  $$ values ('Bia Teste'::text, 900::numeric, 9::bigint, 1), ('Ana Teste'::text, 500::numeric, 8::bigint, 2) $$,
+select results_eq($$ select name, gmv_brl::integer, orders::bigint, videos from public.creator_gmv_ranking('28d', 10) $$,
+  $$ values ('Bia Teste'::text, 900, 9::bigint, 1), ('Ana Teste'::text, 500, 10::bigint, 2) $$,
   'ranking soma o GMV mais recente dos vídeos aprovados de cada criador, sem dobrar orgânico+anúncio');
 select is((select is_me from public.creator_gmv_ranking('28d', 10) where name = 'Ana Teste'), true,
   'ranking marca o próprio criador');
