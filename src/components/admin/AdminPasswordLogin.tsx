@@ -35,7 +35,8 @@ export function AdminPasswordLogin() {
     setMsg({ ok: r.ok, text: r.message });
   }
 
-  const input = 'mt-1 w-full rounded-xl border border-line px-3 py-2.5 text-sm font-normal';
+  const input =
+    'mt-1.5 h-11 w-full rounded-lg border border-line-strong bg-surface px-3.5 text-sm font-normal text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15 transition-colors';
 
   return (
     <form onSubmit={onSubmit} className="space-y-2.5 text-left" noValidate>
