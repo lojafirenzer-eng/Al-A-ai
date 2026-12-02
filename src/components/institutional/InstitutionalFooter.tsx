@@ -100,7 +100,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('para-creators')}
-                  className="hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Para Criadores
                 </button>
@@ -109,7 +109,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('para-marcas')}
-                  className="hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Para Marcas
                 </button>
@@ -118,7 +118,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('ecossistema')}
-                  className="hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Ecossistema
                 </button>
@@ -127,7 +127,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('sobre')}
-                  className="hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Sobre
                 </button>
@@ -136,7 +136,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('contato')}
-                  className="hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Contato
                 </button>
@@ -171,7 +171,7 @@ export function InstitutionalFooter({
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
+                        className="inline-flex min-h-6 items-center gap-1.5 hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                       >
                         <span>{net.label}</span>
                         <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
@@ -180,7 +180,7 @@ export function InstitutionalFooter({
                       <button
                         type="button"
                         onClick={openConfig}
-                        className="inline-flex items-center gap-2 text-white/60 hover:text-brand-bright transition-colors"
+                        className="inline-flex min-h-6 items-center gap-2 text-white/60 hover:text-brand-bright transition-colors"
                       >
                         <span>{net.label}</span>
                         <span className="text-xs text-white/40">· em breve</span>
@@ -194,7 +194,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('privacidade')}
-                  className="hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Política de Privacidade
                 </button>
@@ -203,7 +203,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('termos')}
-                  className="hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Termos de Uso
                 </button>
