@@ -112,7 +112,7 @@ export function MansoryAppShell({
 
   return (
     <div
-      className={`flex w-full bg-subtle/45 text-ink ${
+      className={`flex w-full bg-canvas text-ink ${
         hasTopBar ? 'min-h-[calc(100vh-3.5rem)]' : 'min-h-screen'
       }`}
     >
@@ -253,7 +253,7 @@ export function MansoryAppShell({
           {navGroups.map((group) => (
             <div key={group.label}>
               {!collapsed && (
-                <p className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-faint">
+                <p className="mb-1.5 px-2.5 text-xs font-medium text-faint">
                   {group.label}
                 </p>
               )}
@@ -267,9 +267,11 @@ export function MansoryAppShell({
                       type="button"
                       onClick={() => handleSelect(item.id)}
                       title={collapsed ? item.label : undefined}
-                      className={`group flex w-full min-h-[40px] items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
+                      aria-label={collapsed ? item.label : undefined}
+                      aria-current={active ? 'page' : undefined}
+                      className={`group flex w-full min-h-10 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[0.875rem] transition-colors ${
                         active
-                          ? 'bg-subtle font-semibold text-brand-strong'
+                          ? 'bg-brand-soft font-semibold text-brand-ink'
                           : 'font-medium text-muted hover:bg-subtle hover:text-ink'
                       } ${collapsed ? 'justify-center px-0' : ''}`}
                     >
@@ -283,8 +285,8 @@ export function MansoryAppShell({
                           <span className="flex-1 truncate">{item.label}</span>
                           {typeof item.badge === 'number' && item.badge > 0 && (
                             <span
-                              className={`font-mono text-[11px] font-semibold tabular-nums ${
-                                active ? 'text-brand-strong' : 'text-brand'
+                              className={`min-w-5 rounded-full px-1.5 text-center text-[0.7rem] font-semibold leading-5 tabular-nums ${
+                                active ? 'bg-brand text-white' : 'bg-subtle text-muted'
                               }`}
                             >
                               {item.badge}
@@ -350,6 +352,7 @@ export function MansoryAppShell({
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
+                aria-current={active ? 'page' : undefined}
                 className={`relative flex h-full min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
                   active ? 'text-brand' : 'text-faint active:text-ink'
                 }`}
@@ -472,9 +475,10 @@ export function MansoryAppShell({
                           key={item.id}
                           type="button"
                           onClick={() => handleSelect(item.id)}
-                          className={`flex w-full min-h-[48px] items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm transition-colors ${
+                          aria-current={active ? 'page' : undefined}
+                          className={`flex w-full min-h-[48px] items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-sm transition-colors ${
                             active
-                              ? 'bg-subtle font-semibold text-brand-strong'
+                              ? 'bg-brand-soft font-semibold text-brand-ink'
                               : 'text-muted hover:bg-subtle'
                           }`}
                         >
