@@ -116,7 +116,7 @@ export function EditorialImage({
         aria-label={alt}
       >
         <ImageIcon className="h-7 w-7 text-brand-bright mb-2" aria-hidden="true" />
-        <span className="font-display text-xs font-bold uppercase tracking-[0.12em] text-white/80">
+        <span className="font-display text-xs font-semibold text-white/80">
           {fallbackLabel}
         </span>
       </div>

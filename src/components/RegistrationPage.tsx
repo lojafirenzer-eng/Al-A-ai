@@ -593,7 +593,7 @@ export function RegistrationPage({
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-subtle text-brand border border-line">
                 <CheckCircle2 className="h-7 w-7" />
               </div>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-strong">
+              <p className="text-sm font-semibold text-brand-strong">
                 Cadastro concluído
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">
@@ -624,7 +624,7 @@ export function RegistrationPage({
 
             {completedInfo.mode === 'creator' && (
               <div className="rounded-3xl border border-line bg-subtle/50 p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand-strong mb-3">
+                <p className="text-xs font-semibold text-brand-strong mb-3">
                   Comunidade oficial no WhatsApp
                 </p>
                 <CommunityGroupsGrid communityConfig={communityConfig} compact />
@@ -806,7 +806,7 @@ export function RegistrationPage({
             {/* Divider OU */}
             <div className="relative flex items-center justify-center py-1">
               <div className="h-px w-full bg-line" />
-              <span className="bg-white px-4 text-xs font-medium uppercase tracking-wider text-faint">
+              <span className="bg-white px-4 text-xs font-medium text-faint">
                 OU
               </span>
               <div className="h-px w-full bg-line" />
@@ -1316,7 +1316,7 @@ export function RegistrationPage({
             {/* Summary card */}
             <div className="rounded-2xl border border-line bg-subtle/60 p-5 space-y-3 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-brand-strong">
+                <span className="text-sm font-semibold text-brand-strong">
                   Resumo do perfil
                 </span>
                 <button

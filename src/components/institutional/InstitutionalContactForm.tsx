@@ -51,7 +51,7 @@ export function InstitutionalContactForm({
       {onOpenRegistration && (
         <div className="rounded-2xl border border-line bg-subtle p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-0.5">
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-strong">
+            <p className="text-sm font-semibold text-brand-strong">
               Quer criar sua conta?
             </p>
             <p className="text-xs text-muted">
@@ -65,7 +65,6 @@ export function InstitutionalContactForm({
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-brand px-4 text-xs font-bold text-white hover:bg-brand-strong transition-colors"
             >
               Cadastrar Criador
-              <ArrowRight className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
@@ -100,7 +99,7 @@ export function InstitutionalContactForm({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-strong">
+          <div className="flex items-center gap-2 text-sm font-semibold text-brand-strong">
             <MessageCircle className="h-4 w-4 text-brand" />
             <span>Falar com o atendimento</span>
           </div>

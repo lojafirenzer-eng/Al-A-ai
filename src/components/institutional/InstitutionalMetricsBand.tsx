@@ -59,7 +59,7 @@ export function InstitutionalMetricsBand({
         <div className="flex items-center gap-3">
           <h2
             id="mansory-metrics-heading"
-            className="text-xs font-bold uppercase tracking-[0.14em] text-line"
+            className="text-sm font-semibold text-line"
           >
             Indicadores da operação Mansory
           </h2>

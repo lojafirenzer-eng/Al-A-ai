@@ -76,13 +76,13 @@ export function HomeInstitutionalPage({
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
             {/* Hero Copy */}
             <div className="lg:col-span-6">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-strong sm:text-[0.8125rem]">
+              <p className="text-sm font-semibold text-brand-strong sm:text-[0.8125rem]">
                 MANSORY CO — CRIAÇÃO. COMÉRCIO. CRESCIMENTO.
               </p>
 
               <h1 className="mt-4 font-display text-[2.25rem] font-bold leading-[1.06] tracking-[-0.04em] text-ink text-balance sm:text-[3.25rem] lg:text-[4rem]">
                 Conteúdo que conecta.{' '}
-                <span className="inline-block rounded-2xl bg-subtle border border-line px-3 py-0.5 text-brand-strong">
+                <span>
                   Estrutura que vende.
                 </span>
               </h1>
@@ -191,7 +191,7 @@ export function HomeInstitutionalPage({
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-strong">
+              <p className="text-sm font-semibold text-brand-strong">
                 NOSSO ECOSSISTEMA
               </p>
               <h2
@@ -312,7 +312,7 @@ export function HomeInstitutionalPage({
             {/* Path Card: Criadores (Vibrant Purple Gradient) */}
             <article className="flex flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-brand-strong via-brand to-brand-bright text-white shadow-xl shadow-brand/20">
               <div className="flex-1 p-6 sm:p-9">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-line">
+                <p className="text-sm font-semibold text-line">
                   PARA CRIADORES
                 </p>
                 <h2 className="mt-3 font-display text-2xl font-bold leading-[1.08] tracking-[-0.04em] text-balance sm:text-[2.3rem]">
@@ -345,7 +345,7 @@ export function HomeInstitutionalPage({
             {/* Path Card: Marcas (Sleek Black Contrast) */}
             <article className="flex flex-col overflow-hidden rounded-2xl bg-ink text-white shadow-xl">
               <div className="flex-1 p-6 sm:p-9">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-bright">
+                <p className="text-sm font-semibold text-brand-bright">
                   PARA MARCAS
                 </p>
                 <h2 className="mt-3 font-display text-2xl font-bold leading-[1.08] tracking-[-0.04em] text-balance sm:text-[2.3rem]">
@@ -394,7 +394,7 @@ export function HomeInstitutionalPage({
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-strong">
+              <p className="text-sm font-semibold text-brand-strong">
                 PARA CRIADORES
               </p>
               <h2
@@ -417,7 +417,6 @@ export function HomeInstitutionalPage({
                   className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand/25 hover:bg-brand-strong transition-all whitespace-nowrap shrink-0"
                 >
                   Quero ser um Criador Mansory
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -463,7 +462,7 @@ export function HomeInstitutionalPage({
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-strong">
+              <p className="text-sm font-semibold text-brand-strong">
                 PARA MARCAS
               </p>
               <h2
@@ -486,7 +485,6 @@ export function HomeInstitutionalPage({
                   className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand/25 hover:bg-brand-strong transition-colors whitespace-nowrap shrink-0"
                 >
                   Quero crescer com a Mansory
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -525,7 +523,7 @@ export function HomeInstitutionalPage({
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-strong">
+            <p className="text-sm font-semibold text-brand-strong">
               COMO FUNCIONA
             </p>
             <h2
@@ -565,7 +563,7 @@ export function HomeInstitutionalPage({
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-strong">
+              <p className="text-sm font-semibold text-brand-strong">
                 TECNOLOGIA E PLATAFORMA
               </p>
               <h2
@@ -620,7 +618,7 @@ export function HomeInstitutionalPage({
                   />
                 </div>
                 <div className="p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-strong">
+                  <p className="text-xs font-semibold text-brand-strong">
                     AMBIENTE DO CRIADOR
                   </p>
                   <p className="mt-1 font-display text-sm font-bold text-ink">
@@ -638,7 +636,7 @@ export function HomeInstitutionalPage({
                   />
                 </div>
                 <div className="p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink">
+                  <p className="text-xs font-semibold text-ink">
                     AMBIENTE DO LOJISTA E ADMINISTRAÇÃO
                   </p>
                   <p className="mt-1 font-display text-sm font-bold text-ink">
@@ -668,7 +666,7 @@ export function HomeInstitutionalPage({
             </div>
 
             <div className="lg:col-span-8 max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-strong">
+              <p className="text-sm font-semibold text-brand-strong">
                 MANIFESTO MANSORY CO
               </p>
               <h2
@@ -701,7 +699,7 @@ export function HomeInstitutionalPage({
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-strong">
+              <p className="text-sm font-semibold text-brand-strong">
                 CONTATO
               </p>
               <h2
@@ -740,7 +738,7 @@ export function HomeInstitutionalPage({
           className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-80 w-[640px] rounded-full bg-white/15 blur-[120px]"
         />
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-line">
+          <p className="text-sm font-semibold text-line">
             MANSORY CO — CRIAÇÃO. COMÉRCIO. CRESCIMENTO.
           </p>
           <h2 className="mx-auto mt-4 max-w-4xl font-display text-3xl font-bold leading-[1.06] tracking-[-0.04em] text-balance sm:text-[3.3rem] lg:text-[4rem]">
