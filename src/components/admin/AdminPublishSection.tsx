@@ -259,7 +259,7 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
           )}
           {(selected.status === 'aguardando_aprovacao' || selected.status === 'precisa_humano') && (
             <div className="space-y-2">
-              <input
+              <input aria-label="Motivo (para recusar ou encerrar)"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={300}

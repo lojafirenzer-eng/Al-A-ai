@@ -732,6 +732,7 @@ export function DataTable<T>({
                     setPage(1);
                   }}
                   placeholder={searchPlaceholder}
+                  aria-label={searchPlaceholder || 'Buscar'}
                   className="w-full min-h-10 rounded-lg border border-line-strong bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15 transition-colors"
                 />
               </div>

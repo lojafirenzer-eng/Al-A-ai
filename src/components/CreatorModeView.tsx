@@ -376,7 +376,7 @@ export function CreatorModeView({
           <div className="space-y-6">
             <PageHeader
               title={`Olá, ${activeCreator.name.split(' ')[0]}`}
-              description={`${activeCreator.tiktokHandle} · ${activeCreator.verificationStatus} · Faixa ${currentVideoTier.tierLabel}`}
+              description={`${activeCreator.tiktokHandle} · ${activeCreator.verificationStatus} · ${currentVideoTier.tierLabel}`}
               secondaryAction={
                 <button
                   type="button"
@@ -820,7 +820,7 @@ export function CreatorModeView({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted">E-mail</label>
-                  <input
+                  <input aria-label="E-mail"
                     type="email"
                     inputMode="email"
                     value={editEmail}
@@ -830,7 +830,7 @@ export function CreatorModeView({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted">WhatsApp</label>
-                  <input
+                  <input aria-label="WhatsApp"
                     type="tel"
                     inputMode="tel"
                     value={editWhatsapp}
@@ -842,7 +842,7 @@ export function CreatorModeView({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     CPF (Protegido em coleção privada)
                   </label>
-                  <input
+                  <input aria-label="CPF (Protegido em coleção privada)"
                     type="text"
                     disabled
                     value={activeCreator.cpf || 'Pendente — conclua cadastro'}
@@ -851,7 +851,7 @@ export function CreatorModeView({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted">Estado (UF)</label>
-                  <input
+                  <input aria-label="Estado (UF)"
                     type="text"
                     disabled
                     value={activeCreator.uf}

@@ -254,7 +254,7 @@ export function AdminCommunityConfigPanel() {
                       <label className="block text-xs font-semibold text-ink">
                         Nome do grupo
                       </label>
-                      <input
+                      <input aria-label="Nome do grupo"
                         type="text"
                         value={grp.title}
                         onChange={(e) =>
@@ -270,7 +270,7 @@ export function AdminCommunityConfigPanel() {
                       <label className="block text-xs font-semibold text-ink">
                         Link real de convite (HTTPS)
                       </label>
-                      <input
+                      <input aria-label="Link real de convite (HTTPS)"
                         type="text"
                         value={grp.url}
                         onChange={(e) =>
@@ -287,7 +287,7 @@ export function AdminCommunityConfigPanel() {
                     <label className="block text-xs font-semibold text-ink">
                       Descrição curta exibida no botão
                     </label>
-                    <input
+                    <input aria-label="Descrição curta exibida no botão"
                       type="text"
                       value={grp.description}
                       onChange={(e) =>

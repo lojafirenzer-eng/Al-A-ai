@@ -61,9 +61,9 @@ export function AdminMansaryRevenueTab() {
         description="Modelo de receita, planos das lojas e divisão de comissão."
       />
       <div role="note" className="rounded-xl border border-warning/25 bg-warning-soft px-5 py-3.5 text-sm text-ink">
-        <strong className="font-semibold text-warning">Simulação.</strong>{' '}
-        Os valores desta aba vêm do simulador deste navegador, não do banco de produção.
-        Não use como receita real.
+        <strong className="font-semibold text-warning">Receita ainda não registrada no banco.</strong>{' '}
+        Em produção os totais ficam em zero até existir esse registro. O simulador de
+        assinaturas e o registro manual desta aba valem só neste navegador.
       </div>
       {/* Top Separation Banner: Segregated Rewards vs Agency Revenue */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -144,7 +144,7 @@ export function AdminMansaryRevenueTab() {
           <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
             <div>
               <label className="mb-1 block text-faint">Inicial (R$ 0)</label>
-              <input
+              <input aria-label="Inicial (R$ 0)"
                 type="number"
                 min={0}
                 value={cohort.starterStores}
@@ -156,7 +156,7 @@ export function AdminMansaryRevenueTab() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Padrão (R$ 297)</label>
-              <input
+              <input aria-label="Padrão (R$ 297)"
                 type="number"
                 min={0}
                 value={cohort.standardStores}
@@ -168,7 +168,7 @@ export function AdminMansaryRevenueTab() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Profissional (R$ 797)</label>
-              <input
+              <input aria-label="Profissional (R$ 797)"
                 type="number"
                 min={0}
                 value={cohort.proStores}
@@ -178,7 +178,7 @@ export function AdminMansaryRevenueTab() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Empresarial (un.)</label>
-              <input
+              <input aria-label="Empresarial (un.)"
                 type="number"
                 min={0}
                 value={cohort.enterpriseStores}
@@ -213,7 +213,7 @@ export function AdminMansaryRevenueTab() {
             </h3>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-            <input
+            <input aria-label="Valor (R$)"
               type="number"
               min={50}
               value={serviceFeeAmount}
@@ -221,7 +221,7 @@ export function AdminMansaryRevenueTab() {
               placeholder="Valor (R$)"
               className="rounded-lg border border-line-strong px-3 py-2 font-mono"
             />
-            <input
+            <input aria-label="Escopo (transmissões ao vivo, afiliados, vendas)"
               type="text"
               value={serviceFeeDesc}
               onChange={(e) => setServiceFeeDesc(e.target.value)}

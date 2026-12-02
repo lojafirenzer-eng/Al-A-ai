@@ -260,7 +260,7 @@ export function SellerCampaignWalletTab() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
             <div>
               <label className="mb-1 block text-muted">Valor da recarga (R$)</label>
-              <input
+              <input aria-label="Valor da recarga (R$)"
                 type="number"
                 min={50}
                 step={50}
@@ -271,7 +271,7 @@ export function SellerCampaignWalletTab() {
             </div>
             <div>
               <label className="mb-1 block text-muted">Finalidade da recarga</label>
-              <input
+              <input aria-label="Finalidade da recarga"
                 type="text"
                 value={rechargePurpose}
                 onChange={(e) => setRechargePurpose(e.target.value)}
@@ -312,7 +312,7 @@ export function SellerCampaignWalletTab() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
             <div>
               <label className="mb-1 block text-muted">Tipo de alocação</label>
-              <select
+              <select aria-label="Tipo de alocação"
                 value={allocType}
                 onChange={(e) => setAllocType(e.target.value as 'campanha' | 'destaque')}
                 className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs"
@@ -323,7 +323,7 @@ export function SellerCampaignWalletTab() {
             </div>
             <div>
               <label className="mb-1 block text-muted">Valor (R$)</label>
-              <input
+              <input aria-label="Valor (R$)"
                 type="number"
                 min={50}
                 value={allocAmount}
@@ -333,7 +333,7 @@ export function SellerCampaignWalletTab() {
             </div>
           </div>
 
-          <input
+          <input aria-label="Descrição transparente da alocação..."
             type="text"
             value={allocPurpose}
             onChange={(e) => setAllocPurpose(e.target.value)}
@@ -461,7 +461,7 @@ export function SellerCreatorMatchingTab() {
           <label className="mb-1 block text-xs font-medium text-faint">
             Campanha / Produto alvo
           </label>
-          <select
+          <select aria-label="Campanha / Produto alvo"
             value={selectedProduct?.id || ''}
             onChange={(e) => setProductId(e.target.value)}
             className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs font-semibold text-ink"
