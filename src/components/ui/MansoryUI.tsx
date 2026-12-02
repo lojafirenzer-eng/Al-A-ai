@@ -193,6 +193,7 @@ export function MansoryAppShell({
             <>
               <div
                 className="fixed inset-0 z-30"
+                aria-hidden="true"
                 onClick={() => setAccountDropdownOpen(false)}
               />
               <div className="absolute left-3 right-3 top-[calc(100%+4px)] z-40 min-w-[216px] rounded-2xl border border-line bg-white p-2 shadow-xl shadow-black/10">
@@ -360,12 +361,12 @@ export function MansoryAppShell({
                 <div className="relative">
                   <Icon className="h-5 w-5" />
                   {typeof item.badge === 'number' && item.badge > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 min-w-[16px] rounded-full bg-brand px-1 text-center font-mono text-[10px] font-bold leading-4 text-white tabular-nums">
+                    <span className="absolute -right-2.5 -top-1.5 min-w-[16px] rounded-full bg-brand px-1 text-center font-mono text-[11px] font-bold leading-4 text-white tabular-nums">
                       {item.badge > 99 ? '99+' : item.badge}
                     </span>
                   )}
                 </div>
-                <span className="max-w-full truncate text-[10px] font-semibold tracking-tight">
+                <span className="max-w-full truncate text-[11px] font-semibold tracking-tight">
                   {item.shortLabel || item.label}
                 </span>
                 {active && (
@@ -384,7 +385,7 @@ export function MansoryAppShell({
             }`}
           >
             <MoreHorizontal className="h-5 w-5" />
-            <span className="text-[10px] font-semibold tracking-tight">Mais</span>
+            <span className="text-[11px] font-semibold tracking-tight">Mais</span>
             {activeInMore && (
               <span className="absolute top-0 h-0.5 w-8 rounded-full bg-brand" />
             )}
@@ -397,9 +398,18 @@ export function MansoryAppShell({
         <div className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden">
           <div
             className="absolute inset-0 bg-ink/60 backdrop-blur-[2px]"
+            aria-hidden="true"
             onClick={() => setMoreSheetOpen(false)}
           />
-          <div className="relative z-10 max-h-[84vh] w-full overflow-hidden rounded-t-3xl bg-white shadow-2xl pb-safe">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mais opções"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setMoreSheetOpen(false);
+            }}
+            className="relative z-10 max-h-[84vh] w-full overflow-hidden rounded-t-2xl bg-surface shadow-xl pb-safe"
+          >
             <div className="flex flex-col items-center pt-2.5 pb-2 border-b border-line">
               <div className="h-1 w-10 rounded-full bg-line" />
               <div className="mt-2 flex w-full items-center justify-between px-4">
@@ -465,7 +475,7 @@ export function MansoryAppShell({
             <div className="max-h-[65vh] overflow-y-auto px-4 py-3 space-y-4">
               {navGroups.map((group) => (
                 <div key={group.label}>
-                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-faint">{group.label}</p>
+                  <p className="mb-1.5 text-xs font-semibold text-faint">{group.label}</p>
                   <div className="space-y-1">
                     {group.items.map((item) => {
                       const Icon = item.icon;

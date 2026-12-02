@@ -10,16 +10,25 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/65 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-2xl rounded-3xl border border-line bg-white shadow-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mansory-legal-title"
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') onClose();
+        }}
+        className="w-full max-w-2xl rounded-2xl border border-line bg-surface shadow-xl"
+      >
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
-          <h2 className="text-lg font-bold text-ink">
+          <h2 id="mansory-legal-title" className="text-lg font-bold text-ink">
             Privacidade (LGPD), Termos de Uso e Conformidade
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-faint hover:bg-subtle hover:text-ink"
+            className="rounded-lg p-2 text-faint hover:bg-subtle hover:text-ink"
             aria-label="Fechar"
+            autoFocus
           >
             <X className="h-5 w-5" />
           </button>

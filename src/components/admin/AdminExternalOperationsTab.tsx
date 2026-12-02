@@ -345,11 +345,11 @@ export function AdminExternalOperationsTab() {
             render: (op) => (
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wide text-success">
+                  <span className="text-[11px] font-bold text-success">
                     {TYPE_LABELS[op.operationType]}
                   </span>
                   {op.divergenceFlag && (
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-danger">
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-danger">
                       <AlertTriangle className="h-3 w-3" /> Divergência
                     </span>
                   )}
@@ -415,7 +415,7 @@ export function AdminExternalOperationsTab() {
           <div className="space-y-2">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase text-success">
+                <span className="text-[11px] font-bold uppercase text-success">
                   {TYPE_LABELS[op.operationType]}
                 </span>
                 <p className="text-sm font-bold text-ink">{op.referenceTitle}</p>
@@ -442,7 +442,7 @@ export function AdminExternalOperationsTab() {
       <section className="rounded-xl border border-line bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-success">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-success">
               <ShieldCheck className="h-4 w-4" />
               Auditoria Técnica de Integrações TikTok Shop
             </div>
@@ -464,11 +464,11 @@ export function AdminExternalOperationsTab() {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4 text-xs">
           <div className="rounded-lg border border-line bg-subtle p-3">
-            <p className="text-[10px] font-semibold uppercase text-faint">Modo Arquitetural</p>
+            <p className="text-[11px] font-semibold uppercase text-faint">Modo Arquitetural</p>
             <p className="mt-1 font-bold text-ink">Fluxo Externo Assistido</p>
           </div>
           <div className="rounded-lg border border-line bg-subtle p-3">
-            <p className="text-[10px] font-semibold uppercase text-faint">
+            <p className="text-[11px] font-semibold uppercase text-faint">
               Tokens OAuth Partner API
             </p>
             <p className="mt-1 font-bold text-warning">
@@ -478,7 +478,7 @@ export function AdminExternalOperationsTab() {
             </p>
           </div>
           <div className="rounded-lg border border-line bg-subtle p-3">
-            <p className="text-[10px] font-semibold uppercase text-faint">
+            <p className="text-[11px] font-semibold uppercase text-faint">
               Webhooks TikTok Shop
             </p>
             <p className="mt-1 font-bold text-warning">
@@ -486,7 +486,7 @@ export function AdminExternalOperationsTab() {
             </p>
           </div>
           <div className="rounded-lg border border-line bg-subtle p-3">
-            <p className="text-[10px] font-semibold uppercase text-faint">
+            <p className="text-[11px] font-semibold uppercase text-faint">
               Verificado em
             </p>
             <p className="mt-1 font-mono font-semibold text-ink">
@@ -565,39 +565,39 @@ export function AdminExternalOperationsTab() {
           <div className="space-y-5 text-xs">
             <dl className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-subtle p-4">
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-faint">ID Interno</dt>
+                <dt className="text-[11px] font-semibold uppercase text-faint">ID Interno</dt>
                 <dd className="mt-0.5 font-mono font-semibold text-ink break-all">
                   {liveSelectedOp.id}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-faint">ID Externo</dt>
+                <dt className="text-[11px] font-semibold uppercase text-faint">ID Externo</dt>
                 <dd className="mt-0.5 font-mono font-semibold text-ink break-all">
                   {liveSelectedOp.externalId || 'Não informado'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-faint">Loja</dt>
+                <dt className="text-[11px] font-semibold uppercase text-faint">Loja</dt>
                 <dd className="mt-0.5 font-semibold text-ink">{liveSelectedOp.storeName}</dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-faint">Produto</dt>
+                <dt className="text-[11px] font-semibold uppercase text-faint">Produto</dt>
                 <dd className="mt-0.5 font-semibold text-ink">
                   {liveSelectedOp.productName || '—'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-faint">Creator(s)</dt>
+                <dt className="text-[11px] font-semibold uppercase text-faint">Creator(s)</dt>
                 <dd className="mt-0.5 text-ink">{liveSelectedOp.creatorName || '—'}</dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-faint">Responsável</dt>
+                <dt className="text-[11px] font-semibold uppercase text-faint">Responsável</dt>
                 <dd className="mt-0.5 text-ink">
                   {liveSelectedOp.confirmedBy || 'Aguardando confirmação do Seller'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-faint">
+                <dt className="text-[11px] font-semibold uppercase text-faint">
                   Status Interno (Mansory)
                 </dt>
                 <dd className="mt-0.5 font-semibold text-ink">
@@ -605,7 +605,7 @@ export function AdminExternalOperationsTab() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-faint">
+                <dt className="text-[11px] font-semibold uppercase text-faint">
                   Status Externo (TikTok Shop)
                 </dt>
                 <dd className="mt-0.5 font-semibold text-ink">
@@ -613,7 +613,7 @@ export function AdminExternalOperationsTab() {
                 </dd>
               </div>
               <div className="col-span-2">
-                <dt className="text-[10px] font-semibold uppercase text-faint">
+                <dt className="text-[11px] font-semibold uppercase text-faint">
                   Evidência registrada
                 </dt>
                 <dd className="mt-0.5 text-muted">
@@ -621,7 +621,7 @@ export function AdminExternalOperationsTab() {
                 </dd>
               </div>
               <div className="col-span-2">
-                <dt className="text-[10px] font-semibold uppercase text-faint">
+                <dt className="text-[11px] font-semibold uppercase text-faint">
                   Link Oficial TikTok Shop
                 </dt>
                 <dd className="mt-0.5">
@@ -697,7 +697,7 @@ export function AdminExternalOperationsTab() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-ink">{h.action}</span>
-                      <span className="font-mono text-[10px] text-faint">
+                      <span className="font-mono text-[11px] text-faint">
                         {formatDateTimeBR(h.timestamp)}
                       </span>
                     </div>

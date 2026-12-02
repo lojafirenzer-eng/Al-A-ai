@@ -50,7 +50,7 @@ export function TikTokExternalOffersPanel({
       <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-strong">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-strong">
               <ShieldCheck className="h-4 w-4 text-brand" />
               Operações Oficiais TikTok Shop
             </div>
@@ -159,7 +159,7 @@ export function TikTokExternalOffersPanel({
                       {/* Key Commercial Metrics */}
                       <dl className="grid grid-cols-3 gap-2 rounded-lg border border-line bg-subtle p-3 text-xs">
                         <div>
-                          <dt className="text-[10px] font-semibold uppercase text-faint">
+                          <dt className="text-[11px] font-semibold uppercase text-faint">
                             Comissão
                           </dt>
                           <dd className="mt-0.5 font-mono text-sm font-bold text-brand-strong tabular-nums">
@@ -167,7 +167,7 @@ export function TikTokExternalOffersPanel({
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[10px] font-semibold uppercase text-faint">
+                          <dt className="text-[11px] font-semibold uppercase text-faint">
                             Amostras
                           </dt>
                           <dd className="mt-0.5 font-mono text-sm font-bold text-ink tabular-nums">
@@ -175,7 +175,7 @@ export function TikTokExternalOffersPanel({
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[10px] font-semibold uppercase text-faint">
+                          <dt className="text-[11px] font-semibold uppercase text-faint">
                             Prazo
                           </dt>
                           <dd className="mt-0.5 font-mono text-xs font-bold text-ink tabular-nums">
@@ -206,7 +206,7 @@ export function TikTokExternalOffersPanel({
 
                       <div className="grid grid-cols-1 gap-2 rounded-lg border border-line bg-subtle/60 p-2.5 text-[11px] sm:grid-cols-2">
                         <div>
-                          <p className="text-[10px] font-semibold uppercase text-faint">
+                          <p className="text-[11px] font-semibold uppercase text-faint">
                             Status Mansory
                           </p>
                           <StatusText
@@ -219,7 +219,7 @@ export function TikTokExternalOffersPanel({
                           />
                         </div>
                         <div>
-                          <p className="text-[10px] font-semibold uppercase text-faint">
+                          <p className="text-[11px] font-semibold uppercase text-faint">
                             Status TikTok Shop
                           </p>
                           <StatusText
@@ -322,7 +322,7 @@ export function TikTokExternalOffersPanel({
                           <p className="text-xs text-muted mt-0.5">{camp.productName}</p>
                         </div>
                         <div className="rounded-lg border border-line bg-subtle px-3 py-1.5 text-right shrink-0">
-                          <p className="text-[10px] font-semibold uppercase text-brand-strong">
+                          <p className="text-[11px] font-semibold uppercase text-brand-strong">
                             Comissão
                           </p>
                           <p className="font-mono text-sm font-bold text-brand tabular-nums">
@@ -335,7 +335,7 @@ export function TikTokExternalOffersPanel({
 
                       <div className="grid grid-cols-1 gap-2 rounded-lg border border-line bg-subtle/60 p-3 text-[11px] sm:grid-cols-2">
                         <div>
-                          <p className="text-[10px] font-semibold uppercase text-faint">
+                          <p className="text-[11px] font-semibold uppercase text-faint">
                             Status Mansory
                           </p>
                           <StatusText
@@ -344,7 +344,7 @@ export function TikTokExternalOffersPanel({
                           />
                         </div>
                         <div>
-                          <p className="text-[10px] font-semibold uppercase text-faint">
+                          <p className="text-[11px] font-semibold uppercase text-faint">
                             Status TikTok Shop
                           </p>
                           <StatusText

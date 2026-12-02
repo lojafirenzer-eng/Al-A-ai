@@ -522,7 +522,7 @@ export function StoreRankingTab({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Megaphone className="h-4 w-4 text-warning shrink-0" />
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-warning">
+                  <h2 className="text-xs font-bold text-warning">
                     Destaque Patrocinado · Publicidade
                   </h2>
                 </div>
@@ -829,7 +829,7 @@ export function StoreRankingTab({
                 <span className="text-sm font-bold text-success">
                   {inspectStore.creatorNetCommissionPct}% líq.
                 </span>
-                <span className="block text-[10px] text-faint">
+                <span className="block text-[11px] text-faint">
                   ({inspectStore.avgCommissionPct}% total · {inspectStore.agencyFeePct}% ag.)
                 </span>
               </div>

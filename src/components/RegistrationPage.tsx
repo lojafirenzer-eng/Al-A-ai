@@ -589,7 +589,7 @@ export function RegistrationPage({
 
         <main className="flex-1 flex items-center justify-center px-4 py-12">
           <div className="w-full max-w-xl space-y-6">
-            <div className="rounded-3xl border border-line bg-white p-7 sm:p-9 shadow-sm text-center space-y-4">
+            <div className="rounded-2xl border border-line bg-white p-7 sm:p-9 shadow-sm text-center space-y-4">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-subtle text-brand border border-line">
                 <CheckCircle2 className="h-7 w-7" />
               </div>
@@ -623,7 +623,7 @@ export function RegistrationPage({
             </div>
 
             {completedInfo.mode === 'creator' && (
-              <div className="rounded-3xl border border-line bg-subtle/50 p-6">
+              <div className="rounded-2xl border border-line bg-subtle/50 p-6">
                 <p className="text-xs font-semibold text-brand-strong mb-3">
                   Comunidade oficial no WhatsApp
                 </p>

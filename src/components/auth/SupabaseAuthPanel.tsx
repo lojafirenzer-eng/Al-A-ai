@@ -78,7 +78,7 @@ export function SupabaseAuthPanel() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-white px-4 py-10 text-ink">
       <div className="w-full max-w-sm rounded-2xl border border-line bg-white p-6 shadow-xs">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-brand">Supabase · teste</p>
+        <p className="text-[11px] font-semibold text-brand">Supabase · teste</p>
         <h1 className="mt-1 font-display text-xl font-bold">{session && view !== 'recovery' ? 'Você está conectado' : titles[view]}</h1>
 
         {!ready && <div className="mt-6 h-24 animate-pulse rounded-xl bg-subtle" aria-hidden="true" />}

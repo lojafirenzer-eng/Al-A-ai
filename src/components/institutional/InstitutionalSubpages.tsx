@@ -708,7 +708,7 @@ export function InstitutionalSubpages({
                 {HOW_IT_WORKS_STEPS.map((item) => (
                   <div
                     key={item.step}
-                    className="rounded-3xl border border-line bg-white p-6 space-y-3 shadow-sm"
+                    className="rounded-2xl border border-line bg-white p-6 space-y-3 shadow-sm"
                   >
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-sm font-semibold text-brand-strong tabular-nums">
                       {item.step}
@@ -835,7 +835,7 @@ export function InstitutionalSubpages({
                   enviar seu cadastro completo para entrar na rede de criadores.
                 </p>
 
-                <div className="mt-8 space-y-4 rounded-3xl border border-line bg-white p-6 text-sm shadow-sm">
+                <div className="mt-8 space-y-4 rounded-2xl border border-line bg-white p-6 text-sm shadow-sm">
                   <div>
                     <p className="font-semibold text-ink">Para Marcas e Lojistas</p>
                     <p className="mt-1 text-muted">
