@@ -198,7 +198,7 @@ export function AdminModeView() {
   if (!isAdmin) {
     return (
       <div className="min-h-[calc(100vh-3.5rem)] bg-subtle flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-xl space-y-5">
+        <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-xl space-y-5">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-[#38BDF8] shrink-0">
               <Lock className="h-5 w-5" />

@@ -135,7 +135,7 @@ export function CreatorTriageGateView({
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 space-y-8">
         {isRejected ? (
           /* REJECTED CREATOR SCREEN */
-          <section className="mx-auto max-w-2xl rounded-3xl border border-line bg-white p-6 sm:p-8 space-y-6">
+          <section className="mx-auto max-w-2xl rounded-2xl border border-line bg-white p-6 sm:p-8 space-y-6">
             <div className="flex items-start gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-subtle text-brand-strong border border-brand-bright">
                 <ShieldAlert className="h-6 w-6" aria-hidden="true" />
@@ -198,7 +198,7 @@ export function CreatorTriageGateView({
         ) : (
           /* AWAITING ADMIN APPROVAL — DASHBOARD START PAGE */
           <>
-            <section className="rounded-3xl border border-line bg-white p-6 sm:p-8 space-y-6">
+            <section className="rounded-2xl border border-line bg-white p-6 sm:p-8 space-y-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-subtle text-brand border border-line">

@@ -3,6 +3,7 @@ import { Briefcase, DollarSign, Layers, ShieldCheck, Store } from 'lucide-react'
 import { SellerPlanId } from '../../state/types.ts';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
 import { formatBRL, formatDateTimeBR } from '../../lib/format.ts';
+import { PageHeader } from '../ui/MansoryUI.tsx';
 
 export function AdminMansaryRevenueTab() {
   const {
@@ -55,6 +56,15 @@ export function AdminMansaryRevenueTab() {
 
   return (
     <div className="space-y-6">
+      <PageHeader
+        title="Receita e Planos"
+        description="Modelo de receita, planos das lojas e divisão de comissão."
+      />
+      <div role="note" className="rounded-xl border border-warning/25 bg-warning-soft px-5 py-3.5 text-sm text-ink">
+        <strong className="font-semibold text-warning">Simulação.</strong>{' '}
+        Os valores desta aba vêm do simulador deste navegador, não do banco de produção.
+        Não use como receita real.
+      </div>
       {/* Top Separation Banner: Segregated Rewards vs Agency Revenue */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="rounded-xl border border-brand-soft bg-brand-soft/60 p-5">

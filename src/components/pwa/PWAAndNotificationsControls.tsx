@@ -97,8 +97,14 @@ export function AppUtilityControls({ variant }: AppUtilityControlsProps) {
           onClick={() => setNotifModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-2xl space-y-5"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mansory-notif-title"
+            className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl space-y-5"
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setNotifModalOpen(false);
+            }}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -106,7 +112,7 @@ export function AppUtilityControls({ variant }: AppUtilityControlsProps) {
                   <BellRing className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-display text-base font-bold text-ink">
+                  <h3 id="mansory-notif-title" className="font-display text-base font-bold text-ink">
                     Notificações da Mansory
                   </h3>
                   <p className="text-xs text-faint">
@@ -122,6 +128,7 @@ export function AppUtilityControls({ variant }: AppUtilityControlsProps) {
                 type="button"
                 onClick={() => setNotifModalOpen(false)}
                 aria-label="Fechar"
+                autoFocus
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full text-faint hover:bg-subtle hover:text-ink"
               >
                 <X className="h-4 w-4" />
@@ -135,7 +142,7 @@ export function AppUtilityControls({ variant }: AppUtilityControlsProps) {
             )}
 
             <div className="space-y-2.5">
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-faint">
+              <p className="text-xs font-semibold text-faint">
                 Escolha o que deseja receber
               </p>
               {CATEGORY_ITEMS.map((item) => {
@@ -203,12 +210,18 @@ export function AppUtilityControls({ variant }: AppUtilityControlsProps) {
       {/* INSTALL APP GUIDE MODAL (iOS SAFARI + FALLBACK ANDROID/DESKTOP) */}
       {installGuideOpen && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[2px]"
           onClick={() => setInstallGuideOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-2xl space-y-5"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Instalar o app Mansory"
+            className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl space-y-5"
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setInstallGuideOpen(false);
+            }}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">

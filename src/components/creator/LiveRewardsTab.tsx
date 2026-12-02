@@ -141,7 +141,7 @@ export function LiveRewardsTab() {
           {/* 2 Unlock paths */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="rounded-xl border border-line bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-success">
+              <p className="text-xs font-semibold text-success">
                 Caminho 1 · Progressão natural
               </p>
               <h3 className="mt-1 text-base font-bold text-ink">
@@ -166,7 +166,7 @@ export function LiveRewardsTab() {
             </div>
 
             <div className="rounded-xl border border-line bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-brand">
+              <p className="text-xs font-semibold text-brand">
                 Caminho 2 · Revisão antecipada de potencial
               </p>
               <h3 className="mt-1 text-base font-bold text-ink">

@@ -535,7 +535,7 @@ export function TikTokExternalCampaignsPanel({
       <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-success">
+            <div className="flex items-center gap-2 text-xs font-semibold text-success">
               <ShieldCheck className="h-4 w-4" />
               Fluxo Oficial Assistido · TikTok Shop
             </div>
@@ -939,7 +939,7 @@ export function TikTokExternalCampaignsPanel({
 
                       <div className="flex items-center gap-3 shrink-0">
                         <div className="rounded-lg border border-line bg-subtle px-3 py-1.5 text-right">
-                          <p className="text-[10px] font-semibold uppercase text-faint">
+                          <p className="text-[11px] font-semibold uppercase text-faint">
                             Comissão
                           </p>
                           <p className="font-mono text-sm font-bold tabular-nums text-ink">
@@ -960,7 +960,7 @@ export function TikTokExternalCampaignsPanel({
                     {/* Strict Dual Status Bar: Internal vs Confirmed External */}
                     <div className="grid grid-cols-1 gap-2 rounded-lg border border-subtle bg-subtle/70 p-3 text-xs sm:grid-cols-3">
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+                        <p className="text-[11px] font-semibold text-faint">
                           Status Interno (Mansory)
                         </p>
                         <div className="mt-0.5">
@@ -979,7 +979,7 @@ export function TikTokExternalCampaignsPanel({
                         </div>
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+                        <p className="text-[11px] font-semibold text-faint">
                           Status Externo (TikTok Shop)
                         </p>
                         <div className="mt-0.5">
@@ -996,7 +996,7 @@ export function TikTokExternalCampaignsPanel({
                         </div>
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-faint">
+                        <p className="text-[11px] font-semibold text-faint">
                           Link Oficial TikTok Shop
                         </p>
                         {camp.officialLink ? (
@@ -1279,7 +1279,7 @@ export function TikTokExternalCampaignsPanel({
                   </div>
                   <div className="grid grid-cols-1 gap-2 rounded-lg border border-subtle bg-subtle/70 p-3 text-xs sm:grid-cols-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-faint">
+                      <p className="text-[11px] font-semibold uppercase text-faint">
                         Status Interno (Mansory)
                       </p>
                       <StatusText
@@ -1288,7 +1288,7 @@ export function TikTokExternalCampaignsPanel({
                       />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-faint">
+                      <p className="text-[11px] font-semibold uppercase text-faint">
                         Status Externo (TikTok Shop)
                       </p>
                       <StatusText
@@ -1301,7 +1301,7 @@ export function TikTokExternalCampaignsPanel({
                       />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-faint">
+                      <p className="text-[11px] font-semibold uppercase text-faint">
                         Recurso Oficial
                       </p>
                       {cpn.officialLink ? (
@@ -1577,7 +1577,7 @@ export function TikTokExternalCampaignsPanel({
 
                   <div className="grid grid-cols-1 gap-2 rounded-lg border border-subtle bg-subtle/70 p-3 text-xs sm:grid-cols-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-faint">
+                      <p className="text-[11px] font-semibold uppercase text-faint">
                         Status Interno (Mansory)
                       </p>
                       <StatusText
@@ -1590,7 +1590,7 @@ export function TikTokExternalCampaignsPanel({
                       />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-faint">
+                      <p className="text-[11px] font-semibold uppercase text-faint">
                         Status Externo (TikTok Shop)
                       </p>
                       <StatusText
@@ -1603,7 +1603,7 @@ export function TikTokExternalCampaignsPanel({
                       />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-faint">
+                      <p className="text-[11px] font-semibold uppercase text-faint">
                         Link Oficial Free Samples
                       </p>
                       {camp.officialLink ? (
@@ -1921,7 +1921,7 @@ export function TikTokExternalCampaignsPanel({
               onSubmit={handleSaveSampleUpdate}
               className="space-y-3 rounded-xl border border-line bg-subtle/70 p-4"
             >
-              <h4 className="text-xs font-bold uppercase tracking-wide text-ink flex items-center gap-1.5">
+              <h4 className="text-xs font-bold text-ink flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-success" />
                 1. Configuração Free Samples no TikTok Shop
               </h4>
@@ -2021,7 +2021,7 @@ export function TikTokExternalCampaignsPanel({
             {/* Part B: Manual Approval & Real Order Tracking */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-xs font-bold uppercase tracking-wide text-ink flex items-center gap-1.5">
+                <h4 className="text-xs font-bold text-ink flex items-center gap-1.5">
                   <Truck className="h-4 w-4 text-success" />
                   2. Acompanhamento de Solicitações & Aprovação Manual
                 </h4>

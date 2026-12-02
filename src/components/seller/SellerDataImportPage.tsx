@@ -147,7 +147,7 @@ export function SellerDataImportPage() {
     <main className="min-h-screen bg-white px-4 py-8 text-ink">
       <div className="mx-auto max-w-5xl space-y-6">
         <header>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-brand">Dados de vídeos · TikTok Shop</p>
+          <p className="text-[11px] font-semibold text-brand">Dados de vídeos · TikTok Shop</p>
           <h1 className="mt-1 font-display text-2xl font-bold">Importar dados do Seller</h1>
           <p className="mt-1 text-sm text-muted">
             Números lidos pelo <strong>Leitor do Seller</strong> no seu computador (vendas, pedidos, views e funil por vídeo e

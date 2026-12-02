@@ -233,7 +233,7 @@ export function InstitutionalFooter({
           aria-modal="true"
           aria-labelledby="social-config-title"
         >
-          <div className="w-full max-w-md rounded-3xl border border-line bg-white p-6 text-ink shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 text-ink shadow-xl">
             <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
               <div>
                 <h2 id="social-config-title" className="font-display text-lg font-bold text-ink">

@@ -125,7 +125,7 @@ export function InstitutionalHeader({
         <nav
           id="mansory-mobile-nav"
           aria-label="Navegação mobile"
-          className="mx-auto mt-2 max-w-6xl rounded-3xl border border-line bg-white/95 p-5 shadow-xl shadow-brand-strong/10 backdrop-blur-xl lg:hidden"
+          className="mx-auto mt-2 max-w-6xl rounded-2xl border border-line bg-white/95 p-5 shadow-xl shadow-brand-strong/10 backdrop-blur-xl lg:hidden"
         >
           <div className="flex flex-col divide-y divide-subtle">
             {NAV_ITEMS.map((item) => {
