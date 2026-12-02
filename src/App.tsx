@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   FlaskConical,
@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { AppMode } from './state/types.ts';
+import { shouldLandOnAdmin } from './lib/adminEntry.ts';
 import { AuthProvider, takePostLogin, useAuth } from './state/AuthContext.tsx';
 import { CreatorRewardsProvider, useCreatorRewardsStore } from './state/useCreatorRewardsStore.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
@@ -231,9 +232,21 @@ function WorkspaceShell() {
     handleOpenRegistration(type, user ? 2 : 1);
   };
 
-  // /admin: admins land on the admin panel; everyone else sees only the login gate.
+  // /admin: admins land on the admin panel once; after that the Criador · Lojista switch works.
+  const landedOnAdmin = useRef(false);
   useEffect(() => {
-    if (IS_ADMIN_ENTRY && authReady && isAdmin && state.mode !== 'admin') setMode('admin');
+    if (
+      shouldLandOnAdmin({
+        isAdminEntry: IS_ADMIN_ENTRY,
+        authReady,
+        isAdmin,
+        alreadyLanded: landedOnAdmin.current,
+        mode: state.mode,
+      })
+    ) {
+      setMode('admin');
+    }
+    if (IS_ADMIN_ENTRY && authReady && isAdmin) landedOnAdmin.current = true;
   }, [authReady, isAdmin, state.mode]);
 
   if (IS_ADMIN_ENTRY && !isAdmin) {

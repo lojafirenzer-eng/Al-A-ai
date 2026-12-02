@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AdminScopeBar } from './ui/AdminScopeBar.tsx';
 import {
   Award,
   Crown,
@@ -452,6 +453,7 @@ export function SellerModeView({
           </div>
         }
       >
+        <AdminScopeBar kind="seller" />
         {/* Single Consolidated Brand Onboarding Notice */}
         {activeSellerStore.onboardingPending && (
           <ConsolidatedStatusNotice
