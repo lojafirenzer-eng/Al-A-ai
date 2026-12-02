@@ -18,7 +18,6 @@ import { getProgressiveVideoTier, useCreatorRewardsStore } from '../state/useCre
 import { useAuth } from '../state/AuthContext.tsx';
 import { VideoSubmission } from '../state/types.ts';
 import { formatBRL, formatDateTimeBR, safeHttpHref } from '../lib/format.ts';
-import { formatCreatorTierPtBr } from '../lib/tiktokExternal.ts';
 import { CreatorScoreEmblem } from './CreatorScoreEmblem.tsx';
 import { RewardsHubSection, RewardsMarketplaceTab } from './creator/RewardsMarketplaceTab.tsx';
 import { LiveRewardsTab } from './creator/LiveRewardsTab.tsx';
@@ -53,7 +52,7 @@ function videoStatusMeta(status: VideoSubmission['status']): {
 } {
   if (status === 'aprovado') return { label: 'Aprovado', tone: 'success' };
   if (status === 'reprovado') return { label: 'Reprovado', tone: 'danger' };
-  return { label: 'Em análise', tone: 'warning' };
+  return { label: 'Aguardando Admin', tone: 'warning' };
 }
 
 interface CreatorModeViewProps {
@@ -72,7 +71,6 @@ export function CreatorModeView({
     activeCreatorLevel,
     hasRealCreatorProfile,
     communityConfig,
-    showLiveArea,
     updateActiveCreatorProfile,
   } = useCreatorRewardsStore();
 
@@ -108,12 +106,6 @@ export function CreatorModeView({
     setEditEmail(activeCreator.email);
     setEditWhatsapp(activeCreator.whatsapp);
   }, [activeCreator.id, activeCreator.email, activeCreator.whatsapp]);
-
-  useEffect(() => {
-    if (tab === 'live' && !showLiveArea) {
-      setTab('dashboard');
-    }
-  }, [tab, showLiveArea]);
 
   const myVideos = useMemo(
     () => state.videos.filter((v) => v.creatorId === activeCreator.id),
@@ -167,10 +159,6 @@ export function CreatorModeView({
       setTab('marketplace');
       return;
     }
-    if (nextTab === 'live' && !showLiveArea) {
-      setTab('dashboard');
-      return;
-    }
     setTab(nextTab as CreatorTabId);
   }
 
@@ -199,9 +187,7 @@ export function CreatorModeView({
           icon: Store,
           mobilePrimary: true,
         },
-        ...(showLiveArea
-          ? [{ id: 'live', label: 'Transmissões ao Vivo', shortLabel: 'Ao Vivo', icon: Radio }]
-          : []),
+        { id: 'live', label: 'Transmissões ao Vivo', shortLabel: 'Lives', icon: Radio },
       ],
     },
     {
@@ -209,7 +195,7 @@ export function CreatorModeView({
       items: [
         {
           id: 'ranking',
-          label: 'Pontuação, Classificação e Desafios',
+          label: 'Pontuação, Ranking e Desafios',
           shortLabel: 'Pontuação',
           icon: Trophy,
           mobilePrimary: true,
@@ -347,7 +333,7 @@ export function CreatorModeView({
                 tone="neutral"
                 statusLabel="Acesso de Visitante · Conta não conectada"
                 title="Conecte sua conta Google para salvar cadastro, vídeos e pontuação reais"
-                pendingItems={['Acesso com Google', 'Cadastro de Criador', 'Envio de vídeos']}
+                pendingItems={['Login Google', 'Cadastro de Criador', 'Envio de vídeos']}
                 actionLabel="Entrar com Google"
                 onAction={() => void signInWithGoogle()}
               />
@@ -431,11 +417,7 @@ export function CreatorModeView({
               <KpiCard
                 label="Carteira & Prêmios"
                 value={formatBRL(totalCashWallet)}
-                hint={
-                  showLiveArea
-                    ? `Pódio ${formatBRL(state.walletVideosBrl)} · Ao Vivo ${formatBRL(state.walletReferralsLivesBrl)}`
-                    : `Pódio ${formatBRL(state.walletVideosBrl)} · Indicações ${formatBRL(state.walletReferralsLivesBrl)}`
-                }
+                hint={`Pódio ${formatBRL(state.walletVideosBrl)} · Lives ${formatBRL(state.walletReferralsLivesBrl)}`}
                 onClick={() => navigateTo('wallet')}
               />
             </div>
@@ -584,7 +566,7 @@ export function CreatorModeView({
             onNavigateTab={navigateTo}
           />
         )}
-        {tab === 'live' && showLiveArea && <LiveRewardsTab />}
+        {tab === 'live' && <LiveRewardsTab />}
 
         {/* TAB — INDICAÇÕES */}
         {tab === 'referrals' && (
@@ -794,7 +776,7 @@ export function CreatorModeView({
               </div>
               <ul className="space-y-2 text-xs text-gray-600 leading-relaxed">
                 <li>
-                  • <strong>Revisão manual obrigatória:</strong> Todos os vídeos enviados entram na fila de análise da equipe Mansory. Moedas (CC) e pontos na classificação são creditados somente após aprovação.
+                  • <strong>Revisão manual obrigatória:</strong> Todos os vídeos enviados entram na fila de análise do Admin Mansory. Moedas (CC) e pontos no ranking são creditados somente após aprovação.
                 </li>
                 <li>
                   • <strong>Proteção contra links duplicados:</strong> Cada link do TikTok é normalizado e bloqueado globalmente contra reenvio repetido.
@@ -822,7 +804,7 @@ export function CreatorModeView({
                   <div>
                     <p className="text-base font-bold text-[#0F1016]">{activeCreator.name}</p>
                     <p className="text-xs text-[#6E7080]">
-                      {activeCreator.tiktokHandle} · {formatCreatorTierPtBr(activeCreator.tier)} ·{' '}
+                      {activeCreator.tiktokHandle} · {activeCreator.tier} ·{' '}
                       {activeCreator.verificationStatus}
                     </p>
                   </div>
@@ -965,7 +947,7 @@ export function CreatorModeView({
                 </p>
               </div>
               <div className="rounded-xl border border-gray-200 p-3.5">
-                <p className="text-gray-500">Pontos na Classificação</p>
+                <p className="text-gray-500">Pontos no Ranking</p>
                 <p className="mt-1 font-mono text-lg font-bold text-gray-900">
                   {selectedVideo.dailyPointsAwarded > 0
                     ? `+${selectedVideo.dailyPointsAwarded} pts`

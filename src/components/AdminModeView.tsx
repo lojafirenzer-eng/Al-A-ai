@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  BarChart3,
+  Brain,
   Crown,
   Download,
   ExternalLink,
   Eye,
-  EyeOff,
   FlaskConical,
   History,
   LayoutDashboard,
   Link2,
   Lock,
-  LogIn,
   MessageSquare,
   Radio,
   RotateCcw,
@@ -19,19 +19,25 @@ import {
   ShieldCheck,
   Sliders,
   UserCheck,
+  Users,
   Wallet,
 } from 'lucide-react';
 import { computeCreatorScore, getScoreLevel } from '../state/scoreEngine.ts';
 import { CreatorRecord, CreatorTier, ScoreIndicators, ScoreWeights, VideoSubmission } from '../state/types.ts';
 import { getProgressiveVideoTier, useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
-import { useFirebaseAuth } from '../state/FirebaseAuthContext.tsx';
-import { fetchCreatorPrivateContact } from '../lib/firebaseProductionService.ts';
+import { useAuth } from '../state/AuthContext.tsx';
+import { fetchCreatorPrivateContact } from '../lib/platformService.ts';
 import { formatBRL, formatDateTimeBR, safeHttpHref } from '../lib/format.ts';
-import { formatCreatorTierPtBr } from '../lib/tiktokExternal.ts';
 import { AdminCommunityConfigPanel } from './admin/AdminCommunityConfigPanel.tsx';
 import { AdminExternalOperationsTab } from './admin/AdminExternalOperationsTab.tsx';
 import { AdminMansaryRevenueTab } from './admin/AdminMansaryRevenueTab.tsx';
 import { AdminMarketplaceEconomyControls } from './admin/AdminMarketplaceEconomyControls.tsx';
+import { AdminUsageMetricsPanel } from './admin/AdminUsageMetricsPanel.tsx';
+import { AdminUsersTab } from './admin/AdminUsersTab.tsx';
+import { AdminInsightsTab } from './admin/AdminInsightsTab.tsx';
+import { AdminBrainTab } from './admin/AdminBrainTab.tsx';
+import { consumePairingFromUrl } from '../lib/sellerAgent.ts';
+import { AdminPasswordLogin, AdminPasswordSetupCard } from './admin/AdminPasswordLogin.tsx';
 import {
   ConfirmDialog,
   DataTable,
@@ -45,6 +51,9 @@ import {
 
 type AdminTab =
   | 'overview'
+  | 'users'
+  | 'insights'
+  | 'brain'
   | 'external_ops'
   | 'triage'
   | 'community'
@@ -56,14 +65,12 @@ type AdminTab =
   | 'economy';
 
 export function AdminModeView() {
-  const { user, authReady, authBusy, isAdmin, adminEmail, demoMode, setDemoMode, signInWithGoogle, logout } =
-    useFirebaseAuth();
+  const { user, authReady, authBusy, isAdmin, demoMode, setDemoMode, logout, refreshUser } =
+    useAuth();
 
   const {
     state,
     isProductionLive,
-    showLiveArea,
-    setShowLiveArea,
     triageCreator,
     reviewVideoDetailed,
     validateLiveBroadcast,
@@ -79,9 +86,9 @@ export function AdminModeView() {
     undoAuditAction,
   } = useCreatorRewardsStore();
 
-  const [tab, setTab] = useState<AdminTab>('overview');
+  // Opened by the local agent with a pairing code → save it and go straight to the Brain tab.
+  const [tab, setTab] = useState<AdminTab>(() => (consumePairingFromUrl() ? 'brain' : 'overview'));
   const [auditOpen, setAuditOpen] = useState(false);
-  const [liveToggleBusy, setLiveToggleBusy] = useState(false);
 
   // Filters
   const [creatorFilter, setCreatorFilter] = useState('pendentes');
@@ -204,45 +211,42 @@ export function AdminModeView() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5 text-xs text-[#4A4B57] space-y-1.5">
-            <p>
-              Conta administradora autorizada:{' '}
-              <span className="font-mono font-semibold text-[#0F1016]">{adminEmail}</span>
-            </p>
-            {user && (
-              <p>
-                Conta conectada no momento:{' '}
-                <span className="font-mono text-red-700">{user.email}</span>
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-2">
-            {!user ? (
+          {/* Admin access is e-mail + password only (no Google). Never reveal which e-mail is the admin. */}
+          {user ? (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5 text-xs text-[#4A4B57]">
+                {user.emailVerified ? (
+                  <p>
+                    A conta <span className="font-mono text-red-700">{user.email}</span> não tem acesso administrativo.
+                  </p>
+                ) : (
+                  <p>
+                    Confirme o e-mail <span className="font-mono">{user.email}</span> pelo link que enviamos e depois clique em
+                    "Já confirmei".
+                  </p>
+                )}
+              </div>
+              {!user.emailVerified && (
+                <button
+                  type="button"
+                  onClick={() => void refreshUser()}
+                  className="min-h-[48px] w-full rounded-full bg-[#0F1016] px-5 text-sm font-semibold text-white"
+                >
+                  Já confirmei
+                </button>
+              )}
               <button
                 type="button"
                 disabled={authBusy}
-                onClick={() => void signInWithGoogle()}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all disabled:opacity-60"
+                onClick={() => void logout()}
+                className="min-h-[48px] w-full rounded-full border border-[#0F1016] px-5 text-sm font-semibold text-[#0F1016] disabled:opacity-60"
               >
-                <LogIn className="h-4 w-4" />
-                {authBusy ? 'Conectando...' : 'Entrar com Google (Administrador)'}
+                Sair e entrar com outra conta
               </button>
-            ) : (
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={async () => {
-                  await logout();
-                  await signInWithGoogle();
-                }}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0F1016] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#132652] transition-colors disabled:opacity-60"
-              >
-                <LogIn className="h-4 w-4 text-[#38BDF8]" />
-                Trocar para conta administradora
-              </button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <AdminPasswordLogin />
+          )}
         </div>
       </div>
     );
@@ -323,16 +327,6 @@ export function AdminModeView() {
     setSelectedCreator(null);
   }
 
-  async function handleToggleLiveVisibility() {
-    if (liveToggleBusy) return;
-    setLiveToggleBusy(true);
-    try {
-      await setShowLiveArea(!showLiveArea);
-    } finally {
-      setLiveToggleBusy(false);
-    }
-  }
-
   const weightSum =
     weights.videoQuality +
     weights.consistency +
@@ -342,7 +336,7 @@ export function AdminModeView() {
 
   function exportDailyTop3Csv() {
     const rows = [
-      ['Criador', 'Usuario', 'UF', 'VideosValidosHoje', 'PontosHoje', 'ElegivelPodioDiario'],
+      ['Criador', 'Handle', 'UF', 'VideosValidosHoje', 'PontosHoje', 'ElegivelPodioDiario'],
       ...state.creators.map((c) => [
         c.name,
         c.tiktokHandle,
@@ -372,6 +366,24 @@ export function AdminModeView() {
           shortLabel: 'Início',
           icon: LayoutDashboard,
           mobilePrimary: true,
+        },
+        {
+          id: 'users',
+          label: 'Usuários',
+          shortLabel: 'Usuários',
+          icon: Users,
+        },
+        {
+          id: 'insights',
+          label: 'Inteligência',
+          shortLabel: 'Dados',
+          icon: BarChart3,
+        },
+        {
+          id: 'brain',
+          label: 'Cérebro (Leitor do Seller)',
+          shortLabel: 'Cérebro',
+          icon: Brain,
         },
         {
           id: 'triage',
@@ -404,7 +416,7 @@ export function AdminModeView() {
         },
         {
           id: 'live',
-          label: showLiveArea ? 'Painel ao Vivo' : 'Painel ao Vivo (Oculta)',
+          label: 'Painel ao Vivo',
           icon: Radio,
           badge: pendingLives.length,
         },
@@ -449,8 +461,8 @@ export function AdminModeView() {
   return (
     <>
       <MansoryAppShell
-        profileLabel="Painel Administrativo"
-        profileSubtitle={isProductionLive ? 'Produção Real · Banco de Dados' : 'Modo Teste Isolado'}
+        profileLabel="Painel Admin"
+        profileSubtitle={isProductionLive ? 'Produção Real · Supabase' : 'Modo Teste Isolado'}
         navGroups={navGroups}
         activeTab={tab}
         onSelectTab={(id) => setTab(id as AdminTab)}
@@ -482,7 +494,7 @@ export function AdminModeView() {
             <p className="text-[11px] text-[#6E7080] leading-snug">
               {demoMode
                 ? 'Dados fictícios isolados do banco real.'
-                : 'Conectado ao Firestore em tempo real.'}
+                : 'Conectado ao banco de produção (Supabase).'}
             </p>
             <button
               type="button"
@@ -511,6 +523,10 @@ export function AdminModeView() {
                 </button>
               }
             />
+
+            {!demoMode && <AdminUsageMetricsPanel />}
+
+            {!demoMode && <AdminPasswordSetupCard />}
 
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <KpiCard
@@ -542,65 +558,6 @@ export function AdminModeView() {
               />
             </div>
 
-            {/* Controle de Visibilidade da Área de Transmissões ao Vivo */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-3">
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                    showLiveArea
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : 'bg-amber-50 text-amber-700 border border-amber-200'
-                  }`}
-                >
-                  {showLiveArea ? <Radio className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-sm font-bold text-[#0F1016]">
-                      Área de Transmissões ao Vivo
-                    </h2>
-                    <StatusText
-                      tone={showLiveArea ? 'success' : 'warning'}
-                      label={
-                        showLiveArea
-                          ? 'Visível para Criadores e Lojistas'
-                          : 'Oculta para Criadores e Lojistas'
-                      }
-                    />
-                  </div>
-                  <p className="text-xs text-[#6E7080]">
-                    {showLiveArea
-                      ? 'Os menus e cartões de Transmissões ao Vivo estão liberados nos portais de Criadores e Lojistas.'
-                      : 'A aba de Transmissões ao Vivo está oculta no Portal do Criador e no Portal do Lojista até você revelá-la.'}
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  disabled={liveToggleBusy}
-                  onClick={() => void handleToggleLiveVisibility()}
-                  className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold transition-all disabled:opacity-60 whitespace-nowrap ${
-                    showLiveArea
-                      ? 'border border-[#E2E8F0] bg-white text-[#0F1016] hover:bg-[#F1F5FA]'
-                      : 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530]'
-                  }`}
-                >
-                  {showLiveArea ? (
-                    <>
-                      <EyeOff className="h-4 w-4" />
-                      {liveToggleBusy ? 'Salvando...' : 'Ocultar área de Transmissões'}
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="h-4 w-4" />
-                      {liveToggleBusy ? 'Salvando...' : 'Revelar área de Transmissões'}
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-
             {/* Compact secondary operational queues strip (replaces redundant 2nd KPI row) */}
             <div className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs">
               <span className="font-semibold text-gray-500 mr-1">Demais filas:</span>
@@ -609,7 +566,7 @@ export function AdminModeView() {
                 onClick={() => setTab('live')}
                 className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 font-medium text-gray-800 hover:bg-gray-100"
               >
-                Transmissões pendentes{!showLiveArea ? ' (oculta)' : ''}
+                Lives pendentes
                 <span className="font-mono font-bold tabular-nums text-gray-900">
                   {pendingLives.length}
                 </span>
@@ -619,7 +576,7 @@ export function AdminModeView() {
                 onClick={() => setTab('score')}
                 className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 font-medium text-gray-800 hover:bg-gray-100"
               >
-                Contestações de pontuação
+                Contestações de score
                 <span className="font-mono font-bold tabular-nums text-gray-900">
                   {pendingContestations.length}
                 </span>
@@ -736,6 +693,12 @@ export function AdminModeView() {
         )}
 
         {/* TAB 0B: CENTRAL DE OPERAÇÕES EXTERNAS TIKTOK SHOP & AUDITORIA */}
+        {tab === 'users' && <AdminUsersTab />}
+
+        {tab === 'insights' && <AdminInsightsTab />}
+
+        {tab === 'brain' && <AdminBrainTab />}
+
         {tab === 'external_ops' && <AdminExternalOperationsTab />}
 
         {/* TAB 0C: GRUPOS DA COMUNIDADE E SUPORTE WHATSAPP */}
@@ -783,7 +746,7 @@ export function AdminModeView() {
                 },
                 {
                   key: 'status',
-                  header: 'Situação',
+                  header: 'Status',
                   render: (c) => (
                     <StatusText
                       tone={
@@ -804,9 +767,7 @@ export function AdminModeView() {
                 {
                   key: 'tier',
                   header: 'Categoria',
-                  render: (c) => (
-                    <span className="text-gray-700">{formatCreatorTierPtBr(c.tier)}</span>
-                  ),
+                  render: (c) => <span className="text-gray-700">{c.tier}</span>,
                 },
                 {
                   key: 'score',
@@ -975,7 +936,7 @@ export function AdminModeView() {
                 },
                 {
                   id: 'reprovados',
-                  label: 'Reprovados / Infração',
+                  label: 'Reprovados / Strike',
                   count: state.videos.filter(
                     (v) => v.status === 'reprovado' || v.status === 'strike'
                   ).length,
@@ -1042,7 +1003,7 @@ export function AdminModeView() {
                           : v.status === 'revisao_humana'
                           ? 'Pendente'
                           : v.status === 'strike'
-                          ? 'Infração'
+                          ? 'Strike'
                           : 'Reprovado'
                       }
                     />
@@ -1104,7 +1065,7 @@ export function AdminModeView() {
                             : v.status === 'revisao_humana'
                             ? 'Pendente'
                             : v.status === 'strike'
-                            ? 'Infração'
+                            ? 'Strike'
                             : 'Reprovado'
                         }
                       />
@@ -1146,53 +1107,8 @@ export function AdminModeView() {
           <div className="space-y-6">
             <PageHeader
               title="Painel ao Vivo"
-              description="Controle a visibilidade pública da área de Transmissões ao Vivo, valide envios dos criadores e aprove pedidos de Impulso ao Vivo."
-              primaryAction={
-                <button
-                  type="button"
-                  disabled={liveToggleBusy}
-                  onClick={() => void handleToggleLiveVisibility()}
-                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-full px-5 text-xs font-semibold transition-all disabled:opacity-60 whitespace-nowrap ${
-                    showLiveArea
-                      ? 'border border-[#E2E8F0] bg-white text-[#0F1016] hover:bg-[#F1F5FA]'
-                      : 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530]'
-                  }`}
-                >
-                  {showLiveArea ? (
-                    <>
-                      <EyeOff className="h-4 w-4" />
-                      {liveToggleBusy ? 'Salvando...' : 'Ocultar para Criadores e Lojistas'}
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="h-4 w-4" />
-                      {liveToggleBusy ? 'Salvando...' : 'Revelar para Criadores e Lojistas'}
-                    </>
-                  )}
-                </button>
-              }
+              description="Valide transmissões enviadas pelos criadores e aprove pedidos de co-patrocínio de Impulso ao Vivo."
             />
-
-            <div
-              className={`rounded-2xl border p-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs ${
-                showLiveArea
-                  ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900'
-                  : 'border-amber-200 bg-amber-50/80 text-amber-950'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                {showLiveArea ? (
-                  <Radio className="h-4 w-4 shrink-0 text-emerald-700" />
-                ) : (
-                  <EyeOff className="h-4 w-4 shrink-0 text-amber-700" />
-                )}
-                <p className="font-medium">
-                  {showLiveArea
-                    ? 'A área de Transmissões ao Vivo está VISÍVEL para Criadores e Lojistas.'
-                    : 'A área de Transmissões ao Vivo está OCULTA por enquanto. Apenas o Administrador visualiza este painel até você revelá-la.'}
-                </p>
-              </div>
-            </div>
 
             <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
               <h2 className="text-sm font-bold text-gray-900">
@@ -1326,7 +1242,7 @@ export function AdminModeView() {
                       ['consistency', 'Consistência (%)'],
                       ['commercial', 'Comercial (%)'],
                       ['compliance', 'Cumprimento (%)'],
-                      ['liveQuality', 'Transmissões ao Vivo (%)'],
+                      ['liveQuality', 'Lives (%)'],
                     ] as const
                   ).map(([k, lbl]) => (
                     <div key={k}>
@@ -1969,7 +1885,7 @@ export function AdminModeView() {
         title="Histórico de Auditoria"
         subtitle={
           isProductionLive
-            ? 'Logs imutáveis salvos no Firestore'
+            ? 'Logs imutáveis salvos no banco'
             : 'Logs locais com opção de desfazer'
         }
         onClose={() => setAuditOpen(false)}

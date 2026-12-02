@@ -241,7 +241,7 @@ export function CreatorTriageGateView({
                     {' · '}
                     <span>{creator.email || 'Conta Google conectada'}</span>
                     {' · '}
-                    <span>Situação: Em análise pela equipe</span>
+                    <span>Status: Em análise pela equipe</span>
                   </p>
                 </div>
               </div>
