@@ -57,6 +57,20 @@ interface MansoryAppShellProps {
   children: React.ReactNode;
 }
 
+/**
+ * Standardized button hierarchy tokens (Principal / Secundária / Contextual / Destrutiva)
+ */
+const BTN_BASE =
+  'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-[0.85rem] font-semibold whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45';
+
+export const BTN_PRIMARY = `${BTN_BASE} bg-brand text-white shadow-sm hover:bg-brand-strong`;
+
+export const BTN_SECONDARY = `${BTN_BASE} border border-line-strong bg-surface text-ink hover:bg-subtle`;
+
+export const BTN_CONTEXTUAL = `${BTN_BASE} min-h-9 bg-ink text-white hover:bg-ink-soft`;
+
+export const BTN_DESTRUCTIVE = `${BTN_BASE} border border-danger/25 bg-danger-soft text-danger hover:bg-danger hover:text-white`;
+
 export function MansoryAppShell({
   profileLabel,
   profileSubtitle,
@@ -511,13 +525,13 @@ export function PageHeader({
   secondaryAction?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl text-balance">
+        <h1 className="text-[1.6rem] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[1.85rem] text-balance">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 text-sm text-muted max-w-3xl">{description}</p>
+          <p className="mt-1.5 max-w-2xl text-[0.95rem] leading-relaxed text-muted text-pretty">{description}</p>
         )}
       </div>
       {(primaryAction || secondaryAction) && (
@@ -543,28 +557,29 @@ export function KpiCard({
   tone?: 'default' | 'emerald' | 'amber' | 'red';
   onClick?: () => void;
 }) {
+  // Cor no número só quando ela significa algo (ok, atenção, problema); o resto fica neutro.
   const valueTone =
     tone === 'emerald'
-      ? 'text-brand'
+      ? 'text-success'
       : tone === 'amber'
-      ? 'text-brand-strong'
+      ? 'text-warning'
       : tone === 'red'
-      ? 'text-brand-strong'
+      ? 'text-danger'
       : 'text-ink';
 
   const Wrapper = onClick ? 'button' : 'div';
   return (
     <Wrapper
       {...(onClick ? { type: 'button' as const, onClick } : {})}
-      className={`w-full rounded-2xl border border-line bg-white p-4 text-left shadow-xs transition-colors ${
-        onClick ? 'hover:border-brand-bright hover:bg-subtle/60 cursor-pointer min-h-[84px]' : ''
+      className={`group flex w-full flex-col rounded-xl border border-line bg-surface px-5 py-4 text-left transition-colors ${
+        onClick ? 'cursor-pointer hover:border-line-strong hover:bg-subtle/50' : ''
       }`}
     >
-      <p className="text-xs font-medium text-faint truncate">{label}</p>
-      <p className={`mt-1.5 font-mono text-xl sm:text-2xl font-bold tabular-nums ${valueTone}`}>
+      <p className="text-[0.8rem] font-medium text-muted">{label}</p>
+      <p className={`mt-2 text-[1.75rem] font-semibold leading-none tracking-[-0.02em] tabular-nums ${valueTone}`}>
         {value}
       </p>
-      {hint && <p className="mt-1 text-[11px] text-faint truncate">{hint}</p>}
+      {hint && <p className="mt-2 text-xs leading-snug text-faint line-clamp-2">{hint}</p>}
     </Wrapper>
   );
 }
@@ -578,11 +593,11 @@ export function StatusText({
 }) {
   const styles =
     tone === 'success'
-      ? 'text-brand'
+      ? 'text-success'
       : tone === 'warning'
-      ? 'text-brand-strong'
+      ? 'text-warning'
       : tone === 'danger'
-      ? 'text-ink'
+      ? 'text-danger'
       : 'text-muted';
 
   const Icon =
@@ -612,10 +627,10 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-white px-6 py-10 text-center">
-      <p className="text-sm font-semibold text-ink">{title}</p>
-      <p className="mx-auto mt-1 max-w-md text-xs text-faint">{description}</p>
-      {action && <div className="mt-4 flex justify-center">{action}</div>}
+    <div className="rounded-xl border border-dashed border-line-strong bg-surface px-6 py-12 text-center">
+      <p className="text-[0.95rem] font-semibold text-ink">{title}</p>
+      <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted">{description}</p>
+      {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>
   );
 }
@@ -703,13 +718,13 @@ export function DataTable<T>({
                     setPage(1);
                   }}
                   placeholder={searchPlaceholder}
-                  className="w-full min-h-[44px] rounded-full border border-line bg-white pl-10 pr-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none transition-colors"
+                  className="w-full min-h-10 rounded-lg border border-line-strong bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15 transition-colors"
                 />
               </div>
             )}
 
             {filters && filters.length > 0 && onFilterChange && (
-              <div className="flex items-center gap-1 overflow-x-auto rounded-full border border-line bg-subtle p-1">
+              <div className="flex items-center gap-0.5 overflow-x-auto rounded-lg border border-line bg-subtle p-0.5">
                 {filters.map((f) => {
                   const active = activeFilter === f.id;
                   return (
@@ -720,9 +735,10 @@ export function DataTable<T>({
                         onFilterChange(f.id);
                         setPage(1);
                       }}
-                      className={`min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                      aria-pressed={active}
+                      className={`min-h-8 rounded-md px-3 text-[0.8rem] font-semibold whitespace-nowrap shrink-0 transition-colors ${
                         active
-                          ? 'bg-brand text-white shadow-xs'
+                          ? 'bg-surface text-ink shadow-sm'
                           : 'text-muted hover:text-ink'
                       }`}
                     >
@@ -730,7 +746,7 @@ export function DataTable<T>({
                       {typeof f.count === 'number' && (
                         <span
                           className={`ml-1.5 font-mono text-[11px] tabular-nums ${
-                            active ? 'text-line' : 'text-faint'
+                            active ? 'text-brand' : 'text-faint'
                           }`}
                         >
                           {f.count}
@@ -747,9 +763,9 @@ export function DataTable<T>({
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-line bg-white p-4 space-y-3">
+        <div className="rounded-xl border border-line bg-surface p-4 space-y-3" aria-busy="true" aria-label="Carregando">
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-11 w-full animate-pulse rounded-xl bg-subtle" />
+            <div key={n} className="h-11 w-full animate-pulse rounded-lg bg-subtle" />
           ))}
         </div>
       ) : paginatedRows.length === 0 ? (
@@ -757,15 +773,16 @@ export function DataTable<T>({
       ) : (
         <>
           {/* Desktop Table (md+) */}
-          <div className="hidden md:block overflow-hidden rounded-2xl border border-line bg-white">
+          <div className="hidden md:block overflow-hidden rounded-xl border border-line bg-surface">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left text-[0.85rem]">
                 <thead>
-                  <tr className="border-b border-line bg-subtle/65 text-faint">
+                  <tr className="border-b border-line bg-subtle/70 text-[0.75rem] text-muted">
                     {columns.map((col) => (
                       <th
                         key={col.key}
-                        className={`px-4 py-3 font-semibold whitespace-nowrap ${
+                        scope="col"
+                        className={`px-4 py-2.5 font-semibold whitespace-nowrap ${
                           col.align === 'right' ? 'text-right' : 'text-left'
                         }`}
                       >
@@ -779,14 +796,25 @@ export function DataTable<T>({
                     <tr
                       key={rowKey(row)}
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
-                      className={`transition-colors hover:bg-subtle/55 ${
-                        onRowClick ? 'cursor-pointer' : ''
+                      onKeyDown={
+                        onRowClick
+                          ? (e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                onRowClick(row);
+                              }
+                            }
+                          : undefined
+                      }
+                      tabIndex={onRowClick ? 0 : undefined}
+                      className={`transition-colors hover:bg-subtle/60 ${
+                        onRowClick ? 'cursor-pointer focus-visible:bg-subtle focus-visible:outline-none' : ''
                       }`}
                     >
                       {columns.map((col) => (
                         <td
                           key={col.key}
-                          className={`px-4 py-3 align-middle ${
+                          className={`px-4 py-3 align-middle text-ink ${
                             col.align === 'right' ? 'text-right' : 'text-left'
                           }`}
                         >
@@ -806,7 +834,19 @@ export function DataTable<T>({
               <div
                 key={rowKey(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={`rounded-2xl border border-line bg-white p-4 ${
+                onKeyDown={
+                  onRowClick
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onRowClick(row);
+                        }
+                      }
+                    : undefined
+                }
+                role={onRowClick ? 'button' : undefined}
+                tabIndex={onRowClick ? 0 : undefined}
+                className={`rounded-xl border border-line bg-surface p-4 ${
                   onRowClick ? 'cursor-pointer active:bg-subtle' : ''
                 }`}
               >
@@ -853,6 +893,23 @@ export function DataTable<T>({
   );
 }
 
+/** Fecha com Esc e trava a rolagem da página enquanto um painel/diálogo está aberto. */
+function useOverlay(open: boolean, onClose: () => void) {
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open, onClose]);
+}
+
 export function DetailDrawer({
   open,
   title,
@@ -868,44 +925,44 @@ export function DetailDrawer({
   footer?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const titleId = React.useId();
+  useOverlay(open, onClose);
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end md:flex-row md:justify-end">
-      <div
-        className="absolute inset-0 bg-ink/55 backdrop-blur-[1px]"
-        onClick={onClose}
-      />
+      <div className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
 
-      {/* Mobile Bottom Sheet / Desktop Right Slide-Over */}
-      <div className="relative z-10 flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl md:h-full md:max-h-none md:max-w-lg md:rounded-none md:border-l md:border-line">
-        {/* Mobile grab handle */}
-        <div className="flex justify-center pt-2.5 md:hidden">
-          <div className="h-1 w-10 rounded-full bg-line" />
+      {/* Celular: folha de baixo para cima · Desktop: painel à direita */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-xl md:h-full md:max-h-none md:max-w-xl md:rounded-none md:border-l md:border-line"
+      >
+        <div className="flex justify-center pt-2.5 md:hidden" aria-hidden="true">
+          <div className="h-1 w-10 rounded-full bg-line-strong" />
         </div>
 
-        <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-line px-6 py-4">
           <div className="min-w-0">
-            <h2 className="text-base font-bold text-ink truncate">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-xs text-faint">{subtitle}</p>}
+            <h2 id={titleId} className="text-[1.05rem] font-semibold text-ink truncate">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-[0.8rem] text-muted">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-faint hover:bg-subtle hover:text-ink"
-            aria-label="Fechar detalhes"
+            autoFocus
+            className="-mr-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-faint hover:bg-subtle hover:text-ink"
+            aria-label="Fechar"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">{children}</div>
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">{children}</div>
 
-        {footer && (
-          <div className="border-t border-line bg-subtle/45 px-5 py-3.5 pb-safe">
-            {footer}
-          </div>
-        )}
+        {footer && <div className="border-t border-line bg-subtle/60 px-6 py-3.5 pb-safe">{footer}</div>}
       </div>
     </div>
   );
@@ -934,56 +991,43 @@ export function ConfirmDialog({
   onCancel: () => void;
   children?: React.ReactNode;
 }) {
+  const titleId = React.useId();
+  const descId = React.useId();
+  useOverlay(open && !loading, onCancel);
   if (!open) return null;
 
   const confirmStyle =
     tone === 'danger'
-      ? 'bg-ink hover:bg-brand-strong text-white'
+      ? `${BTN_BASE} min-h-11 bg-danger text-white hover:bg-danger/90`
       : tone === 'dark'
-      ? 'bg-ink hover:bg-brand-strong text-white'
-      : 'bg-brand hover:bg-brand-strong text-white shadow-sm shadow-brand/25';
+      ? `${BTN_BASE} min-h-11 bg-ink text-white hover:bg-ink-soft`
+      : `${BTN_BASE} min-h-11 bg-brand text-white hover:bg-brand-strong`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
+      <div className="absolute inset-0 bg-ink/50 backdrop-blur-[2px]" onClick={loading ? undefined : onCancel} aria-hidden="true" />
       <div
-        className="absolute inset-0 bg-ink/60 backdrop-blur-[2px]"
-        onClick={onCancel}
-      />
-      <div className="relative z-10 w-full rounded-t-3xl bg-white p-5 shadow-2xl pb-safe sm:max-w-md sm:rounded-3xl sm:p-6">
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line sm:hidden" />
-        <h3 className="text-base font-bold text-ink">{title}</h3>
-        <p className="mt-1.5 text-sm text-muted">{description}</p>
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        className="relative z-10 w-full rounded-t-2xl bg-surface p-6 shadow-xl pb-safe sm:max-w-md sm:rounded-2xl"
+      >
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong sm:hidden" aria-hidden="true" />
+        <h3 id={titleId} className="text-[1.05rem] font-semibold text-ink">{title}</h3>
+        <p id={descId} className="mt-1.5 text-sm leading-relaxed text-muted">{description}</p>
         {children && <div className="mt-4">{children}</div>}
-        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button
-            type="button"
-            disabled={loading}
-            onClick={onCancel}
-            className="min-h-[46px] rounded-full border border-line bg-white px-5 py-2.5 text-sm font-semibold text-ink hover:bg-subtle disabled:opacity-50"
-          >
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" disabled={loading} onClick={onCancel} autoFocus className={`${BTN_BASE} min-h-11 border border-line-strong bg-surface text-ink hover:bg-subtle`}>
             {cancelLabel}
           </button>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={onConfirm}
-            className={`min-h-[46px] rounded-full px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-50 ${confirmStyle}`}
-          >
-            {loading ? 'Processando...' : confirmLabel}
+          <button type="button" disabled={loading} onClick={onConfirm} className={confirmStyle} aria-busy={loading}>
+            {loading ? 'Processando…' : confirmLabel}
           </button>
         </div>
       </div>
     </div>
   );
-}
-
-export interface OperationalStep {
-  id: string;
-  number: number;
-  title: string;
-  done: boolean;
-  actionLabel: string;
-  onAction: () => void;
 }
 
 export function StepChecklist({
@@ -1052,20 +1096,7 @@ export function StepChecklist({
   );
 }
 
-/**
- * Standardized button hierarchy tokens (Principal / Secundária / Contextual / Destrutiva)
- */
-export const BTN_PRIMARY =
-  'inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-brand px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-brand/25 hover:bg-brand-strong transition-all whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
 
-export const BTN_SECONDARY =
-  'inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle hover:border-brand-bright transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
-
-export const BTN_CONTEXTUAL =
-  'inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-strong transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
-
-export const BTN_DESTRUCTIVE =
-  'inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-brand-bright bg-subtle px-4 py-2 text-xs font-semibold text-brand-strong hover:bg-line transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed';
 
 export interface ConsolidatedStatusNoticeProps {
   tone: 'emerald' | 'warning' | 'neutral';
@@ -1095,27 +1126,27 @@ export function ConsolidatedStatusNotice({
 }: ConsolidatedStatusNoticeProps) {
   const containerStyles =
     tone === 'warning'
-      ? 'border-brand-bright bg-subtle'
+      ? 'border-warning/25 bg-warning-soft'
       : tone === 'emerald'
-      ? 'border-line bg-subtle'
-      : 'border-line bg-white';
+      ? 'border-success/20 bg-success-soft'
+      : 'border-line bg-surface';
 
   const labelColor =
     tone === 'warning'
-      ? 'text-brand-strong'
+      ? 'text-warning'
       : tone === 'emerald'
-      ? 'text-brand'
+      ? 'text-success'
       : 'text-faint';
 
   const Icon = tone === 'warning' ? Clock : tone === 'emerald' ? CheckCircle2 : AlertCircle;
 
   return (
-    <div className={`mb-5 rounded-2xl border p-4 ${containerStyles}`}>
+    <div className={`mb-5 rounded-xl border px-5 py-4 ${containerStyles}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3 min-w-0">
           <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${labelColor}`} aria-hidden="true" />
           <div className="min-w-0 space-y-1">
-            <p className={`text-[11px] font-bold uppercase tracking-wide ${labelColor}`}>
+            <p className={`text-xs font-semibold ${labelColor}`}>
               {statusLabel}
             </p>
             <p className="text-sm font-semibold text-ink">{title}</p>
@@ -1125,7 +1156,7 @@ export function ConsolidatedStatusNotice({
               (pendingItems && pendingItems.length > 0)) && (
               <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                 {completedItems && completedItems.length > 0 && (
-                  <span className="text-brand-strong">
+                  <span className="text-success">
                     <strong>Concluído:</strong> {completedItems.join(' · ')}
                   </span>
                 )}
@@ -1144,7 +1175,7 @@ export function ConsolidatedStatusNotice({
             type="button"
             disabled={actionDisabled}
             onClick={onAction}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-brand px-5 py-2 text-xs font-semibold text-white hover:bg-brand-strong transition-colors whitespace-nowrap disabled:opacity-50"
+            className={BTN_PRIMARY}
           >
             {actionLabel}
           </button>
