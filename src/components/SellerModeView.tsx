@@ -431,21 +431,21 @@ export function SellerModeView({
         }
         sidebarFooter={
           <div className="space-y-2.5 text-xs">
-            <div className="flex items-center justify-between text-[#6E7080]">
+            <div className="flex items-center justify-between text-faint">
               <span>Carteira Segregada</span>
-              <Wallet className="h-3.5 w-3.5 text-[#0B1530]" />
+              <Wallet className="h-3.5 w-3.5 text-ink" />
             </div>
-            <p className="font-mono text-base font-bold tabular-nums text-[#0F1016]">
+            <p className="font-mono text-base font-bold tabular-nums text-ink">
               {formatBRL(state.campaignWalletBalanceBrl)}
             </p>
-            <p className="text-[11px] text-[#6E7080]">
-              Plano <strong className="text-[#0F1016]">{activeSellerPlan.name}</strong> · Taxa{' '}
+            <p className="text-[11px] text-faint">
+              Plano <strong className="text-ink">{activeSellerPlan.name}</strong> · Taxa{' '}
               <span className="font-mono">{activeSellerPlan.rechargeFeePct}%</span>
             </p>
             <button
               type="button"
               onClick={() => setSubTab('wallet')}
-              className="w-full min-h-[38px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+              className="w-full min-h-[38px] rounded-full bg-gradient-to-br from-ink to-ink px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
             >
               Recarregar carteira
             </button>
@@ -477,7 +477,7 @@ export function SellerModeView({
                     href={safeHttpHref(activeSellerStore.tiktokShopUrl)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle transition-colors"
                   >
                     Loja no TikTok Shop <ExternalLink className="h-3.5 w-3.5" />
                   </a>
@@ -487,7 +487,7 @@ export function SellerModeView({
                 <button
                   type="button"
                   onClick={() => setSubTab('tiktok_import')}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
                 >
                   <Link2 className="h-4 w-4" />
                   Importar Produto TikTok
@@ -537,22 +537,22 @@ export function SellerModeView({
 
             {/* Operational Priority Cards */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
+              <section className="rounded-2xl border border-line bg-white p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-[#0F1016]">
+                  <h2 className="text-sm font-bold text-ink">
                     Pendências de Campanhas & Amostras
                   </h2>
                   <button
                     type="button"
                     onClick={() => setSubTab('campaigns')}
-                    className="text-xs font-semibold text-[#0B1530] hover:underline"
+                    className="text-xs font-semibold text-ink hover:underline"
                   >
                     Abrir tudo
                   </button>
                 </div>
 
                 {readyFor15Products.length === 0 && openAuctions.length === 0 ? (
-                  <p className="text-xs text-[#6E7080] py-3">
+                  <p className="text-xs text-faint py-3">
                     Nenhuma evolução de comissão para 15% ou leilão pendente no momento.
                   </p>
                 ) : (
@@ -560,11 +560,11 @@ export function SellerModeView({
                     {readyFor15Products.map((p) => (
                       <div
                         key={p.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#0B1530]/20 bg-[#0B1530]/[0.04] p-3 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ink/20 bg-ink/[0.04] p-3 text-xs"
                       >
                         <div className="min-w-0">
-                          <p className="font-semibold text-[#0F1016] truncate">{p.name}</p>
-                          <p className="text-[#4A4B57]">
+                          <p className="font-semibold text-ink truncate">{p.name}</p>
+                          <p className="text-muted">
                             Meta atingida: {p.validVideosCount}/{p.targetValidVideos} vídeos válidos
                           </p>
                         </div>
@@ -575,7 +575,7 @@ export function SellerModeView({
                             setCampaignsSection('tiktok_official');
                             setSubTab('campaigns');
                           }}
-                          className="min-h-[38px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-1.5 font-semibold text-white hover:from-[#132652] hover:to-[#0B1530] shrink-0"
+                          className="min-h-[38px] rounded-full bg-gradient-to-br from-ink to-ink px-4 py-1.5 font-semibold text-white hover:from-brand-strong hover:to-ink shrink-0"
                         >
                           Configurar {p.elevatedCommissionPct}% no TikTok
                         </button>
@@ -584,18 +584,18 @@ export function SellerModeView({
                     {openAuctions.slice(0, 3).map((opp) => (
                       <div
                         key={opp.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] p-3 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line p-3 text-xs"
                       >
                         <div className="min-w-0">
-                          <p className="font-semibold text-[#0F1016] truncate">{opp.productName}</p>
-                          <p className="text-[#6E7080]">
+                          <p className="font-semibold text-ink truncate">{opp.productName}</p>
+                          <p className="text-faint">
                             Leilão aberto · {opp.bids.length} lance(s) · {opp.unitsRemaining} un.
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setSubTab('campaigns')}
-                          className="min-h-[38px] rounded-full border border-[#E2E8F0] bg-white px-4 py-1.5 font-semibold text-[#0F1016] hover:bg-[#F1F5FA] shrink-0"
+                          className="min-h-[38px] rounded-full border border-line bg-white px-4 py-1.5 font-semibold text-ink hover:bg-subtle shrink-0"
                         >
                           Gerenciar leilão
                         </button>
@@ -605,41 +605,41 @@ export function SellerModeView({
                 )}
               </section>
 
-              <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
-                <h2 className="text-sm font-bold text-[#0F1016]">
+              <section className="rounded-2xl border border-line bg-white p-5 space-y-3">
+                <h2 className="text-sm font-bold text-ink">
                   Impulsos ao Vivo & Diretório de Criadores
                 </h2>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5">
-                    <p className="text-[#6E7080]">Pedidos de Impulso Live</p>
-                    <p className="mt-1 font-mono text-xl font-bold text-[#0F1016]">
+                  <div className="rounded-xl border border-line bg-subtle p-3.5">
+                    <p className="text-faint">Pedidos de Impulso Live</p>
+                    <p className="mt-1 font-mono text-xl font-bold text-ink">
                       {pendingBoostsCount}
                     </p>
                     <button
                       type="button"
                       onClick={() => setSubTab('lives')}
-                      className="mt-2 font-semibold text-[#0B1530] hover:underline"
+                      className="mt-2 font-semibold text-ink hover:underline"
                     >
                       Analisar pedidos →
                     </button>
                   </div>
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5">
-                    <p className="text-[#6E7080]">Criadores elegíveis</p>
-                    <p className="mt-1 font-mono text-xl font-bold text-[#0F1016]">
+                  <div className="rounded-xl border border-line bg-subtle p-3.5">
+                    <p className="text-faint">Criadores elegíveis</p>
+                    <p className="mt-1 font-mono text-xl font-bold text-ink">
                       {state.creators.length}
                     </p>
                     <button
                       type="button"
                       onClick={() => setSubTab('creators')}
-                      className="mt-2 font-semibold text-[#0B1530] hover:underline"
+                      className="mt-2 font-semibold text-ink hover:underline"
                     >
                       Filtrar e avaliar →
                     </button>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-[#6E7080] leading-relaxed">
+                <p className="text-[11px] text-faint leading-relaxed">
                   Importante: o cadastro de novos criadores é feito diretamente pelos próprios criadores no Portal do Criador e revisado pela Administração Mansory.
                 </p>
               </section>
@@ -703,14 +703,14 @@ export function SellerModeView({
                     <button
                       type="button"
                       onClick={() => setShowCpnForm((v) => !v)}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA]"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle"
                     >
                       <PlusCircle className="h-4 w-4" /> Cupom CC
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowSmpForm((v) => !v)}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA]"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle"
                     >
                       <PlusCircle className="h-4 w-4" /> Amostra CC
                     </button>
@@ -722,7 +722,7 @@ export function SellerModeView({
                   <button
                     type="button"
                     onClick={() => setShowCampForm((v) => !v)}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
                   >
                     <PlusCircle className="h-4 w-4" /> Nova Campanha de Vídeo
                   </button>
@@ -731,14 +731,14 @@ export function SellerModeView({
             />
 
             {/* Clear Separation: Official TikTok Shop Flow vs Internal Mansory CC Benefits */}
-            <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-[#F1F5FA] p-1 w-fit">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-full border border-line bg-subtle p-1 w-fit">
               <button
                 type="button"
                 onClick={() => setCampaignsSection('tiktok_official')}
                 className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition ${
                   campaignsSection === 'tiktok_official'
-                    ? 'bg-[#0F1016] text-white shadow-xs'
-                    : 'text-[#4A4B57] hover:text-[#0F1016]'
+                    ? 'bg-ink text-white shadow-xs'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 Operações Oficiais TikTok Shop ({state.commissionCampaigns.length + state.officialCoupons.length + state.sampleCampaigns.length})
@@ -748,8 +748,8 @@ export function SellerModeView({
                 onClick={() => setCampaignsSection('mansory_cc')}
                 className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-semibold transition ${
                   campaignsSection === 'mansory_cc'
-                    ? 'bg-[#0F1016] text-white shadow-xs'
-                    : 'text-[#4A4B57] hover:text-[#0F1016]'
+                    ? 'bg-ink text-white shadow-xs'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 Benefícios Internos Mansory · Moedas CC ({state.products.length})
@@ -768,21 +768,21 @@ export function SellerModeView({
             {showCampForm && (
               <form
                 onSubmit={handleCreateCamp}
-                className="rounded-xl border border-gray-200 bg-white p-5 space-y-4"
+                className="rounded-xl border border-line bg-white p-5 space-y-4"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-gray-900">Nova Campanha de Vídeo</h3>
+                  <h3 className="text-sm font-bold text-ink">Nova Campanha de Vídeo</h3>
                   <button
                     type="button"
                     onClick={() => setShowCampForm(false)}
-                    className="text-xs font-medium text-gray-500 hover:text-gray-900"
+                    className="text-xs font-medium text-faint hover:text-ink"
                   >
                     Fechar
                   </button>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
+                    <label className="mb-1 block text-xs font-medium text-muted">
                       Nome do produto TikTok Shop *
                     </label>
                     <input
@@ -791,31 +791,31 @@ export function SellerModeView({
                       value={campName}
                       onChange={(e) => setCampName(e.target.value)}
                       placeholder="Ex.: Sérum Vitamina C 15%"
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm focus:border-[#0B1530] focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">Categoria</label>
+                    <label className="mb-1 block text-xs font-medium text-muted">Categoria</label>
                     <input
                       type="text"
                       value={campCategory}
                       onChange={(e) => setCampCategory(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm focus:border-[#0B1530] focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">Preço (R$)</label>
+                    <label className="mb-1 block text-xs font-medium text-muted">Preço (R$)</label>
                     <input
                       type="number"
                       inputMode="decimal"
                       step="0.01"
                       value={campPrice}
                       onChange={(e) => setCampPrice(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 font-mono text-sm focus:border-[#0B1530] focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-mono text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
+                    <label className="mb-1 block text-xs font-medium text-muted">
                       Meta vídeos p/ 15%
                     </label>
                     <input
@@ -823,11 +823,11 @@ export function SellerModeView({
                       inputMode="numeric"
                       value={campTargetVideos}
                       onChange={(e) => setCampTargetVideos(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 font-mono text-sm focus:border-[#0B1530] focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-mono text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
+                    <label className="mb-1 block text-xs font-medium text-muted">
                       Pontuação mínima (0–1000)
                     </label>
                     <input
@@ -835,11 +835,11 @@ export function SellerModeView({
                       inputMode="numeric"
                       value={campMinScore}
                       onChange={(e) => setCampMinScore(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 font-mono text-sm focus:border-[#0B1530] focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-mono text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
+                    <label className="mb-1 block text-xs font-medium text-muted">
                       Link oficial afiliado
                     </label>
                     <input
@@ -847,13 +847,13 @@ export function SellerModeView({
                       inputMode="url"
                       value={campLink}
                       onChange={(e) => setCampLink(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm focus:border-[#0B1530] focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div className="flex items-end">
                     <button
                       type="submit"
-                      className="min-h-[44px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+                      className="min-h-[44px] w-full rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
                     >
                       Publicar Campanha
                     </button>
@@ -865,21 +865,21 @@ export function SellerModeView({
             {showCpnForm && (
               <form
                 onSubmit={handleCreateCoupon}
-                className="rounded-xl border border-gray-200 bg-white p-5 space-y-4"
+                className="rounded-xl border border-line bg-white p-5 space-y-4"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-gray-900">Lançar Cupom de Criador</h3>
+                  <h3 className="text-sm font-bold text-ink">Lançar Cupom de Criador</h3>
                   <button
                     type="button"
                     onClick={() => setShowCpnForm(false)}
-                    className="text-xs font-medium text-gray-500 hover:text-gray-900"
+                    className="text-xs font-medium text-faint hover:text-ink"
                   >
                     Fechar
                   </button>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-5">
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
+                    <label className="mb-1 block text-xs font-medium text-muted">
                       Título do cupom *
                     </label>
                     <input
@@ -887,33 +887,33 @@ export function SellerModeView({
                       required
                       value={cpnTitle}
                       onChange={(e) => setCpnTitle(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                      className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">Desconto (R$)</label>
+                    <label className="mb-1 block text-xs font-medium text-muted">Desconto (R$)</label>
                     <input
                       type="number"
                       inputMode="numeric"
                       value={cpnDiscount}
                       onChange={(e) => setCpnDiscount(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                      className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">Custo (CC)</label>
+                    <label className="mb-1 block text-xs font-medium text-muted">Custo (CC)</label>
                     <input
                       type="number"
                       inputMode="numeric"
                       value={cpnCostCC}
                       onChange={(e) => setCpnCostCC(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                      className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                     />
                   </div>
                   <div className="flex items-end">
                     <button
                       type="submit"
-                      className="min-h-[44px] w-full rounded-lg bg-gray-900 px-4 py-2 text-xs font-semibold text-white hover:bg-gray-800"
+                      className="min-h-[44px] w-full rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-ink"
                     >
                       Lançar ({cpnQuota} cotas)
                     </button>
@@ -925,32 +925,32 @@ export function SellerModeView({
             {showSmpForm && (
               <form
                 onSubmit={handleCreateSample}
-                className="rounded-xl border border-gray-200 bg-white p-5 space-y-4"
+                className="rounded-xl border border-line bg-white p-5 space-y-4"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-gray-900">Publicar Amostra ou Leilão</h3>
+                  <h3 className="text-sm font-bold text-ink">Publicar Amostra ou Leilão</h3>
                   <button
                     type="button"
                     onClick={() => setShowSmpForm(false)}
-                    className="text-xs font-medium text-gray-500 hover:text-gray-900"
+                    className="text-xs font-medium text-faint hover:text-ink"
                   >
                     Fechar
                   </button>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">Modalidade</label>
+                    <label className="mb-1 block text-xs font-medium text-muted">Modalidade</label>
                     <select
                       value={smpMode}
                       onChange={(e) => setSmpMode(e.target.value as 'auction' | 'full_redemption')}
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                      className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                     >
                       <option value="auction">Leilão de Amostra</option>
                       <option value="full_redemption">Resgate Integral</option>
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs font-medium text-gray-700">
+                    <label className="mb-1 block text-xs font-medium text-muted">
                       Produto da amostra *
                     </label>
                     <input
@@ -959,33 +959,33 @@ export function SellerModeView({
                       value={smpName}
                       onChange={(e) => setSmpName(e.target.value)}
                       placeholder="Nome do produto"
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                      className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">CC mín./resgate</label>
+                    <label className="mb-1 block text-xs font-medium text-muted">CC mín./resgate</label>
                     <input
                       type="number"
                       inputMode="numeric"
                       value={smpCostCC}
                       onChange={(e) => setSmpCostCC(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                      className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-700">Unidades</label>
+                    <label className="mb-1 block text-xs font-medium text-muted">Unidades</label>
                     <input
                       type="number"
                       inputMode="numeric"
                       value={smpUnits}
                       onChange={(e) => setSmpUnits(e.target.value)}
-                      className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                      className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                     />
                   </div>
                   <div className="flex items-end">
                     <button
                       type="submit"
-                      className="min-h-[44px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+                      className="min-h-[44px] w-full rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
                     >
                       Publicar
                     </button>
@@ -1012,8 +1012,8 @@ export function SellerModeView({
                   header: 'Produto / Loja',
                   render: (p) => (
                     <div className="min-w-0">
-                      <p className="font-semibold text-gray-900">{p.name}</p>
-                      <p className="text-[11px] text-gray-500">
+                      <p className="font-semibold text-ink">{p.name}</p>
+                      <p className="text-[11px] text-faint">
                         {p.sellerName} · {formatBRL(p.priceBrl)}
                       </p>
                     </div>
@@ -1023,7 +1023,7 @@ export function SellerModeView({
                   key: 'videos',
                   header: 'Vídeos / Meta',
                   render: (p) => (
-                    <span className="font-mono font-semibold text-gray-900">
+                    <span className="font-mono font-semibold text-ink">
                       {p.validVideosCount} / {p.targetValidVideos}
                     </span>
                   ),
@@ -1051,7 +1051,7 @@ export function SellerModeView({
                             setPrefillCommissionProductId(p.id);
                             setCampaignsSection('tiktok_official');
                           }}
-                          className="min-h-[36px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-3.5 py-1 text-xs font-semibold text-white hover:from-[#132652] hover:to-[#0B1530]"
+                          className="min-h-[36px] rounded-full bg-gradient-to-br from-ink to-ink px-3.5 py-1 text-xs font-semibold text-white hover:from-brand-strong hover:to-ink"
                         >
                           Configurar {p.elevatedCommissionPct}% no TikTok
                         </button>
@@ -1073,17 +1073,17 @@ export function SellerModeView({
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#0F1016]">{p.name}</p>
-                        <p className="text-xs text-[#6E7080]">
+                        <p className="text-sm font-bold text-ink">{p.name}</p>
+                        <p className="text-xs text-faint">
                           {p.sellerName} · {formatBRL(p.priceBrl)}
                         </p>
                       </div>
-                      <span className="font-mono text-xs font-bold text-[#0F1016] shrink-0">
+                      <span className="font-mono text-xs font-bold text-ink shrink-0">
                         {p.validVideosCount}/{p.targetValidVideos} víd.
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E2E8F0]">
-                      <span className="text-xs text-[#6E7080] font-mono">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-line">
+                      <span className="text-xs text-faint font-mono">
                         Pontuação ≥ {p.minScoreRequired} pts
                       </span>
                       {p.upgraded15Confirmed ? (
@@ -1095,7 +1095,7 @@ export function SellerModeView({
                             setPrefillCommissionProductId(p.id);
                             setCampaignsSection('tiktok_official');
                           }}
-                          className="min-h-[40px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-1.5 text-xs font-semibold text-white"
+                          className="min-h-[40px] rounded-full bg-gradient-to-br from-ink to-ink px-4 py-1.5 text-xs font-semibold text-white"
                         >
                           Configurar {p.elevatedCommissionPct}% no TikTok
                         </button>
@@ -1109,10 +1109,10 @@ export function SellerModeView({
             />
 
             {/* Active Auctions Control */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-3">
+            <div className="rounded-2xl border border-line bg-white p-5 space-y-3">
               <div className="flex items-center gap-2">
-                <Gavel className="h-4 w-4 text-[#0B1530]" />
-                <h2 className="text-sm font-bold text-[#0F1016]">
+                <Gavel className="h-4 w-4 text-ink" />
+                <h2 className="text-sm font-bold text-ink">
                   Leilões de Amostras (Seleção Ponderada 40/30/20/10)
                 </h2>
               </div>
@@ -1122,11 +1122,11 @@ export function SellerModeView({
                   .map((opp) => (
                     <div
                       key={opp.id}
-                      className="rounded-xl border border-[#E2E8F0] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
+                      className="rounded-xl border border-line p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
                     >
                       <div>
-                        <p className="text-sm font-bold text-[#0F1016]">{opp.productName}</p>
-                        <div className="text-[#6E7080] mt-0.5 flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-bold text-ink">{opp.productName}</p>
+                        <div className="text-faint mt-0.5 flex flex-wrap items-center gap-2">
                           <span>
                             {opp.bids.length} lance(s) · {opp.unitsRemaining}/{opp.unitsTotal} un
                           </span>
@@ -1148,7 +1148,7 @@ export function SellerModeView({
                               onConfirm: () => selectSampleAuctionWinners(opp.id),
                             })
                           }
-                          className="min-h-[42px] rounded-full bg-[#0F1016] px-5 py-2 font-semibold text-white hover:bg-[#132652] transition-colors shrink-0"
+                          className="min-h-[42px] rounded-full bg-ink px-5 py-2 font-semibold text-white hover:bg-brand-strong transition-colors shrink-0"
                         >
                           Selecionar vencedores e devolver moedas
                         </button>
@@ -1172,14 +1172,14 @@ export function SellerModeView({
 
             <form
               onSubmit={handleCreateLiveCamp}
-              className="rounded-xl border border-gray-200 bg-white p-5 space-y-4"
+              className="rounded-xl border border-line bg-white p-5 space-y-4"
             >
-              <h2 className="text-sm font-bold text-gray-900">
+              <h2 className="text-sm font-bold text-ink">
                 Criar Campanha Patrocinada de Transmissão ao Vivo
               </h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Título da campanha ao vivo *
                   </label>
                   <input
@@ -1188,22 +1188,22 @@ export function SellerModeView({
                     value={lcpTitle}
                     onChange={(e) => setLcpTitle(e.target.value)}
                     placeholder="Ex.: Maratona Skincare de Inverno"
-                    className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Produto em destaque
                   </label>
                   <input
                     type="text"
                     value={lcpProd}
                     onChange={(e) => setLcpProd(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">Patrocínio</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">Patrocínio</label>
                   <select
                     value={lcpSponsor}
                     onChange={(e) =>
@@ -1211,7 +1211,7 @@ export function SellerModeView({
                         e.target.value as 'Seller' | 'Plataforma' | 'Seller + Plataforma'
                       )
                     }
-                    className="min-h-[44px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                   >
                     <option value="Seller">Lojista</option>
                     <option value="Seller + Plataforma">Lojista + Plataforma</option>
@@ -1219,27 +1219,27 @@ export function SellerModeView({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">Subsídio (%)</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">Subsídio (%)</label>
                   <input
                     type="number"
                     inputMode="numeric"
                     value={lcpSubsidy}
                     onChange={(e) => setLcpSubsidy(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">Comissão (%)</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">Comissão (%)</label>
                   <input
                     type="number"
                     inputMode="numeric"
                     value={lcpCommission}
                     onChange={(e) => setLcpCommission(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Bônus (Moedas CC)
                   </label>
                   <input
@@ -1247,13 +1247,13 @@ export function SellerModeView({
                     inputMode="numeric"
                     value={lcpBonusCC}
                     onChange={(e) => setLcpBonusCC(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div className="flex items-end">
                   <button
                     type="submit"
-                    className="min-h-[44px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+                    className="min-h-[44px] w-full rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
                   >
                     Publicar Campanha ao Vivo
                   </button>
@@ -1261,8 +1261,8 @@ export function SellerModeView({
               </div>
             </form>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-4">
-              <h2 className="text-sm font-bold text-gray-900">
+            <div className="rounded-xl border border-line bg-white p-5 space-y-4">
+              <h2 className="text-sm font-bold text-ink">
                 Solicitações de Impulso ao Vivo Recebidas ({state.liveBoosts.length})
               </h2>
               {state.liveBoosts.length === 0 ? (
@@ -1274,14 +1274,14 @@ export function SellerModeView({
                 state.liveBoosts.map((b) => (
                   <div
                     key={b.id}
-                    className="rounded-xl border border-gray-200 p-4 space-y-3 text-xs"
+                    className="rounded-xl border border-line p-4 space-y-3 text-xs"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-bold text-gray-900">
+                        <p className="text-sm font-bold text-ink">
                           {b.creatorName} · {b.format}
                         </p>
-                        <p className="text-gray-600 mt-0.5">
+                        <p className="text-muted mt-0.5">
                           {b.plannedLives} transmissões ({b.durationMinutes} min) · Agenda:{' '}
                           {b.scheduleText} · Audiência est.: {b.estimatedAudience}
                         </p>
@@ -1299,13 +1299,13 @@ export function SellerModeView({
                     </div>
 
                     {b.status === 'pendente' && (
-                      <div className="grid grid-cols-1 gap-2 border-t border-gray-100 pt-3 sm:grid-cols-12">
+                      <div className="grid grid-cols-1 gap-2 border-t border-subtle pt-3 sm:grid-cols-12">
                         <select
                           value={boostSponsor}
                           onChange={(e) =>
                             setBoostSponsor(e.target.value as LiveBoostRequest['sponsor'])
                           }
-                          className="sm:col-span-3 min-h-[42px] rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs"
+                          className="sm:col-span-3 min-h-[42px] rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs"
                         >
                           <option value="Seller">Patrocínio: Lojista</option>
                           <option value="Seller + Plataforma">Lojista + Plataforma</option>
@@ -1316,7 +1316,7 @@ export function SellerModeView({
                           inputMode="numeric"
                           value={boostBudget}
                           onChange={(e) => setBoostBudget(e.target.value)}
-                          className="sm:col-span-2 min-h-[42px] rounded-lg border border-gray-200 px-2.5 py-1.5 font-mono text-xs"
+                          className="sm:col-span-2 min-h-[42px] rounded-lg border border-line px-2.5 py-1.5 font-mono text-xs"
                           placeholder="R$"
                         />
                         <input
@@ -1324,7 +1324,7 @@ export function SellerModeView({
                           value={boostNote}
                           onChange={(e) => setBoostNote(e.target.value)}
                           placeholder="Nota ou contraproposta opcional"
-                          className="sm:col-span-4 min-h-[42px] rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs"
+                          className="sm:col-span-4 min-h-[42px] rounded-lg border border-line px-2.5 py-1.5 text-xs"
                         />
                         <div className="sm:col-span-3 flex flex-wrap gap-1.5">
                           <button
@@ -1338,7 +1338,7 @@ export function SellerModeView({
                                 boostNote
                               )
                             }
-                            className="flex-1 min-h-[42px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-1.5 font-semibold text-white hover:from-[#132652] hover:to-[#0B1530]"
+                            className="flex-1 min-h-[42px] rounded-full bg-gradient-to-br from-ink to-ink px-4 py-1.5 font-semibold text-white hover:from-brand-strong hover:to-ink"
                           >
                             Aprovar
                           </button>
@@ -1353,7 +1353,7 @@ export function SellerModeView({
                                 boostNote || 'Ajuste de formato sugerido pelo lojista.'
                               )
                             }
-                            className="flex-1 min-h-[42px] rounded-lg bg-amber-600 px-3 py-1.5 font-semibold text-white hover:bg-amber-700"
+                            className="flex-1 min-h-[42px] rounded-lg bg-warning px-3 py-1.5 font-semibold text-white hover:bg-warning"
                           >
                             Propor
                           </button>
@@ -1369,7 +1369,7 @@ export function SellerModeView({
                                   respondLiveBoost(b.id, 'recusada', boostSponsor, 0, boostNote),
                               })
                             }
-                            className="min-h-[42px] rounded-lg border border-red-200 px-3 py-1.5 font-semibold text-red-700 hover:bg-red-50"
+                            className="min-h-[42px] rounded-lg border border-danger/25 px-3 py-1.5 font-semibold text-danger hover:bg-danger-soft"
                           >
                             Recusar
                           </button>
@@ -1392,23 +1392,23 @@ export function SellerModeView({
             />
 
             {/* Campaign minScore Editor */}
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-              <h2 className="text-sm font-bold text-gray-900 mb-3">
+            <div className="rounded-xl border border-line bg-white p-5">
+              <h2 className="text-sm font-bold text-ink mb-3">
                 Pontuação Mínima por Campanha
               </h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {state.products.map((p) => (
                   <div
                     key={p.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 p-3 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-3 text-xs"
                   >
-                    <span className="font-medium text-gray-900 truncate flex-1 min-w-[140px]">
+                    <span className="font-medium text-ink truncate flex-1 min-w-[140px]">
                       {p.name}
                     </span>
                     <select
                       value={p.minScoreRequired}
                       onChange={(e) => updateProductMinScore(p.id, Number(e.target.value))}
-                      className="min-h-[38px] rounded-lg border border-gray-200 bg-white px-2.5 py-1 font-mono text-xs shrink-0"
+                      className="min-h-[38px] rounded-lg border border-line bg-white px-2.5 py-1 font-mono text-xs shrink-0"
                     >
                       <option value={0}>0 pts (Bronze+)</option>
                       <option value={400}>400 pts (Prata+)</option>
@@ -1421,15 +1421,15 @@ export function SellerModeView({
             </div>
 
             {/* Combined Filters */}
-            <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-4">
-              <h2 className="text-sm font-bold text-gray-900">Filtros Combinados de Criadores</h2>
+            <div className="rounded-xl border border-line bg-white p-5 space-y-4">
+              <h2 className="text-sm font-bold text-ink">Filtros Combinados de Criadores</h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 text-xs">
                 <div>
-                  <label className="mb-1 block text-gray-500">Pontuação mínima</label>
+                  <label className="mb-1 block text-faint">Pontuação mínima</label>
                   <select
                     value={minScoreFilter}
                     onChange={(e) => setMinScoreFilter(Number(e.target.value))}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 font-mono"
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5 font-mono"
                   >
                     <option value={0}>Todos (0+)</option>
                     <option value={400}>Prata (400+)</option>
@@ -1439,11 +1439,11 @@ export function SellerModeView({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-gray-500">Nicho</label>
+                  <label className="mb-1 block text-faint">Nicho</label>
                   <select
                     value={nicheFilter}
                     onChange={(e) => setNicheFilter(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5"
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5"
                   >
                     <option value="Todos">Todos os nichos</option>
                     <option value="Beleza & Skincare">Beleza & Skincare</option>
@@ -1454,11 +1454,11 @@ export function SellerModeView({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-gray-500">Histórico ao Vivo</label>
+                  <label className="mb-1 block text-faint">Histórico ao Vivo</label>
                   <select
                     value={liveFilter}
                     onChange={(e) => setLiveFilter(e.target.value as 'todos' | 'com_live')}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5"
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5"
                   >
                     <option value="todos">Todos</option>
                     <option value="com_live">Com transmissões ao vivo</option>
@@ -1466,7 +1466,7 @@ export function SellerModeView({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-gray-500">Vendas mínimas (R$)</label>
+                  <label className="mb-1 block text-faint">Vendas mínimas (R$)</label>
                   <input
                     type="number"
                     inputMode="numeric"
@@ -1474,7 +1474,7 @@ export function SellerModeView({
                     step={500}
                     value={minGmvFilter}
                     onChange={(e) => setMinGmvFilter(Number(e.target.value))}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-2.5 py-1.5 font-mono"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-2.5 py-1.5 font-mono"
                   />
                 </div>
 
@@ -1483,9 +1483,9 @@ export function SellerModeView({
                     type="checkbox"
                     checked={availFilter}
                     onChange={(e) => setAvailFilter(e.target.checked)}
-                    className="h-4 w-4 rounded border-[#E2E8F0] accent-[#0B1530]"
+                    className="h-4 w-4 rounded border-line accent-ink"
                   />
-                  <span className="text-gray-700 font-medium">Disponível p/ amostras</span>
+                  <span className="text-muted font-medium">Disponível p/ amostras</span>
                 </label>
               </div>
             </div>
@@ -1513,8 +1513,8 @@ export function SellerModeView({
                       <div className="flex items-center gap-2.5">
                         <CreatorScoreEmblem levelId={level.id} size="sm" />
                         <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 truncate">{c.name}</p>
-                          <p className="text-[11px] text-gray-500 truncate">
+                          <p className="font-semibold text-ink truncate">{c.name}</p>
+                          <p className="text-[11px] text-faint truncate">
                             {c.tiktokHandle} · {c.niches.slice(0, 2).join(', ')}
                           </p>
                         </div>
@@ -1527,10 +1527,10 @@ export function SellerModeView({
                   header: 'Produção & Vendas',
                   render: (c) => (
                     <div className="text-xs">
-                      <p className="font-mono font-semibold text-gray-900">
+                      <p className="font-mono font-semibold text-ink">
                         {formatBRL(c.gmvTotalBrl)}
                       </p>
-                      <p className="text-[11px] text-gray-500">
+                      <p className="text-[11px] text-faint">
                         {c.validVideosTotal} vídeos · {c.liveCount} lives
                       </p>
                     </div>
@@ -1544,8 +1544,8 @@ export function SellerModeView({
                     const level = getScoreLevel(score, state.scoreLevels);
                     return (
                       <div>
-                        <p className="font-mono font-bold text-gray-900">{score} pts</p>
-                        <p className="text-[11px] font-medium text-emerald-700">{level.name}</p>
+                        <p className="font-mono font-bold text-ink">{score} pts</p>
+                        <p className="text-[11px] font-medium text-success">{level.name}</p>
                       </div>
                     );
                   },
@@ -1561,9 +1561,9 @@ export function SellerModeView({
                         e.stopPropagation();
                         setReviewCreator(c);
                       }}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:bg-subtle"
                     >
-                      <Star className="h-3.5 w-3.5 text-amber-500" />
+                      <Star className="h-3.5 w-3.5 text-warning" />
                       Avaliar
                     </button>
                   ),
@@ -1578,19 +1578,19 @@ export function SellerModeView({
                       <div className="flex items-center gap-2.5 min-w-0">
                         <CreatorScoreEmblem levelId={level.id} size="sm" />
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-gray-900 truncate">{c.name}</p>
-                          <p className="text-xs text-gray-500 truncate">{c.tiktokHandle}</p>
+                          <p className="text-sm font-bold text-ink truncate">{c.name}</p>
+                          <p className="text-xs text-faint truncate">{c.tiktokHandle}</p>
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="font-mono text-sm font-bold text-gray-900">{score} pts</p>
-                        <p className="text-[11px] font-semibold text-emerald-700">{level.name}</p>
+                        <p className="font-mono text-sm font-bold text-ink">{score} pts</p>
+                        <p className="text-[11px] font-semibold text-success">{level.name}</p>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between text-xs text-gray-600 pt-2 border-t border-gray-100">
+                    <div className="flex items-center justify-between text-xs text-muted pt-2 border-t border-subtle">
                       <span>
                         {c.validVideosTotal} víd. · {c.liveCount} lives ·{' '}
-                        <strong className="font-mono text-gray-900">{formatBRL(c.gmvTotalBrl)}</strong>
+                        <strong className="font-mono text-ink">{formatBRL(c.gmvTotalBrl)}</strong>
                       </span>
                       <button
                         type="button"
@@ -1598,9 +1598,9 @@ export function SellerModeView({
                           e.stopPropagation();
                           setReviewCreator(c);
                         }}
-                        className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-900"
+                        className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 font-semibold text-ink"
                       >
-                        <Star className="h-3.5 w-3.5 text-amber-500" />
+                        <Star className="h-3.5 w-3.5 text-warning" />
                         Avaliar
                       </button>
                     </div>
@@ -1628,7 +1628,7 @@ export function SellerModeView({
               <button
                 type="button"
                 onClick={() => setReviewCreator(null)}
-                className="min-h-[44px] rounded-full border border-[#E2E8F0] bg-white px-5 py-2 text-sm font-semibold text-[#4A4B57] hover:bg-[#F1F5FA]"
+                className="min-h-[44px] rounded-full border border-line bg-white px-5 py-2 text-sm font-semibold text-muted hover:bg-subtle"
               >
                 Cancelar
               </button>
@@ -1645,7 +1645,7 @@ export function SellerModeView({
                   setReviewCreator(null);
                   setReviewComment('');
                 }}
-                className="min-h-[44px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+                className="min-h-[44px] rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
               >
                 Confirmar Avaliação
               </button>
@@ -1655,35 +1655,35 @@ export function SellerModeView({
       >
         {reviewCreator && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3.5 text-xs">
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-subtle p-3.5 text-xs">
               <div>
-                <p className="text-gray-500">Vídeos válidos</p>
-                <p className="mt-0.5 font-mono text-base font-bold text-gray-900">
+                <p className="text-faint">Vídeos válidos</p>
+                <p className="mt-0.5 font-mono text-base font-bold text-ink">
                   {reviewCreator.validVideosTotal}
                 </p>
               </div>
               <div>
-                <p className="text-gray-500">Vendas atribuídas</p>
-                <p className="mt-0.5 font-mono text-base font-bold text-emerald-700">
+                <p className="text-faint">Vendas atribuídas</p>
+                <p className="mt-0.5 font-mono text-base font-bold text-success">
                   {formatBRL(reviewCreator.gmvTotalBrl)}
                 </p>
               </div>
               <div className="col-span-2">
-                <p className="text-gray-500">Nichos</p>
-                <p className="mt-0.5 font-medium text-gray-900">
+                <p className="text-faint">Nichos</p>
+                <p className="mt-0.5 font-medium text-ink">
                   {reviewCreator.niches.join(', ') || 'Geral'}
                 </p>
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+              <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Classificação da entrega (1★ a 5★)
               </label>
               <select
                 value={reviewStars}
                 onChange={(e) => setReviewStars(Number(e.target.value) as 1 | 2 | 3 | 4 | 5)}
-                className="min-h-[44px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
               >
                 <option value={5}>5 ★ — Entrega excepcional (+4 pts)</option>
                 <option value={4}>4 ★ — Boa entrega (+2 pts)</option>
@@ -1694,19 +1694,19 @@ export function SellerModeView({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+              <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Campanha avaliada
               </label>
               <input
                 type="text"
                 value={reviewCampaignTitle}
                 onChange={(e) => setReviewCampaignTitle(e.target.value)}
-                className="min-h-[44px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                className="min-h-[44px] w-full rounded-lg border border-line px-3 py-2 text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+              <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Comentário objetivo
               </label>
               <textarea
@@ -1714,7 +1714,7 @@ export function SellerModeView({
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
                 placeholder="Descreva a qualidade do vídeo, cumprimento do roteiro e prazos..."
-                className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>

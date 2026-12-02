@@ -77,19 +77,19 @@ export function LiveRewardsTab() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-ink">
             Recompensas ao Vivo — Do vídeo à transmissão
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-muted">
             Desbloqueie transmissões patrocinadas, solicite Impulso ao Vivo e acumule Moedas de
             Criador, bônus financeiros e pontos no Pódio Diário.
           </p>
         </div>
 
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-5 py-3 text-right">
-          <p className="text-xs font-medium text-indigo-800">Clube ao Vivo</p>
-          <p className="text-lg font-bold text-indigo-950">{club.name}</p>
-          <p className="font-mono text-xs text-indigo-700 tabular-nums">
+        <div className="rounded-xl border border-brand-soft bg-brand-soft/70 px-5 py-3 text-right">
+          <p className="text-xs font-medium text-brand-strong">Clube ao Vivo</p>
+          <p className="text-lg font-bold text-brand-strong">{club.name}</p>
+          <p className="font-mono text-xs text-brand-strong tabular-nums">
             {totalLiveCount} transmissão(ões) validada(s)
             {club.nextName ? ` · Próximo: ${club.nextName} (${club.nextTarget})` : ''}
           </p>
@@ -97,14 +97,14 @@ export function LiveRewardsTab() {
       </div>
 
       {/* Sub-navigation */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-line pb-3">
         <button
           type="button"
           onClick={() => setSubTab('overview')}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
             subTab === 'overview'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+              ? 'bg-ink text-white'
+              : 'bg-white border border-line text-muted hover:bg-subtle'
           }`}
         >
           <Award className="h-4 w-4" />
@@ -115,8 +115,8 @@ export function LiveRewardsTab() {
           onClick={() => setSubTab('boost')}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
             subTab === 'boost'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+              ? 'bg-ink text-white'
+              : 'bg-white border border-line text-muted hover:bg-subtle'
           }`}
         >
           <Sparkles className="h-4 w-4" />
@@ -127,8 +127,8 @@ export function LiveRewardsTab() {
           onClick={() => setSubTab('campaigns')}
           className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
             subTab === 'campaigns'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+              ? 'bg-ink text-white'
+              : 'bg-white border border-line text-muted hover:bg-subtle'
           }`}
         >
           <Radio className="h-4 w-4" />
@@ -140,16 +140,16 @@ export function LiveRewardsTab() {
         <div className="space-y-6">
           {/* 2 Unlock paths */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+            <div className="rounded-xl border border-line bg-white p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-success">
                 Caminho 1 · Progressão natural
               </p>
-              <h3 className="mt-1 text-base font-bold text-slate-900">
+              <h3 className="mt-1 text-base font-bold text-ink">
                 5 ou mais vídeos válidos aprovados
               </h3>
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs text-muted">
                 Você possui{' '}
-                <strong className="font-mono text-slate-900">
+                <strong className="font-mono text-ink">
                   {activeCreator.validVideosTotal} vídeo(s)
                 </strong>{' '}
                 válido(s).{' '}
@@ -157,29 +157,29 @@ export function LiveRewardsTab() {
                   ? 'Requisito cumprido: elegível a campanhas ao vivo.'
                   : `Faltam ${Math.max(0, 5 - activeCreator.validVideosTotal)} vídeo(s).`}
               </p>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded bg-slate-100">
+              <div className="mt-3 h-2 w-full overflow-hidden rounded bg-subtle">
                 <div
-                  className="h-full bg-emerald-500"
+                  className="h-full bg-success"
                   style={{ width: `${Math.min(100, (activeCreator.validVideosTotal / 5) * 100)}%` }}
                 />
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+            <div className="rounded-xl border border-line bg-white p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand">
                 Caminho 2 · Revisão antecipada de potencial
               </p>
-              <h3 className="mt-1 text-base font-bold text-slate-900">
+              <h3 className="mt-1 text-base font-bold text-ink">
                 Solicitação de Impulso ao Vivo com portfólio
               </h3>
-              <p className="mt-1 text-xs text-slate-600">
+              <p className="mt-1 text-xs text-muted">
                 Mesmo antes de 5 vídeos, envie links de transmissões passadas e portfólio para
                 liberação por mérito pelo lojista ou administrador.
               </p>
               <button
                 type="button"
                 onClick={() => setSubTab('boost')}
-                className="mt-3 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="mt-3 rounded-lg bg-brand px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-strong"
               >
                 Abrir solicitação de Impulso ao Vivo
               </button>
@@ -187,8 +187,8 @@ export function LiveRewardsTab() {
           </div>
 
           {/* 4 Live Club Tiers */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-semibold text-slate-900 mb-3">
+          <div className="rounded-xl border border-line bg-white p-5">
+            <h3 className="text-sm font-semibold text-ink mb-3">
               Clube ao Vivo e Marcos de Recompensa
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -224,13 +224,13 @@ export function LiveRewardsTab() {
                     key={tier.name}
                     className={`rounded-lg border p-3.5 ${
                       current
-                        ? 'border-indigo-500 bg-indigo-50/50'
-                        : 'border-slate-200 bg-slate-50/50'
+                        ? 'border-brand bg-brand-soft/50'
+                        : 'border-line bg-subtle/50'
                     }`}
                   >
-                    <p className="text-sm font-bold text-slate-900">{tier.name}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">{tier.req}</p>
-                    <p className="mt-2 font-mono text-xs font-semibold text-emerald-700">
+                    <p className="text-sm font-bold text-ink">{tier.name}</p>
+                    <p className="text-xs text-faint mt-0.5">{tier.req}</p>
+                    <p className="mt-2 font-mono text-xs font-semibold text-success">
                       {tier.bonus}
                     </p>
                   </div>
@@ -240,40 +240,40 @@ export function LiveRewardsTab() {
           </div>
 
           {/* Minhas Solicitações de Impulso ao Vivo */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-semibold text-slate-900 mb-3">
+          <div className="rounded-xl border border-line bg-white p-5">
+            <h3 className="text-sm font-semibold text-ink mb-3">
               Minhas Solicitações de Impulso ao Vivo ({myBoosts.length})
             </h3>
             {myBoosts.length === 0 ? (
-              <p className="text-xs text-slate-500">Nenhuma solicitação registrada ainda.</p>
+              <p className="text-xs text-faint">Nenhuma solicitação registrada ainda.</p>
             ) : (
               <div className="space-y-3">
                 {myBoosts.map((b) => (
                   <div
                     key={b.id}
-                    className="rounded-lg border border-slate-200 p-3.5 text-xs flex flex-wrap items-center justify-between gap-3"
+                    className="rounded-lg border border-line p-3.5 text-xs flex flex-wrap items-center justify-between gap-3"
                   >
                     <div>
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-semibold text-ink">
                         {b.format} · {b.plannedLives} transmissões de {b.durationMinutes} min
                       </p>
-                      <p className="text-slate-600 mt-0.5">
+                      <p className="text-muted mt-0.5">
                         Agenda: {b.scheduleText} · Patrocinador: {b.sponsor} · Orçamento:{' '}
                         <span className="font-mono font-semibold">
                           {formatBRL(b.allocatedBudgetBrl)}
                         </span>
                       </p>
                       {b.counterNote && (
-                        <p className="mt-1 text-indigo-700">Observação: {b.counterNote}</p>
+                        <p className="mt-1 text-brand-strong">Observação: {b.counterNote}</p>
                       )}
                     </div>
                     <span
                       className={`font-semibold uppercase ${
                         b.status === 'aprovada'
-                          ? 'text-emerald-700'
+                          ? 'text-success'
                           : b.status === 'recusada'
-                          ? 'text-red-600'
-                          : 'text-amber-700'
+                          ? 'text-danger'
+                          : 'text-warning'
                       }`}
                     >
                       {b.status}
@@ -289,11 +289,11 @@ export function LiveRewardsTab() {
       {subTab === 'boost' && (
         <form
           onSubmit={handleBoostSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-6 space-y-4 max-w-3xl"
+          className="rounded-xl border border-line bg-white p-6 space-y-4 max-w-3xl"
         >
           <div>
-            <h3 className="text-base font-bold text-slate-900">Solicitar Impulso ao Vivo</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-base font-bold text-ink">Solicitar Impulso ao Vivo</h3>
+            <p className="text-xs text-faint">
               Solicite apoio do lojista ou da plataforma para potencializar suas transmissões no
               TikTok Shop.
             </p>
@@ -301,13 +301,13 @@ export function LiveRewardsTab() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-muted">
                 Formato de apoio desejado
               </label>
               <select
                 value={format}
                 onChange={(e) => setFormat(e.target.value as LiveBoostRequest['format'])}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm text-ink"
               >
                 <option value="Amostra grátis para LIVE">Amostra grátis para transmissão</option>
                 <option value="Cupom exclusivo">Cupom exclusivo</option>
@@ -317,13 +317,13 @@ export function LiveRewardsTab() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-muted">
                 Quantidade planejada de transmissões
               </label>
               <select
                 value={plannedLives}
                 onChange={(e) => setPlannedLives(Number(e.target.value) as 2 | 4 | 8 | 12)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-mono text-slate-900"
+                className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm font-mono text-ink"
               >
                 <option value={2}>2 transmissões</option>
                 <option value={4}>4 transmissões</option>
@@ -333,7 +333,7 @@ export function LiveRewardsTab() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-muted">
                 Duração média (minutos)
               </label>
               <input
@@ -341,12 +341,12 @@ export function LiveRewardsTab() {
                 min={30}
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono text-slate-900"
+                className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm font-mono text-ink"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-muted">
                 Audiência média estimada (espectadores)
               </label>
               <input
@@ -354,50 +354,50 @@ export function LiveRewardsTab() {
                 min={20}
                 value={estimatedAudience}
                 onChange={(e) => setEstimatedAudience(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono text-slate-900"
+                className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm font-mono text-ink"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-muted">
                 Frequência e horários planejados
               </label>
               <input
                 type="text"
                 value={scheduleText}
                 onChange={(e) => setScheduleText(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm text-ink"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-muted">
                 Links de transmissões anteriores
               </label>
               <input
                 type="url"
                 value={pastLiveLinks}
                 onChange={(e) => setPastLiveLinks(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm text-ink"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-medium text-muted">
                 Portfólio ou apresentação
               </label>
               <input
                 type="url"
                 value={portfolioUrl}
                 onChange={(e) => setPortfolioUrl(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm text-ink"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+            className="rounded-lg bg-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-ink"
           >
             Enviar Solicitação de Impulso ao Vivo
           </button>
@@ -412,39 +412,39 @@ export function LiveRewardsTab() {
               return (
                 <div
                   key={camp.id}
-                  className="rounded-xl border border-slate-200 bg-white p-5 space-y-2.5"
+                  className="rounded-xl border border-line bg-white p-5 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs font-medium text-indigo-600">
+                      <p className="text-xs font-medium text-brand">
                         {camp.sellerName} · Patrocínio: {camp.sponsor}
                       </p>
-                      <h3 className="text-base font-bold text-slate-900">{camp.title}</h3>
-                      <p className="text-xs text-slate-500">{camp.productName}</p>
+                      <h3 className="text-base font-bold text-ink">{camp.title}</h3>
+                      <p className="text-xs text-faint">{camp.productName}</p>
                     </div>
-                    <span className="font-mono text-sm font-bold text-emerald-700">
+                    <span className="font-mono text-sm font-bold text-success">
                       {camp.commissionPct}% comissão
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-3 text-xs font-mono tabular-nums">
+                  <div className="grid grid-cols-3 gap-2 rounded-lg bg-subtle p-3 text-xs font-mono tabular-nums">
                     <div>
-                      <span className="font-sans text-slate-500 block">Subsídio</span>
-                      <span className="font-bold text-slate-900">{camp.subsidyPct}%</span>
+                      <span className="font-sans text-faint block">Subsídio</span>
+                      <span className="font-bold text-ink">{camp.subsidyPct}%</span>
                     </div>
                     <div>
-                      <span className="font-sans text-slate-500 block">Bônus conclusão</span>
-                      <span className="font-bold text-indigo-700">
+                      <span className="font-sans text-faint block">Bônus conclusão</span>
+                      <span className="font-bold text-brand-strong">
                         {camp.completionBonusCC} CC + {formatBRL(camp.cashBonusBrl)}
                       </span>
                     </div>
                     <div>
-                      <span className="font-sans text-slate-500 block">Pontuação mínima</span>
-                      <span className="font-bold text-slate-900">{camp.minScoreRequired} pts</span>
+                      <span className="font-sans text-faint block">Pontuação mínima</span>
+                      <span className="font-bold text-ink">{camp.minScoreRequired} pts</span>
                     </div>
                   </div>
 
-                  <p className="text-xs font-medium text-slate-600">
+                  <p className="text-xs font-medium text-muted">
                     {scoreOk && isUnlocked
                       ? 'Elegível para transmitir e registrar transmissões nesta campanha.'
                       : `Requer desbloqueio ao vivo e Pontuação ≥ ${camp.minScoreRequired} pts.`}
@@ -456,24 +456,24 @@ export function LiveRewardsTab() {
 
           <form
             onSubmit={handleBroadcastSubmit}
-            className="rounded-xl border border-slate-200 bg-white p-5 space-y-4"
+            className="rounded-xl border border-line bg-white p-5 space-y-4"
           >
             <div className="flex items-center gap-2">
-              <Video className="h-4 w-4 text-indigo-600" />
-              <h3 className="text-sm font-bold text-slate-900">
+              <Video className="h-4 w-4 text-brand" />
+              <h3 className="text-sm font-bold text-ink">
                 Registrar Transmissão ao Vivo para Validação
               </h3>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-muted">
                   Campanha patrocinada *
                 </label>
                 <select
                   value={campaignId}
                   onChange={(e) => setCampaignId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                  className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm text-ink"
                 >
                   {state.liveCampaigns.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -483,7 +483,7 @@ export function LiveRewardsTab() {
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-muted">
                   Link da Transmissão / Gravação no TikTok *
                 </label>
                 <input
@@ -492,11 +492,11 @@ export function LiveRewardsTab() {
                   value={liveUrl}
                   onChange={(e) => setLiveUrl(e.target.value)}
                   placeholder="https://www.tiktok.com/@seuperfil/live/..."
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm text-ink"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-muted">
                   Duração (min)
                 </label>
                 <input
@@ -504,11 +504,11 @@ export function LiveRewardsTab() {
                   min={20}
                   value={liveDuration}
                   onChange={(e) => setLiveDuration(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono text-slate-900"
+                  className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm font-mono text-ink"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-muted">
                   Pico de espectadores
                 </label>
                 <input
@@ -516,11 +516,11 @@ export function LiveRewardsTab() {
                   min={1}
                   value={peakViewers}
                   onChange={(e) => setPeakViewers(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono text-slate-900"
+                  className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm font-mono text-ink"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-muted">
                   Vendas estimadas (R$)
                 </label>
                 <input
@@ -529,37 +529,37 @@ export function LiveRewardsTab() {
                   step="0.01"
                   value={estimatedGmv}
                   onChange={(e) => setEstimatedGmv(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono text-slate-900"
+                  className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm font-mono text-ink"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">Observações</label>
+                <label className="mb-1 block text-xs font-medium text-muted">Observações</label>
                 <input
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Destaques da transmissão"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm text-ink"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+              className="rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
             >
               Enviar Transmissão para Validação
             </button>
           </form>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-semibold text-slate-900 mb-3">
+          <div className="rounded-xl border border-line bg-white p-5">
+            <h3 className="text-sm font-semibold text-ink mb-3">
               Minhas Transmissões Registradas
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
+                  <tr className="border-b border-line text-faint">
                     <th className="py-2 pr-3 font-semibold">Campanha</th>
                     <th className="py-2 px-3 font-semibold">Duração · Pico</th>
                     <th className="py-2 px-3 font-semibold">Vendas Est.</th>
@@ -567,16 +567,16 @@ export function LiveRewardsTab() {
                     <th className="py-2 pl-3 font-semibold">Situação</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-subtle">
                   {myBroadcasts.map((lb) => (
                     <tr key={lb.id}>
                       <td className="py-2.5 pr-3">
-                        <p className="font-medium text-slate-900">{lb.campaignTitle}</p>
+                        <p className="font-medium text-ink">{lb.campaignTitle}</p>
                         <a
                           href={safeHttpHref(lb.liveUrl)}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-indigo-600 hover:underline"
+                          className="text-brand hover:underline"
                         >
                           Ver transmissão · {formatDateTimeBR(lb.createdAt)}
                         </a>
@@ -585,10 +585,10 @@ export function LiveRewardsTab() {
                         {lb.durationMinutes} min · {lb.peakViewers} espectadores
                       </td>
                       <td className="py-2.5 px-3 font-mono">{formatBRL(lb.estimatedGmvBrl)}</td>
-                      <td className="py-2.5 px-3 font-mono font-semibold text-emerald-700">
+                      <td className="py-2.5 px-3 font-mono font-semibold text-success">
                         {lb.ccAwarded > 0 ? `+${lb.ccAwarded} CC · +${lb.dailyPointsAwarded} pts` : '—'}
                       </td>
-                      <td className="py-2.5 pl-3 font-semibold uppercase text-slate-700">
+                      <td className="py-2.5 pl-3 font-semibold uppercase text-muted">
                         {lb.status}
                       </td>
                     </tr>

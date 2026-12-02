@@ -1,61 +1,108 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #ffffff;          /* Branco predominante */
+  /* Mansory design tokens — fonte única de verdade para cor, raio, sombra e foco.
+     Componentes usam as classes geradas pelo @theme (bg-surface, text-ink, border-line, bg-brand…). */
+  --bg-canvas: #faf9fc;
   --bg-primary: #ffffff;
-  --bg-surface: #ffffff;         /* Branco puro para cards, tabelas e menus */
-  --bg-subtle: #f8f2fc;          /* Fundo lilás quase branco para destaques suaves */
-  --bg-dark: #111111;            /* Preto preservado */
-  --bg-dark-surface: #111111;
-  --bg-navy-deep: #70219a;       /* Roxo profundo */
-  --border-subtle: #eedcfa;      /* Bordas discretas em lilás suave */
-  --border-control: #eedcfa;     /* Borda lilás suave para botões secundários e inputs */
-  --text-primary: #111111;       /* Preto forte preservado */
-  --text-secondary: #4a4b57;     /* Cinza escuro neutro para descrições */
-  --text-muted: #6e7080;         /* Metadados discretos */
-  --text-strikethrough: #8e8e93; /* Preço anterior riscado */
-  --brand-primary: #a82bef;      /* Roxo principal */
-  --brand-primary-dark: #70219a; /* Roxo profundo */
-  --brand-primary-hover: #70219a;
-  --brand-primary-deep: #70219a;
-  --brand-secondary: #c45bfa;    /* Lilás vibrante */
-  --brand-accent: #c45bfa;
-  --brand-accent-hover: #a82bef;
-  --brand-accent-soft: #eedcfa;  /* Lilás suave */
-  --brand-surface-soft: #f8f2fc; /* Fundo lilás quase branco */
-  --radius-control: 8px;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f5f2f9;
+  --bg-dark: #1b1425;
+  --bg-dark-surface: #1b1425;
+  --bg-navy-deep: #6a1fb5;
+  --border-subtle: #e9e4f0;
+  --border-control: #dcd5e6;
+  --text-primary: #1b1425;
+  --text-secondary: #575166;
+  --text-muted: #6b6578;
+  --text-strikethrough: #8d879a;
+  --brand-primary: #8a2be2;
+  --brand-primary-dark: #6a1fb5;
+  --brand-primary-hover: #7524c7;
+  --brand-primary-deep: #6a1fb5;
+  --brand-secondary: #a855f7;
+  --brand-accent: #a855f7;
+  --brand-accent-hover: #8a2be2;
+  --brand-accent-soft: #efe5fb;
+  --brand-surface-soft: #f5f2f9;
+  --radius-control: 10px;
 }
 
 @theme {
+  /* Uma família para tudo (títulos e texto); monoespaçada só para código. */
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* `font-mono` virou números tabulares na mesma família: os valores alinham sem cara de terminal. */
+  --font-mono: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-comu-navy: #70219a;
+  /* Neutros com leve tom violeta (texto, superfícies, linhas) */
+  --color-ink: #1b1425;
+  --color-ink-soft: #2a2236;
+  --color-muted: #575166;
+  --color-faint: #6b6578;
+  --color-canvas: #faf9fc;
+  --color-surface: #ffffff;
+  --color-subtle: #f5f2f9;
+  --color-line: #e9e4f0;
+  --color-line-strong: #dcd5e6;
+
+  /* Marca: roxo Mansory em 4 papéis (contraste do texto branco ≥ 4.5:1 em brand e brand-strong) */
+  --color-brand: #8a2be2;
+  --color-brand-strong: #6a1fb5;
+  --color-brand-bright: #a855f7;
+  --color-brand-soft: #efe5fb;
+  --color-brand-ink: #4b1682;
+
+  /* Estados */
+  --color-success: #0f7a55;
+  --color-success-soft: #e6f5ee;
+  --color-warning: #9a5b06;
+  --color-warning-soft: #fdf3e1;
+  --color-danger: #c0362c;
+  --color-danger-soft: #fdecea;
+
+  /* Aliases antigos → tokens novos (classes existentes continuam válidas) */
+  --color-comu-navy: #6a1fb5;
   --color-comu-white: #ffffff;
-  --color-comu-cyan: #a82bef;
-  --color-comu-cyan-dark: #70219a;
-  --color-comu-petrol: #70219a;
-
-  --color-mansory-bg: #ffffff;
+  --color-comu-cyan: #8a2be2;
+  --color-comu-cyan-dark: #6a1fb5;
+  --color-comu-petrol: #6a1fb5;
+  --color-mansory-bg: #faf9fc;
   --color-mansory-surface: #ffffff;
-  --color-mansory-secondary: #f8f2fc;
-  --color-mansory-border: #eedcfa;
-  --color-mansory-ink: #111111;
-  --color-mansory-muted: #52525b;
-  --color-mansory-blue: #a82bef;
-  --color-mansory-blue-dark: #70219a;
-  --color-mansory-pink: #c45bfa;
-  --color-mansory-pink-dark: #70219a;
-  --color-mansory-lime: #c45bfa;
+  --color-mansory-secondary: #f5f2f9;
+  --color-mansory-border: #e9e4f0;
+  --color-mansory-ink: #1b1425;
+  --color-mansory-muted: #575166;
+  --color-mansory-blue: #8a2be2;
+  --color-mansory-blue-dark: #6a1fb5;
+  --color-mansory-pink: #a855f7;
+  --color-mansory-pink-dark: #6a1fb5;
+  --color-mansory-lime: #a855f7;
+
+  /* Raios: 3 degraus de verdade (controle, card, painel). 3xl = 2xl para acabar com os 32px soltos. */
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 18px;
+
+  /* Sombras: duas elevações, tingidas da cor do texto (nada de cinza chapado) */
+  --shadow-sm: 0 1px 2px rgb(27 20 37 / 0.05);
+  --shadow: 0 1px 2px rgb(27 20 37 / 0.05), 0 2px 8px rgb(27 20 37 / 0.04);
+  --shadow-md: 0 1px 2px rgb(27 20 37 / 0.05), 0 6px 18px rgb(27 20 37 / 0.07);
+  --shadow-lg: 0 2px 4px rgb(27 20 37 / 0.05), 0 14px 36px rgb(27 20 37 / 0.10);
+  --shadow-xl: 0 4px 8px rgb(27 20 37 / 0.06), 0 24px 56px rgb(27 20 37 / 0.14);
 }
 
 @layer base {
   html,
   body {
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     font-weight: 400;
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
@@ -68,8 +115,32 @@
   @media (min-width: 768px) {
     html,
     body {
-      font-size: 15px;
+      font-size: 16px;
     }
+  }
+
+  /* Foco de teclado visível e igual em toda a interface */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-brand-soft);
+    color: var(--color-brand-ink);
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-code);
+    font-size: 0.92em;
+  }
+
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
   }
 
   h1 {

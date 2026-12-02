@@ -27,14 +27,14 @@ function Bar({ label, value, max, hint }: { label: string; value: number; max: n
   return (
     <li className="space-y-1">
       <div className="flex items-baseline justify-between gap-3 text-xs">
-        <span className="truncate text-[#111111]">{label}</span>
-        <span className="shrink-0 font-mono tabular-nums text-[#4A4B57]">
+        <span className="truncate text-ink">{label}</span>
+        <span className="shrink-0 font-mono tabular-nums text-muted">
           {value}
-          {hint ? <span className="text-[#6E7080]"> · {hint}</span> : null}
+          {hint ? <span className="text-faint"> · {hint}</span> : null}
         </span>
       </div>
-      <div className="h-2 rounded-full bg-[#F3E8FB]" aria-hidden="true">
-        <div className="h-2 rounded-full bg-[#A82BEF]" style={{ width: `${pct}%` }} />
+      <div className="h-2 rounded-full bg-brand-soft" aria-hidden="true">
+        <div className="h-2 rounded-full bg-brand" style={{ width: `${pct}%` }} />
       </div>
     </li>
   );
@@ -42,16 +42,16 @@ function Bar({ label, value, max, hint }: { label: string; value: number; max: n
 
 function Card({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-[#EEDCFA] bg-white p-4">
-      <h3 className="text-sm font-bold text-[#111111]">{title}</h3>
-      <p className="mb-3 text-xs text-[#6E7080]">{subtitle}</p>
+    <section className="rounded-2xl border border-line bg-white p-4">
+      <h3 className="text-sm font-bold text-ink">{title}</h3>
+      <p className="mb-3 text-xs text-faint">{subtitle}</p>
       {children}
     </section>
   );
 }
 
 const Empty = () => (
-  <p className="text-xs text-[#6E7080]">Ainda não há dados no período. Eles aparecem conforme os usuários navegam.</p>
+  <p className="text-xs text-faint">Ainda não há dados no período. Eles aparecem conforme os usuários navegam.</p>
 );
 
 /**
@@ -122,12 +122,12 @@ export function AdminInsightsTab() {
         description="O que os usuários realmente fazem: uso, interesse por produtos e lojas, e onde a jornada do creator trava."
         secondaryAction={
           <div className="flex items-center gap-2">
-            <label className="text-xs text-[#4A4B57]">
+            <label className="text-xs text-muted">
               <span className="sr-only">Período</span>
               <select
                 value={days}
                 onChange={(e) => setDays(Number(e.target.value))}
-                className="min-h-[44px] rounded-full border border-[#EEDCFA] bg-white px-3 text-xs"
+                className="min-h-[44px] rounded-full border border-line bg-white px-3 text-xs"
               >
                 <option value={7}>Últimos 7 dias</option>
                 <option value={30}>Últimos 30 dias</option>
@@ -139,7 +139,7 @@ export function AdminInsightsTab() {
               onClick={() => void load(days)}
               disabled={loading}
               aria-label="Atualizar"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#EEDCFA] bg-white px-4 text-xs font-semibold hover:bg-[#F8F2FC] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line bg-white px-4 text-xs font-semibold hover:bg-subtle disabled:opacity-60"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             </button>
@@ -150,12 +150,12 @@ export function AdminInsightsTab() {
       <AdminUsageMetricsPanel />
 
       {error && (
-        <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+        <p role="alert" className="rounded-xl border border-warning/25 bg-warning-soft px-4 py-3 text-xs text-warning">
           {error}
         </p>
       )}
       {truncated && (
-        <p role="status" className="rounded-xl border border-[#EEDCFA] bg-[#F8F2FC] px-4 py-3 text-xs text-[#4A4B57]">
+        <p role="status" className="rounded-xl border border-line bg-subtle px-4 py-3 text-xs text-muted">
           Limite de {RECENT_EVENTS_CAP.toLocaleString('pt-BR')} eventos atingido: os números abaixo refletem só os
           eventos mais recentes do período. Reduza o período para uma leitura completa.
         </p>
@@ -192,7 +192,7 @@ export function AdminInsightsTab() {
             </ul>
           )}
           {ignoredFeatures.length > 0 && Object.keys(adoption).length > 0 && (
-            <p className="mt-3 text-[11px] text-[#6E7080]">
+            <p className="mt-3 text-[11px] text-faint">
               Sem uso no período: {ignoredFeatures.map((k) => FEATURE_LABELS[k].toLowerCase()).join(', ')}.
             </p>
           )}
@@ -235,7 +235,7 @@ export function AdminInsightsTab() {
         </Card>
       </div>
 
-      <p className="text-[11px] text-[#6E7080]">
+      <p className="text-[11px] text-faint">
         Cliques e aberturas medem interesse, não vendas. Vendas e GMV dependem de dados do TikTok Shop e não aparecem
         aqui.
       </p>

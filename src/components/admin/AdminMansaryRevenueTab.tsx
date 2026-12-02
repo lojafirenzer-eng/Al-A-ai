@@ -57,42 +57,42 @@ export function AdminMansaryRevenueTab() {
     <div className="space-y-6">
       {/* Top Separation Banner: Segregated Rewards vs Agency Revenue */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-indigo-900">
+        <div className="rounded-xl border border-brand-soft bg-brand-soft/60 p-5">
+          <div className="flex items-center justify-between text-xs font-semibold text-brand-strong">
             <span>Receita Total Mansory (Modelo Híbrido C)</span>
-            <DollarSign className="h-4 w-4 text-indigo-700" />
+            <DollarSign className="h-4 w-4 text-brand-strong" />
           </div>
-          <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-indigo-950">
+          <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-brand-strong">
             {formatBRL(totalAgencyFreeRevenue)}
           </p>
-          <p className="mt-1 text-[11px] text-indigo-800">
+          <p className="mt-1 text-[11px] text-brand-strong">
             Assinaturas + Comissão de Agência + Serviços + Tarifas + Patrocinados
           </p>
         </div>
 
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-emerald-900">
+        <div className="rounded-xl border border-success/25 bg-success-soft/60 p-5">
+          <div className="flex items-center justify-between text-xs font-semibold text-success">
             <span>Fundo Segregado dos Criadores (Carteira de Campanhas)</span>
-            <ShieldCheck className="h-4 w-4 text-emerald-700" />
+            <ShieldCheck className="h-4 w-4 text-success" />
           </div>
-          <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-emerald-950">
+          <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-success">
             {formatBRL(state.campaignWalletBalanceBrl + state.campaignWalletReservedBrl)}
           </p>
-          <p className="mt-1 text-[11px] text-emerald-800">
+          <p className="mt-1 text-[11px] text-success">
             Dinheiro dos lojistas reservado para criadores — nunca misturado à receita livre da agência.
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+        <div className="rounded-xl border border-line bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-semibold text-muted">
             <span>Receita Mensal Simulada de Assinaturas</span>
-            <Layers className="h-4 w-4 text-slate-500" />
+            <Layers className="h-4 w-4 text-faint" />
           </div>
-          <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-slate-900">
+          <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-ink">
             {formatBRL(simulatedMrr)}
-            <span className="text-xs font-normal text-slate-500">/mês</span>
+            <span className="text-xs font-normal text-faint">/mês</span>
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-1 text-[11px] text-faint">
             {cohort.starterStores +
               cohort.standardStores +
               cohort.proStores +
@@ -103,8 +103,8 @@ export function AdminMansaryRevenueTab() {
       </div>
 
       {/* 5 Revenue Streams Breakdown */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="text-sm font-bold text-slate-900 mb-3">
+      <div className="rounded-xl border border-line bg-white p-5">
+        <h2 className="text-sm font-bold text-ink mb-3">
           5 Fontes de Receita da Mansory (Modelo Híbrido C)
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 text-xs">
@@ -115,9 +115,9 @@ export function AdminMansaryRevenueTab() {
             { label: '4. Tarifa sobre Recargas', val: revenueBySource.rechargeFees },
             { label: '5. Destaques Patrocinados', val: revenueBySource.sponsoredHighlights },
           ].map((item) => (
-            <div key={item.label} className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-              <p className="text-slate-500">{item.label}</p>
-              <p className="mt-1 font-mono text-base font-bold tabular-nums text-slate-900">
+            <div key={item.label} className="rounded-lg border border-line bg-subtle p-3.5">
+              <p className="text-faint">{item.label}</p>
+              <p className="mt-1 font-mono text-base font-bold tabular-nums text-ink">
                 {formatBRL(item.val)}
               </p>
             </div>
@@ -127,13 +127,13 @@ export function AdminMansaryRevenueTab() {
 
       {/* MRR Simulator + Growth Service Fee Entry */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-          <h3 className="text-sm font-bold text-slate-900">
+        <div className="rounded-xl border border-line bg-white p-5 space-y-4">
+          <h3 className="text-sm font-bold text-ink">
             Simulador de Receita Recorrente Mensal
           </h3>
           <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
             <div>
-              <label className="mb-1 block text-slate-500">Inicial (R$ 0)</label>
+              <label className="mb-1 block text-faint">Inicial (R$ 0)</label>
               <input
                 type="number"
                 min={0}
@@ -141,11 +141,11 @@ export function AdminMansaryRevenueTab() {
                 onChange={(e) =>
                   setCohort((p) => ({ ...p, starterStores: Number(e.target.value) }))
                 }
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono"
+                className="w-full rounded-lg border border-line-strong px-2.5 py-1.5 font-mono"
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-500">Padrão (R$ 297)</label>
+              <label className="mb-1 block text-faint">Padrão (R$ 297)</label>
               <input
                 type="number"
                 min={0}
@@ -153,21 +153,21 @@ export function AdminMansaryRevenueTab() {
                 onChange={(e) =>
                   setCohort((p) => ({ ...p, standardStores: Number(e.target.value) }))
                 }
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono"
+                className="w-full rounded-lg border border-line-strong px-2.5 py-1.5 font-mono"
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-500">Profissional (R$ 797)</label>
+              <label className="mb-1 block text-faint">Profissional (R$ 797)</label>
               <input
                 type="number"
                 min={0}
                 value={cohort.proStores}
                 onChange={(e) => setCohort((p) => ({ ...p, proStores: Number(e.target.value) }))}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono"
+                className="w-full rounded-lg border border-line-strong px-2.5 py-1.5 font-mono"
               />
             </div>
             <div>
-              <label className="mb-1 block text-slate-500">Empresarial (un.)</label>
+              <label className="mb-1 block text-faint">Empresarial (un.)</label>
               <input
                 type="number"
                 min={0}
@@ -175,30 +175,30 @@ export function AdminMansaryRevenueTab() {
                 onChange={(e) =>
                   setCohort((p) => ({ ...p, enterpriseStores: Number(e.target.value) }))
                 }
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono"
+                className="w-full rounded-lg border border-line-strong px-2.5 py-1.5 font-mono"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs">
-            <span className="text-slate-600">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-subtle pt-3 text-xs">
+            <span className="text-muted">
               Receita mensal projetada:{' '}
-              <strong className="font-mono text-indigo-700">{formatBRL(simulatedMrr)}/mês</strong>
+              <strong className="font-mono text-brand-strong">{formatBRL(simulatedMrr)}/mês</strong>
             </span>
             <button
               type="button"
               onClick={() => updateMrrCohort(cohort)}
-              className="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-800"
+              className="rounded-lg bg-ink px-4 py-2 font-semibold text-white hover:bg-ink"
             >
               Salvar Simulação
             </button>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="rounded-xl border border-line bg-white p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <Briefcase className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-bold text-slate-900">
+            <Briefcase className="h-4 w-4 text-brand" />
+            <h3 className="text-sm font-bold text-ink">
               Faturar Taxa de Gestão e Serviço de Crescimento
             </h3>
           </div>
@@ -209,20 +209,20 @@ export function AdminMansaryRevenueTab() {
               value={serviceFeeAmount}
               onChange={(e) => setServiceFeeAmount(e.target.value)}
               placeholder="Valor (R$)"
-              className="rounded-lg border border-slate-300 px-3 py-2 font-mono"
+              className="rounded-lg border border-line-strong px-3 py-2 font-mono"
             />
             <input
               type="text"
               value={serviceFeeDesc}
               onChange={(e) => setServiceFeeDesc(e.target.value)}
               placeholder="Escopo (transmissões ao vivo, afiliados, vendas)"
-              className="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2"
+              className="sm:col-span-2 rounded-lg border border-line-strong px-3 py-2"
             />
           </div>
           <button
             type="button"
             onClick={() => recordGrowthServiceFee(Number(serviceFeeAmount), serviceFeeDesc)}
-            className="rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+            className="rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
           >
             Registrar Receita de Serviço Mansory
           </button>
@@ -230,17 +230,17 @@ export function AdminMansaryRevenueTab() {
       </div>
 
       {/* Store Governance: Plans, Partner Agency Commission Split & Sponsored Flag */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="rounded-xl border border-line bg-white p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <Store className="h-4 w-4 text-slate-700" />
-          <h3 className="text-sm font-bold text-slate-900">
+          <Store className="h-4 w-4 text-muted" />
+          <h3 className="text-sm font-bold text-ink">
             Governança das Lojas, Planos e Divisão de Comissão de Agência (Acordada)
           </h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
+              <tr className="border-b border-line text-faint">
                 <th className="py-2 pr-3 font-semibold">Loja / Categoria</th>
                 <th className="py-2 px-3 font-semibold">Plano</th>
                 <th className="py-2 px-3 font-semibold">Orgânico</th>
@@ -248,18 +248,18 @@ export function AdminMansaryRevenueTab() {
                 <th className="py-2 pl-3 font-semibold">Destaque Patrocinado</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-subtle">
               {state.stores.map((st) => (
                 <tr key={st.id}>
                   <td className="py-2.5 pr-3">
-                    <p className="font-bold text-slate-900">{st.name}</p>
-                    <p className="text-slate-500">{st.category}</p>
+                    <p className="font-bold text-ink">{st.name}</p>
+                    <p className="text-faint">{st.category}</p>
                   </td>
                   <td className="py-2.5 px-3">
                     <select
                       value={st.planId}
                       onChange={(e) => changeSellerPlan(st.id, e.target.value as SellerPlanId)}
-                      className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium"
+                      className="rounded border border-line-strong bg-white px-2.5 py-1 text-xs font-medium"
                     >
                       {state.sellerPlans.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -268,7 +268,7 @@ export function AdminMansaryRevenueTab() {
                       ))}
                     </select>
                   </td>
-                  <td className="py-2.5 px-3 font-mono font-semibold text-emerald-700">
+                  <td className="py-2.5 px-3 font-mono font-semibold text-success">
                     {st.organicScore}/100
                   </td>
                   <td className="py-2.5 px-3">
@@ -287,7 +287,7 @@ export function AdminMansaryRevenueTab() {
                             st.isSponsoredHighlight
                           )
                         }
-                        className="w-14 rounded border border-slate-300 px-1.5 py-0.5 text-center"
+                        className="w-14 rounded border border-line-strong px-1.5 py-0.5 text-center"
                       />
                       <span>% Mansory</span>
                     </div>
@@ -305,8 +305,8 @@ export function AdminMansaryRevenueTab() {
                       }
                       className={`rounded px-2.5 py-1 font-semibold ${
                         st.isSponsoredHighlight
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+                          ? 'bg-warning-soft text-warning'
+                          : 'border border-line text-muted hover:bg-subtle'
                       }`}
                     >
                       {st.isSponsoredHighlight ? 'Patrocinado Ativo' : 'Ativar Patrocínio'}
@@ -320,21 +320,21 @@ export function AdminMansaryRevenueTab() {
       </div>
 
       {/* Agency Revenue Ledger */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <h3 className="text-sm font-bold text-slate-900 mb-3">
+      <div className="rounded-xl border border-line bg-white p-5">
+        <h3 className="text-sm font-bold text-ink mb-3">
           Razão de Receita da Agência Mansory
         </h3>
-        <div className="divide-y divide-slate-100 text-xs">
+        <div className="divide-y divide-subtle text-xs">
           {state.agencyRevenueLedger.map((entry) => (
             <div key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <div>
-                <p className="font-semibold text-slate-900">
+                <p className="font-semibold text-ink">
                   {formatSourceLabel(entry.source)} ·{' '}
-                  <span className="font-normal text-slate-600">{entry.description}</span>
+                  <span className="font-normal text-muted">{entry.description}</span>
                 </p>
-                <p className="text-[11px] text-slate-400">{formatDateTimeBR(entry.createdAt)}</p>
+                <p className="text-[11px] text-faint">{formatDateTimeBR(entry.createdAt)}</p>
               </div>
-              <span className="font-mono font-bold tabular-nums text-indigo-700">
+              <span className="font-mono font-bold tabular-nums text-brand-strong">
                 +{formatBRL(entry.amountBrl)}
               </span>
             </div>

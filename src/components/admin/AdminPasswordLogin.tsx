@@ -35,15 +35,16 @@ export function AdminPasswordLogin() {
     setMsg({ ok: r.ok, text: r.message });
   }
 
-  const input = 'mt-1 w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-sm font-normal';
+  const input =
+    'mt-1.5 h-11 w-full rounded-lg border border-line-strong bg-surface px-3.5 text-sm font-normal text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15 transition-colors';
 
   return (
     <form onSubmit={onSubmit} className="space-y-2.5 text-left" noValidate>
-      <label className="block text-xs font-semibold text-[#0F1016]">
+      <label className="block text-xs font-semibold text-ink">
         E-mail
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" className={input} />
       </label>
-      <label className="block text-xs font-semibold text-[#0F1016]">
+      <label className="block text-xs font-semibold text-ink">
         {mode === 'first' ? 'Crie uma senha' : 'Senha'}
         <input
           type="password"
@@ -54,25 +55,25 @@ export function AdminPasswordLogin() {
         />
       </label>
       {mode === 'first' && (
-        <label className="block text-xs font-semibold text-[#0F1016]">
+        <label className="block text-xs font-semibold text-ink">
           Repita a senha
           <input type="password" value={password2} onChange={(e) => setPassword2(e.target.value)} autoComplete="new-password" className={input} />
-          <span className="mt-1 block text-[11px] font-normal text-[#6E7080]">Mínimo 8 caracteres, com letras e números.</span>
+          <span className="mt-1 block text-[11px] font-normal text-faint">Mínimo 8 caracteres, com letras e números.</span>
         </label>
       )}
       {msg && (
-        <p role={msg.ok ? 'status' : 'alert'} className={`rounded-xl px-3 py-2 text-xs ${msg.ok ? 'bg-[#F8F2FC] text-[#0F1016]' : 'bg-red-50 text-red-800'}`}>
+        <p role={msg.ok ? 'status' : 'alert'} className={`rounded-xl px-3 py-2 text-xs ${msg.ok ? 'bg-subtle text-ink' : 'bg-danger-soft text-danger'}`}>
           {msg.text}
         </p>
       )}
       <button
         type="submit"
         disabled={authBusy || !email || !password}
-        className="min-h-[48px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 text-sm font-semibold text-white disabled:opacity-50"
+        className="min-h-[48px] w-full rounded-full bg-gradient-to-br from-ink to-ink px-5 text-sm font-semibold text-white disabled:opacity-50"
       >
         {authBusy ? 'Aguarde…' : mode === 'first' ? 'Criar acesso' : 'Entrar'}
       </button>
-      <div className="flex flex-wrap justify-between gap-2 text-xs text-[#4A4B57]">
+      <div className="flex flex-wrap justify-between gap-2 text-xs text-muted">
         {mode === 'login' ? (
           <>
             <button type="button" onClick={() => void onForgot()} className="underline">
@@ -89,7 +90,7 @@ export function AdminPasswordLogin() {
         )}
       </div>
       {mode === 'first' && (
-        <p className="text-[11px] text-[#6E7080]">
+        <p className="text-[11px] text-faint">
           Use o e-mail de administração. Depois de criar, confirme pelo link enviado ao e-mail. Se aparecer que o e-mail já tem
           conta, use "Esqueci minha senha" para definir a senha.
         </p>
@@ -123,10 +124,10 @@ export function AdminPasswordSetupCard() {
   }
 
   return (
-    <section aria-labelledby="admin-pw-title" className="rounded-2xl border border-[#EEDCFA] bg-white p-4">
-      <h3 id="admin-pw-title" className="text-sm font-bold text-[#111111]">Senha de acesso ao painel</h3>
+    <section aria-labelledby="admin-pw-title" className="rounded-2xl border border-line bg-white p-4">
+      <h3 id="admin-pw-title" className="text-sm font-bold text-ink">Senha de acesso ao painel</h3>
       {hasPasswordLinked ? (
-        <div className="mt-1 space-y-2 text-xs text-[#4A4B57]">
+        <div className="mt-1 space-y-2 text-xs text-muted">
           <p>
             Ativa: você pode entrar em <span className="font-mono">/admin</span> com <strong>{user?.email}</strong> e sua senha.
           </p>
@@ -138,20 +139,20 @@ export function AdminPasswordSetupCard() {
         <form onSubmit={onSubmit} className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end" noValidate>
           <label className="text-xs font-semibold">
             Nova senha
-            <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" className="mt-1 w-full rounded-xl border border-[#EEDCFA] px-3 py-2 text-sm font-normal" />
+            <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" className="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm font-normal" />
           </label>
           <label className="text-xs font-semibold">
             Repita a senha
-            <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" className="mt-1 w-full rounded-xl border border-[#EEDCFA] px-3 py-2 text-sm font-normal" />
+            <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" className="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm font-normal" />
           </label>
-          <button type="submit" disabled={busy || !pw} className="min-h-[40px] rounded-full bg-[#111111] px-4 text-xs font-semibold text-white disabled:opacity-50">
+          <button type="submit" disabled={busy || !pw} className="min-h-[40px] rounded-full bg-ink px-4 text-xs font-semibold text-white disabled:opacity-50">
             {busy ? 'Salvando…' : 'Criar senha'}
           </button>
-          <p className="text-[11px] text-[#6E7080] sm:col-span-3">Mínimo 8 caracteres, com letras e números. Evite senhas óbvias como "admin123".</p>
+          <p className="text-[11px] text-faint sm:col-span-3">Mínimo 8 caracteres, com letras e números. Evite senhas óbvias como "admin123".</p>
         </form>
       )}
       {msg && (
-        <p role={msg.ok ? 'status' : 'alert'} className={`mt-2 rounded-xl px-3 py-2 text-xs ${msg.ok ? 'bg-[#F8F2FC]' : 'bg-red-50 text-red-800'}`}>
+        <p role={msg.ok ? 'status' : 'alert'} className={`mt-2 rounded-xl px-3 py-2 text-xs ${msg.ok ? 'bg-subtle' : 'bg-danger-soft text-danger'}`}>
           {msg.text}
         </p>
       )}

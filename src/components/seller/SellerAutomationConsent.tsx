@@ -39,19 +39,19 @@ export function SellerAutomationConsent({ stores }: { stores: Array<{ id: string
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+    <section className="rounded-xl border border-line bg-white p-6 space-y-3">
       <div className="flex items-start gap-3">
-        <ShieldCheck className="h-5 w-5 text-indigo-700 shrink-0" aria-hidden="true" />
+        <ShieldCheck className="h-5 w-5 text-brand-strong shrink-0" aria-hidden="true" />
         <div className="space-y-1">
-          <h3 className="text-base font-bold text-slate-900">Publicação pela Mansory no seu Seller Center</h3>
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <h3 className="text-base font-bold text-ink">Publicação pela Mansory no seu Seller Center</h3>
+          <p className="text-sm text-muted leading-relaxed">
             Com o seu aceite, a equipe da Mansory pode criar no seu Seller Center as colaborações com creators e os cupons
             que você cadastrar aqui. Cada publicação é revisada e aprovada por um administrador antes do clique final,
             e fica registrada com prints. Você pode retirar o aceite quando quiser.
           </p>
         </div>
       </div>
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-subtle">
         {stores
           .filter((s) => UUID.test(s.id))
           .map((s) => {
@@ -59,14 +59,14 @@ export function SellerAutomationConsent({ stores }: { stores: Array<{ id: string
             return (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">{s.name}</p>
-                  <p className="text-xs text-slate-500">{at ? `Aceite dado em ${new Date(at).toLocaleString('pt-BR')}` : 'Sem aceite'}</p>
+                  <p className="text-sm font-semibold text-ink">{s.name}</p>
+                  <p className="text-xs text-faint">{at ? `Aceite dado em ${new Date(at).toLocaleString('pt-BR')}` : 'Sem aceite'}</p>
                 </div>
                 <button
                   type="button"
                   disabled={busy === s.id}
                   onClick={() => void toggle(s.id, !at)}
-                  className={`min-h-[44px] rounded-full px-4 text-xs font-semibold disabled:opacity-50 ${at ? 'border border-slate-300 text-slate-700' : 'bg-indigo-700 text-white'}`}
+                  className={`min-h-[44px] rounded-full px-4 text-xs font-semibold disabled:opacity-50 ${at ? 'border border-line-strong text-muted' : 'bg-brand-strong text-white'}`}
                 >
                   {busy === s.id ? 'Salvando…' : at ? 'Retirar aceite' : 'Autorizar a Mansory'}
                 </button>
@@ -75,7 +75,7 @@ export function SellerAutomationConsent({ stores }: { stores: Array<{ id: string
           })}
       </ul>
       {message && (
-        <p role={message.ok ? 'status' : 'alert'} className={`text-xs ${message.ok ? 'text-emerald-700' : 'text-red-700'}`}>
+        <p role={message.ok ? 'status' : 'alert'} className={`text-xs ${message.ok ? 'text-success' : 'text-danger'}`}>
           {message.text}
         </p>
       )}

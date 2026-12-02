@@ -50,15 +50,15 @@ export function InstitutionalFooter({
   };
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-[#111111] text-white">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-ink text-white">
       {/* Subtle purple & lilac ambient corner orbs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#A82BEF]/15 blur-3xl"
+        className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand/15 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#70219A]/20 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-brand-strong/20 blur-3xl"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 lg:px-8 lg:pt-20">
@@ -68,7 +68,7 @@ export function InstitutionalFooter({
             <button
               type="button"
               onClick={() => onNavigate('para-creators')}
-              className="inline-flex text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C45BFA]"
+              className="inline-flex text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-bright"
               aria-label="MANSORY CO — Para Criadores"
             >
               <MansoryWordmark tone="light" showMark size="md" />
@@ -83,7 +83,7 @@ export function InstitutionalFooter({
               <button
                 type="button"
                 onClick={() => onOpenPlatform('creator')}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#A82BEF] px-5 py-2 text-xs font-bold text-white shadow-sm shadow-[#A82BEF]/30 hover:bg-[#70219A] transition-all whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-brand px-5 py-2 text-xs font-bold text-white shadow-sm shadow-brand/30 hover:bg-brand-strong transition-all whitespace-nowrap shrink-0"
               >
                 Acessar Plataforma Mansory
               </button>
@@ -92,7 +92,7 @@ export function InstitutionalFooter({
 
           {/* Column 1: Institutional Links */}
           <div className="md:col-span-3 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">
+            <h3 className="text-xs font-semibold text-white/55">
               Navegação
             </h3>
             <ul className="space-y-2.5 text-sm text-white/75">
@@ -100,7 +100,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('para-creators')}
-                  className="hover:text-[#C45BFA] hover:underline decoration-[#C45BFA] underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Para Criadores
                 </button>
@@ -109,7 +109,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('para-marcas')}
-                  className="hover:text-[#C45BFA] hover:underline decoration-[#C45BFA] underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Para Marcas
                 </button>
@@ -118,7 +118,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('ecossistema')}
-                  className="hover:text-[#C45BFA] hover:underline decoration-[#C45BFA] underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Ecossistema
                 </button>
@@ -127,7 +127,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('sobre')}
-                  className="hover:text-[#C45BFA] hover:underline decoration-[#C45BFA] underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Sobre
                 </button>
@@ -136,7 +136,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('contato')}
-                  className="hover:text-[#C45BFA] hover:underline decoration-[#C45BFA] underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Contato
                 </button>
@@ -147,13 +147,13 @@ export function InstitutionalFooter({
           {/* Column 2: Legal & Configurable Socials */}
           <div className="md:col-span-4 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-white/55">
+              <h3 className="text-xs font-semibold text-white/55">
                 Redes & Conformidade
               </h3>
               <button
                 type="button"
                 onClick={openConfig}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/80 hover:border-[#C45BFA]/60 hover:text-[#EEDCFA] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/80 hover:border-brand-bright/60 hover:text-line transition-colors whitespace-nowrap shrink-0"
               >
                 <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Configurar redes
@@ -171,7 +171,7 @@ export function InstitutionalFooter({
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 hover:text-[#C45BFA] hover:underline decoration-[#C45BFA] underline-offset-4 transition-colors"
+                        className="inline-flex min-h-6 items-center gap-1.5 hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                       >
                         <span>{net.label}</span>
                         <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
@@ -180,7 +180,7 @@ export function InstitutionalFooter({
                       <button
                         type="button"
                         onClick={openConfig}
-                        className="inline-flex items-center gap-2 text-white/60 hover:text-[#C45BFA] transition-colors"
+                        className="inline-flex min-h-6 items-center gap-2 text-white/60 hover:text-brand-bright transition-colors"
                       >
                         <span>{net.label}</span>
                         <span className="text-xs text-white/40">· em breve</span>
@@ -194,7 +194,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('privacidade')}
-                  className="hover:text-[#C45BFA] hover:underline decoration-[#C45BFA] underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Política de Privacidade
                 </button>
@@ -203,7 +203,7 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => onNavigate('termos')}
-                  className="hover:text-[#C45BFA] hover:underline decoration-[#C45BFA] underline-offset-4 transition-colors"
+                  className="inline-flex min-h-6 items-center hover:text-brand-bright hover:underline decoration-brand-bright underline-offset-4 transition-colors"
                 >
                   Termos de Uso
                 </button>
@@ -212,7 +212,7 @@ export function InstitutionalFooter({
 
             {notice && (
               <p className="text-xs text-white flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[#C45BFA]" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 text-brand-bright" aria-hidden="true" />
                 {notice}
               </p>
             )}
@@ -233,20 +233,20 @@ export function InstitutionalFooter({
           aria-modal="true"
           aria-labelledby="social-config-title"
         >
-          <div className="w-full max-w-md rounded-3xl border border-[#EEDCFA] bg-white p-6 text-[#111111] shadow-2xl">
-            <div className="flex items-center justify-between gap-4 border-b border-[#EEDCFA] pb-4">
+          <div className="w-full max-w-md rounded-3xl border border-line bg-white p-6 text-ink shadow-2xl">
+            <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
               <div>
-                <h2 id="social-config-title" className="font-display text-lg font-bold text-[#111111]">
+                <h2 id="social-config-title" className="font-display text-lg font-bold text-ink">
                   Links de Redes Sociais
                 </h2>
-                <p className="mt-0.5 text-xs text-[#4A4B57]">
+                <p className="mt-0.5 text-xs text-muted">
                   Informe apenas URLs oficiais da Mansory. Campos vazios permanecem sem link ativo.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setConfigOpen(false)}
-                className="rounded-full p-1.5 text-[#6E7080] hover:bg-[#F8F2FC] hover:text-[#70219A]"
+                className="rounded-full p-1.5 text-faint hover:bg-subtle hover:text-brand-strong"
                 aria-label="Fechar"
               >
                 <X className="h-5 w-5" />
@@ -258,7 +258,7 @@ export function InstitutionalFooter({
                 <div key={net.key} className="space-y-1.5">
                   <label
                     htmlFor={`social-${net.key}`}
-                    className="block text-xs font-semibold text-[#111111]"
+                    className="block text-xs font-semibold text-ink"
                   >
                     {net.label}
                   </label>
@@ -270,7 +270,7 @@ export function InstitutionalFooter({
                       setDraft((prev) => ({ ...prev, [net.key]: e.target.value }))
                     }
                     placeholder={net.placeholder}
-                    className="w-full rounded-xl border border-[#EEDCFA] bg-[#F8F2FC]/40 px-3.5 py-2.5 text-sm text-[#111111] placeholder:text-[#6E7080]/70 focus:border-[#A82BEF] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#EEDCFA]"
+                    className="w-full rounded-xl border border-line bg-subtle/40 px-3.5 py-2.5 text-sm text-ink placeholder:text-faint/70 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-line"
                   />
                 </div>
               ))}
@@ -279,13 +279,13 @@ export function InstitutionalFooter({
                 <button
                   type="button"
                   onClick={() => setConfigOpen(false)}
-                  className="min-h-[40px] rounded-full border border-[#EEDCFA] bg-white px-4 py-2 text-xs font-semibold text-[#111111] hover:bg-[#F8F2FC] whitespace-nowrap shrink-0"
+                  className="min-h-[40px] rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle whitespace-nowrap shrink-0"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[40px] rounded-full bg-[#A82BEF] px-5 py-2 text-xs font-bold text-white shadow-md shadow-[#A82BEF]/25 hover:bg-[#70219A] whitespace-nowrap shrink-0 transition-all"
+                  className="min-h-[40px] rounded-full bg-brand px-5 py-2 text-xs font-bold text-white shadow-md shadow-brand/25 hover:bg-brand-strong whitespace-nowrap shrink-0 transition-all"
                 >
                   Salvar links
                 </button>

@@ -119,7 +119,7 @@ export function AdminCommunityConfigPanel() {
             type="button"
             onClick={handleAddGroup}
             disabled={groups.length >= 10}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0B1530] px-4 text-xs font-semibold text-white hover:bg-[#132652] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-ink px-4 text-xs font-semibold text-white hover:bg-brand-strong disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Adicionar grupo ({groups.length}/10)</span>
@@ -129,12 +129,12 @@ export function AdminCommunityConfigPanel() {
 
       <form onSubmit={(e) => void handleSave(e)} className="space-y-6">
         {/* SUPPORT WHATSAPP CONFIG */}
-        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-4">
+        <section className="rounded-2xl border border-line bg-white p-6 space-y-4">
           <div>
-            <h2 className="text-base font-bold text-[#0F1016]">
+            <h2 className="text-base font-bold text-ink">
               Canal de Suporte e Contato no WhatsApp
             </h2>
-            <p className="mt-1 text-xs text-[#4A4B57]">
+            <p className="mt-1 text-xs text-muted">
               Exibido na tela inicial de aguardo de aprovação e como botão de atendimento caso um
               cadastro seja recusado na triagem.
             </p>
@@ -144,7 +144,7 @@ export function AdminCommunityConfigPanel() {
             <div>
               <label
                 htmlFor="admin-support-whatsapp"
-                className="block text-xs font-semibold text-[#0F1016]"
+                className="block text-xs font-semibold text-ink"
               >
                 Link do WhatsApp ou número com DDD
               </label>
@@ -158,14 +158,14 @@ export function AdminCommunityConfigPanel() {
                   setSavedNotice('');
                 }}
                 placeholder="Ex.: https://wa.me/5511999999999 ou (11) 99999-9999"
-                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] placeholder:text-[#6E7080] focus:border-[#0B1530] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-line bg-subtle px-3.5 py-2.5 text-sm text-ink placeholder:text-faint focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="admin-support-label"
-                className="block text-xs font-semibold text-[#0F1016]"
+                className="block text-xs font-semibold text-ink"
               >
                 Texto do botão de suporte
               </label>
@@ -180,60 +180,60 @@ export function AdminCommunityConfigPanel() {
                 }}
                 maxLength={80}
                 placeholder="Falar com o Suporte no WhatsApp"
-                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#0F1016] placeholder:text-[#6E7080] focus:border-[#0B1530] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-line bg-subtle px-3.5 py-2.5 text-sm text-ink placeholder:text-faint focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>
         </section>
 
         {/* COMMUNITY GROUPS LIST */}
-        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-5">
+        <section className="rounded-2xl border border-line bg-white p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold text-[#0F1016]">
+              <h2 className="text-base font-bold text-ink">
                 Grupos da Comunidade (Links Reais)
               </h2>
-              <p className="mt-0.5 text-xs text-[#4A4B57]">
+              <p className="mt-0.5 text-xs text-muted">
                 Cole o link real de convite do WhatsApp (ex.:{' '}
                 <span className="font-mono">https://chat.whatsapp.com/...</span>) em cada grupo
                 ativo.
               </p>
             </div>
             {communityConfig.updatedAt && (
-              <span className="text-xs text-[#6E7080] tabular-nums">
+              <span className="text-xs text-faint tabular-nums">
                 Última atualização: {formatDateTimeBR(communityConfig.updatedAt)}
               </span>
             )}
           </div>
 
           {groups.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#E2E8F0] bg-[#FAFAFA] p-6 text-center space-y-2">
-              <p className="text-sm font-semibold text-[#0F1016]">
+            <div className="rounded-2xl border border-dashed border-line bg-subtle p-6 text-center space-y-2">
+              <p className="text-sm font-semibold text-ink">
                 Nenhum grupo cadastrado ainda
               </p>
-              <p className="text-xs text-[#6E7080]">
+              <p className="text-xs text-faint">
                 Clique em &ldquo;Adicionar grupo&rdquo; para criar os botões da comunidade exibidos aos
                 criadores.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[#E2E8F0]">
+            <div className="divide-y divide-line">
               {groups.map((grp, idx) => (
                 <div key={grp.id || idx} className="py-5 first:pt-0 last:pb-0 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs font-semibold text-[#4A4B57] tabular-nums">
+                    <span className="text-xs font-semibold text-muted tabular-nums">
                       Grupo {idx + 1}
                     </span>
 
                     <div className="flex items-center gap-3">
-                      <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#0F1016]">
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
                         <input
                           type="checkbox"
                           checked={grp.active}
                           onChange={(e) =>
                             handleUpdateGroup(idx, { active: e.target.checked })
                           }
-                          className="h-4 w-4 rounded border-[#CBD5E1] accent-[#0B1530]"
+                          className="h-4 w-4 rounded border-line-strong accent-ink"
                         />
                         <span>Visível para criadores</span>
                       </label>
@@ -241,7 +241,7 @@ export function AdminCommunityConfigPanel() {
                       <button
                         type="button"
                         onClick={() => handleRemoveGroup(idx)}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors whitespace-nowrap shrink-0"
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-danger/25 bg-white px-3 text-xs font-semibold text-danger hover:bg-danger-soft transition-colors whitespace-nowrap shrink-0"
                       >
                         <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Remover</span>
@@ -251,7 +251,7 @@ export function AdminCommunityConfigPanel() {
 
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-[#0F1016]">
+                      <label className="block text-xs font-semibold text-ink">
                         Nome do grupo
                       </label>
                       <input
@@ -262,12 +262,12 @@ export function AdminCommunityConfigPanel() {
                         }
                         maxLength={100}
                         placeholder="Ex.: Avisos Gerais e Triagem"
-                        className="mt-1 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#0F1016]">
+                      <label className="block text-xs font-semibold text-ink">
                         Link real de convite (HTTPS)
                       </label>
                       <input
@@ -278,13 +278,13 @@ export function AdminCommunityConfigPanel() {
                         }
                         maxLength={400}
                         placeholder="https://chat.whatsapp.com/..."
-                        className="mt-1 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#0F1016] font-mono focus:border-[#0B1530] focus:bg-white focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink font-mono focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#0F1016]">
+                    <label className="block text-xs font-semibold text-ink">
                       Descrição curta exibida no botão
                     </label>
                     <input
@@ -295,7 +295,7 @@ export function AdminCommunityConfigPanel() {
                       }
                       maxLength={260}
                       placeholder="Ex.: Receba avisos de aprovação, novidades e tire dúvidas com a equipe."
-                      className="mt-1 w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                 </div>
@@ -306,24 +306,24 @@ export function AdminCommunityConfigPanel() {
           {errorMsg && (
             <div
               role="alert"
-              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800"
+              className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-xs font-medium text-danger"
             >
               {errorMsg}
             </div>
           )}
 
           {savedNotice && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+            <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success-soft px-4 py-3 text-xs font-medium text-success">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{savedNotice}</span>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#E2E8F0] pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0B1530] px-6 text-xs font-semibold text-white hover:bg-[#132652] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-6 text-xs font-semibold text-white hover:bg-brand-strong disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
             >
               <Save className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{saving ? 'Salvando...' : 'Salvar links da comunidade'}</span>
@@ -336,10 +336,10 @@ export function AdminCommunityConfigPanel() {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-[#0F1016]">
+            <h3 className="text-sm font-bold text-ink">
               Pré-visualização para criadores em triagem
             </h3>
-            <p className="text-xs text-[#6E7080]">
+            <p className="text-xs text-faint">
               Assim os botões aparecem no final do cadastro e na tela inicial de aguardo do Criador.
             </p>
           </div>
@@ -348,9 +348,9 @@ export function AdminCommunityConfigPanel() {
               href={previewSupportHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-4 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-line bg-white px-4 text-xs font-semibold text-ink hover:bg-subtle whitespace-nowrap shrink-0"
             >
-              <MessageCircle className="h-3.5 w-3.5 text-[#16A34A] shrink-0" aria-hidden="true" />
+              <MessageCircle className="h-3.5 w-3.5 text-success shrink-0" aria-hidden="true" />
               <span>Testar botão de suporte</span>
               <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
             </a>

@@ -59,10 +59,10 @@ export function MansoryWordmark({
   className = '',
 }: MansoryLogoProps) {
   const isLight = tone === 'light';
-  const textColor = isLight ? 'text-white' : 'text-[#111111]';
+  const textColor = isLight ? 'text-white' : 'text-ink';
   const boxStyle = isLight
-    ? 'border-[#C45BFA]/80 bg-[#A82BEF] text-white'
-    : 'border-[#EEDCFA] bg-[#F8F2FC] text-[#70219A]';
+    ? 'border-brand-bright/80 bg-brand text-white'
+    : 'border-line bg-subtle text-brand-strong';
   const strokeColor = isLight ? '#FFFFFF' : '#111111';
   const accentColor = isLight ? '#C45BFA' : '#A82BEF';
 
@@ -111,12 +111,12 @@ export function EditorialImage({
   if (failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#111111] text-white p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-ink text-white p-6 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
-        <ImageIcon className="h-7 w-7 text-[#C45BFA] mb-2" aria-hidden="true" />
-        <span className="font-display text-xs font-bold uppercase tracking-[0.12em] text-white/80">
+        <ImageIcon className="h-7 w-7 text-brand-bright mb-2" aria-hidden="true" />
+        <span className="font-display text-xs font-semibold text-white/80">
           {fallbackLabel}
         </span>
       </div>
@@ -124,7 +124,7 @@ export function EditorialImage({
   }
 
   return (
-    <div className={`overflow-hidden bg-[#F8F2FC] ${className}`}>
+    <div className={`overflow-hidden bg-subtle ${className}`}>
       <img
         src={src}
         alt={alt}

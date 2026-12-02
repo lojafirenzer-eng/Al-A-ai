@@ -47,14 +47,14 @@ export function InstitutionalContactForm({
   };
 
   return (
-    <div className="rounded-[2rem] border border-[#EEDCFA] bg-white p-6 sm:p-8 shadow-sm space-y-6">
+    <div className="rounded-2xl border border-line bg-white p-6 sm:p-8 shadow-sm space-y-6">
       {onOpenRegistration && (
-        <div className="rounded-2xl border border-[#EEDCFA] bg-[#F8F2FC] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="rounded-2xl border border-line bg-subtle p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-0.5">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#70219A]">
+            <p className="text-sm font-semibold text-brand-strong">
               Quer criar sua conta?
             </p>
-            <p className="text-xs text-[#4A4B57]">
+            <p className="text-xs text-muted">
               O cadastro oficial de Criadores e Marcas agora acontece na nossa página exclusiva.
             </p>
           </div>
@@ -62,15 +62,14 @@ export function InstitutionalContactForm({
             <button
               type="button"
               onClick={() => onOpenRegistration('creator')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#A82BEF] px-4 text-xs font-bold text-white hover:bg-[#70219A] transition-colors"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-brand px-4 text-xs font-bold text-white hover:bg-brand-strong transition-colors"
             >
               Cadastrar Criador
-              <ArrowRight className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
               onClick={() => onOpenRegistration('marca')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#C45BFA] bg-white px-4 text-xs font-bold text-[#70219A] hover:bg-[#F8F2FC] transition-colors"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-brand-bright bg-white px-4 text-xs font-bold text-brand-strong hover:bg-subtle transition-colors"
             >
               Cadastrar Marca
             </button>
@@ -79,12 +78,12 @@ export function InstitutionalContactForm({
       )}
 
       {submitted ? (
-        <div className="rounded-2xl border border-[#EEDCFA] bg-[#F8F2FC]/60 p-6 text-center space-y-3">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#A82BEF] border border-[#EEDCFA]">
+        <div className="rounded-2xl border border-line bg-subtle/60 p-6 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-brand border border-line">
             <CheckCircle2 className="h-6 w-6" />
           </div>
-          <h3 className="font-display text-xl font-bold text-[#111111]">Mensagem enviada!</h3>
-          <p className="text-sm text-[#4A4B57]">
+          <h3 className="font-display text-xl font-bold text-ink">Mensagem enviada!</h3>
+          <p className="text-sm text-muted">
             Nossa equipe recebeu seu contato e responderá pelo WhatsApp ou e-mail informado.
           </p>
           <button
@@ -93,26 +92,26 @@ export function InstitutionalContactForm({
               setSubmitted(false);
               setMessage('');
             }}
-            className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#EEDCFA] bg-white px-5 text-xs font-semibold text-[#111111] hover:bg-[#F8F2FC]"
+            className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-line bg-white px-5 text-xs font-semibold text-ink hover:bg-subtle"
           >
             Enviar outra mensagem
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#70219A]">
-            <MessageCircle className="h-4 w-4 text-[#A82BEF]" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-brand-strong">
+            <MessageCircle className="h-4 w-4 text-brand" />
             <span>Falar com o atendimento</span>
           </div>
 
-          <div className="grid grid-cols-2 rounded-full border border-[#EEDCFA] bg-[#F8F2FC] p-1">
+          <div className="grid grid-cols-2 rounded-full border border-line bg-subtle p-1">
             <button
               type="button"
               onClick={() => setLeadType('marca')}
               className={`min-h-[38px] rounded-full text-xs font-semibold transition-all ${
                 leadType === 'marca'
-                  ? 'bg-[#A82BEF] text-white shadow-xs'
-                  : 'text-[#4A4B57] hover:text-[#111111]'
+                  ? 'bg-brand text-white shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               Sou Marca / Loja
@@ -122,8 +121,8 @@ export function InstitutionalContactForm({
               onClick={() => setLeadType('creator')}
               className={`min-h-[38px] rounded-full text-xs font-semibold transition-all ${
                 leadType === 'creator'
-                  ? 'bg-[#A82BEF] text-white shadow-xs'
-                  : 'text-[#4A4B57] hover:text-[#111111]'
+                  ? 'bg-brand text-white shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               Sou Criador
@@ -132,7 +131,7 @@ export function InstitutionalContactForm({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="space-y-1">
-              <label htmlFor="ct-name" className="block text-xs font-semibold text-[#111111]">
+              <label htmlFor="ct-name" className="block text-xs font-semibold text-ink">
                 Nome completo
               </label>
               <input
@@ -141,12 +140,12 @@ export function InstitutionalContactForm({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Seu nome"
-                className="h-11 w-full rounded-xl border border-[#EEDCFA] bg-white px-3.5 text-sm text-[#111111] focus:border-[#A82BEF] focus:outline-none"
+                className="h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="ct-email" className="block text-xs font-semibold text-[#111111]">
+              <label htmlFor="ct-email" className="block text-xs font-semibold text-ink">
                 E-mail
               </label>
               <input
@@ -155,14 +154,14 @@ export function InstitutionalContactForm({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="voce@exemplo.com"
-                className="h-11 w-full rounded-xl border border-[#EEDCFA] bg-white px-3.5 text-sm text-[#111111] focus:border-[#A82BEF] focus:outline-none"
+                className="h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="space-y-1">
-              <label htmlFor="ct-whatsapp" className="block text-xs font-semibold text-[#111111]">
+              <label htmlFor="ct-whatsapp" className="block text-xs font-semibold text-ink">
                 WhatsApp
               </label>
               <input
@@ -171,12 +170,12 @@ export function InstitutionalContactForm({
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
                 placeholder="(11) 99999-9999"
-                className="h-11 w-full rounded-xl border border-[#EEDCFA] bg-white px-3.5 text-sm text-[#111111] focus:border-[#A82BEF] focus:outline-none"
+                className="h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="ct-org" className="block text-xs font-semibold text-[#111111]">
+              <label htmlFor="ct-org" className="block text-xs font-semibold text-ink">
                 {leadType === 'marca' ? 'Nome da marca ou loja' : 'Seu @ no TikTok'}
               </label>
               <input
@@ -185,13 +184,13 @@ export function InstitutionalContactForm({
                 value={organizationOrHandle}
                 onChange={(e) => setOrganizationOrHandle(e.target.value)}
                 placeholder={leadType === 'marca' ? 'Ex: Sua Loja' : '@seuperfil'}
-                className="h-11 w-full rounded-xl border border-[#EEDCFA] bg-white px-3.5 text-sm text-[#111111] focus:border-[#A82BEF] focus:outline-none"
+                className="h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>
 
           <div className="space-y-1">
-            <label htmlFor="ct-msg" className="block text-xs font-semibold text-[#111111]">
+            <label htmlFor="ct-msg" className="block text-xs font-semibold text-ink">
               Mensagem
             </label>
             <textarea
@@ -200,15 +199,15 @@ export function InstitutionalContactForm({
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Como podemos ajudar?"
-              className="w-full rounded-xl border border-[#EEDCFA] bg-white px-3.5 py-2.5 text-sm text-[#111111] focus:border-[#A82BEF] focus:outline-none"
+              className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
-          {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
+          {error && <p className="text-xs font-medium text-danger">{error}</p>}
 
           <button
             type="submit"
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#A82BEF] px-5 text-xs font-bold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-colors"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 text-xs font-bold text-white shadow-sm shadow-brand/25 hover:bg-brand-strong transition-colors"
           >
             Enviar mensagem
             <ArrowRight className="h-3.5 w-3.5" />

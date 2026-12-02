@@ -174,8 +174,8 @@ export function AdminUsersTab() {
       header: 'Usuário',
       render: (r) => (
         <div className="min-w-0">
-          <p className="truncate font-semibold text-[#111111]">{r.name || 'Sem nome cadastrado'}</p>
-          <p className="truncate font-mono text-[11px] text-[#6E7080]">{r.handle || r.uid}</p>
+          <p className="truncate font-semibold text-ink">{r.name || 'Sem nome cadastrado'}</p>
+          <p className="truncate font-mono text-[11px] text-faint">{r.handle || r.uid}</p>
         </div>
       ),
     },
@@ -226,7 +226,7 @@ export function AdminUsersTab() {
   }
 
   if (!isAdmin) {
-    return <p role="alert" className="text-sm text-[#4A4B57]">Acesso restrito à administração.</p>;
+    return <p role="alert" className="text-sm text-muted">Acesso restrito à administração.</p>;
   }
 
   const userAudit = selected
@@ -243,7 +243,7 @@ export function AdminUsersTab() {
             type="button"
             onClick={() => void loadFirstPage()}
             disabled={loading}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#EEDCFA] bg-white px-4 text-xs font-semibold hover:bg-[#F8F2FC] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line bg-white px-4 text-xs font-semibold hover:bg-subtle disabled:opacity-60"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             Atualizar
@@ -252,12 +252,12 @@ export function AdminUsersTab() {
       />
 
       {error && (
-        <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+        <p role="alert" className="rounded-xl border border-warning/25 bg-warning-soft px-4 py-3 text-xs text-warning">
           {error}
         </p>
       )}
       {feedback && (
-        <p role="status" className="rounded-xl border border-[#EEDCFA] bg-[#F8F2FC] px-4 py-3 text-xs text-[#111111]">
+        <p role="status" className="rounded-xl border border-line bg-subtle px-4 py-3 text-xs text-ink">
           {feedback}
         </p>
       )}
@@ -291,7 +291,7 @@ export function AdminUsersTab() {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate font-semibold">{r.name || 'Sem nome cadastrado'}</p>
-              <p className="text-xs text-[#6E7080]">
+              <p className="text-xs text-faint">
                 {roleLabel(r)} · {r.activity ? formatDateTimeBR(r.activity.lastSeenAt) : 'sem atividade'}
               </p>
             </div>
@@ -306,7 +306,7 @@ export function AdminUsersTab() {
             type="button"
             onClick={() => void loadMore()}
             disabled={loading}
-            className="min-h-[44px] rounded-full border border-[#EEDCFA] px-5 text-xs font-semibold hover:bg-[#F8F2FC] disabled:opacity-60"
+            className="min-h-[44px] rounded-full border border-line px-5 text-xs font-semibold hover:bg-subtle disabled:opacity-60"
           >
             {loading ? 'Carregando…' : 'Carregar mais usuários ativos'}
           </button>
@@ -325,7 +325,7 @@ export function AdminUsersTab() {
                 <button
                   type="button"
                   onClick={() => setConfirm({ row: selected, next: 'active' })}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#111111] px-4 text-xs font-semibold text-white"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-ink px-4 text-xs font-semibold text-white"
                 >
                   <UserCheck className="h-4 w-4" aria-hidden="true" /> Reativar conta
                 </button>
@@ -333,7 +333,7 @@ export function AdminUsersTab() {
                 <button
                   type="button"
                   onClick={() => setConfirm({ row: selected, next: 'blocked' })}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-red-200 px-4 text-xs font-semibold text-red-700 hover:bg-red-50"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-danger/25 px-4 text-xs font-semibold text-danger hover:bg-danger-soft"
                 >
                   <Ban className="h-4 w-4" aria-hidden="true" /> Bloquear conta
                 </button>
@@ -345,53 +345,53 @@ export function AdminUsersTab() {
         {selected && (
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
             <div>
-              <dt className="text-[#6E7080]">Status</dt>
+              <dt className="text-faint">Status</dt>
               <dd className="mt-0.5">{statusBadge(selected)}</dd>
             </div>
             <div>
-              <dt className="text-[#6E7080]">TikTok</dt>
+              <dt className="text-faint">TikTok</dt>
               <dd className="mt-0.5 font-mono">{selected.handle || '—'}</dd>
             </div>
             <div>
-              <dt className="text-[#6E7080]">Primeiro acesso rastreado</dt>
+              <dt className="text-faint">Primeiro acesso rastreado</dt>
               <dd className="mt-0.5">{selected.activity ? formatDateTimeBR(selected.activity.firstSeenAt) : '—'}</dd>
             </div>
             <div>
-              <dt className="text-[#6E7080]">Última atividade</dt>
+              <dt className="text-faint">Última atividade</dt>
               <dd className="mt-0.5">{selected.activity ? formatDateTimeBR(selected.activity.lastSeenAt) : '—'}</dd>
             </div>
             <div>
-              <dt className="text-[#6E7080]">Sessões</dt>
+              <dt className="text-faint">Sessões</dt>
               <dd className="mt-0.5 font-mono">{selected.activity?.sessionsCount ?? '—'}</dd>
             </div>
             <div>
-              <dt className="text-[#6E7080]">Vídeos enviados</dt>
+              <dt className="text-faint">Vídeos enviados</dt>
               <dd className="mt-0.5 font-mono">{selected.videosCount}</dd>
             </div>
             <div>
-              <dt className="text-[#6E7080]">Cadastro de creator</dt>
+              <dt className="text-faint">Cadastro de creator</dt>
               <dd className="mt-0.5">{selected.creatorStatus || '—'}</dd>
             </div>
             <div>
-              <dt className="text-[#6E7080]">Lojas</dt>
+              <dt className="text-faint">Lojas</dt>
               <dd className="mt-0.5">{selected.storeNames.join(', ') || '—'}</dd>
             </div>
             {selected.status?.status === 'blocked' && (
               <div className="col-span-2">
-                <dt className="text-[#6E7080]">Motivo do bloqueio</dt>
+                <dt className="text-faint">Motivo do bloqueio</dt>
                 <dd className="mt-0.5">
                   {selected.status.reason || '—'} · por {selected.status.updatedByEmail || 'admin'}
                 </dd>
               </div>
             )}
             <div className="col-span-2">
-              <dt className="text-[#6E7080]">Histórico administrativo</dt>
+              <dt className="text-faint">Histórico administrativo</dt>
               <dd className="mt-1 space-y-1.5">
-                {userAudit.length === 0 && <p className="text-[#6E7080]">Nenhuma ação registrada.</p>}
+                {userAudit.length === 0 && <p className="text-faint">Nenhuma ação registrada.</p>}
                 {userAudit.map((l) => (
                   <p key={l.id}>
                     <span className="font-semibold">{l.action}</span> · {formatDateTimeBR(l.createdAt)} ·{' '}
-                    <span className="text-[#6E7080]">{l.actorEmail}</span>
+                    <span className="text-faint">{l.actorEmail}</span>
                   </p>
                 ))}
               </dd>
@@ -417,14 +417,14 @@ export function AdminUsersTab() {
           setReason('');
         }}
       >
-        <label className="block text-xs font-semibold text-[#111111]">
+        <label className="block text-xs font-semibold text-ink">
           {confirm?.next === 'blocked' ? 'Motivo (obrigatório, visível para a pessoa)' : 'Observação (opcional)'}
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             maxLength={400}
             rows={3}
-            className="mt-1 w-full rounded-lg border border-[#EEDCFA] px-3 py-2 text-xs font-normal"
+            className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-xs font-normal"
           />
         </label>
       </ConfirmDialog>

@@ -207,19 +207,19 @@ export function StoreRankingTab({
           <button
             type="button"
             onClick={() => setSelectedStoreId(null)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:text-brand-strong whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="h-4 w-4" /> Voltar para Classificação de Lojas
           </button>
 
-          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 text-xs">
+          <div className="flex items-center gap-1 rounded-lg bg-subtle p-1 text-xs">
             <button
               type="button"
               onClick={() => setStoreInnerTab('products')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-semibold whitespace-nowrap shrink-0 transition ${
                 storeInnerTab === 'products'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-ink shadow-sm'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <ShoppingBag className="h-3.5 w-3.5" />
@@ -230,8 +230,8 @@ export function StoreRankingTab({
               onClick={() => setStoreInnerTab('submit')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-semibold whitespace-nowrap shrink-0 transition ${
                 storeInnerTab === 'submit'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-ink shadow-sm'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <FileVideo className="h-3.5 w-3.5" />
@@ -241,9 +241,9 @@ export function StoreRankingTab({
         </div>
 
         {/* Storefront Banner */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-xl border border-line bg-white">
           <div className="grid grid-cols-1 lg:grid-cols-3 items-stretch">
-            <div className="relative h-52 lg:h-full bg-slate-100">
+            <div className="relative h-52 lg:h-full bg-subtle">
               <img
                 src={selectedStore.bannerImageUrl}
                 alt={selectedStore.name}
@@ -253,8 +253,8 @@ export function StoreRankingTab({
             </div>
             <div className="lg:col-span-2 p-6 flex flex-col justify-between space-y-4">
               <div>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span className="font-semibold text-indigo-700">{selectedStore.category}</span>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-faint">
+                  <span className="font-semibold text-brand-strong">{selectedStore.category}</span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono tabular-nums">
                     Nota Orgânica {selectedStore.organicScore}/100
@@ -266,13 +266,13 @@ export function StoreRankingTab({
                   {selectedStore.isRealRegistered && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="font-semibold text-emerald-700">Loja Real Cadastrada</span>
+                      <span className="font-semibold text-success">Loja Real Cadastrada</span>
                     </>
                   )}
                   {selectedStore.isSponsoredHighlight && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="font-semibold text-amber-700">
+                      <span className="font-semibold text-warning">
                         {selectedStore.sponsoredPositionLabel ||
                           'Destaque Patrocinado · Publicidade'}
                       </span>
@@ -280,7 +280,7 @@ export function StoreRankingTab({
                   )}
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <h1 className="text-2xl font-bold text-slate-900">{selectedStore.name}</h1>
+                  <h1 className="text-2xl font-bold text-ink">{selectedStore.name}</h1>
                   {selectedStore.tiktokShopUrl && (
                     <a
                       href={safeHttpHref(selectedStore.tiktokShopUrl)}
@@ -289,51 +289,51 @@ export function StoreRankingTab({
                       }
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-brand-soft bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand-strong hover:bg-brand-soft whitespace-nowrap shrink-0"
                     >
                       Abrir loja no TikTok Shop
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   )}
                 </div>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                <p className="mt-2 text-sm text-muted leading-relaxed">
                   {selectedStore.description}
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-xs sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 border-t border-subtle pt-4 text-xs sm:grid-cols-4">
                 <div>
-                  <span className="text-slate-500 block">Comissão Criador</span>
-                  <span className="font-mono text-base font-bold text-emerald-700 tabular-nums">
+                  <span className="text-faint block">Comissão Criador</span>
+                  <span className="font-mono text-base font-bold text-success tabular-nums">
                     {selectedStore.creatorNetCommissionPct}% líq.
                   </span>
-                  <span className="block text-[11px] text-slate-400 font-mono tabular-nums">
+                  <span className="block text-[11px] text-faint font-mono tabular-nums">
                     ({selectedStore.avgCommissionPct}% total · {selectedStore.agencyFeePct}% agência)
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Amostras disponíveis</span>
-                  <span className="font-mono text-base font-bold text-slate-900 tabular-nums">
+                  <span className="text-faint block">Amostras disponíveis</span>
+                  <span className="font-mono text-base font-bold text-ink tabular-nums">
                     {selectedStore.sampleStockTotal} un
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Elegibilidade</span>
-                  <span className="font-semibold text-slate-900">
+                  <span className="text-faint block">Elegibilidade</span>
+                  <span className="font-semibold text-ink">
                     {selectedStore.acceptsAiVideos ? 'Vídeos IA' : 'Sem IA'} ·{' '}
                     {selectedStore.acceptsLives ? 'Aceita Ao Vivo' : 'Apenas vídeos'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Pontuação mínima</span>
-                  <span className="font-mono text-base font-bold text-slate-900 tabular-nums">
+                  <span className="text-faint block">Pontuação mínima</span>
+                  <span className="font-mono text-base font-bold text-ink tabular-nums">
                     {selectedStore.minScoreRequired} pts
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
-                <span className="font-semibold text-slate-900">Recompensas extras da loja:</span>{' '}
+              <div className="rounded-lg bg-subtle px-3.5 py-2.5 text-xs text-muted">
+                <span className="font-semibold text-ink">Recompensas extras da loja:</span>{' '}
                 {selectedStore.extraRewardsNote}
               </div>
             </div>
@@ -344,16 +344,16 @@ export function StoreRankingTab({
         {storeInnerTab === 'products' && (
           <div className="space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-gray-900">
+              <h2 className="text-lg font-bold text-ink">
                 Produtos da Loja para Divulgação ({storeProducts.length})
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-faint">
                 Escolha um produto para abrir roteiros com IA ou enviar um vídeo vinculado.
               </p>
             </div>
 
             {storeProducts.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-white p-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+              <div className="rounded-xl border border-line bg-white p-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
                 <span>Esta loja ainda não possui produtos vinculados nesta sessão.</span>
                 <button
                   type="button"
@@ -361,7 +361,7 @@ export function StoreRankingTab({
                     setSelectedStoreId(null);
                     setActiveSection('products');
                   }}
-                  className="rounded-lg bg-slate-900 px-3.5 py-2 font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
+                  className="rounded-lg bg-ink px-3.5 py-2 font-semibold text-white hover:bg-ink whitespace-nowrap shrink-0"
                 >
                   Explorar produtos de todas as lojas
                 </button>
@@ -427,37 +427,37 @@ export function StoreRankingTab({
       {/* Unified Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-ink">
             Classificação de Lojas, Produtos e Envio de Vídeos
           </h1>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-1 text-sm text-muted max-w-2xl">
             Explore lojas parceiras do TikTok Shop, acesse os produtos e roteiros 9:16 com IA e
             envie seus vídeos para avaliação de qualidade em um só lugar.
           </p>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs">
-          <span className="text-slate-500">Faixa atual de vídeo:</span>{' '}
-          <strong className="font-mono tabular-nums text-emerald-700">
+        <div className="rounded-lg border border-line bg-white px-4 py-2 text-xs">
+          <span className="text-faint">Faixa atual de vídeo:</span>{' '}
+          <strong className="font-mono tabular-nums text-success">
             +{currentTier.baseCC} CC/vídeo
           </strong>
-          <span className="text-slate-400"> · </span>
-          <span className="font-mono tabular-nums text-slate-700">
+          <span className="text-faint"> · </span>
+          <span className="font-mono tabular-nums text-muted">
             Pontuação {activeCreatorScore} pts
           </span>
         </div>
       </div>
 
       {/* Integrated Workspace Segmented Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-subtle p-1">
           <button
             type="button"
             onClick={() => setActiveSection('ranking')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition ${
               activeSection === 'ranking'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-ink shadow-sm'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <Store className="h-3.5 w-3.5" />
@@ -468,8 +468,8 @@ export function StoreRankingTab({
             onClick={() => setActiveSection('products')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition ${
               activeSection === 'products'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-ink shadow-sm'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <ShoppingBag className="h-3.5 w-3.5" />
@@ -480,8 +480,8 @@ export function StoreRankingTab({
             onClick={() => setActiveSection('submit')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition ${
               activeSection === 'submit'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-ink shadow-sm'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <FileVideo className="h-3.5 w-3.5" />
@@ -491,7 +491,7 @@ export function StoreRankingTab({
 
         {/* Category Filter (shared across Ranking & Products) */}
         {activeSection !== 'submit' && (
-          <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
+          <div className="flex flex-wrap gap-1 rounded-lg bg-subtle p-1">
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -502,8 +502,8 @@ export function StoreRankingTab({
                 }}
                 className={`rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition ${
                   selectedCategory === cat
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-ink shadow-sm'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 {cat}
@@ -518,15 +518,15 @@ export function StoreRankingTab({
         <div className="space-y-6">
           {/* FAIXA PATROCINADA COMPACTA (PUBLICIDADE · SEM DUPLICAR CARD COMPLETO) */}
           {sponsoredStores.length > 0 && (
-            <section className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-3">
+            <section className="rounded-xl border border-warning/25 bg-warning-soft/45 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Megaphone className="h-4 w-4 text-amber-700 shrink-0" />
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-amber-900">
+                  <Megaphone className="h-4 w-4 text-warning shrink-0" />
+                  <h2 className="text-xs font-bold uppercase tracking-wide text-warning">
                     Destaque Patrocinado · Publicidade
                   </h2>
                 </div>
-                <span className="text-[11px] text-amber-800">
+                <span className="text-[11px] text-warning">
                   Espaço promocional separado — não altera a posição orgânica por mérito
                 </span>
               </div>
@@ -537,21 +537,21 @@ export function StoreRankingTab({
                   return (
                     <div
                       key={st.id}
-                      className="flex items-center justify-between gap-3 rounded-lg border border-amber-200/80 bg-white p-3"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-warning/80 bg-white p-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <img
                           src={st.bannerImageUrl}
                           alt={st.name}
                           referrerPolicy="no-referrer"
-                          className={`h-12 w-12 rounded-lg border border-gray-200 object-cover shrink-0 ${getDashboardImageObjectPosition(st.bannerImageUrl)}`}
+                          className={`h-12 w-12 rounded-lg border border-line object-cover shrink-0 ${getDashboardImageObjectPosition(st.bannerImageUrl)}`}
                         />
                         <div className="min-w-0">
-                          <p className="text-[11px] font-semibold text-amber-700 truncate">
+                          <p className="text-[11px] font-semibold text-warning truncate">
                             Publicidade{organicPos ? ` · Orgânico #${organicPos}` : ''}
                           </p>
-                          <p className="text-sm font-bold text-gray-900 truncate">{st.name}</p>
-                          <p className="text-[11px] font-mono text-gray-600 tabular-nums truncate">
+                          <p className="text-sm font-bold text-ink truncate">{st.name}</p>
+                          <p className="text-[11px] font-mono text-muted tabular-nums truncate">
                             {st.creatorNetCommissionPct}% comissão · {st.sampleStockTotal} amostras
                           </p>
                         </div>
@@ -559,7 +559,7 @@ export function StoreRankingTab({
                       <button
                         type="button"
                         onClick={() => openStoreHub(st.id, 'products')}
-                        className="min-h-[38px] shrink-0 rounded-lg bg-[#111827] px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-800 transition-colors whitespace-nowrap"
+                        className="min-h-[38px] shrink-0 rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-white hover:bg-ink transition-colors whitespace-nowrap"
                       >
                         Abrir loja
                       </button>
@@ -574,18 +574,18 @@ export function StoreRankingTab({
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-emerald-600 shrink-0" />
-                <h2 className="text-sm font-bold text-gray-900">
+                <TrendingUp className="h-4 w-4 text-success shrink-0" />
+                <h2 className="text-sm font-bold text-ink">
                   Ranking Orgânico por Mérito ({organicStores.length})
                 </h2>
               </div>
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-faint">
                 Ordem independente baseada em comissão, conversão, amostras e reputação
               </span>
             </div>
 
             {organicStores.length === 0 ? (
-              <div className="rounded-xl border border-gray-200 bg-white p-6 text-xs text-gray-600">
+              <div className="rounded-xl border border-line bg-white p-6 text-xs text-muted">
                 Nenhuma loja encontrada nesta categoria.
               </div>
             ) : (
@@ -595,10 +595,10 @@ export function StoreRankingTab({
                   return (
                     <div
                       key={st.id}
-                      className="overflow-hidden rounded-xl border border-gray-200 bg-white flex flex-col justify-between"
+                      className="overflow-hidden rounded-xl border border-line bg-white flex flex-col justify-between"
                     >
                       <div>
-                        <div className="relative h-36 bg-gray-100">
+                        <div className="relative h-36 bg-subtle">
                           <img
                             src={st.bannerImageUrl}
                             alt={st.name}
@@ -606,7 +606,7 @@ export function StoreRankingTab({
                             className={`h-full w-full object-cover ${getDashboardImageObjectPosition(st.bannerImageUrl)}`}
                           />
                           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-4 py-2.5 text-white">
-                            <p className="text-[11px] font-mono tabular-nums text-gray-200">
+                            <p className="text-[11px] font-mono tabular-nums text-line">
                               #{idx + 1} Orgânico · Nota {st.organicScore}/100
                               {st.isRealRegistered ? ' · Real' : ''}
                               {st.isSponsoredHighlight ? ' · Destaque ativo' : ''}
@@ -616,7 +616,7 @@ export function StoreRankingTab({
                         </div>
 
                         <div className="p-4 space-y-3 text-xs">
-                          <p className="text-gray-500 truncate">
+                          <p className="text-faint truncate">
                             {st.category} ·{' '}
                             <span className="font-mono tabular-nums">
                               {stProducts.length || st.productsCount} produtos
@@ -625,28 +625,28 @@ export function StoreRankingTab({
                             <span className="font-mono tabular-nums">{st.minScoreRequired}</span>
                           </p>
 
-                          <div className="grid grid-cols-3 gap-2 border-y border-gray-100 py-2.5 font-mono tabular-nums">
+                          <div className="grid grid-cols-3 gap-2 border-y border-subtle py-2.5 font-mono tabular-nums">
                             <div>
-                              <span className="font-sans text-[11px] text-gray-500 block">
+                              <span className="font-sans text-[11px] text-faint block">
                                 Comissão
                               </span>
-                              <span className="font-bold text-emerald-700">
+                              <span className="font-bold text-success">
                                 {st.creatorNetCommissionPct}%
                               </span>
                             </div>
                             <div>
-                              <span className="font-sans text-[11px] text-gray-500 block">
+                              <span className="font-sans text-[11px] text-faint block">
                                 Amostras
                               </span>
-                              <span className="font-bold text-gray-900">
+                              <span className="font-bold text-ink">
                                 {st.sampleStockTotal} un
                               </span>
                             </div>
                             <div>
-                              <span className="font-sans text-[11px] text-gray-500 block">
+                              <span className="font-sans text-[11px] text-faint block">
                                 Satisfação
                               </span>
-                              <span className="font-bold text-gray-900">
+                              <span className="font-bold text-ink">
                                 {st.creatorSatisfaction}/5.0
                               </span>
                             </div>
@@ -658,7 +658,7 @@ export function StoreRankingTab({
                         <button
                           type="button"
                           onClick={() => setInspectStore(st)}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] whitespace-nowrap shrink-0 transition-colors"
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-subtle whitespace-nowrap shrink-0 transition-colors"
                         >
                           <Info className="h-3.5 w-3.5 shrink-0" />
                           Detalhes
@@ -666,7 +666,7 @@ export function StoreRankingTab({
                         <button
                           type="button"
                           onClick={() => openStoreHub(st.id, 'products')}
-                          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all whitespace-nowrap"
+                          className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-ink to-ink px-3.5 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all whitespace-nowrap"
                         >
                           <Store className="h-3.5 w-3.5 shrink-0" />
                           Abrir loja
@@ -687,13 +687,13 @@ export function StoreRankingTab({
           {/* Search & Store filter toolbar */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[220px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
               <input
                 type="text"
                 value={productSearch}
                 onChange={(e) => setProductSearch(e.target.value)}
                 placeholder="Buscar produto, loja ou categoria..."
-                className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-strong bg-white pl-9 pr-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
@@ -703,7 +703,7 @@ export function StoreRankingTab({
                 setProductStoreFilter(e.target.value);
                 track('filter_applied', { page: 'products', entityType: 'store', entityId: e.target.value });
               }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800"
+              className="rounded-lg border border-line-strong bg-white px-3 py-2 text-xs font-medium text-ink"
             >
               <option value="all">Todas as lojas ({state.stores.length})</option>
               {state.stores.map((s) => (
@@ -715,7 +715,7 @@ export function StoreRankingTab({
           </div>
 
           {filteredCatalogProducts.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-6 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-xl border border-line bg-white p-6 text-xs text-muted flex flex-wrap items-center justify-between gap-3">
               <span>Nenhum produto encontrado com os filtros aplicados.</span>
               <button
                 type="button"
@@ -724,7 +724,7 @@ export function StoreRankingTab({
                   setProductStoreFilter('all');
                   setSelectedCategory('Todas');
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-50"
+                className="rounded-lg border border-line-strong bg-white px-3 py-1.5 font-semibold text-ink hover:bg-subtle"
               >
                 Limpar filtros
               </button>
@@ -793,7 +793,7 @@ export function StoreRankingTab({
                   setInspectStore(null);
                   openStoreHub(id, 'submit');
                 }}
-                className="min-h-[44px] flex-1 rounded-full border border-[#E2E8F0] bg-white px-4 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
+                className="min-h-[44px] flex-1 rounded-full border border-line bg-white px-4 text-xs font-semibold text-ink hover:bg-subtle transition-colors"
               >
                 Enviar vídeo nesta loja
               </button>
@@ -804,7 +804,7 @@ export function StoreRankingTab({
                   setInspectStore(null);
                   openStoreHub(id, 'products');
                 }}
-                className="min-h-[44px] flex-1 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+                className="min-h-[44px] flex-1 rounded-full bg-gradient-to-br from-ink to-ink px-4 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
               >
                 Ver produtos e roteiros
               </button>
@@ -818,59 +818,59 @@ export function StoreRankingTab({
               src={inspectStore.bannerImageUrl}
               alt={inspectStore.name}
               referrerPolicy="no-referrer"
-              className={`h-40 w-full rounded-xl border border-gray-200 object-cover ${getDashboardImageObjectPosition(inspectStore.bannerImageUrl)}`}
+              className={`h-40 w-full rounded-xl border border-line object-cover ${getDashboardImageObjectPosition(inspectStore.bannerImageUrl)}`}
             />
 
-            <p className="text-sm text-gray-700 leading-relaxed">{inspectStore.description}</p>
+            <p className="text-sm text-muted leading-relaxed">{inspectStore.description}</p>
 
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3.5 font-mono tabular-nums">
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-subtle p-3.5 font-mono tabular-nums">
               <div>
-                <span className="font-sans text-[11px] text-gray-500 block">Comissão Criador</span>
-                <span className="text-sm font-bold text-emerald-700">
+                <span className="font-sans text-[11px] text-faint block">Comissão Criador</span>
+                <span className="text-sm font-bold text-success">
                   {inspectStore.creatorNetCommissionPct}% líq.
                 </span>
-                <span className="block text-[10px] text-gray-400">
+                <span className="block text-[10px] text-faint">
                   ({inspectStore.avgCommissionPct}% total · {inspectStore.agencyFeePct}% ag.)
                 </span>
               </div>
               <div>
-                <span className="font-sans text-[11px] text-gray-500 block">Conversão média</span>
-                <span className="text-sm font-bold text-gray-900">
+                <span className="font-sans text-[11px] text-faint block">Conversão média</span>
+                <span className="text-sm font-bold text-ink">
                   {inspectStore.conversionRatePct}%
                 </span>
               </div>
               <div>
-                <span className="font-sans text-[11px] text-gray-500 block">Amostras / Campanhas</span>
-                <span className="text-sm font-bold text-gray-900">
+                <span className="font-sans text-[11px] text-faint block">Amostras / Campanhas</span>
+                <span className="text-sm font-bold text-ink">
                   {inspectStore.sampleStockTotal} un · {inspectStore.activeCampaignsCount} camp.
                 </span>
               </div>
               <div>
-                <span className="font-sans text-[11px] text-gray-500 block">Pontuação mínima</span>
-                <span className="text-sm font-bold text-gray-900">
+                <span className="font-sans text-[11px] text-faint block">Pontuação mínima</span>
+                <span className="text-sm font-bold text-ink">
                   ≥ {inspectStore.minScoreRequired} pts
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs text-gray-700">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="h-4 w-4 text-emerald-600" />
+                <Sparkles className="h-4 w-4 text-success" />
                 {inspectStore.acceptsAiVideos ? 'Aceita Vídeos IA' : 'Sem vídeos IA'}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Radio className="h-4 w-4 text-emerald-600" />
+                <Radio className="h-4 w-4 text-success" />
                 {inspectStore.acceptsLives ? 'Aceita Transmissões ao Vivo' : 'Foco vídeos curtos'}
               </span>
               <span className="inline-flex items-center gap-1.5 font-mono">
-                <CheckCircle2 className="h-4 w-4 text-gray-500" />
+                <CheckCircle2 className="h-4 w-4 text-faint" />
                 Satisfação {inspectStore.creatorSatisfaction}/5.0
               </span>
             </div>
 
             {inspectStore.extraRewardsNote && (
-              <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-gray-700">
-                <strong className="text-gray-900">Recompensas extras:</strong>{' '}
+              <div className="rounded-lg border border-line bg-subtle p-3 text-muted">
+                <strong className="text-ink">Recompensas extras:</strong>{' '}
                 {inspectStore.extraRewardsNote}
               </div>
             )}
@@ -883,7 +883,7 @@ export function StoreRankingTab({
                 }
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:underline"
+                className="inline-flex items-center gap-1.5 font-semibold text-success hover:underline"
               >
                 Abrir loja oficial no TikTok Shop
                 <ExternalLink className="h-3.5 w-3.5" />

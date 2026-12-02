@@ -174,30 +174,30 @@ export function RankingChallengesTab({
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-ink">
           Classificação, Desafios e Pontuação do Criador
         </h1>
-        <p className="mt-1 text-sm text-slate-600 max-w-3xl">
+        <p className="mt-1 text-sm text-muted max-w-3xl">
           Acompanhe sua Pontuação do Criador, veja exatamente o que fazer para subir de nível e
           desbloquear benefícios, dispute o Pódio Diário e conclua desafios ativos.
         </p>
       </div>
 
       {/* ALWAYS-VISIBLE SCORE & PROGRESS STRIP RIGHT INSIDE CLASSIFICAÇÃO E DESAFIOS */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="rounded-xl border border-line bg-white p-5">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-center">
           {/* Current Score & Emblem */}
           <div className="lg:col-span-4 flex items-center gap-4">
             <CreatorScoreEmblem levelId={activeCreatorLevel.id} size="md" />
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-indigo-700">
+              <p className="text-xs font-semibold text-brand-strong">
                 Sua Pontuação · Nível {activeCreatorLevel.name}
               </p>
-              <p className="font-mono text-2xl font-bold tabular-nums text-slate-900">
+              <p className="font-mono text-2xl font-bold tabular-nums text-ink">
                 {activeCreatorScore}{' '}
-                <span className="text-xs font-normal text-slate-400">/ 1.000 pts</span>
+                <span className="text-xs font-normal text-faint">/ 1.000 pts</span>
               </p>
-              <p className="text-xs text-slate-500 font-mono tabular-nums">
+              <p className="text-xs text-faint font-mono tabular-nums">
                 Pódio hoje: #{myDailyRank || '—'} ({activeCreator.dailyVideosToday || 0} víd.) ·
                 Infrações: {activeCreator.strikes}/3
               </p>
@@ -205,25 +205,25 @@ export function RankingChallengesTab({
           </div>
 
           {/* Progress toward next level & benefits */}
-          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-100 pt-4 lg:pt-0 lg:pl-5 space-y-2">
+          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-subtle pt-4 lg:pt-0 lg:pl-5 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-ink">
                 {nextLevel ? `Progresso para ${nextLevel.name}` : 'Nível máximo alcançado'}
               </span>
-              <span className="font-mono font-bold tabular-nums text-indigo-700">
+              <span className="font-mono font-bold tabular-nums text-brand-strong">
                 {nextLevel ? `Faltam ${pointsToNext} pts` : '100%'}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded bg-slate-100">
+            <div className="h-2 w-full overflow-hidden rounded bg-subtle">
               <div
-                className="h-full bg-indigo-600 transition-all"
+                className="h-full bg-brand transition-all"
                 style={{ width: `${progressWithinLevel}%` }}
               />
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-muted leading-relaxed">
               {nextLevel ? (
                 <>
-                  <strong className="text-slate-800">Próximo benefício:</strong>{' '}
+                  <strong className="text-ink">Próximo benefício:</strong>{' '}
                   {nextLevel.benefitsSummary}
                 </>
               ) : (
@@ -233,25 +233,25 @@ export function RankingChallengesTab({
           </div>
 
           {/* Fastest way to improve right now */}
-          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-slate-100 pt-4 lg:pt-0 lg:pl-5 space-y-2">
+          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-subtle pt-4 lg:pt-0 lg:pl-5 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800">
-                <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-success">
+                <TrendingUp className="h-3.5 w-3.5 text-success" />
                 Onde mais ganhar pontos agora
               </span>
-              <span className="font-mono tabular-nums text-slate-500">
+              <span className="font-mono tabular-nums text-faint">
                 {topImprovementFocus.value}/100
               </span>
             </div>
-            <p className="text-xs text-slate-700 leading-relaxed">
-              <strong className="text-slate-900">{topImprovementFocus.label}:</strong>{' '}
+            <p className="text-xs text-muted leading-relaxed">
+              <strong className="text-ink">{topImprovementFocus.label}:</strong>{' '}
               {topImprovementFocus.tip}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => onNavigateTab(topImprovementFocus.targetTab)}
-                className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-900 whitespace-nowrap"
+                className="inline-flex items-center gap-1 font-semibold text-success hover:text-success whitespace-nowrap"
               >
                 {topImprovementFocus.ctaLabel} <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -259,7 +259,7 @@ export function RankingChallengesTab({
                 <button
                   type="button"
                   onClick={() => setSection('score')}
-                  className="font-semibold text-indigo-600 hover:text-indigo-800 whitespace-nowrap"
+                  className="font-semibold text-brand hover:text-brand-strong whitespace-nowrap"
                 >
                   Ver todos os benefícios e indicadores →
                 </button>
@@ -270,15 +270,15 @@ export function RankingChallengesTab({
       </div>
 
       {/* Integrated Sub-navigation Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-subtle p-1">
           <button
             type="button"
             onClick={() => setSection('podium')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition ${
               section === 'podium'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-ink shadow-sm'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <Trophy className="h-3.5 w-3.5" />
@@ -289,8 +289,8 @@ export function RankingChallengesTab({
             onClick={() => setSection('score')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition ${
               section === 'score'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-ink shadow-sm'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <ShieldCheck className="h-3.5 w-3.5" />
@@ -301,8 +301,8 @@ export function RankingChallengesTab({
             onClick={() => setSection('general')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition ${
               section === 'general'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-ink shadow-sm'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <Award className="h-3.5 w-3.5" />
@@ -317,38 +317,38 @@ export function RankingChallengesTab({
       {section === 'podium' && (
         <div className="space-y-6">
           {/* PÓDIO DIÁRIO */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+          <div className="rounded-xl border border-line bg-white p-6 space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-amber-500" />
-                  <h2 className="text-lg font-bold text-slate-900">
+                  <Trophy className="h-5 w-5 text-warning" />
+                  <h2 className="text-lg font-bold text-ink">
                     Pódio Diário de Criadores — Premiação por Vídeos do Dia
                   </h2>
                 </div>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs text-muted">
                   Premiação automática aos 3 criadores que mais postaram vídeos válidos e aprovados
                   no dia (desempate por pontos diários · fechamento às 23h59 no{' '}
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-ink">
                     {state.dailyTop3Config.timezone === 'America/Sao_Paulo'
                       ? 'Horário de Brasília'
                       : state.dailyTop3Config.timezone}
                   </span>{' '}
                   · orçamento:{' '}
-                  <strong className="font-mono tabular-nums text-emerald-700">
+                  <strong className="font-mono tabular-nums text-success">
                     {formatBRL(state.dailyTop3Config.dailyBudgetBrl)}
                   </strong>
                   ). Sem solicitação de saque via Pix.
                 </p>
               </div>
               <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
-                <span className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1 font-bold text-amber-900">
+                <span className="rounded border border-warning/25 bg-warning-soft px-2.5 py-1 font-bold text-warning">
                   1º {formatBRL(state.dailyTop3Config.firstPlaceBrl)}
                 </span>
-                <span className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-800">
+                <span className="rounded border border-line bg-subtle px-2.5 py-1 font-bold text-ink">
                   2º {formatBRL(state.dailyTop3Config.secondPlaceBrl)}
                 </span>
-                <span className="rounded border border-orange-200 bg-orange-50 px-2.5 py-1 font-bold text-orange-900">
+                <span className="rounded border border-warning/25 bg-warning-soft px-2.5 py-1 font-bold text-warning">
                   3º {formatBRL(state.dailyTop3Config.thirdPlaceBrl)}
                 </span>
               </div>
@@ -357,21 +357,21 @@ export function RankingChallengesTab({
             {/* Visual 3-place Podium */}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end">
               {dailyRanking[1] && (
-                <div className="order-2 md:order-1 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="order-2 md:order-1 rounded-xl border border-line bg-subtle p-4">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-slate-600">2º Lugar</span>
-                    <span className="font-mono text-sm font-bold tabular-nums text-emerald-700">
+                    <span className="font-mono text-xs font-bold text-muted">2º Lugar</span>
+                    <span className="font-mono text-sm font-bold tabular-nums text-success">
                       {formatBRL(state.dailyTop3Config.secondPlaceBrl)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-sm font-bold text-slate-900">{dailyRanking[1].name}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="mt-1.5 text-sm font-bold text-ink">{dailyRanking[1].name}</p>
+                  <p className="text-xs text-faint">
                     {dailyRanking[1].tiktokHandle} ·{' '}
-                    <strong className="font-mono tabular-nums text-emerald-700">
+                    <strong className="font-mono tabular-nums text-success">
                       {dailyRanking[1].dailyVideosToday || 0} vídeos hoje
                     </strong>{' '}
                     ·{' '}
-                    <span className="font-mono tabular-nums text-indigo-700">
+                    <span className="font-mono tabular-nums text-brand-strong">
                       {dailyRanking[1].dailyPointsToday} pts
                     </span>
                   </p>
@@ -379,23 +379,23 @@ export function RankingChallengesTab({
               )}
 
               {dailyRanking[0] && (
-                <div className="order-1 md:order-2 rounded-xl border-2 border-amber-300 bg-amber-50/60 p-5">
+                <div className="order-1 md:order-2 rounded-xl border-2 border-warning/25 bg-warning-soft/60 p-5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-amber-900">
+                    <span className="font-mono text-xs font-bold text-warning">
                       1º Lugar · Líder do Dia
                     </span>
-                    <span className="font-mono text-base font-bold tabular-nums text-emerald-700">
+                    <span className="font-mono text-base font-bold tabular-nums text-success">
                       {formatBRL(state.dailyTop3Config.firstPlaceBrl)}
                     </span>
                   </div>
-                  <p className="mt-2 text-base font-bold text-slate-900">{dailyRanking[0].name}</p>
-                  <p className="text-xs text-slate-600">
+                  <p className="mt-2 text-base font-bold text-ink">{dailyRanking[0].name}</p>
+                  <p className="text-xs text-muted">
                     {dailyRanking[0].tiktokHandle} ·{' '}
-                    <strong className="font-mono tabular-nums text-emerald-700">
+                    <strong className="font-mono tabular-nums text-success">
                       {dailyRanking[0].dailyVideosToday || 0} vídeos hoje
                     </strong>{' '}
                     ·{' '}
-                    <span className="font-mono tabular-nums text-indigo-700">
+                    <span className="font-mono tabular-nums text-brand-strong">
                       {dailyRanking[0].dailyPointsToday} pts
                     </span>
                   </p>
@@ -403,21 +403,21 @@ export function RankingChallengesTab({
               )}
 
               {dailyRanking[2] && (
-                <div className="order-3 rounded-xl border border-orange-200 bg-orange-50/40 p-4">
+                <div className="order-3 rounded-xl border border-warning/25 bg-warning-soft/40 p-4">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-orange-900">3º Lugar</span>
-                    <span className="font-mono text-sm font-bold tabular-nums text-emerald-700">
+                    <span className="font-mono text-xs font-bold text-warning">3º Lugar</span>
+                    <span className="font-mono text-sm font-bold tabular-nums text-success">
                       {formatBRL(state.dailyTop3Config.thirdPlaceBrl)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-sm font-bold text-slate-900">{dailyRanking[2].name}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="mt-1.5 text-sm font-bold text-ink">{dailyRanking[2].name}</p>
+                  <p className="text-xs text-faint">
                     {dailyRanking[2].tiktokHandle} ·{' '}
-                    <strong className="font-mono tabular-nums text-emerald-700">
+                    <strong className="font-mono tabular-nums text-success">
                       {dailyRanking[2].dailyVideosToday || 0} vídeos hoje
                     </strong>{' '}
                     ·{' '}
-                    <span className="font-mono tabular-nums text-indigo-700">
+                    <span className="font-mono tabular-nums text-brand-strong">
                       {dailyRanking[2].dailyPointsToday} pts
                     </span>
                   </p>
@@ -425,41 +425,41 @@ export function RankingChallengesTab({
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2 rounded-lg border border-subtle bg-subtle p-3 text-xs sm:grid-cols-5">
               <div>
-                <span className="text-slate-500 block">Vídeo aprovado</span>
-                <span className="font-mono font-bold tabular-nums text-slate-900">
+                <span className="text-faint block">Vídeo aprovado</span>
+                <span className="font-mono font-bold tabular-nums text-ink">
                   +{state.dailyTop3Config.pointsVideoApproved} pts
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block">Qualidade ≥ 90</span>
-                <span className="font-mono font-bold tabular-nums text-slate-900">
+                <span className="text-faint block">Qualidade ≥ 90</span>
+                <span className="font-mono font-bold tabular-nums text-ink">
                   +{state.dailyTop3Config.pointsExceptionalQuality} pts
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block">Campanha concluída</span>
-                <span className="font-mono font-bold tabular-nums text-slate-900">
+                <span className="text-faint block">Campanha concluída</span>
+                <span className="font-mono font-bold tabular-nums text-ink">
                   +{state.dailyTop3Config.pointsCampaignCompleted} pts
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block">Transmissão validada</span>
-                <span className="font-mono font-bold tabular-nums text-slate-900">
+                <span className="text-faint block">Transmissão validada</span>
+                <span className="font-mono font-bold tabular-nums text-ink">
                   +{state.dailyTop3Config.pointsLiveValid} pts
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block">Meta comercial</span>
-                <span className="font-mono font-bold tabular-nums text-slate-900">
+                <span className="text-faint block">Meta comercial</span>
+                <span className="font-mono font-bold tabular-nums text-ink">
                   +{state.dailyTop3Config.pointsCommercialGoal} pts
                 </span>
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 text-xs text-slate-600">
-              <p className="font-semibold text-slate-800 mb-1">
+            <div className="rounded-lg border border-line bg-subtle/70 p-3.5 text-xs text-muted">
+              <p className="font-semibold text-ink mb-1">
                 Regras oficiais do Pódio Diário (Top 3)
               </p>
               <p>
@@ -475,7 +475,7 @@ export function RankingChallengesTab({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
+                  <tr className="border-b border-line text-faint">
                     <th className="py-2 pr-3 font-semibold">Posição</th>
                     <th className="py-2 px-3 font-semibold">Criador</th>
                     <th className="py-2 px-3 font-semibold">Nível · Pontuação</th>
@@ -484,36 +484,36 @@ export function RankingChallengesTab({
                     <th className="py-2 pl-3 font-semibold">Prêmio Diário</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-subtle">
                   {dailyRanking.map((c, idx) => {
                     const isMe = c.id === activeCreator.id;
                     const prize = idx < 3 ? prizes[idx] : 0;
                     const cScore = computeCreatorScore(c.scoreIndicators, state.scoreWeights);
                     const cLevel = getScoreLevel(cScore, state.scoreLevels);
                     return (
-                      <tr key={c.id} className={isMe ? 'bg-indigo-50/50' : ''}>
-                        <td className="py-2.5 pr-3 font-mono font-bold tabular-nums text-slate-900">
+                      <tr key={c.id} className={isMe ? 'bg-brand-soft/50' : ''}>
+                        <td className="py-2.5 pr-3 font-mono font-bold tabular-nums text-ink">
                           #{idx + 1}
                         </td>
-                        <td className="py-2.5 px-3 font-medium text-slate-900">
-                          {c.name} <span className="text-slate-400">· {c.tiktokHandle}</span>
+                        <td className="py-2.5 px-3 font-medium text-ink">
+                          {c.name} <span className="text-faint">· {c.tiktokHandle}</span>
                           {isMe && (
-                            <span className="ml-1.5 text-indigo-700 font-semibold">(Você)</span>
+                            <span className="ml-1.5 text-brand-strong font-semibold">(Você)</span>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums text-slate-700">
-                          <span className="font-sans font-semibold text-indigo-700">
+                        <td className="py-2.5 px-3 font-mono tabular-nums text-muted">
+                          <span className="font-sans font-semibold text-brand-strong">
                             {cLevel.name}
                           </span>{' '}
                           · {cScore} pts
                         </td>
-                        <td className="py-2.5 px-3 font-mono font-bold tabular-nums text-emerald-700">
+                        <td className="py-2.5 px-3 font-mono font-bold tabular-nums text-success">
                           {c.dailyVideosToday || 0} vídeos
                         </td>
-                        <td className="py-2.5 px-3 font-mono font-semibold tabular-nums text-indigo-700">
+                        <td className="py-2.5 px-3 font-mono font-semibold tabular-nums text-brand-strong">
                           {c.dailyPointsToday} pts
                         </td>
-                        <td className="py-2.5 pl-3 font-mono font-semibold tabular-nums text-emerald-700">
+                        <td className="py-2.5 pl-3 font-mono font-semibold tabular-nums text-success">
                           {prize > 0 ? formatBRL(prize) : '—'}
                         </td>
                       </tr>
@@ -524,11 +524,11 @@ export function RankingChallengesTab({
             </div>
 
             {state.dailyClosures.length > 0 && (
-              <div className="border-t border-slate-100 pt-3">
-                <p className="text-xs font-semibold text-slate-700 mb-2">
+              <div className="border-t border-subtle pt-3">
+                <p className="text-xs font-semibold text-muted mb-2">
                   Últimos fechamentos diários ({state.dailyClosures.length})
                 </p>
-                <div className="space-y-1.5 text-xs text-slate-600">
+                <div className="space-y-1.5 text-xs text-muted">
                   {state.dailyClosures.slice(0, 3).map((dc) => (
                     <div key={dc.id} className="flex flex-wrap justify-between gap-2">
                       <span>
@@ -542,7 +542,7 @@ export function RankingChallengesTab({
                           )
                           .join(' · ')}
                       </span>
-                      <span className="font-mono font-semibold tabular-nums text-emerald-700">
+                      <span className="font-mono font-semibold tabular-nums text-success">
                         Premiação diária: {formatBRL(dc.totalPaidBrl)}
                       </span>
                     </div>
@@ -553,10 +553,10 @@ export function RankingChallengesTab({
           </div>
 
           {/* DESAFIOS DOS CRIADORES */}
-          <div className="rounded-xl border border-gray-200 bg-white p-5 sm:p-6 space-y-4">
+          <div className="rounded-xl border border-line bg-white p-5 sm:p-6 space-y-4">
             <div className="flex items-center gap-2">
-              <Flame className="h-5 w-5 text-emerald-600" />
-              <h2 className="text-lg font-bold text-gray-900">Desafios dos Criadores</h2>
+              <Flame className="h-5 w-5 text-success" />
+              <h2 className="text-lg font-bold text-ink">Desafios dos Criadores</h2>
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -568,43 +568,43 @@ export function RankingChallengesTab({
                 return (
                   <div
                     key={chg.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between space-y-3"
+                    className="rounded-xl border border-line bg-subtle/60 p-4 flex flex-col justify-between space-y-3"
                   >
                     <div>
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-indigo-700">
+                        <span className="font-semibold text-brand-strong">
                           Desafio {chg.period === 'diario' ? 'Diário' : 'Semanal'}
                         </span>
-                        <span className="font-mono font-bold tabular-nums text-emerald-700">
+                        <span className="font-mono font-bold tabular-nums text-success">
                           {chg.rewardType === 'CC'
                             ? `+${chg.rewardAmount} CC`
                             : `+${formatBRL(chg.rewardAmount)}`}
                         </span>
                       </div>
-                      <h3 className="mt-1.5 text-sm font-bold text-slate-900">{chg.title}</h3>
-                      <p className="mt-1 text-xs text-slate-600">{chg.description}</p>
+                      <h3 className="mt-1.5 text-sm font-bold text-ink">{chg.title}</h3>
+                      <p className="mt-1 text-xs text-muted">{chg.description}</p>
                     </div>
 
                     <div className="space-y-1.5">
                       <div className="flex justify-between text-xs font-mono tabular-nums">
-                        <span className="font-sans text-slate-500">{chg.metricLabel}</span>
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-sans text-faint">{chg.metricLabel}</span>
+                        <span className="font-semibold text-ink">
                           {chg.currentProgress} / {chg.targetProgress}
                         </span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded bg-slate-200">
+                      <div className="h-2 w-full overflow-hidden rounded bg-line">
                         <div
                           className={`h-full ${
-                            chg.status === 'concluido' ? 'bg-emerald-500' : 'bg-indigo-600'
+                            chg.status === 'concluido' ? 'bg-success' : 'bg-brand'
                           }`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <div className="flex items-center justify-between text-[11px] text-faint">
                         <span>Patrocínio: {chg.sponsor}</span>
                         <span
                           className={`font-semibold ${
-                            chg.status === 'concluido' ? 'text-emerald-700' : 'text-slate-600'
+                            chg.status === 'concluido' ? 'text-success' : 'text-muted'
                           }`}
                         >
                           {chg.status === 'concluido' ? 'Concluído' : 'Em andamento'}
@@ -626,91 +626,91 @@ export function RankingChallengesTab({
         <div className="space-y-6">
           {/* Overview + 5 Weighted Indicators with actionable improvement tips */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-6 flex flex-col justify-between">
+            <div className="rounded-xl border border-line bg-white p-6 flex flex-col justify-between">
               <div className="flex items-center gap-4">
                 <CreatorScoreEmblem levelId={activeCreatorLevel.id} size="lg" />
                 <div>
-                  <p className="text-xs font-semibold text-indigo-600">Nível Atual</p>
-                  <h2 className="text-xl font-bold text-slate-900">{activeCreatorLevel.name}</h2>
-                  <p className="text-xs font-mono text-slate-500 tabular-nums">
+                  <p className="text-xs font-semibold text-brand">Nível Atual</p>
+                  <h2 className="text-xl font-bold text-ink">{activeCreatorLevel.name}</h2>
+                  <p className="text-xs font-mono text-faint tabular-nums">
                     Faixa {activeCreatorLevel.minScore}–{activeCreatorLevel.maxScore} pts
                   </p>
                 </div>
               </div>
 
               <div className="mt-5">
-                <div className="flex items-center justify-between text-xs text-slate-600 mb-1.5">
+                <div className="flex items-center justify-between text-xs text-muted mb-1.5">
                   <span>Progresso na escala global</span>
                   <span className="font-mono font-semibold tabular-nums">
                     {Math.round((activeCreatorScore / 1000) * 100)}%
                   </span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded bg-slate-100">
+                <div className="h-2.5 w-full overflow-hidden rounded bg-subtle">
                   <div
-                    className="h-full bg-indigo-600 transition-all"
+                    className="h-full bg-brand transition-all"
                     style={{ width: `${Math.min(100, (activeCreatorScore / 1000) * 100)}%` }}
                   />
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-slate-600">
-                  <strong className="text-slate-900">Benefícios ativos no seu nível:</strong>{' '}
+                <p className="mt-3 text-xs leading-relaxed text-muted">
+                  <strong className="text-ink">Benefícios ativos no seu nível:</strong>{' '}
                   {activeCreatorLevel.benefitsSummary}
                 </p>
               </div>
 
-              <div className="mt-5 border-t border-slate-100 pt-4 text-xs text-slate-500 flex items-center justify-between">
+              <div className="mt-5 border-t border-subtle pt-4 text-xs text-faint flex items-center justify-between">
                 <span>Infrações ativas:</span>
-                <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                <span className="font-mono font-semibold text-ink tabular-nums">
                   {activeCreator.strikes} / 3
                 </span>
               </div>
             </div>
 
-            <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-6">
+            <div className="lg:col-span-2 rounded-xl border border-line bg-white p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                  <h3 className="text-base font-semibold text-slate-900">
+                  <h3 className="text-base font-semibold text-ink">
                     Composição da Pontuação e Como Melhorar Cada Pilar
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-faint">
                     A pontuação reflete histórico e qualidade real — nunca pode ser comprada com
                     Moedas de Criador.
                   </p>
                 </div>
-                <span className="text-xs text-slate-500 font-mono">Soma dos pesos: 100%</span>
+                <span className="text-xs text-faint font-mono">Soma dos pesos: 100%</span>
               </div>
 
               <div className="space-y-4">
                 {indicators.map((ind) => (
                   <div key={ind.key} className="space-y-1.5">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium text-slate-800">
+                      <span className="font-medium text-ink">
                         {ind.label}{' '}
-                        <span className="text-xs font-normal text-slate-500 font-mono">
+                        <span className="text-xs font-normal text-faint font-mono">
                           · Peso {ind.weight}%
                         </span>
                       </span>
-                      <span className="font-mono font-semibold tabular-nums text-slate-900">
+                      <span className="font-mono font-semibold tabular-nums text-ink">
                         {ind.value} / 100
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded bg-slate-100">
+                    <div className="h-2 w-full overflow-hidden rounded bg-subtle">
                       <div
                         className={`h-full transition-all ${
                           ind.value >= 80
-                            ? 'bg-emerald-500'
+                            ? 'bg-success'
                             : ind.value >= 60
-                            ? 'bg-indigo-600'
-                            : 'bg-amber-500'
+                            ? 'bg-brand'
+                            : 'bg-warning'
                         }`}
                         style={{ width: `${ind.value}%` }}
                       />
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-faint">
                       <span>{ind.tip}</span>
                       <button
                         type="button"
                         onClick={() => onNavigateTab(ind.targetTab)}
-                        className="font-semibold text-indigo-600 hover:underline whitespace-nowrap shrink-0"
+                        className="font-semibold text-brand hover:underline whitespace-nowrap shrink-0"
                       >
                         {ind.ctaLabel} →
                       </button>
@@ -722,12 +722,12 @@ export function RankingChallengesTab({
           </div>
 
           {/* 4 Levels Showcase + Comparison Matrix */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+          <div className="rounded-xl border border-line bg-white p-6 space-y-5">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">
+              <h3 className="text-base font-semibold text-ink">
                 Níveis de Qualificação e Matriz de Benefícios
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-faint">
                 Subir de nível libera acesso direto a amostras exclusivas, subsídios e convites
                 prioritários.
               </p>
@@ -742,29 +742,29 @@ export function RankingChallengesTab({
                     key={lvl.id}
                     className={`rounded-xl border p-4 transition ${
                       isCurrent
-                        ? 'border-indigo-500 bg-indigo-50/40'
-                        : 'border-slate-200 bg-slate-50/50'
+                        ? 'border-brand bg-brand-soft/40'
+                        : 'border-line bg-subtle/50'
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <CreatorScoreEmblem levelId={lvl.id} size="md" />
                       <div>
-                        <p className="text-sm font-bold text-slate-900">{lvl.name}</p>
-                        <p className="text-xs font-mono text-slate-500 tabular-nums">
+                        <p className="text-sm font-bold text-ink">{lvl.name}</p>
+                        <p className="text-xs font-mono text-faint tabular-nums">
                           {lvl.minScore}–{lvl.maxScore} pts
                         </p>
                       </div>
                     </div>
-                    <p className="mt-3 text-xs text-slate-600 leading-relaxed">
+                    <p className="mt-3 text-xs text-muted leading-relaxed">
                       {lvl.benefitsSummary}
                     </p>
                     <p
                       className={`mt-2 text-xs font-semibold ${
                         isCurrent
-                          ? 'text-indigo-700'
+                          ? 'text-brand-strong'
                           : isUnlocked
-                          ? 'text-emerald-700'
-                          : 'text-slate-500'
+                          ? 'text-success'
+                          : 'text-faint'
                       }`}
                     >
                       {isCurrent
@@ -781,7 +781,7 @@ export function RankingChallengesTab({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
+                  <tr className="border-b border-line text-faint">
                     <th className="py-2.5 pr-4 font-semibold">Benefício</th>
                     <th className="py-2.5 px-3 font-semibold">Bronze</th>
                     <th className="py-2.5 px-3 font-semibold">Prata</th>
@@ -789,14 +789,14 @@ export function RankingChallengesTab({
                     <th className="py-2.5 pl-3 font-semibold">Diamante</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tbody className="divide-y divide-subtle text-muted">
                   {SCORE_BENEFIT_MATRIX.map((row) => (
                     <tr key={row.benefit}>
-                      <td className="py-2.5 pr-4 font-medium text-slate-900">{row.benefit}</td>
+                      <td className="py-2.5 pr-4 font-medium text-ink">{row.benefit}</td>
                       <td className="py-2.5 px-3">{row.bronze}</td>
                       <td className="py-2.5 px-3">{row.prata}</td>
                       <td className="py-2.5 px-3">{row.ouro}</td>
-                      <td className="py-2.5 pl-3 font-medium text-indigo-700">{row.diamante}</td>
+                      <td className="py-2.5 pl-3 font-medium text-brand-strong">{row.diamante}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -805,22 +805,22 @@ export function RankingChallengesTab({
           </div>
 
           {/* Suas Próximas Conquistas */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <h3 className="text-base font-semibold text-slate-900 mb-4">
+          <div className="rounded-xl border border-line bg-white p-6">
+            <h3 className="text-base font-semibold text-ink mb-4">
               Suas Próximas Conquistas
             </h3>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {milestones.map((m) => (
                 <div
                   key={m.title}
-                  className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between"
+                  className="rounded-lg border border-line bg-subtle/70 p-4 flex flex-col justify-between"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">{m.title}</p>
-                    <p className="mt-1 text-xs text-slate-600">{m.detail}</p>
-                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded bg-slate-200">
+                    <p className="text-sm font-semibold text-ink">{m.title}</p>
+                    <p className="mt-1 text-xs text-muted">{m.detail}</p>
+                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded bg-line">
                       <div
-                        className="h-full bg-emerald-500"
+                        className="h-full bg-success"
                         style={{ width: `${m.progress}%` }}
                       />
                     </div>
@@ -828,7 +828,7 @@ export function RankingChallengesTab({
                   <button
                     type="button"
                     onClick={() => onNavigateTab(m.targetTab)}
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:text-brand-strong"
                   >
                     {m.ctaLabel}
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -840,12 +840,12 @@ export function RankingChallengesTab({
 
           {/* Regras de Integridade + Histórico de Eventos & Contestação */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-              <div className="flex items-center gap-2 text-slate-900 font-semibold text-sm">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <div className="rounded-xl border border-line bg-white p-5 space-y-3">
+              <div className="flex items-center gap-2 text-ink font-semibold text-sm">
+                <ShieldCheck className="h-4 w-4 text-success" />
                 Regras de Proteção e Integridade
               </div>
-              <ul className="space-y-2 text-xs text-slate-600 leading-relaxed">
+              <ul className="space-y-2 text-xs text-muted leading-relaxed">
                 <li>
                   • Criadores iniciantes recebem pontuação base neutra sem penalização por baixa
                   audiência inicial.
@@ -864,32 +864,32 @@ export function RankingChallengesTab({
               </ul>
             </div>
 
-            <div className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5">
-              <h3 className="text-sm font-semibold text-slate-900 mb-3">
+            <div className="lg:col-span-2 rounded-xl border border-line bg-white p-5">
+              <h3 className="text-sm font-semibold text-ink mb-3">
                 Histórico de Eventos da Pontuação e Contestações
               </h3>
               <div className="space-y-3">
                 {myEvents.map((ev) => (
-                  <div key={ev.id} className="rounded-lg border border-slate-200 p-3.5 text-xs">
+                  <div key={ev.id} className="rounded-lg border border-line p-3.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span
                           className={`font-mono font-bold tabular-nums ${
-                            ev.delta >= 0 ? 'text-emerald-700' : 'text-red-600'
+                            ev.delta >= 0 ? 'text-success' : 'text-danger'
                           }`}
                         >
                           {ev.delta >= 0 ? `+${ev.delta}` : ev.delta} pts
                         </span>
-                        <span className="text-slate-400">·</span>
-                        <span className="font-medium text-slate-900">{ev.reason}</span>
+                        <span className="text-faint">·</span>
+                        <span className="font-medium text-ink">{ev.reason}</span>
                       </div>
-                      <span className="font-mono tabular-nums text-slate-400">
+                      <span className="font-mono tabular-nums text-faint">
                         {formatDateTimeBR(ev.createdAt)}
                       </span>
                     </div>
 
                     {ev.delta < 0 && (
-                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-subtle pt-2">
                         {ev.contestationStatus === 'none' ? (
                           contestingId === ev.id ? (
                             <div className="flex w-full items-center gap-2">
@@ -898,19 +898,19 @@ export function RankingChallengesTab({
                                 value={contestReason}
                                 onChange={(e) => setContestReason(e.target.value)}
                                 placeholder="Explique sua justificativa para revisão do administrador..."
-                                className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900"
+                                className="flex-1 rounded-lg border border-line-strong px-2.5 py-1.5 text-xs text-ink"
                               />
                               <button
                                 type="button"
                                 onClick={() => handleSubmitContest(ev.id)}
-                                className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 whitespace-nowrap"
+                                className="rounded-lg bg-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-ink whitespace-nowrap"
                               >
                                 Enviar
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setContestingId(null)}
-                                className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-600 whitespace-nowrap"
+                                className="rounded-lg border border-line-strong px-2.5 py-1.5 text-xs text-muted whitespace-nowrap"
                               >
                                 Cancelar
                               </button>
@@ -919,14 +919,14 @@ export function RankingChallengesTab({
                             <button
                               type="button"
                               onClick={() => setContestingId(ev.id)}
-                              className="inline-flex items-center gap-1 font-medium text-amber-700 hover:text-amber-900"
+                              className="inline-flex items-center gap-1 font-medium text-warning hover:text-warning"
                             >
                               <AlertTriangle className="h-3.5 w-3.5" />
                               Contestar penalização
                             </button>
                           )
                         ) : (
-                          <span className="font-medium text-indigo-700">
+                          <span className="font-medium text-brand-strong">
                             Situação da contestação: {ev.contestationStatus.toUpperCase()}
                             {ev.contestationReason ? ` · "${ev.contestationReason}"` : ''}
                           </span>
@@ -946,10 +946,10 @@ export function RankingChallengesTab({
       {/* ===================================================================== */}
       {section === 'general' && (
         <div className="space-y-6">
-          <div className="rounded-xl border border-slate-200 bg-white p-6">
+          <div className="rounded-xl border border-line bg-white p-6">
             <div className="flex items-center gap-2 mb-4">
-              <Award className="h-5 w-5 text-indigo-600" />
-              <h2 className="text-lg font-bold text-slate-900">
+              <Award className="h-5 w-5 text-brand" />
+              <h2 className="text-lg font-bold text-ink">
                 Classificação Geral — 10 Melhores da Rede
               </h2>
             </div>
@@ -957,7 +957,7 @@ export function RankingChallengesTab({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
+                  <tr className="border-b border-line text-faint">
                     <th className="py-2 pr-3 font-semibold">#</th>
                     <th className="py-2 px-3 font-semibold">Criador</th>
                     <th className="py-2 px-3 font-semibold">Nível</th>
@@ -966,27 +966,27 @@ export function RankingChallengesTab({
                     <th className="py-2 pl-3 font-semibold">Vendas Geradas</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-subtle">
                   {generalRanking.map(({ creator, score, level }, index) => {
                     const isMe = creator.id === activeCreator.id;
                     return (
-                      <tr key={creator.id} className={isMe ? 'bg-indigo-50/50' : ''}>
-                        <td className="py-2.5 pr-3 font-mono font-bold tabular-nums text-slate-900">
+                      <tr key={creator.id} className={isMe ? 'bg-brand-soft/50' : ''}>
+                        <td className="py-2.5 pr-3 font-mono font-bold tabular-nums text-ink">
                           #{index + 1}
                         </td>
-                        <td className="py-2.5 px-3 font-medium text-slate-900">
+                        <td className="py-2.5 px-3 font-medium text-ink">
                           {creator.name}{' '}
-                          <span className="text-slate-400">· {creator.tiktokHandle}</span>
+                          <span className="text-faint">· {creator.tiktokHandle}</span>
                           {isMe && (
-                            <span className="ml-1.5 text-indigo-700 font-semibold">(Você)</span>
+                            <span className="ml-1.5 text-brand-strong font-semibold">(Você)</span>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 font-semibold text-indigo-700">{level.name}</td>
+                        <td className="py-2.5 px-3 font-semibold text-brand-strong">{level.name}</td>
                         <td className="py-2.5 px-3 font-mono font-bold tabular-nums">{score} pts</td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums text-slate-600">
+                        <td className="py-2.5 px-3 font-mono tabular-nums text-muted">
                           {creator.validVideosTotal} vídeos · {creator.liveCount} transmissões
                         </td>
-                        <td className="py-2.5 pl-3 font-mono font-semibold tabular-nums text-emerald-700">
+                        <td className="py-2.5 pl-3 font-mono font-semibold tabular-nums text-success">
                           {formatBRL(creator.gmvTotalBrl)}
                         </td>
                       </tr>
@@ -997,14 +997,14 @@ export function RankingChallengesTab({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="text-sm font-semibold text-slate-900 mb-3">
+          <div className="rounded-xl border border-line bg-white p-5">
+            <h3 className="text-sm font-semibold text-ink mb-3">
               Diretório de Criadores e Níveis na Rede ({state.creators.length})
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
+                  <tr className="border-b border-line text-faint">
                     <th className="py-2 pr-4 font-semibold">Criador</th>
                     <th className="py-2 px-3 font-semibold">Situação</th>
                     <th className="py-2 px-3 font-semibold">Pontuação</th>
@@ -1012,21 +1012,21 @@ export function RankingChallengesTab({
                     <th className="py-2 pl-3 font-semibold">Vídeos / Transmissões</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-subtle">
                   {state.creators.map((c) => {
                     const sc = computeCreatorScore(c.scoreIndicators, state.scoreWeights);
                     const lv = getScoreLevel(sc, state.scoreLevels);
                     return (
                       <tr key={c.id}>
-                        <td className="py-2.5 pr-4 font-medium text-slate-900">
-                          {c.name} <span className="text-slate-400">· {c.tiktokHandle}</span>
+                        <td className="py-2.5 pr-4 font-medium text-ink">
+                          {c.name} <span className="text-faint">· {c.tiktokHandle}</span>
                         </td>
-                        <td className="py-2.5 px-3 text-slate-600">{c.verificationStatus}</td>
-                        <td className="py-2.5 px-3 font-mono font-bold tabular-nums text-slate-900">
+                        <td className="py-2.5 px-3 text-muted">{c.verificationStatus}</td>
+                        <td className="py-2.5 px-3 font-mono font-bold tabular-nums text-ink">
                           {sc}
                         </td>
-                        <td className="py-2.5 px-3 font-medium text-indigo-700">{lv.name}</td>
-                        <td className="py-2.5 pl-3 font-mono tabular-nums text-slate-600">
+                        <td className="py-2.5 px-3 font-medium text-brand-strong">{lv.name}</td>
+                        <td className="py-2.5 pl-3 font-mono tabular-nums text-muted">
                           {c.validVideosTotal} vídeos · {c.liveCount} transmissões
                         </td>
                       </tr>
