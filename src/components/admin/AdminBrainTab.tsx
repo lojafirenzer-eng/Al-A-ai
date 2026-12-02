@@ -226,7 +226,7 @@ export function AdminBrainTab() {
               <h3 className="mb-3 text-sm font-bold">Situação</h3>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
                 <dt className="text-faint">Login no Seller</dt>
-                <dd>{status.logadoEm ? `Ok desde ${fmt(status.logadoEm)}` : <span className="text-amber-800">Não feito</span>}</dd>
+                <dd>{status.logadoEm ? `Ok desde ${fmt(status.logadoEm)}` : <span className="text-warning">Não feito</span>}</dd>
                 <dt className="text-faint">Última leitura</dt>
                 <dd>{fmt(status.ultimaLeitura)}</dd>
                 <dt className="text-faint">Tarefa agora</dt>
@@ -235,14 +235,14 @@ export function AdminBrainTab() {
                 <dd>
                   {status.ultimaTarefa
                     ? status.ultimaTarefa.resultado.erro
-                      ? <span className="text-red-700">{String(status.ultimaTarefa.resultado.erro)}</span>
+                      ? <span className="text-danger">{String(status.ultimaTarefa.resultado.erro)}</span>
                       : `${status.ultimaTarefa.tipo}: ${String(status.ultimaTarefa.resultado.videos ?? 0)} vídeos, ${String(status.ultimaTarefa.resultado.anuncios ?? 0)} anúncios`
                     : '—'}
                 </dd>
                 {status.ultimoErro && (
                   <>
                     <dt className="text-faint">Último erro</dt>
-                    <dd className="text-red-700">{status.ultimoErro.msg} · {fmt(status.ultimoErro.em)}</dd>
+                    <dd className="text-danger">{status.ultimoErro.msg} · {fmt(status.ultimoErro.em)}</dd>
                   </>
                 )}
               </dl>
@@ -327,7 +327,7 @@ export function AdminBrainTab() {
           {session && <AdminPublishSection token={token} stores={stores} busy={running} />}
 
           {notice && (
-            <p role={notice.ok ? 'status' : 'alert'} className={`rounded-xl px-4 py-3 text-xs ${notice.ok ? 'bg-subtle' : 'bg-red-50 text-red-800'}`}>
+            <p role={notice.ok ? 'status' : 'alert'} className={`rounded-xl px-4 py-3 text-xs ${notice.ok ? 'bg-subtle' : 'bg-danger-soft text-danger'}`}>
               {notice.text}
             </p>
           )}
@@ -343,7 +343,7 @@ export function AdminBrainTab() {
                 {events.map((ev, i) => (
                   <li key={`${ev.em}-${i}`} className="flex flex-wrap gap-x-3 py-1.5">
                     <span className="font-mono text-faint">{fmt(ev.em)}</span>
-                    <span className={ev.tipo === 'bloqueado' || ev.tipo === 'consulta-erro' || ev.tipo === 'captcha' ? 'text-amber-800' : ''}>
+                    <span className={ev.tipo === 'bloqueado' || ev.tipo === 'consulta-erro' || ev.tipo === 'captcha' ? 'text-warning' : ''}>
                       {EVENT_LABEL[ev.tipo] || ev.tipo}
                     </span>
                     {typeof ev.videos === 'number' && <span>{ev.videos} vídeos</span>}

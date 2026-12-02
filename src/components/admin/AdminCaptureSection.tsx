@@ -16,10 +16,10 @@ const btn =
 const fmt = (iso: string) => (iso ? new Date(iso).toLocaleString('pt-BR') : '—');
 
 const STATUS: Record<CaptureStatus, { label: string; cls: string }> = {
-  ok: { label: 'Lida', cls: 'bg-emerald-50 text-emerald-800' },
-  precisa_login: { label: 'Perfil sem login', cls: 'bg-amber-50 text-amber-900' },
-  loja_divergente: { label: 'Loja na tela é outra', cls: 'bg-red-50 text-red-800' },
-  erro: { label: 'Erro', cls: 'bg-red-50 text-red-800' },
+  ok: { label: 'Lida', cls: 'bg-success-soft text-success' },
+  precisa_login: { label: 'Perfil sem login', cls: 'bg-warning-soft text-warning' },
+  loja_divergente: { label: 'Loja na tela é outra', cls: 'bg-danger-soft text-danger' },
+  erro: { label: 'Erro', cls: 'bg-danger-soft text-danger' },
 };
 
 /**
@@ -145,10 +145,10 @@ export function AdminCaptureSection({ token, stores, busy }: { token: string; st
           <Camera className="h-4 w-4" aria-hidden="true" /> {capturing ? 'Abrindo perfil e capturando…' : 'Capturar página de produtos'}
         </button>
       </div>
-      {storeId && !link && <p className="mt-2 text-xs text-amber-900">Ligue um perfil do AdsPower a esta loja para poder capturar.</p>}
+      {storeId && !link && <p className="mt-2 text-xs text-warning">Ligue um perfil do AdsPower a esta loja para poder capturar.</p>}
 
       {message && (
-        <p role={message.ok ? 'status' : 'alert'} className={`mt-3 rounded-xl px-3 py-2 text-xs ${message.ok ? 'bg-subtle' : 'bg-red-50 text-red-800'}`}>
+        <p role={message.ok ? 'status' : 'alert'} className={`mt-3 rounded-xl px-3 py-2 text-xs ${message.ok ? 'bg-subtle' : 'bg-danger-soft text-danger'}`}>
           {message.text}
         </p>
       )}
@@ -162,16 +162,16 @@ export function AdminCaptureSection({ token, stores, busy }: { token: string; st
             <span className="text-faint">{fmt(current.capturedAt)}</span>
           </div>
           {current.status === 'precisa_login' && (
-            <p className="text-xs text-amber-900">Entre na loja do Seller Center dentro desse perfil no AdsPower e capture de novo.</p>
+            <p className="text-xs text-warning">Entre na loja do Seller Center dentro desse perfil no AdsPower e capture de novo.</p>
           )}
-          {current.error && current.status === 'erro' && <p className="text-xs text-red-800">{current.error}</p>}
+          {current.error && current.status === 'erro' && <p className="text-xs text-danger">{current.error}</p>}
           {current.doubtfulFields.length > 0 && (
-            <div className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            <div className="rounded-xl bg-warning-soft px-3 py-2 text-xs text-warning">
               <strong>Confira antes de usar:</strong> {current.doubtfulFields.join(' · ')}
             </div>
           )}
           {ex?.paginacao?.ha_mais && (
-            <p className="text-xs text-amber-900">
+            <p className="text-xs text-warning">
               A lista tem mais páginas ({ex.paginacao.atual ?? '?'} de {ex.paginacao.total ?? '?'}): esta captura mostra só a página visível.
             </p>
           )}

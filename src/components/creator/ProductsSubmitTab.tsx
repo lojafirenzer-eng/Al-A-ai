@@ -92,11 +92,11 @@ export function ProductCard({
   return (
     <div
       className={`rounded-xl border bg-white p-5 flex flex-col justify-between transition ${
-        isSelected ? 'border-indigo-500 ring-1 ring-indigo-500/20' : 'border-slate-200'
+        isSelected ? 'border-brand ring-1 ring-brand/20' : 'border-line'
       }`}
     >
       <div className="flex gap-4">
-        <div className="h-24 w-24 rounded-lg border border-slate-200 bg-slate-100 overflow-hidden shrink-0">
+        <div className="h-24 w-24 rounded-lg border border-line bg-subtle overflow-hidden shrink-0">
           <img
             src={product.imageUrl}
             alt={product.name}
@@ -107,18 +107,18 @@ export function ProductCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-faint">
                 {store && onOpenStore ? (
                   <button
                     type="button"
                     onClick={() => onOpenStore(store.id)}
-                    className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-800 hover:underline truncate"
+                    className="inline-flex items-center gap-1 font-semibold text-brand hover:text-brand-strong hover:underline truncate"
                   >
                     <Store className="h-3 w-3 shrink-0" />
                     <span className="truncate">{store.name}</span>
                   </button>
                 ) : (
-                  <span className="font-semibold text-indigo-600 truncate">
+                  <span className="font-semibold text-brand truncate">
                     {product.sellerName}
                   </span>
                 )}
@@ -127,22 +127,22 @@ export function ProductCard({
                 {product.isRealImported && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-emerald-700">TikTok Shop Real</span>
+                    <span className="font-semibold text-success">TikTok Shop Real</span>
                   </>
                 )}
               </div>
-              <h3 className="mt-0.5 text-sm font-bold text-slate-900 leading-snug">
+              <h3 className="mt-0.5 text-sm font-bold text-ink leading-snug">
                 {product.name}
               </h3>
             </div>
-            <span className="font-mono text-sm font-bold tabular-nums text-slate-900 shrink-0">
+            <span className="font-mono text-sm font-bold tabular-nums text-ink shrink-0">
               {formatBRL(product.priceBrl)}
             </span>
           </div>
 
-          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 font-mono tabular-nums">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted font-mono tabular-nums">
             <span>
-              Comissão: <strong className="text-emerald-700">{currentComm}%</strong>
+              Comissão: <strong className="text-success">{currentComm}%</strong>
               {product.agencyCommissionPct
                 ? ` (+${product.agencyCommissionPct}% ag.)`
                 : ''}
@@ -167,17 +167,17 @@ export function ProductCard({
           </div>
 
           <div className="mt-2.5">
-            <div className="flex justify-between text-[11px] text-slate-500 mb-1">
+            <div className="flex justify-between text-[11px] text-faint mb-1">
               <span>
                 Progressão {product.baseCommissionPct}% → {product.elevatedCommissionPct}% (
                 {product.validVideosCount}/{product.targetValidVideos} vídeos válidos)
               </span>
               <span className="font-mono tabular-nums">{progressPct}%</span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded bg-slate-100">
+            <div className="h-1.5 w-full overflow-hidden rounded bg-subtle">
               <div
                 className={`h-full transition-all ${
-                  product.upgraded15Confirmed ? 'bg-emerald-500' : 'bg-indigo-600'
+                  product.upgraded15Confirmed ? 'bg-success' : 'bg-brand'
                 }`}
                 style={{ width: `${progressPct}%` }}
               />
@@ -185,20 +185,20 @@ export function ProductCard({
           </div>
 
           {product.extraBonusNote && (
-            <p className="mt-2 text-xs text-indigo-700">{product.extraBonusNote}</p>
+            <p className="mt-2 text-xs text-brand-strong">{product.extraBonusNote}</p>
           )}
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-subtle pt-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => onSelectAngles(product.id)}
             className={`rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition ${
               isSelected
-                ? 'border-indigo-300 bg-indigo-50 text-indigo-800'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-brand-soft bg-brand-soft text-brand-strong'
+                : 'border-line-strong bg-white text-muted hover:bg-subtle'
             }`}
           >
             Roteiros e IA ({product.angles.length})
@@ -206,11 +206,11 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => onCopyLink(product.id, product.affiliateLink)}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs text-muted hover:bg-subtle whitespace-nowrap shrink-0"
           >
             {copiedId === product.id ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" /> Link copiado
+                <Check className="h-3.5 w-3.5 text-success" /> Link copiado
               </>
             ) : (
               <>
@@ -226,7 +226,7 @@ export function ProductCard({
           onClick={() => onSelectForSubmission(product.id)}
           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition ${
             lockedByScore || limitReached
-              ? 'bg-slate-300 cursor-not-allowed'
+              ? 'bg-line-strong cursor-not-allowed'
               : 'bg-gradient-to-br from-ink to-ink shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink'
           }`}
         >
@@ -306,18 +306,18 @@ export function ProductAnglesPanel({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+    <div className="rounded-xl border border-line bg-white p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-subtle pb-4">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-indigo-600">
+          <p className="text-xs font-medium text-brand">
             Diretrizes, Roteiros 9:16 e Comandos de Vídeo IA
           </p>
-          <h2 className="text-lg font-bold text-slate-900">{product.name}</h2>
+          <h2 className="text-lg font-bold text-ink">{product.name}</h2>
           <a
             href={safeHttpHref(product.affiliateLink)}
             target="_blank"
             rel="noreferrer"
-            className="mt-0.5 inline-flex max-w-full items-center gap-1 text-xs text-slate-500 hover:text-indigo-600 truncate"
+            className="mt-0.5 inline-flex max-w-full items-center gap-1 text-xs text-faint hover:text-brand truncate"
           >
             <span className="truncate">{product.affiliateLink}</span>
             <ExternalLink className="h-3 w-3 shrink-0" />
@@ -329,7 +329,7 @@ export function ProductAnglesPanel({
             type="button"
             disabled={generatingAI}
             onClick={handleGenerateAngleAI}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-strong disabled:opacity-60 whitespace-nowrap shrink-0"
           >
             <Sparkles className="h-4 w-4" />
             {generatingAI ? 'Gerando ângulo inédito...' : 'Gerar Ângulo com IA'}
@@ -340,7 +340,7 @@ export function ProductAnglesPanel({
             onClick={() => onSelectForSubmission(product.id)}
             className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition ${
               lockedByScore || limitReached
-                ? 'bg-slate-300 cursor-not-allowed'
+                ? 'bg-line-strong cursor-not-allowed'
                 : 'bg-gradient-to-br from-ink to-ink shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink'
             }`}
           >
@@ -357,29 +357,29 @@ export function ProductAnglesPanel({
         {product.angles.map((ang) => (
           <div
             key={ang.id}
-            className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-2.5"
+            className="rounded-lg border border-line bg-subtle/70 p-4 space-y-2.5"
           >
             <div className="flex items-center justify-between gap-2">
-              <h4 className="text-sm font-bold text-slate-900">{ang.angleTitle}</h4>
+              <h4 className="text-sm font-bold text-ink">{ang.angleTitle}</h4>
               {ang.isAiGenerated && (
-                <span className="text-[11px] font-semibold text-indigo-700 shrink-0">
+                <span className="text-[11px] font-semibold text-brand-strong shrink-0">
                   Gerado via IA
                 </span>
               )}
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-slate-500">Gancho (0–3s)</p>
-              <p className="text-xs font-medium text-slate-900">{ang.hook3s}</p>
+              <p className="text-[11px] font-semibold text-faint">Gancho (0–3s)</p>
+              <p className="text-xs font-medium text-ink">{ang.hook3s}</p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-slate-500">Roteiro 9:16</p>
-              <pre className="whitespace-pre-wrap font-sans text-xs text-slate-700 leading-relaxed">
+              <p className="text-[11px] font-semibold text-faint">Roteiro 9:16</p>
+              <pre className="whitespace-pre-wrap font-sans text-xs text-muted leading-relaxed">
                 {ang.script916}
               </pre>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-slate-500">Comando de Vídeo IA</p>
-              <p className="rounded border border-slate-200 bg-white p-2 font-mono text-[11px] text-slate-700">
+              <p className="text-[11px] font-semibold text-faint">Comando de Vídeo IA</p>
+              <p className="rounded border border-line bg-white p-2 font-mono text-[11px] text-muted">
                 {ang.aiVideoPrompt}
               </p>
             </div>
@@ -476,21 +476,21 @@ export function VideoSubmissionWorkspace({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-gray-900">
+          <h2 className="text-lg font-bold text-ink">
             {scopedStore
               ? `Enviar Vídeo para ${scopedStore.name}`
               : 'Enviar Vídeos para Revisão do Admin'}
           </h2>
-          <p className="mt-1 text-xs text-gray-600 max-w-2xl leading-relaxed">
+          <p className="mt-1 text-xs text-muted max-w-2xl leading-relaxed">
             Cole o link oficial do seu vídeo no TikTok. Cada link é verificado contra duplicidade e
             entra automaticamente na fila de <strong>revisão manual do Admin</strong>. Após aprovação,
             suas Moedas de Criador (CC) e pontos no ranking são creditados na sua conta.
           </p>
         </div>
 
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs">
-          <p className="font-semibold text-emerald-900">Sua faixa progressiva atual</p>
-          <p className="mt-0.5 font-mono font-bold tabular-nums text-emerald-800">
+        <div className="rounded-xl border border-success/25 bg-success-soft/70 px-4 py-2.5 text-xs">
+          <p className="font-semibold text-success">Sua faixa progressiva atual</p>
+          <p className="mt-0.5 font-mono font-bold tabular-nums text-success">
             {currentTier.tierLabel}: +{currentTier.baseCC} CC/vídeo (+
             {state.economyConfig.ccPerExceptionalBonus} CC se Nota ≥ 90)
           </p>
@@ -498,7 +498,7 @@ export function VideoSubmissionWorkspace({
       </div>
 
       {scopedStore && availableProducts && availableProducts.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 text-xs text-gray-600 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-xl border border-line bg-white p-6 text-xs text-muted flex flex-wrap items-center justify-between gap-3">
           <span>
             Esta loja ainda não tem produtos ativos para envio de vídeo nesta sessão.
           </span>
@@ -506,7 +506,7 @@ export function VideoSubmissionWorkspace({
             <button
               type="button"
               onClick={onSwitchToAllProducts}
-              className="min-h-[42px] rounded-lg bg-gray-900 px-3.5 py-2 font-semibold text-white hover:bg-gray-800 whitespace-nowrap shrink-0"
+              className="min-h-[42px] rounded-lg bg-ink px-3.5 py-2 font-semibold text-white hover:bg-ink whitespace-nowrap shrink-0"
             >
               Ver produtos de todas as lojas
             </button>
@@ -516,10 +516,10 @@ export function VideoSubmissionWorkspace({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
           <form
             onSubmit={handleSubmit}
-            className="lg:col-span-3 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 space-y-4"
+            className="lg:col-span-3 rounded-xl border border-line bg-white p-5 sm:p-6 space-y-4"
           >
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+              <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Produto da campanha *
               </label>
               <select
@@ -535,9 +535,9 @@ export function VideoSubmissionWorkspace({
                 ))}
               </select>
               {selectedProductObj && (
-                <p className="mt-1.5 text-xs text-gray-500 font-mono tabular-nums">
+                <p className="mt-1.5 text-xs text-faint font-mono tabular-nums">
                   {formatBRL(selectedProductObj.priceBrl)} · Comissão{' '}
-                  <strong className="text-emerald-700">
+                  <strong className="text-success">
                     {selectedProductObj.upgraded15Confirmed
                       ? selectedProductObj.elevatedCommissionPct
                       : selectedProductObj.baseCommissionPct}
@@ -550,7 +550,7 @@ export function VideoSubmissionWorkspace({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+              <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Link do vídeo publicado no TikTok *
               </label>
               <input
@@ -562,13 +562,13 @@ export function VideoSubmissionWorkspace({
                 placeholder="https://www.tiktok.com/@seuperfil/video/750123456"
                 className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
               />
-              <p className="mt-1 text-[11px] text-gray-500">
+              <p className="mt-1 text-[11px] text-faint">
                 Cole o link completo do vídeo público no TikTok. Links já enviados são bloqueados automaticamente contra duplicidade.
               </p>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+              <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Referência do arquivo 9:16 (opcional)
               </label>
               <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-line bg-subtle/70 px-3.5 py-2.5 text-xs text-muted hover:border-ink">
@@ -592,7 +592,7 @@ export function VideoSubmissionWorkspace({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+              <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Observações de roteiro / ferramenta usada (opcional)
               </label>
               <input
@@ -613,20 +613,20 @@ export function VideoSubmissionWorkspace({
           </form>
 
           {/* Latest Submission Status Card */}
-          <div className="lg:col-span-2 rounded-xl border border-gray-200 bg-white p-5 sm:p-6 space-y-4">
-            <h3 className="text-sm font-bold text-gray-900">Status do Último Vídeo Enviado</h3>
+          <div className="lg:col-span-2 rounded-xl border border-line bg-white p-5 sm:p-6 space-y-4">
+            <h3 className="text-sm font-bold text-ink">Status do Último Vídeo Enviado</h3>
             {latestVideo ? (
               <>
-                <div className="flex items-baseline justify-between gap-2 border-b border-gray-100 pb-3">
+                <div className="flex items-baseline justify-between gap-2 border-b border-subtle pb-3">
                   <div className="min-w-0 pr-2">
-                    <p className="text-xs text-gray-500 truncate">{latestVideo.productName}</p>
+                    <p className="text-xs text-faint truncate">{latestVideo.productName}</p>
                     <p
                       className={`text-xs font-bold mt-0.5 ${
                         latestVideo.status === 'aprovado'
-                          ? 'text-emerald-700'
+                          ? 'text-success'
                           : latestVideo.status === 'reprovado'
-                          ? 'text-red-700'
-                          : 'text-amber-700'
+                          ? 'text-danger'
+                          : 'text-warning'
                       }`}
                     >
                       {latestVideo.status === 'revisao_humana'
@@ -636,7 +636,7 @@ export function VideoSubmissionWorkspace({
                         : 'Reprovado pelo Admin'}
                     </p>
                   </div>
-                  <p className="font-mono text-xl font-bold tabular-nums text-gray-900 shrink-0">
+                  <p className="font-mono text-xl font-bold tabular-nums text-ink shrink-0">
                     {latestVideo.status === 'revisao_humana' ? 'Pendente' : `${latestVideo.qualityScore}/100`}
                   </p>
                 </div>
@@ -665,8 +665,8 @@ export function VideoSubmissionWorkspace({
                     ].map((c) => (
                       <div key={c.label}>
                         <div className="flex justify-between mb-0.5">
-                          <span className="text-gray-600">{c.label}</span>
-                          <span className="font-mono font-semibold tabular-nums text-gray-900">
+                          <span className="text-muted">{c.label}</span>
+                          <span className="font-mono font-semibold tabular-nums text-ink">
                             {c.val}/{c.max}
                           </span>
                         </div>
@@ -681,7 +681,7 @@ export function VideoSubmissionWorkspace({
                   </div>
                 )}
 
-                <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-700 leading-relaxed">
+                <div className="rounded-lg border border-line bg-subtle p-3 text-xs text-muted leading-relaxed">
                   {latestVideo.feedback}
                 </div>
 
@@ -695,7 +695,7 @@ export function VideoSubmissionWorkspace({
                 </a>
               </>
             ) : (
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-faint">
                 Nenhum vídeo enviado ainda. Cole o link do seu primeiro vídeo ao lado.
               </p>
             )}
@@ -704,20 +704,20 @@ export function VideoSubmissionWorkspace({
       )}
 
       {/* Submissions history (cards on mobile, table on md+) */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5">
+      <div className="rounded-xl border border-line bg-white p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-gray-900">
+          <h3 className="text-sm font-bold text-ink">
             Meus Envios de Vídeos ({myVisibleVideos.length})
           </h3>
           {scopedStore && (
-            <div className="flex items-center gap-1 rounded-lg bg-gray-100 p-1 text-xs">
+            <div className="flex items-center gap-1 rounded-lg bg-subtle p-1 text-xs">
               <button
                 type="button"
                 onClick={() => setHistoryScope('store')}
                 className={`min-h-[34px] rounded-md px-2.5 py-1 font-semibold whitespace-nowrap shrink-0 transition ${
                   historyScope === 'store'
-                    ? 'bg-white text-gray-900 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-white text-ink shadow-sm'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 Desta loja
@@ -727,8 +727,8 @@ export function VideoSubmissionWorkspace({
                 onClick={() => setHistoryScope('all')}
                 className={`min-h-[34px] rounded-md px-2.5 py-1 font-semibold whitespace-nowrap shrink-0 transition ${
                   historyScope === 'all'
-                    ? 'bg-white text-gray-900 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-white text-ink shadow-sm'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 Todas as lojas ({myAllVideos.length})
@@ -738,7 +738,7 @@ export function VideoSubmissionWorkspace({
         </div>
 
         {myVisibleVideos.length === 0 ? (
-          <p className="py-4 text-xs text-gray-500">
+          <p className="py-4 text-xs text-faint">
             Nenhum vídeo enviado ainda{' '}
             {scopedStore && historyScope === 'store' ? 'para esta loja' : ''}.
           </p>
@@ -749,17 +749,17 @@ export function VideoSubmissionWorkspace({
               {myVisibleVideos.map((v) => (
                 <div
                   key={v.id}
-                  className="rounded-xl border border-gray-200 p-3.5 space-y-2 text-xs"
+                  className="rounded-xl border border-line p-3.5 space-y-2 text-xs"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="font-bold text-gray-900">{v.productName}</p>
+                    <p className="font-bold text-ink">{v.productName}</p>
                     <span
                       className={`shrink-0 font-semibold ${
                         v.status === 'aprovado'
-                          ? 'text-emerald-700'
+                          ? 'text-success'
                           : v.status === 'reprovado'
-                          ? 'text-red-700'
-                          : 'text-amber-700'
+                          ? 'text-danger'
+                          : 'text-warning'
                       }`}
                     >
                       {v.status === 'revisao_humana'
@@ -773,17 +773,17 @@ export function VideoSubmissionWorkspace({
                     href={safeHttpHref(v.tiktokUrl)}
                     target="_blank"
                     rel="noreferrer"
-                    className="block text-emerald-700 hover:underline break-all"
+                    className="block text-success hover:underline break-all"
                   >
                     {v.tiktokUrl}
                   </a>
-                  <div className="flex items-center justify-between pt-1.5 border-t border-gray-100 text-gray-600">
+                  <div className="flex items-center justify-between pt-1.5 border-t border-subtle text-muted">
                     <span className="font-mono">
                       {v.creditsAwarded > 0
                         ? `+${v.creditsAwarded} CC · +${v.dailyPointsAwarded} pts`
                         : '0 CC'}
                     </span>
-                    <span className="font-mono text-[11px] text-gray-500">
+                    <span className="font-mono text-[11px] text-faint">
                       {formatDateTimeBR(v.createdAt)}
                     </span>
                   </div>
@@ -795,7 +795,7 @@ export function VideoSubmissionWorkspace({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-gray-200 text-gray-500">
+                  <tr className="border-b border-line text-faint">
                     <th className="py-2 pr-3 font-semibold">Produto / Link</th>
                     <th className="py-2 px-3 font-semibold">Nota</th>
                     <th className="py-2 px-3 font-semibold">Recompensa</th>
@@ -803,16 +803,16 @@ export function VideoSubmissionWorkspace({
                     <th className="py-2 pl-3 font-semibold text-right">Data</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-subtle">
                   {myVisibleVideos.map((v) => (
-                    <tr key={v.id} className="hover:bg-gray-50/70">
+                    <tr key={v.id} className="hover:bg-subtle/70">
                       <td className="py-2.5 pr-3">
-                        <p className="font-semibold text-gray-900">{v.productName}</p>
+                        <p className="font-semibold text-ink">{v.productName}</p>
                         <a
                           href={safeHttpHref(v.tiktokUrl)}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-emerald-700 hover:underline break-all"
+                          className="text-success hover:underline break-all"
                         >
                           {v.tiktokUrl}
                         </a>
@@ -820,7 +820,7 @@ export function VideoSubmissionWorkspace({
                       <td className="py-2.5 px-3 font-mono font-bold tabular-nums">
                         {v.status === 'revisao_humana' ? 'Pendente' : `${v.qualityScore}/100`}
                       </td>
-                      <td className="py-2.5 px-3 font-mono tabular-nums text-emerald-700">
+                      <td className="py-2.5 px-3 font-mono tabular-nums text-success">
                         {v.creditsAwarded > 0
                           ? `+${v.creditsAwarded} CC · +${v.dailyPointsAwarded} pts`
                           : '—'}
@@ -829,10 +829,10 @@ export function VideoSubmissionWorkspace({
                         <span
                           className={
                             v.status === 'aprovado'
-                              ? 'text-emerald-700'
+                              ? 'text-success'
                               : v.status === 'reprovado'
-                              ? 'text-red-700'
-                              : 'text-amber-700'
+                              ? 'text-danger'
+                              : 'text-warning'
                           }
                         >
                           {v.status === 'revisao_humana'
@@ -842,7 +842,7 @@ export function VideoSubmissionWorkspace({
                             : 'Reprovado'}
                         </span>
                       </td>
-                      <td className="py-2.5 pl-3 text-right font-mono tabular-nums text-gray-500">
+                      <td className="py-2.5 pl-3 text-right font-mono tabular-nums text-faint">
                         {formatDateTimeBR(v.createdAt)}
                       </td>
                     </tr>

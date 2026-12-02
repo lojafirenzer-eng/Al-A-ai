@@ -252,7 +252,7 @@ export function AdminUsersTab() {
       />
 
       {error && (
-        <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+        <p role="alert" className="rounded-xl border border-warning/25 bg-warning-soft px-4 py-3 text-xs text-warning">
           {error}
         </p>
       )}
@@ -333,7 +333,7 @@ export function AdminUsersTab() {
                 <button
                   type="button"
                   onClick={() => setConfirm({ row: selected, next: 'blocked' })}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-red-200 px-4 text-xs font-semibold text-red-700 hover:bg-red-50"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-danger/25 px-4 text-xs font-semibold text-danger hover:bg-danger-soft"
                 >
                   <Ban className="h-4 w-4" aria-hidden="true" /> Bloquear conta
                 </button>

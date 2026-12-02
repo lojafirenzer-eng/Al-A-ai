@@ -106,7 +106,7 @@ function ProductThumb({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
-      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-400">
+      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-line bg-subtle text-faint">
         <Package className="h-6 w-6" aria-hidden="true" />
       </div>
     );
@@ -117,7 +117,7 @@ function ProductThumb({ src, alt }: { src: string; alt: string }) {
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className="h-16 w-16 shrink-0 rounded-lg border border-slate-200 object-cover bg-slate-50"
+      className="h-16 w-16 shrink-0 rounded-lg border border-line object-cover bg-subtle"
     />
   );
 }
@@ -550,31 +550,31 @@ export function TikTokShopRealOnboardingTab() {
   return (
     <div className="space-y-8">
       {/* Section Header */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
+      <div className="rounded-xl border border-line bg-white p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-1.5">
-            <p className="text-xs font-semibold text-indigo-700">
+            <p className="text-xs font-semibold text-brand-strong">
               Integração Direta TikTok Shop · Banco de Dados Persistente
             </p>
-            <h2 className="text-xl font-bold text-slate-900 text-balance">
+            <h2 className="text-xl font-bold text-ink text-balance">
               Cadastro Real da Loja & Importação de Produtos pelo Link do TikTok Shop
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-muted leading-relaxed">
               Cadastre sua loja oficial do TikTok Shop com o link da loja e importe produtos
               diretamente pelos links da Central do Vendedor ou da vitrine TikTok Shop. Tudo fica
               salvo no banco de dados da plataforma e publicado imediatamente na vitrine dos
               criadores.
             </p>
           </div>
-          <div className="flex items-center gap-6 text-xs text-slate-600 font-mono tabular-nums">
+          <div className="flex items-center gap-6 text-xs text-muted font-mono tabular-nums">
             <div>
-              <span className="font-sans text-slate-500 block">Lojas reais salvas</span>
-              <span className="text-lg font-bold text-slate-900">{realStores.length}</span>
+              <span className="font-sans text-faint block">Lojas reais salvas</span>
+              <span className="text-lg font-bold text-ink">{realStores.length}</span>
             </div>
-            <div className="h-8 w-px bg-slate-200" aria-hidden="true" />
+            <div className="h-8 w-px bg-line" aria-hidden="true" />
             <div>
-              <span className="font-sans text-slate-500 block">Produtos importados</span>
-              <span className="text-lg font-bold text-emerald-700">{realProducts.length}</span>
+              <span className="font-sans text-faint block">Produtos importados</span>
+              <span className="text-lg font-bold text-success">{realProducts.length}</span>
             </div>
           </div>
         </div>
@@ -585,11 +585,11 @@ export function TikTokShopRealOnboardingTab() {
       {/* Main 2-Column Workbench */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* LEFT COLUMN (6 cols): STEP 1 — REAL STORE REGISTRATION */}
-        <section className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <section className="lg:col-span-6 rounded-xl border border-line bg-white p-6 space-y-5">
+          <div className="flex items-center justify-between gap-3 border-b border-subtle pb-4">
             <div>
-              <p className="text-xs font-semibold text-slate-500">Passo 1 · Cadastro Real</p>
-              <h3 className="text-base font-bold text-slate-900">
+              <p className="text-xs font-semibold text-faint">Passo 1 · Cadastro Real</p>
+              <h3 className="text-base font-bold text-ink">
                 {editingStoreId
                   ? 'Editar Loja TikTok Shop Cadastrada'
                   : 'Cadastrar Loja Oficial do TikTok Shop'}
@@ -599,7 +599,7 @@ export function TikTokShopRealOnboardingTab() {
               <button
                 type="button"
                 onClick={resetStoreForm}
-                className="text-xs font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0"
+                className="text-xs font-semibold text-muted hover:text-ink whitespace-nowrap shrink-0"
               >
                 Cancelar edição
               </button>
@@ -611,7 +611,7 @@ export function TikTokShopRealOnboardingTab() {
             <div>
               <label
                 htmlFor="real-store-url"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-muted"
               >
                 Link da Loja no TikTok Shop *
               </label>
@@ -623,13 +623,13 @@ export function TikTokShopRealOnboardingTab() {
                   value={storeUrl}
                   onChange={(e) => setStoreUrl(e.target.value)}
                   placeholder="https://www.tiktok.com/@sualoja ou link de produto/loja"
-                  className="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  className="flex-1 min-w-0 rounded-lg border border-line-strong bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={storeInspecting}
                   onClick={handleInspectStoreLink}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-subtle px-3.5 py-2 text-xs font-semibold text-ink hover:bg-subtle disabled:opacity-60 whitespace-nowrap shrink-0"
                 >
                   {storeInspecting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -643,14 +643,14 @@ export function TikTokShopRealOnboardingTab() {
                 <div
                   className={`mt-2 flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
                     storeInspectMsg.tone === 'ok'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                      ? 'border-success/25 bg-success-soft text-success'
                       : storeInspectMsg.tone === 'warn'
-                      ? 'border-amber-200 bg-amber-50 text-amber-900'
-                      : 'border-red-200 bg-red-50 text-red-800'
+                      ? 'border-warning/25 bg-warning-soft text-warning'
+                      : 'border-danger/25 bg-danger-soft text-danger'
                   }`}
                 >
                   {storeInspectMsg.tone === 'ok' ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                   ) : (
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   )}
@@ -663,7 +663,7 @@ export function TikTokShopRealOnboardingTab() {
               <div>
                 <label
                   htmlFor="real-store-name"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-muted"
                 >
                   Nome Oficial da Loja *
                 </label>
@@ -674,14 +674,14 @@ export function TikTokShopRealOnboardingTab() {
                   value={storeName}
                   onChange={(e) => setStoreName(e.target.value)}
                   placeholder="Ex.: Minha Loja Oficial BR"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="real-store-handle"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-muted"
                 >
                   @ da Loja no TikTok (opcional)
                 </label>
@@ -691,7 +691,7 @@ export function TikTokShopRealOnboardingTab() {
                   value={storeHandle}
                   onChange={(e) => setStoreHandle(e.target.value)}
                   placeholder="@sualojaoficial"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-xs text-ink focus:border-brand focus:outline-none"
                 />
               </div>
             </div>
@@ -700,7 +700,7 @@ export function TikTokShopRealOnboardingTab() {
               <div>
                 <label
                   htmlFor="real-store-category"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-muted"
                 >
                   Categoria Principal *
                 </label>
@@ -708,7 +708,7 @@ export function TikTokShopRealOnboardingTab() {
                   id="real-store-category"
                   value={storeCategory}
                   onChange={(e) => setStoreCategory(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -721,7 +721,7 @@ export function TikTokShopRealOnboardingTab() {
               <div>
                 <label
                   htmlFor="real-store-cnpj"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-muted"
                 >
                   CNPJ ou CPF Empresarial
                 </label>
@@ -731,40 +731,40 @@ export function TikTokShopRealOnboardingTab() {
                   value={storeCnpj}
                   onChange={(e) => setStoreCnpj(e.target.value)}
                   placeholder="00.000.000/0001-00"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-xs text-ink focus:border-brand focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Responsável</label>
+                <label className="block text-xs font-semibold text-muted">Responsável</label>
                 <input
                   type="text"
                   value={storeContactName}
                   onChange={(e) => setStoreContactName(e.target.value)}
                   placeholder="Nome completo"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">E-mail</label>
+                <label className="block text-xs font-semibold text-muted">E-mail</label>
                 <input
                   type="email"
                   value={storeContactEmail}
                   onChange={(e) => setStoreContactEmail(e.target.value)}
                   placeholder="contato@loja.com"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">WhatsApp</label>
+                <label className="block text-xs font-semibold text-muted">WhatsApp</label>
                 <input
                   type="tel"
                   value={storeContactWhatsapp}
                   onChange={(e) => setStoreContactWhatsapp(e.target.value)}
                   placeholder="(11) 99999-9999"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
                 />
               </div>
             </div>
@@ -772,7 +772,7 @@ export function TikTokShopRealOnboardingTab() {
             {/* Commission & Operational Parameters */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-muted">
                   Comissão Total (%)
                 </label>
                 <input
@@ -782,11 +782,11 @@ export function TikTokShopRealOnboardingTab() {
                   step="0.5"
                   value={storeCommissionPct}
                   onChange={(e) => setStoreCommissionPct(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-xs tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-muted">
                   Taxa Agência (%)
                 </label>
                 <input
@@ -798,30 +798,30 @@ export function TikTokShopRealOnboardingTab() {
                   onChange={(e) => setStoreAgencyFeePct(e.target.value)}
                   disabled={!canEditAgencyFee}
                   aria-describedby="agency-fee-hint"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums disabled:bg-slate-100 disabled:text-slate-500"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-xs tabular-nums disabled:bg-subtle disabled:text-faint"
                 />
                 {!canEditAgencyFee && (
-                  <p id="agency-fee-hint" className="mt-1 text-[11px] text-slate-500">
+                  <p id="agency-fee-hint" className="mt-1 text-[11px] text-faint">
                     Definida pela administração Mansory.
                   </p>
                 )}
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Amostras (un.)</label>
+                <label className="block text-xs font-semibold text-muted">Amostras (un.)</label>
                 <input
                   type="number"
                   min={0}
                   value={storeSampleStock}
                   onChange={(e) => setStoreSampleStock(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-xs tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Pontuação Mínima</label>
+                <label className="block text-xs font-semibold text-muted">Pontuação Mínima</label>
                 <select
                   value={storeMinScore}
                   onChange={(e) => setStoreMinScore(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs"
+                  className="mt-1 w-full rounded-lg border border-line-strong bg-white px-2.5 py-2 font-mono text-xs"
                 >
                   <option value="0">0 (Todos)</option>
                   <option value="400">400 (Prata+)</option>
@@ -831,14 +831,14 @@ export function TikTokShopRealOnboardingTab() {
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 font-mono tabular-nums">
+            <p className="text-xs text-muted font-mono tabular-nums">
               Divisão líquida configurada:{' '}
-              <strong className="text-emerald-700">{creatorNetPreview}% Criador</strong> ·{' '}
-              <strong className="text-slate-900">{storeAgencyFeePct}% Mansory</strong>
+              <strong className="text-success">{creatorNetPreview}% Criador</strong> ·{' '}
+              <strong className="text-ink">{storeAgencyFeePct}% Mansory</strong>
             </p>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-muted">
                 Descrição da loja para os criadores
               </label>
               <textarea
@@ -846,14 +846,14 @@ export function TikTokShopRealOnboardingTab() {
                 value={storeDescription}
                 onChange={(e) => setStoreDescription(e.target.value)}
                 placeholder="Diferenciais da loja, prazo de envio de amostras, foco de conversão no TikTok Shop..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
               />
             </div>
 
             {/* Banner upload or URL */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-subtle px-3.5 py-2.5 text-xs">
               <div className="flex items-center gap-3 min-w-0">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-indigo-700 hover:text-indigo-800 whitespace-nowrap shrink-0">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-brand-strong hover:text-brand-strong whitespace-nowrap shrink-0">
                   <Upload className="h-3.5 w-3.5" />
                   Subir capa da loja (opcional)
                   <input
@@ -870,18 +870,18 @@ export function TikTokShopRealOnboardingTab() {
                   />
                 </label>
                 {storeBannerUrl && (
-                  <span className="truncate text-emerald-700 font-medium">
+                  <span className="truncate text-success font-medium">
                     Imagem selecionada
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-4 text-slate-700">
+              <div className="flex items-center gap-4 text-muted">
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={storeAcceptsAi}
                     onChange={(e) => setStoreAcceptsAi(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                    className="h-4 w-4 rounded border-line-strong text-brand"
                   />
                   Vídeos IA
                 </label>
@@ -890,7 +890,7 @@ export function TikTokShopRealOnboardingTab() {
                     type="checkbox"
                     checked={storeAcceptsLives}
                     onChange={(e) => setStoreAcceptsLives(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                    className="h-4 w-4 rounded border-line-strong text-brand"
                   />
                   Transmissões ao Vivo
                 </label>
@@ -898,7 +898,7 @@ export function TikTokShopRealOnboardingTab() {
             </div>
 
             {storeFormError && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+              <div className="flex items-start gap-2 rounded-lg border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-xs font-medium text-danger">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{storeFormError}</span>
               </div>
@@ -907,7 +907,7 @@ export function TikTokShopRealOnboardingTab() {
             <button
               type="submit"
               disabled={savingStore}
-              className="inline-flex w-full min-h-[42px] items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60 transition-colors"
+              className="inline-flex w-full min-h-[42px] items-center justify-center gap-2 rounded-lg bg-ink px-5 py-2.5 text-xs font-semibold text-white hover:bg-ink disabled:opacity-60 transition-colors"
             >
               {savingStore ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -920,12 +920,12 @@ export function TikTokShopRealOnboardingTab() {
         </section>
 
         {/* RIGHT COLUMN (6 cols): STEP 2 — DIRECT PRODUCT IMPORT BY TIKTOK SHOP LINK */}
-        <section className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-          <div className="border-b border-slate-100 pb-4">
-            <p className="text-xs font-semibold text-emerald-700">
+        <section className="lg:col-span-6 rounded-xl border border-line bg-white p-6 space-y-5">
+          <div className="border-b border-subtle pb-4">
+            <p className="text-xs font-semibold text-success">
               Passo 2 · Importação Direta por Link
             </p>
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-ink">
               Importar Produto pelo Link do TikTok Shop
             </h3>
           </div>
@@ -934,13 +934,13 @@ export function TikTokShopRealOnboardingTab() {
           <div>
             <label
               htmlFor="import-target-store"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-muted"
             >
               Loja Real de Destino *
             </label>
             {realStores.length === 0 ? (
-              <div className="mt-1.5 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+              <div className="mt-1.5 flex items-start gap-2 rounded-lg border border-warning/25 bg-warning-soft px-3.5 py-2.5 text-xs text-warning">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                 <span>
                   Cadastre sua loja real no <strong>Passo 1</strong> ao lado antes de salvar o
                   produto. Você já pode testar a leitura do link do produto abaixo agora mesmo.
@@ -954,7 +954,7 @@ export function TikTokShopRealOnboardingTab() {
                   setTargetStoreId(e.target.value);
                   setActiveSellerStoreId(e.target.value);
                 }}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-indigo-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs font-semibold text-ink focus:border-brand focus:outline-none"
               >
                 {realStores.map((st) => (
                   <option key={st.id} value={st.id}>
@@ -969,7 +969,7 @@ export function TikTokShopRealOnboardingTab() {
           <form onSubmit={handleInspectProductLink} className="space-y-2.5">
             <label
               htmlFor="tiktok-product-link"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-muted"
             >
               Link do Produto no TikTok Shop (Central do Vendedor, vitrine ou link curto vt.tiktok.com) *
             </label>
@@ -1002,7 +1002,7 @@ export function TikTokShopRealOnboardingTab() {
               </button>
             </div>
             {inspectError && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+              <div className="flex items-start gap-2 rounded-lg border border-danger/25 bg-danger-soft px-3 py-2 text-xs text-danger">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{inspectError}</span>
               </div>
@@ -1014,15 +1014,15 @@ export function TikTokShopRealOnboardingTab() {
             <div
               className={`rounded-lg border p-3.5 text-xs space-y-2 ${
                 inspection.status === 'extracted'
-                  ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
-                  : 'border-amber-200 bg-amber-50/70 text-amber-950'
+                  ? 'border-success/25 bg-success-soft/70 text-success'
+                  : 'border-warning/25 bg-warning-soft/70 text-warning'
               }`}
             >
               <div className="flex items-start gap-2">
                 {inspection.status === 'extracted' ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                 ) : (
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                 )}
                 <div className="space-y-1 min-w-0 flex-1">
                   <p className="font-semibold">
@@ -1071,7 +1071,7 @@ export function TikTokShopRealOnboardingTab() {
             <button
               type="button"
               onClick={() => setShowSmartPaste((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:text-indigo-900"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-strong hover:text-brand-strong"
             >
               <ClipboardPaste className="h-3.5 w-3.5" />
               {showSmartPaste
@@ -1080,8 +1080,8 @@ export function TikTokShopRealOnboardingTab() {
             </button>
 
             {showSmartPaste && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
-                <p className="text-[11px] text-slate-600 leading-relaxed">
+              <div className="rounded-lg border border-line bg-subtle p-3.5 space-y-2.5">
+                <p className="text-[11px] text-muted leading-relaxed">
                   Abra o produto na sua Central do Vendedor ou aplicativo TikTok Shop, selecione e
                   copie o título, preço (R$) e descrição, e cole abaixo. O sistema extrai
                   automaticamente os campos.
@@ -1091,13 +1091,13 @@ export function TikTokShopRealOnboardingTab() {
                   value={pastedText}
                   onChange={(e) => setPastedText(e.target.value)}
                   placeholder="Ex.: Kit Sérum Facial Vitamina C 30ml&#10;R$ 89,90&#10;Comissão: 15%&#10;Hidratação profunda com entrega rápida..."
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                  className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={parsingText || !pastedText.trim()}
                   onClick={handleParsePastedText}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-strong disabled:opacity-50"
                 >
                   {parsingText ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1111,11 +1111,11 @@ export function TikTokShopRealOnboardingTab() {
           </div>
 
           {/* Product Details Form */}
-          <form onSubmit={handleSaveImportedProduct} className="space-y-4 border-t border-slate-100 pt-4">
+          <form onSubmit={handleSaveImportedProduct} className="space-y-4 border-t border-subtle pt-4">
             <div className="flex items-start gap-3">
               <ProductThumb src={previewProdImage} alt={prodName || 'Prévia do produto'} />
               <div className="flex-1 min-w-0 space-y-2">
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-muted">
                   Foto do Produto (Endereço da imagem ou envio de arquivo)
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -1124,9 +1124,9 @@ export function TikTokShopRealOnboardingTab() {
                     value={prodImageUrl.startsWith('data:image/') ? '' : prodImageUrl}
                     onChange={(e) => setProdImageUrl(e.target.value)}
                     placeholder="https://... ou envie uma foto ao lado"
-                    className="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                    className="flex-1 min-w-[160px] rounded-lg border border-line-strong px-3 py-1.5 text-xs text-ink focus:border-brand focus:outline-none"
                   />
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 whitespace-nowrap shrink-0">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line-strong bg-subtle px-3 py-1.5 text-xs font-semibold text-ink hover:bg-subtle whitespace-nowrap shrink-0">
                     <ImagePlus className="h-3.5 w-3.5" />
                     Enviar foto
                     <input
@@ -1147,7 +1147,7 @@ export function TikTokShopRealOnboardingTab() {
             </div>
 
             <div>
-              <label htmlFor="imp-prod-name" className="block text-xs font-semibold text-slate-700">
+              <label htmlFor="imp-prod-name" className="block text-xs font-semibold text-muted">
                 Nome do Produto no TikTok Shop *
               </label>
               <input
@@ -1157,7 +1157,7 @@ export function TikTokShopRealOnboardingTab() {
                 value={prodName}
                 onChange={(e) => setProdName(e.target.value)}
                 placeholder="Nome exato do produto exibido no carrinho TikTok Shop"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
               />
             </div>
 
@@ -1165,7 +1165,7 @@ export function TikTokShopRealOnboardingTab() {
               <div>
                 <label
                   htmlFor="imp-prod-price"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-muted"
                 >
                   Preço (R$) *
                 </label>
@@ -1178,14 +1178,14 @@ export function TikTokShopRealOnboardingTab() {
                   value={prodPrice}
                   onChange={(e) => setProdPrice(e.target.value)}
                   placeholder="89.90"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs tabular-nums"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-xs tabular-nums"
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label
                   htmlFor="imp-prod-cat"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-muted"
                 >
                   Categoria
                 </label>
@@ -1193,7 +1193,7 @@ export function TikTokShopRealOnboardingTab() {
                   id="imp-prod-cat"
                   value={prodCategory}
                   onChange={(e) => setProdCategory(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"
+                  className="mt-1 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs text-ink"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -1205,7 +1205,7 @@ export function TikTokShopRealOnboardingTab() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-muted">
                 Principais benefícios e diretrizes para criadores
               </label>
               <textarea
@@ -1213,13 +1213,13 @@ export function TikTokShopRealOnboardingTab() {
                 value={prodDescription}
                 onChange={(e) => setProdDescription(e.target.value)}
                 placeholder="Diferenciais, público-alvo, prova visual recomendada no vídeo 9:16..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-muted">
                   Comissão Base (%)
                 </label>
                 <input
@@ -1228,11 +1228,11 @@ export function TikTokShopRealOnboardingTab() {
                   max={60}
                   value={prodBaseComm}
                   onChange={(e) => setProdBaseComm(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs tabular-nums"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-2.5 py-1.5 font-mono text-xs tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-muted">
                   Comissão Meta (%)
                 </label>
                 <input
@@ -1241,11 +1241,11 @@ export function TikTokShopRealOnboardingTab() {
                   max={60}
                   value={prodElevatedComm}
                   onChange={(e) => setProdElevatedComm(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs tabular-nums"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-2.5 py-1.5 font-mono text-xs tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-muted">
                   Meta Vídeos
                 </label>
                 <input
@@ -1254,11 +1254,11 @@ export function TikTokShopRealOnboardingTab() {
                   max={200}
                   value={prodTargetVideos}
                   onChange={(e) => setProdTargetVideos(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs tabular-nums"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-2.5 py-1.5 font-mono text-xs tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-muted">
                   Amostras (un.)
                 </label>
                 <input
@@ -1266,14 +1266,14 @@ export function TikTokShopRealOnboardingTab() {
                   min={0}
                   value={prodSamples}
                   onChange={(e) => setProdSamples(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs tabular-nums"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-2.5 py-1.5 font-mono text-xs tabular-nums"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 text-xs text-slate-700">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 text-xs text-muted">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600">
+                <label className="block text-[11px] font-semibold text-muted">
                   Limite diário por criador
                 </label>
                 <input
@@ -1282,17 +1282,17 @@ export function TikTokShopRealOnboardingTab() {
                   max={20}
                   value={prodDailyLimit}
                   onChange={(e) => setProdDailyLimit(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs tabular-nums"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-2.5 py-1.5 font-mono text-xs tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600">
+                <label className="block text-[11px] font-semibold text-muted">
                   Pontuação mínima
                 </label>
                 <select
                   value={prodMinScore}
                   onChange={(e) => setProdMinScore(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs"
+                  className="mt-1 w-full rounded-lg border border-line-strong bg-white px-2.5 py-1.5 font-mono text-xs"
                 >
                   <option value="0">0 pts (Todos)</option>
                   <option value="400">400 pts (Prata+)</option>
@@ -1306,7 +1306,7 @@ export function TikTokShopRealOnboardingTab() {
                     type="checkbox"
                     checked={prodAcceptsAi}
                     onChange={(e) => setProdAcceptsAi(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                    className="h-3.5 w-3.5 rounded border-line-strong text-brand"
                   />
                   Aceita Vídeos IA
                 </label>
@@ -1315,25 +1315,25 @@ export function TikTokShopRealOnboardingTab() {
                     type="checkbox"
                     checked={prodAcceptsLives}
                     onChange={(e) => setProdAcceptsLives(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                    className="h-3.5 w-3.5 rounded border-line-strong text-brand"
                   />
                   Aceita Transmissões ao Vivo
                 </label>
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-medium text-muted cursor-pointer">
               <input
                 type="checkbox"
                 checked={prodGenAiAngle}
                 onChange={(e) => setProdGenAiAngle(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                className="h-4 w-4 rounded border-line-strong text-brand"
               />
               Gerar ângulo criativo 9:16 e comando de vídeo IA automaticamente ao importar
             </label>
 
             {productFormError && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+              <div className="flex items-start gap-2 rounded-lg border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-xs font-medium text-danger">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{productFormError}</span>
               </div>
@@ -1356,13 +1356,13 @@ export function TikTokShopRealOnboardingTab() {
       </div>
 
       {/* SAVED REAL STORES TABLE */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="rounded-xl border border-line bg-white p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-ink">
               Lojas Reais Cadastradas ({realStores.length})
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-faint">
               Salvas no banco de dados da plataforma e visíveis automaticamente na Classificação de
               Lojas Mansory.
             </p>
@@ -1371,7 +1371,7 @@ export function TikTokShopRealOnboardingTab() {
             <button
               type="button"
               onClick={() => setMode('creator')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-white px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-subtle whitespace-nowrap shrink-0"
             >
               Ver vitrine como Criador
               <ExternalLink className="h-3.5 w-3.5" />
@@ -1380,7 +1380,7 @@ export function TikTokShopRealOnboardingTab() {
         </div>
 
         {realStores.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-5 py-6 text-center text-xs text-slate-600">
+          <div className="rounded-lg border border-dashed border-line bg-subtle px-5 py-6 text-center text-xs text-muted">
             Nenhuma loja real cadastrada ainda. Preencha o <strong>Passo 1</strong> acima com o
             link da sua loja do TikTok Shop para ativar seu cadastro real.
           </div>
@@ -1388,7 +1388,7 @@ export function TikTokShopRealOnboardingTab() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
+                <tr className="border-b border-line text-faint">
                   <th className="py-2 pr-4 font-semibold">Loja & Link TikTok Shop</th>
                   <th className="py-2 px-3 font-semibold">Categoria / CNPJ</th>
                   <th className="py-2 px-3 font-semibold text-right">Comissão Líq.</th>
@@ -1396,17 +1396,17 @@ export function TikTokShopRealOnboardingTab() {
                   <th className="py-2 pl-3 font-semibold text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-subtle">
                 {realStores.map((st) => {
                   const isActive = activeSellerStore.id === st.id;
                   const count = realProducts.filter((p) => p.storeId === st.id).length;
                   return (
-                    <tr key={st.id} className="hover:bg-slate-50/70">
+                    <tr key={st.id} className="hover:bg-subtle/70">
                       <td className="py-3 pr-4">
-                        <p className="font-bold text-slate-900">
+                        <p className="font-bold text-ink">
                           {st.name}{' '}
                           {isActive && (
-                            <span className="font-normal text-emerald-700">· Ativa no painel</span>
+                            <span className="font-normal text-success">· Ativa no painel</span>
                           )}
                         </p>
                         {st.tiktokShopUrl && (
@@ -1414,25 +1414,25 @@ export function TikTokShopRealOnboardingTab() {
                             href={safeHttpHref(st.tiktokShopUrl)}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] text-indigo-600 hover:underline max-w-[340px] truncate"
+                            className="inline-flex items-center gap-1 text-[11px] text-brand hover:underline max-w-[340px] truncate"
                           >
                             {st.tiktokShopUrl}
                             <ExternalLink className="h-3 w-3 shrink-0" />
                           </a>
                         )}
                       </td>
-                      <td className="py-3 px-3 text-slate-600">
+                      <td className="py-3 px-3 text-muted">
                         <span>{st.category}</span>
                         {st.cnpj && (
-                          <span className="block font-mono text-[11px] text-slate-500">
+                          <span className="block font-mono text-[11px] text-faint">
                             {st.cnpj}
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-bold text-emerald-700 tabular-nums">
+                      <td className="py-3 px-3 text-right font-mono font-bold text-success tabular-nums">
                         {st.creatorNetCommissionPct}%
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-semibold text-slate-900 tabular-nums">
+                      <td className="py-3 px-3 text-right font-mono font-semibold text-ink tabular-nums">
                         {count}
                       </td>
                       <td className="py-3 pl-3 text-right">
@@ -1444,7 +1444,7 @@ export function TikTokShopRealOnboardingTab() {
                                 setActiveSellerStoreId(st.id);
                                 setTargetStoreId(st.id);
                               }}
-                              className="rounded-md border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+                              className="rounded-md border border-line-strong bg-white px-2.5 py-1 font-semibold text-muted hover:bg-subtle whitespace-nowrap"
                             >
                               Usar no painel
                             </button>
@@ -1452,7 +1452,7 @@ export function TikTokShopRealOnboardingTab() {
                           <button
                             type="button"
                             onClick={() => startEditStore(st)}
-                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 text-muted hover:bg-subtle whitespace-nowrap"
                           >
                             <Pencil className="h-3 w-3" />
                             Editar
@@ -1460,7 +1460,7 @@ export function TikTokShopRealOnboardingTab() {
                           <button
                             type="button"
                             onClick={() => void deleteRealTikTokStore(st.id)}
-                            className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2.5 py-1 text-red-700 hover:bg-red-50 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 rounded-md border border-danger/25 px-2.5 py-1 text-danger hover:bg-danger-soft whitespace-nowrap"
                           >
                             <Trash2 className="h-3 w-3" />
                             Remover
@@ -1477,13 +1477,13 @@ export function TikTokShopRealOnboardingTab() {
       </section>
 
       {/* IMPORTED REAL PRODUCTS TABLE */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="rounded-xl border border-line bg-white p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-ink">
               Produtos Importados do TikTok Shop ({realProducts.length})
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-faint">
               Todos os produtos abaixo já estão disponíveis na aba Produtos e Ângulos Criativos para
               divulgação pelos criadores.
             </p>
@@ -1491,7 +1491,7 @@ export function TikTokShopRealOnboardingTab() {
         </div>
 
         {realProducts.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-5 py-6 text-center text-xs text-slate-600">
+          <div className="rounded-lg border border-dashed border-line bg-subtle px-5 py-6 text-center text-xs text-muted">
             Nenhum produto importado pelo link do TikTok Shop ainda. Cole o link do seu produto no{' '}
             <strong>Passo 2</strong> acima e clique em <strong>Ler Link</strong>.
           </div>
@@ -1499,7 +1499,7 @@ export function TikTokShopRealOnboardingTab() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
+                <tr className="border-b border-line text-faint">
                   <th className="py-2 pr-4 font-semibold">Produto</th>
                   <th className="py-2 px-3 font-semibold">Loja / ID TikTok</th>
                   <th className="py-2 px-3 font-semibold text-right">Preço</th>
@@ -1507,32 +1507,32 @@ export function TikTokShopRealOnboardingTab() {
                   <th className="py-2 pl-3 font-semibold text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-subtle">
                 {realProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/70">
+                  <tr key={p.id} className="hover:bg-subtle/70">
                     <td className="py-3 pr-4">
                       <div className="flex items-center gap-3">
                         <ProductThumb src={p.imageUrl} alt={p.name} />
                         <div className="min-w-0">
-                          <p className="font-bold text-slate-900 truncate max-w-[300px]">
+                          <p className="font-bold text-ink truncate max-w-[300px]">
                             {p.name}
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-faint">
                             {p.category} · {p.angles.length} roteiro(s) · Limite {p.dailyLimit}/dia
                           </p>
                         </div>
                       </div>
                     </td>
                     <td className="py-3 px-3">
-                      <p className="font-medium text-slate-800">{p.sellerName}</p>
-                      <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                      <p className="font-medium text-ink">{p.sellerName}</p>
+                      <p className="font-mono text-[11px] text-faint tabular-nums">
                         {p.tiktokProductId ? `ID ${p.tiktokProductId}` : 'Link direto'}
                       </p>
                     </td>
-                    <td className="py-3 px-3 text-right font-mono font-bold text-slate-900 tabular-nums">
+                    <td className="py-3 px-3 text-right font-mono font-bold text-ink tabular-nums">
                       {formatBRL(p.priceBrl)}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                    <td className="py-3 px-3 text-right font-mono font-semibold text-success tabular-nums">
                       {p.baseCommissionPct}% → {p.elevatedCommissionPct}%
                     </td>
                     <td className="py-3 pl-3 text-right">
@@ -1541,7 +1541,7 @@ export function TikTokShopRealOnboardingTab() {
                           href={safeHttpHref(p.tiktokShopUrl || p.affiliateLink)}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+                          className="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 text-muted hover:bg-subtle whitespace-nowrap"
                         >
                           Link TikTok
                           <ExternalLink className="h-3 w-3" />
@@ -1549,7 +1549,7 @@ export function TikTokShopRealOnboardingTab() {
                         <button
                           type="button"
                           onClick={() => void deleteRealTikTokProduct(p.id)}
-                          className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2.5 py-1 text-red-700 hover:bg-red-50 whitespace-nowrap"
+                          className="inline-flex items-center gap-1 rounded-md border border-danger/25 px-2.5 py-1 text-danger hover:bg-danger-soft whitespace-nowrap"
                         >
                           <Trash2 className="h-3 w-3" />
                           Remover

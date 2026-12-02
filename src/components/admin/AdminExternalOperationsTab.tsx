@@ -238,7 +238,7 @@ export function AdminExternalOperationsTab() {
               setMetricFilter('all');
               setTypeFilter('all');
             }}
-            className="min-h-[40px] rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+            className="min-h-[40px] rounded-lg border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-subtle"
           >
             Mostrar todas ({ops.length})
           </button>
@@ -246,13 +246,13 @@ export function AdminExternalOperationsTab() {
       />
 
       {/* Governance Rule Banner */}
-      <div className="rounded-xl border border-gray-200 bg-white p-4 flex items-start gap-3 text-xs text-gray-700">
-        <Lock className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
+      <div className="rounded-xl border border-line bg-white p-4 flex items-start gap-3 text-xs text-muted">
+        <Lock className="h-4 w-4 text-success shrink-0 mt-0.5" />
         <div>
-          <p className="font-bold text-gray-900">
+          <p className="font-bold text-ink">
             Governança Estrita: Somente Leitura nas Configurações da Loja do Seller
           </p>
-          <p className="mt-0.5 text-gray-600">
+          <p className="mt-0.5 text-muted">
             O Admin acompanha todo o histórico de links, datas, responsáveis e evidências e pode{' '}
             <strong>sinalizar ou encerrar divergências</strong> para auditoria. O Admin não altera
             comissões, cupons ou configurações externas da loja de um Seller sem autorização.
@@ -271,20 +271,20 @@ export function AdminExternalOperationsTab() {
               onClick={() => setMetricFilter(active ? 'all' : card.key)}
               className={`rounded-xl border p-4 text-left transition ${
                 active
-                  ? 'border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600'
-                  : 'border-gray-200 bg-white hover:border-gray-300'
+                  ? 'border-success bg-success-soft/50 ring-1 ring-success'
+                  : 'border-line bg-white hover:border-line-strong'
               }`}
             >
-              <p className="text-xs font-medium text-gray-600">{card.label}</p>
+              <p className="text-xs font-medium text-muted">{card.label}</p>
               <p
                 className={`mt-1 font-mono text-2xl font-bold tabular-nums ${
                   card.tone === 'emerald'
-                    ? 'text-emerald-700'
+                    ? 'text-success'
                     : card.tone === 'amber'
-                    ? 'text-amber-700'
+                    ? 'text-warning'
                     : card.tone === 'red'
-                    ? 'text-red-700'
-                    : 'text-gray-900'
+                    ? 'text-danger'
+                    : 'text-ink'
                 }`}
               >
                 {card.value}
@@ -345,17 +345,17 @@ export function AdminExternalOperationsTab() {
             render: (op) => (
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-success">
                     {TYPE_LABELS[op.operationType]}
                   </span>
                   {op.divergenceFlag && (
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-red-700">
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-danger">
                       <AlertTriangle className="h-3 w-3" /> Divergência
                     </span>
                   )}
                 </div>
-                <p className="font-semibold text-gray-900 truncate max-w-xs">{op.referenceTitle}</p>
-                <p className="text-[11px] text-gray-500">
+                <p className="font-semibold text-ink truncate max-w-xs">{op.referenceTitle}</p>
+                <p className="text-[11px] text-faint">
                   {op.storeName} · {op.creatorName || 'Grupo elegível'}
                 </p>
               </div>
@@ -402,9 +402,9 @@ export function AdminExternalOperationsTab() {
             key: 'updated',
             header: 'Última Atualização',
             render: (op) => (
-              <div className="text-xs font-mono text-gray-600 tabular-nums">
+              <div className="text-xs font-mono text-muted tabular-nums">
                 <p>{formatDateTimeBR(op.updatedAt)}</p>
-                <p className="text-[11px] font-sans text-gray-500">
+                <p className="text-[11px] font-sans text-faint">
                   {op.confirmedBy || 'Pendente'}
                 </p>
               </div>
@@ -415,20 +415,20 @@ export function AdminExternalOperationsTab() {
           <div className="space-y-2">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase text-emerald-700">
+                <span className="text-[10px] font-bold uppercase text-success">
                   {TYPE_LABELS[op.operationType]}
                 </span>
-                <p className="text-sm font-bold text-gray-900">{op.referenceTitle}</p>
-                <p className="text-xs text-gray-500">{op.storeName}</p>
+                <p className="text-sm font-bold text-ink">{op.referenceTitle}</p>
+                <p className="text-xs text-faint">{op.storeName}</p>
               </div>
-              {op.divergenceFlag && <AlertTriangle className="h-4 w-4 text-red-600 shrink-0" />}
+              {op.divergenceFlag && <AlertTriangle className="h-4 w-4 text-danger shrink-0" />}
             </div>
-            <div className="grid grid-cols-1 gap-1 pt-2 border-t border-gray-100 text-xs">
+            <div className="grid grid-cols-1 gap-1 pt-2 border-t border-subtle text-xs">
               <p>
-                <span className="text-gray-500">Mansory:</span> <strong>{op.internalStatus}</strong>
+                <span className="text-faint">Mansory:</span> <strong>{op.internalStatus}</strong>
               </p>
               <p>
-                <span className="text-gray-500">TikTok Shop:</span>{' '}
+                <span className="text-faint">TikTok Shop:</span>{' '}
                 <strong>{op.externalStatusConfirmed}</strong>
               </p>
             </div>
@@ -439,23 +439,23 @@ export function AdminExternalOperationsTab() {
       {/* ===================================================================== */}
       {/* REAL TIKTOK SHOP INTEGRATION AUDIT PANEL                              */}
       {/* ===================================================================== */}
-      <section className="rounded-xl border border-gray-200 bg-white p-5 space-y-4">
+      <section className="rounded-xl border border-line bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-success">
               <ShieldCheck className="h-4 w-4" />
               Auditoria Técnica de Integrações TikTok Shop
             </div>
-            <h2 className="mt-1 text-base font-bold text-gray-900">
+            <h2 className="mt-1 text-base font-bold text-ink">
               Estado Real das APIs, Permissões, Tokens e Webhooks
             </h2>
-            <p className="mt-0.5 text-xs text-gray-600">{auditReport.summary}</p>
+            <p className="mt-0.5 text-xs text-muted">{auditReport.summary}</p>
           </div>
           <button
             type="button"
             disabled={auditLoading}
             onClick={() => void loadAuditReport()}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-muted hover:bg-subtle"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${auditLoading ? 'animate-spin' : ''}`} />
             Reauditar
@@ -463,47 +463,47 @@ export function AdminExternalOperationsTab() {
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-4 text-xs">
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-            <p className="text-[10px] font-semibold uppercase text-gray-500">Modo Arquitetural</p>
-            <p className="mt-1 font-bold text-gray-900">Fluxo Externo Assistido</p>
+          <div className="rounded-lg border border-line bg-subtle p-3">
+            <p className="text-[10px] font-semibold uppercase text-faint">Modo Arquitetural</p>
+            <p className="mt-1 font-bold text-ink">Fluxo Externo Assistido</p>
           </div>
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-            <p className="text-[10px] font-semibold uppercase text-gray-500">
+          <div className="rounded-lg border border-line bg-subtle p-3">
+            <p className="text-[10px] font-semibold uppercase text-faint">
               Tokens OAuth Partner API
             </p>
-            <p className="mt-1 font-bold text-amber-800">
+            <p className="mt-1 font-bold text-warning">
               {auditReport.tokensAndAuth.sellerOAuthConnected
                 ? `Conectado (${auditReport.tokensAndAuth.activeTokensCount} token(s))`
                 : 'Não configurados (0 tokens)'}
             </p>
           </div>
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-            <p className="text-[10px] font-semibold uppercase text-gray-500">
+          <div className="rounded-lg border border-line bg-subtle p-3">
+            <p className="text-[10px] font-semibold uppercase text-faint">
               Webhooks TikTok Shop
             </p>
-            <p className="mt-1 font-bold text-amber-800">
+            <p className="mt-1 font-bold text-warning">
               {auditReport.webhooks.configured ? 'Ativos' : 'Não configurados'}
             </p>
           </div>
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-            <p className="text-[10px] font-semibold uppercase text-gray-500">
+          <div className="rounded-lg border border-line bg-subtle p-3">
+            <p className="text-[10px] font-semibold uppercase text-faint">
               Verificado em
             </p>
-            <p className="mt-1 font-mono font-semibold text-gray-800">
+            <p className="mt-1 font-mono font-semibold text-ink">
               {formatDateTimeBR(auditReport.auditedAt)}
             </p>
           </div>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-2 text-xs">
-          <p className="font-bold text-gray-900">APIs e Endpoints Auditados</p>
+        <div className="rounded-xl border border-line bg-subtle/70 p-4 space-y-2 text-xs">
+          <p className="font-bold text-ink">APIs e Endpoints Auditados</p>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
             {auditReport.availableApis.map((api) => (
-              <div key={api.endpoint} className="rounded-lg border border-gray-200 bg-white p-3">
-                <p className="font-mono text-[11px] font-bold text-gray-900 break-all">
+              <div key={api.endpoint} className="rounded-lg border border-line bg-white p-3">
+                <p className="font-mono text-[11px] font-bold text-ink break-all">
                   {api.endpoint}
                 </p>
-                <p className="mt-1 text-[11px] text-gray-600">{api.scope}</p>
+                <p className="mt-1 text-[11px] text-muted">{api.scope}</p>
                 <div className="mt-1.5">
                   <StatusText
                     tone={api.status === 'ativo' ? 'success' : 'warning'}
@@ -522,24 +522,24 @@ export function AdminExternalOperationsTab() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 text-xs">
-          <div className="rounded-xl border border-gray-200 p-4 space-y-2">
-            <p className="font-bold text-gray-900 flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          <div className="rounded-xl border border-line p-4 space-y-2">
+            <p className="font-bold text-ink flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-success" />
               Operações Sincronizáveis / Validadas Hoje
             </p>
-            <ul className="space-y-1.5 text-gray-700 list-disc list-inside">
+            <ul className="space-y-1.5 text-muted list-disc list-inside">
               {auditReport.syncableOperations.map((item, i) => (
                 <li key={i}>{item}</li>
               ))}
             </ul>
           </div>
 
-          <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-2">
-            <p className="font-bold text-amber-950 flex items-center gap-1.5">
-              <ShieldAlert className="h-4 w-4 text-amber-700" />
+          <div className="rounded-xl border border-warning/25 bg-warning-soft/40 p-4 space-y-2">
+            <p className="font-bold text-warning flex items-center gap-1.5">
+              <ShieldAlert className="h-4 w-4 text-warning" />
               Operações que Exigem Intervenção Humana no TikTok Shop
             </p>
-            <ul className="space-y-1.5 text-amber-950 list-disc list-inside">
+            <ul className="space-y-1.5 text-warning list-disc list-inside">
               {auditReport.humanInterventionOperations.map((item, i) => (
                 <li key={i}>{item}</li>
               ))}
@@ -563,65 +563,65 @@ export function AdminExternalOperationsTab() {
       >
         {liveSelectedOp && (
           <div className="space-y-5 text-xs">
-            <dl className="grid grid-cols-2 gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+            <dl className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-subtle p-4">
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-gray-500">ID Interno</dt>
-                <dd className="mt-0.5 font-mono font-semibold text-gray-900 break-all">
+                <dt className="text-[10px] font-semibold uppercase text-faint">ID Interno</dt>
+                <dd className="mt-0.5 font-mono font-semibold text-ink break-all">
                   {liveSelectedOp.id}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-gray-500">ID Externo</dt>
-                <dd className="mt-0.5 font-mono font-semibold text-gray-900 break-all">
+                <dt className="text-[10px] font-semibold uppercase text-faint">ID Externo</dt>
+                <dd className="mt-0.5 font-mono font-semibold text-ink break-all">
                   {liveSelectedOp.externalId || 'Não informado'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-gray-500">Loja</dt>
-                <dd className="mt-0.5 font-semibold text-gray-900">{liveSelectedOp.storeName}</dd>
+                <dt className="text-[10px] font-semibold uppercase text-faint">Loja</dt>
+                <dd className="mt-0.5 font-semibold text-ink">{liveSelectedOp.storeName}</dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-gray-500">Produto</dt>
-                <dd className="mt-0.5 font-semibold text-gray-900">
+                <dt className="text-[10px] font-semibold uppercase text-faint">Produto</dt>
+                <dd className="mt-0.5 font-semibold text-ink">
                   {liveSelectedOp.productName || '—'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-gray-500">Creator(s)</dt>
-                <dd className="mt-0.5 text-gray-800">{liveSelectedOp.creatorName || '—'}</dd>
+                <dt className="text-[10px] font-semibold uppercase text-faint">Creator(s)</dt>
+                <dd className="mt-0.5 text-ink">{liveSelectedOp.creatorName || '—'}</dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-gray-500">Responsável</dt>
-                <dd className="mt-0.5 text-gray-800">
+                <dt className="text-[10px] font-semibold uppercase text-faint">Responsável</dt>
+                <dd className="mt-0.5 text-ink">
                   {liveSelectedOp.confirmedBy || 'Aguardando confirmação do Seller'}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-gray-500">
+                <dt className="text-[10px] font-semibold uppercase text-faint">
                   Status Interno (Mansory)
                 </dt>
-                <dd className="mt-0.5 font-semibold text-gray-900">
+                <dd className="mt-0.5 font-semibold text-ink">
                   {liveSelectedOp.internalStatus}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase text-gray-500">
+                <dt className="text-[10px] font-semibold uppercase text-faint">
                   Status Externo (TikTok Shop)
                 </dt>
-                <dd className="mt-0.5 font-semibold text-gray-900">
+                <dd className="mt-0.5 font-semibold text-ink">
                   {liveSelectedOp.externalStatusConfirmed}
                 </dd>
               </div>
               <div className="col-span-2">
-                <dt className="text-[10px] font-semibold uppercase text-gray-500">
+                <dt className="text-[10px] font-semibold uppercase text-faint">
                   Evidência registrada
                 </dt>
-                <dd className="mt-0.5 text-gray-700">
+                <dd className="mt-0.5 text-muted">
                   {liveSelectedOp.confirmationEvidence || 'Nenhuma evidência anexada ainda.'}
                 </dd>
               </div>
               <div className="col-span-2">
-                <dt className="text-[10px] font-semibold uppercase text-gray-500">
+                <dt className="text-[10px] font-semibold uppercase text-faint">
                   Link Oficial TikTok Shop
                 </dt>
                 <dd className="mt-0.5">
@@ -630,26 +630,26 @@ export function AdminExternalOperationsTab() {
                       href={safeHttpHref(liveSelectedOp.officialLink)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline break-all"
+                      className="inline-flex items-center gap-1 font-semibold text-success hover:underline break-all"
                     >
                       <Link2 className="h-3.5 w-3.5 shrink-0" />
                       {liveSelectedOp.officialLink}
                       <ExternalLink className="h-3 w-3 shrink-0" />
                     </a>
                   ) : (
-                    <span className="text-amber-700">Sem link oficial cadastrado</span>
+                    <span className="text-warning">Sem link oficial cadastrado</span>
                   )}
                 </dd>
               </div>
             </dl>
 
             {/* Audit-Only Divergence Flagging */}
-            <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
-              <p className="font-bold text-gray-900 flex items-center gap-1.5">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
+            <div className="rounded-xl border border-line bg-white p-4 space-y-3">
+              <p className="font-bold text-ink flex items-center gap-1.5">
+                <AlertTriangle className="h-4 w-4 text-warning" />
                 Sinalização de Divergência (Somente Auditoria Admin)
               </p>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-faint">
                 Esta ação registra uma nota de auditoria para o Seller revisar a operação no TikTok
                 Shop, sem modificar configurações da loja.
               </p>
@@ -658,7 +658,7 @@ export function AdminExternalOperationsTab() {
                 value={divergenceNote}
                 onChange={(e) => setDivergenceNote(e.target.value)}
                 placeholder="Descreva a divergência identificada entre a Mansory e o TikTok Shop..."
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs"
+                className="w-full rounded-lg border border-line px-3 py-2 text-xs"
               />
               <div className="flex gap-2">
                 {!liveSelectedOp.divergenceFlag ? (
@@ -666,7 +666,7 @@ export function AdminExternalOperationsTab() {
                     type="button"
                     disabled={busy}
                     onClick={() => void handleToggleDivergence(true)}
-                    className="min-h-[40px] flex-1 rounded-full bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-60 transition-colors"
+                    className="min-h-[40px] flex-1 rounded-full bg-danger px-4 py-2 font-semibold text-white hover:bg-danger disabled:opacity-60 transition-colors"
                   >
                     Sinalizar Divergência ao Seller
                   </button>
@@ -685,39 +685,39 @@ export function AdminExternalOperationsTab() {
 
             {/* Chronological Change History */}
             <div className="space-y-2">
-              <p className="font-bold text-gray-900 flex items-center gap-1.5">
-                <History className="h-4 w-4 text-emerald-700" />
+              <p className="font-bold text-ink flex items-center gap-1.5">
+                <History className="h-4 w-4 text-success" />
                 Histórico de Alterações ({liveSelectedOp.history.length})
               </p>
               <div className="space-y-2">
                 {[...liveSelectedOp.history].reverse().map((h, idx) => (
                   <div
                     key={`${h.timestamp}-${idx}`}
-                    className="rounded-lg border border-gray-200 bg-white p-3 space-y-1"
+                    className="rounded-lg border border-line bg-white p-3 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-gray-900">{h.action}</span>
-                      <span className="font-mono text-[10px] text-gray-500">
+                      <span className="font-semibold text-ink">{h.action}</span>
+                      <span className="font-mono text-[10px] text-faint">
                         {formatDateTimeBR(h.timestamp)}
                       </span>
                     </div>
-                    <p className="text-[11px] text-gray-600">
+                    <p className="text-[11px] text-muted">
                       {h.actorRole}: <strong>{h.actor}</strong>
                     </p>
                     {h.toInternal && (
-                      <p className="text-[11px] text-gray-600">
+                      <p className="text-[11px] text-muted">
                         Mansory: {h.fromInternal ? `${h.fromInternal} → ` : ''}
                         <strong>{h.toInternal}</strong>
                       </p>
                     )}
                     {h.toExternal && (
-                      <p className="text-[11px] text-gray-600">
+                      <p className="text-[11px] text-muted">
                         TikTok Shop: {h.fromExternal ? `${h.fromExternal} → ` : ''}
                         <strong>{h.toExternal}</strong>
                       </p>
                     )}
                     {h.evidence && (
-                      <p className="text-[11px] text-gray-500 italic">Evidência: {h.evidence}</p>
+                      <p className="text-[11px] text-faint italic">Evidência: {h.evidence}</p>
                     )}
                   </div>
                 ))}

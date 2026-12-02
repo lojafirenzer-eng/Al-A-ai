@@ -189,7 +189,7 @@ export function AdminModeView() {
   // STRICT ADMIN RBAC GATE
   if (!authReady) {
     return (
-      <div className="mx-auto max-w-md p-6 py-16 text-center text-sm text-gray-500">
+      <div className="mx-auto max-w-md p-6 py-16 text-center text-sm text-faint">
         Verificando credenciais administrativas...
       </div>
     );
@@ -217,7 +217,7 @@ export function AdminModeView() {
               <div className="rounded-2xl border border-line bg-subtle p-3.5 text-xs text-muted">
                 {user.emailVerified ? (
                   <p>
-                    A conta <span className="font-mono text-red-700">{user.email}</span> não tem acesso administrativo.
+                    A conta <span className="font-mono text-danger">{user.email}</span> não tem acesso administrativo.
                   </p>
                 ) : (
                   <p>
@@ -486,9 +486,9 @@ export function AdminModeView() {
                 {demoMode ? 'Modo Teste' : 'Produção Real'}
               </span>
               {demoMode ? (
-                <FlaskConical className="h-4 w-4 text-amber-600" />
+                <FlaskConical className="h-4 w-4 text-warning" />
               ) : (
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                <ShieldCheck className="h-4 w-4 text-success" />
               )}
             </div>
             <p className="text-[11px] text-faint leading-snug">
@@ -559,25 +559,25 @@ export function AdminModeView() {
             </div>
 
             {/* Compact secondary operational queues strip (replaces redundant 2nd KPI row) */}
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs">
-              <span className="font-semibold text-gray-500 mr-1">Demais filas:</span>
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-xs">
+              <span className="font-semibold text-faint mr-1">Demais filas:</span>
               <button
                 type="button"
                 onClick={() => setTab('live')}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 font-medium text-gray-800 hover:bg-gray-100"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-line bg-subtle px-3 font-medium text-ink hover:bg-subtle"
               >
                 Lives pendentes
-                <span className="font-mono font-bold tabular-nums text-gray-900">
+                <span className="font-mono font-bold tabular-nums text-ink">
                   {pendingLives.length}
                 </span>
               </button>
               <button
                 type="button"
                 onClick={() => setTab('score')}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-3 font-medium text-gray-800 hover:bg-gray-100"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-line bg-subtle px-3 font-medium text-ink hover:bg-subtle"
               >
                 Contestações de score
-                <span className="font-mono font-bold tabular-nums text-gray-900">
+                <span className="font-mono font-bold tabular-nums text-ink">
                   {pendingContestations.length}
                 </span>
               </button>
@@ -586,8 +586,8 @@ export function AdminModeView() {
                 onClick={() => setTab('appeals')}
                 className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-3 font-medium ${
                   openAlerts > 0
-                    ? 'border-red-200 bg-red-50 text-red-800 hover:bg-red-100'
-                    : 'border-gray-200 bg-gray-50 text-gray-800 hover:bg-gray-100'
+                    ? 'border-danger/25 bg-danger-soft text-danger hover:bg-danger-soft'
+                    : 'border-line bg-subtle text-ink hover:bg-subtle'
                 }`}
               >
                 Alertas antifraude
@@ -739,8 +739,8 @@ export function AdminModeView() {
                   header: 'Criador',
                   render: (c) => (
                     <div>
-                      <p className="font-semibold text-gray-900">{c.name}</p>
-                      <p className="text-[11px] text-gray-500">{c.tiktokHandle}</p>
+                      <p className="font-semibold text-ink">{c.name}</p>
+                      <p className="text-[11px] text-faint">{c.tiktokHandle}</p>
                     </div>
                   ),
                 },
@@ -767,14 +767,14 @@ export function AdminModeView() {
                 {
                   key: 'tier',
                   header: 'Categoria',
-                  render: (c) => <span className="text-gray-700">{c.tier}</span>,
+                  render: (c) => <span className="text-muted">{c.tier}</span>,
                 },
                 {
                   key: 'score',
                   header: 'Pontuação',
                   align: 'right',
                   render: (c) => (
-                    <span className="font-mono font-semibold text-gray-900 tabular-nums">
+                    <span className="font-mono font-semibold text-ink tabular-nums">
                       {computeCreatorScore(c.scoreIndicators, state.scoreWeights)} pts
                     </span>
                   ),
@@ -784,7 +784,7 @@ export function AdminModeView() {
                   header: 'Vídeos',
                   align: 'right',
                   render: (c) => (
-                    <span className="font-mono text-gray-700 tabular-nums">
+                    <span className="font-mono text-muted tabular-nums">
                       {c.validVideosTotal}
                     </span>
                   ),
@@ -797,7 +797,7 @@ export function AdminModeView() {
                     <button
                       type="button"
                       onClick={() => void openCreatorDrawer(c)}
-                      className="min-h-[36px] rounded-lg bg-ink px-3 text-xs font-semibold text-white hover:bg-gray-800"
+                      className="min-h-[36px] rounded-lg bg-ink px-3 text-xs font-semibold text-white hover:bg-ink"
                     >
                       Inspecionar
                     </button>
@@ -810,8 +810,8 @@ export function AdminModeView() {
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-gray-900 truncate">{c.name}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-sm font-bold text-ink truncate">{c.name}</p>
+                        <p className="text-xs text-faint">
                           {c.tiktokHandle} · {c.tier}
                         </p>
                       </div>
@@ -830,7 +830,7 @@ export function AdminModeView() {
                         }
                       />
                     </div>
-                    <div className="flex items-center justify-between text-xs text-gray-600 border-t border-gray-100 pt-2.5">
+                    <div className="flex items-center justify-between text-xs text-muted border-t border-subtle pt-2.5">
                       <span className="font-mono tabular-nums">Pontuação: {sc} pts</span>
                       <span className="font-mono tabular-nums">
                         {c.validVideosTotal} vídeos válidos
@@ -839,7 +839,7 @@ export function AdminModeView() {
                     <button
                       type="button"
                       onClick={() => void openCreatorDrawer(c)}
-                      className="w-full min-h-[44px] rounded-xl bg-ink px-4 text-xs font-semibold text-white hover:bg-gray-800"
+                      className="w-full min-h-[44px] rounded-xl bg-ink px-4 text-xs font-semibold text-white hover:bg-ink"
                     >
                       Ver ficha e decidir triagem
                     </button>
@@ -850,14 +850,14 @@ export function AdminModeView() {
 
             {/* Preserved Referral Triage & Missions Panel */}
             {state.referrals.length > 0 && (
-              <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
-                <h3 className="text-sm font-bold text-gray-900">
+              <div className="rounded-xl border border-line bg-white p-5 space-y-3">
+                <h3 className="text-sm font-bold text-ink">
                   Elegibilidade do Programa Indique e Ganhe ({state.economyConfig.referralMinValidVideos || 30} vídeos)
                 </h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-gray-200 text-gray-500">
+                      <tr className="border-b border-line text-faint">
                         <th className="py-2 pr-3 font-semibold">Indicado</th>
                         <th className="py-2 px-3 font-semibold">Triagem</th>
                         <th className="py-2 px-3 font-semibold">Vídeos</th>
@@ -865,17 +865,17 @@ export function AdminModeView() {
                         <th className="py-2 pl-3 font-semibold">Ação</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-subtle">
                       {state.referrals.map((r) => (
                         <tr key={r.id}>
-                          <td className="py-2.5 pr-3 font-medium text-gray-900">
-                            {r.referredName} <span className="text-gray-400">· {r.referredHandle}</span>
+                          <td className="py-2.5 pr-3 font-medium text-ink">
+                            {r.referredName} <span className="text-faint">· {r.referredHandle}</span>
                           </td>
                           <td className="py-2.5 px-3">{r.verificationStatus}</td>
                           <td className="py-2.5 px-3 font-mono font-semibold tabular-nums">
                             {r.validVideosCount}/{r.targetVideosCount}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-emerald-700 tabular-nums">
+                          <td className="py-2.5 px-3 font-mono text-success tabular-nums">
                             +{r.rewardCC} CC
                           </td>
                           <td className="py-2.5 pl-3">
@@ -886,7 +886,7 @@ export function AdminModeView() {
                                 <button
                                   type="button"
                                   onClick={() => advanceReferralProgress(r.id, 5)}
-                                  className="min-h-[34px] rounded-lg border border-gray-300 bg-white px-2.5 font-semibold text-gray-700 hover:bg-gray-50"
+                                  className="min-h-[34px] rounded-lg border border-line-strong bg-white px-2.5 font-semibold text-muted hover:bg-subtle"
                                 >
                                   +5 vídeos
                                 </button>
@@ -957,15 +957,15 @@ export function AdminModeView() {
                       owner?.verificationStatus === 'Em verificação pela equipe';
                     return (
                       <div>
-                        <p className="font-semibold text-gray-900">
+                        <p className="font-semibold text-ink">
                           {v.creatorName}
                           {inTriage && (
-                            <span className="ml-1.5 text-[11px] font-semibold text-amber-700">
+                            <span className="ml-1.5 text-[11px] font-semibold text-warning">
                               · Em triagem
                             </span>
                           )}
                         </p>
-                        <p className="text-[11px] text-gray-500">{v.productName}</p>
+                        <p className="text-[11px] text-faint">{v.productName}</p>
                       </div>
                     );
                   },
@@ -1110,20 +1110,20 @@ export function AdminModeView() {
               description="Valide transmissões enviadas pelos criadores e aprove pedidos de co-patrocínio de Impulso ao Vivo."
             />
 
-            <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
-              <h2 className="text-sm font-bold text-gray-900">
+            <div className="rounded-xl border border-line bg-white p-5 space-y-3">
+              <h2 className="text-sm font-bold text-ink">
                 Validação de Transmissões ao Vivo ({pendingLives.length} pendente(s))
               </h2>
               {state.liveBroadcasts.map((lb) => (
                 <div
                   key={lb.id}
-                  className="rounded-xl border border-gray-200 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs"
+                  className="rounded-xl border border-line p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs"
                 >
                   <div className="min-w-0 space-y-1">
-                    <p className="font-bold text-gray-900">
+                    <p className="font-bold text-ink">
                       {lb.creatorName} · {lb.campaignTitle}
                     </p>
-                    <p className="text-gray-600">
+                    <p className="text-muted">
                       {lb.durationMinutes} min · Pico {lb.peakViewers} espectadores · Vendas{' '}
                       <span className="font-mono font-semibold tabular-nums">
                         {formatBRL(lb.estimatedGmvBrl)}
@@ -1151,7 +1151,7 @@ export function AdminModeView() {
                       <button
                         type="button"
                         onClick={() => validateLiveBroadcast(lb.id, false)}
-                        className="min-h-[42px] rounded-xl border border-red-300 px-3.5 font-semibold text-red-700 hover:bg-red-50"
+                        className="min-h-[42px] rounded-xl border border-danger/25 px-3.5 font-semibold text-danger hover:bg-danger-soft"
                       >
                         Recusar
                       </button>
@@ -1166,20 +1166,20 @@ export function AdminModeView() {
               ))}
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
-              <h2 className="text-sm font-bold text-gray-900">
+            <div className="rounded-xl border border-line bg-white p-5 space-y-3">
+              <h2 className="text-sm font-bold text-ink">
                 Impulsos ao Vivo (Governança Administrativa)
               </h2>
               {state.liveBoosts.map((b) => (
                 <div
                   key={b.id}
-                  className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-gray-200 p-4 text-xs"
+                  className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-line p-4 text-xs"
                 >
                   <div>
-                    <p className="font-bold text-gray-900">
+                    <p className="font-bold text-ink">
                       {b.creatorName} · {b.format} ({b.plannedLives} transmissões)
                     </p>
-                    <p className="text-gray-500 mt-0.5">
+                    <p className="text-faint mt-0.5">
                       Patrocínio:{' '}
                       {b.sponsor === 'Seller + Plataforma'
                         ? 'Lojista + Plataforma'
@@ -1202,7 +1202,7 @@ export function AdminModeView() {
                           'Aprovado com patrocínio co-financiado pela Administração.'
                         )
                       }
-                      className="min-h-[42px] rounded-xl bg-ink px-4 font-semibold text-white hover:bg-gray-800"
+                      className="min-h-[42px] rounded-xl bg-ink px-4 font-semibold text-white hover:bg-ink"
                     >
                       Aprovar co-patrocínio
                     </button>
@@ -1222,14 +1222,14 @@ export function AdminModeView() {
             />
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-4">
+              <div className="rounded-xl border border-line bg-white p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-gray-900">
+                  <h2 className="text-sm font-bold text-ink">
                     Pesos dos Indicadores (Soma = 100%)
                   </h2>
                   <span
                     className={`font-mono text-xs font-bold tabular-nums ${
-                      weightSum === 100 ? 'text-emerald-700' : 'text-red-600'
+                      weightSum === 100 ? 'text-success' : 'text-danger'
                     }`}
                   >
                     Soma: {weightSum}%
@@ -1246,7 +1246,7 @@ export function AdminModeView() {
                     ] as const
                   ).map(([k, lbl]) => (
                     <div key={k}>
-                      <label className="mb-1 block text-gray-600">{lbl}</label>
+                      <label className="mb-1 block text-muted">{lbl}</label>
                       <input
                         type="number"
                         inputMode="numeric"
@@ -1256,7 +1256,7 @@ export function AdminModeView() {
                         onChange={(e) =>
                           setWeights((prev) => ({ ...prev, [k]: Number(e.target.value) }))
                         }
-                        className="w-full min-h-[42px] rounded-xl border border-gray-300 px-3 font-mono tabular-nums"
+                        className="w-full min-h-[42px] rounded-xl border border-line-strong px-3 font-mono tabular-nums"
                       />
                     </div>
                   ))}
@@ -1264,18 +1264,18 @@ export function AdminModeView() {
                 <button
                   type="button"
                   onClick={() => updateScoreWeights(weights)}
-                  className="min-h-[44px] rounded-xl bg-ink px-4 text-xs font-semibold text-white hover:bg-gray-800"
+                  className="min-h-[44px] rounded-xl bg-ink px-4 text-xs font-semibold text-white hover:bg-ink"
                 >
                   Salvar Pesos Globais
                 </button>
               </div>
 
-              <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-4">
-                <h2 className="text-sm font-bold text-gray-900">Faixas de Níveis</h2>
+              <div className="rounded-xl border border-line bg-white p-5 space-y-4">
+                <h2 className="text-sm font-bold text-ink">Faixas de Níveis</h2>
                 <div className="space-y-2.5 text-xs">
                   {levels.map((lvl, idx) => (
                     <div key={lvl.id} className="grid grid-cols-12 items-center gap-2">
-                      <span className="col-span-4 font-semibold text-gray-900">{lvl.name}</span>
+                      <span className="col-span-4 font-semibold text-ink">{lvl.name}</span>
                       <input
                         type="number"
                         inputMode="numeric"
@@ -1287,7 +1287,7 @@ export function AdminModeView() {
                             )
                           )
                         }
-                        className="col-span-3 min-h-[40px] rounded-lg border border-gray-300 px-2 font-mono tabular-nums"
+                        className="col-span-3 min-h-[40px] rounded-lg border border-line-strong px-2 font-mono tabular-nums"
                       />
                       <input
                         type="number"
@@ -1300,9 +1300,9 @@ export function AdminModeView() {
                             )
                           )
                         }
-                        className="col-span-3 min-h-[40px] rounded-lg border border-gray-300 px-2 font-mono tabular-nums"
+                        className="col-span-3 min-h-[40px] rounded-lg border border-line-strong px-2 font-mono tabular-nums"
                       />
-                      <span className="col-span-2 text-gray-500">pts</span>
+                      <span className="col-span-2 text-faint">pts</span>
                     </div>
                   ))}
                 </div>
@@ -1316,15 +1316,15 @@ export function AdminModeView() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
-              <h2 className="text-sm font-bold text-gray-900">
+            <div className="rounded-xl border border-line bg-white p-5 space-y-3">
+              <h2 className="text-sm font-bold text-ink">
                 Ajuste Manual Auditável de Pontuação
               </h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-5 text-xs">
                 <select
                   value={manualCreatorId || state.creators[0]?.id || ''}
                   onChange={(e) => setManualCreatorId(e.target.value)}
-                  className="min-h-[44px] rounded-xl border border-gray-300 bg-white px-3"
+                  className="min-h-[44px] rounded-xl border border-line-strong bg-white px-3"
                 >
                   {state.creators.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -1335,7 +1335,7 @@ export function AdminModeView() {
                 <select
                   value={manualInd}
                   onChange={(e) => setManualInd(e.target.value as keyof ScoreIndicators)}
-                  className="min-h-[44px] rounded-xl border border-gray-300 bg-white px-3"
+                  className="min-h-[44px] rounded-xl border border-line-strong bg-white px-3"
                 >
                   <option value="videoQuality">Qualidade vídeos</option>
                   <option value="consistency">Consistência</option>
@@ -1349,14 +1349,14 @@ export function AdminModeView() {
                   value={manualDelta}
                   onChange={(e) => setManualDelta(e.target.value)}
                   placeholder="+5 ou -5"
-                  className="min-h-[44px] rounded-xl border border-gray-300 px-3 font-mono"
+                  className="min-h-[44px] rounded-xl border border-line-strong px-3 font-mono"
                 />
                 <input
                   type="text"
                   value={manualReason}
                   onChange={(e) => setManualReason(e.target.value)}
                   placeholder="Justificativa"
-                  className="min-h-[44px] rounded-xl border border-gray-300 px-3"
+                  className="min-h-[44px] rounded-xl border border-line-strong px-3"
                 />
                 <button
                   type="button"
@@ -1368,30 +1368,30 @@ export function AdminModeView() {
                       reason: manualReason,
                     })
                   }
-                  className="min-h-[44px] rounded-xl bg-ink px-4 font-semibold text-white hover:bg-gray-800"
+                  className="min-h-[44px] rounded-xl bg-ink px-4 font-semibold text-white hover:bg-ink"
                 >
                   Aplicar Ajuste
                 </button>
               </div>
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
-              <h2 className="text-sm font-bold text-gray-900">
+            <div className="rounded-xl border border-line bg-white p-5 space-y-3">
+              <h2 className="text-sm font-bold text-ink">
                 Contestações Pendentes ({pendingContestations.length})
               </h2>
               {pendingContestations.length === 0 ? (
-                <p className="text-xs text-gray-500">Nenhuma contestação de pontuação pendente.</p>
+                <p className="text-xs text-faint">Nenhuma contestação de pontuação pendente.</p>
               ) : (
                 pendingContestations.map((ev) => (
                   <div
                     key={ev.id}
-                    className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 text-xs flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                    className="rounded-xl border border-warning/25 bg-warning-soft/40 p-4 text-xs flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
-                      <p className="font-bold text-gray-900">
+                      <p className="font-bold text-ink">
                         {ev.creatorName} · {ev.delta} pts ({ev.reason})
                       </p>
-                      <p className="text-gray-700 mt-1">
+                      <p className="text-muted mt-1">
                         Argumento: &ldquo;{ev.contestationReason}&rdquo;
                       </p>
                     </div>
@@ -1406,7 +1406,7 @@ export function AdminModeView() {
                       <button
                         type="button"
                         onClick={() => resolveScoreContestation(ev.id, false)}
-                        className="min-h-[42px] rounded-xl border border-gray-300 bg-white px-3.5 font-semibold text-gray-700"
+                        className="min-h-[42px] rounded-xl border border-line-strong bg-white px-3.5 font-semibold text-muted"
                       >
                         Manter
                       </button>
@@ -1427,21 +1427,21 @@ export function AdminModeView() {
             />
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
+              <div className="rounded-xl border border-line bg-white p-5 space-y-3">
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-amber-600" />
-                  <h2 className="text-sm font-bold text-gray-900">Recursos de Estorno e Infrações</h2>
+                  <AlertTriangle className="h-4 w-4 text-warning" />
+                  <h2 className="text-sm font-bold text-ink">Recursos de Estorno e Infrações</h2>
                 </div>
                 {state.clawbackAppeals.map((a) => (
-                  <div key={a.id} className="rounded-xl border border-gray-200 p-4 text-xs space-y-2">
+                  <div key={a.id} className="rounded-xl border border-line p-4 text-xs space-y-2">
                     <div className="flex justify-between gap-2">
-                      <span className="font-bold text-gray-900">
+                      <span className="font-bold text-ink">
                         {a.creatorName} · {a.type === 'Clawback' ? 'Estorno' : 'Infração'} ({a.amountBrlOrPoints})
                       </span>
-                      <span className="font-semibold uppercase text-gray-600">{a.status}</span>
+                      <span className="font-semibold uppercase text-muted">{a.status}</span>
                     </div>
-                    <p className="text-gray-600">{a.reason}</p>
-                    <p className="text-gray-800 italic">&ldquo;{a.creatorArgument}&rdquo;</p>
+                    <p className="text-muted">{a.reason}</p>
+                    <p className="text-ink italic">&ldquo;{a.creatorArgument}&rdquo;</p>
                     {a.status === 'pendente' && (
                       <div className="flex gap-2 pt-1">
                         <button
@@ -1454,7 +1454,7 @@ export function AdminModeView() {
                         <button
                           type="button"
                           onClick={() => resolveClawbackAppeal(a.id, false)}
-                          className="min-h-[40px] rounded-lg border border-red-300 px-3.5 font-semibold text-red-700"
+                          className="min-h-[40px] rounded-lg border border-danger/25 px-3.5 font-semibold text-danger"
                         >
                           Indeferir
                         </button>
@@ -1464,22 +1464,22 @@ export function AdminModeView() {
                 ))}
               </div>
 
-              <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-3">
+              <div className="rounded-xl border border-line bg-white p-5 space-y-3">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-red-600" />
-                  <h2 className="text-sm font-bold text-gray-900">Grupos de IP e Dispositivo</h2>
+                  <ShieldCheck className="h-4 w-4 text-danger" />
+                  <h2 className="text-sm font-bold text-ink">Grupos de IP e Dispositivo</h2>
                 </div>
                 {state.ipClusters.map((cl) => (
-                  <div key={cl.id} className="rounded-xl border border-gray-200 p-4 text-xs space-y-2">
+                  <div key={cl.id} className="rounded-xl border border-line p-4 text-xs space-y-2">
                     <div className="flex justify-between gap-2 font-mono">
-                      <span className="font-bold text-gray-900">
+                      <span className="font-bold text-ink">
                         {cl.ipRange} · {cl.deviceHash}
                       </span>
-                      <span className="font-sans font-semibold uppercase text-red-600">
+                      <span className="font-sans font-semibold uppercase text-danger">
                         {cl.status}
                       </span>
                     </div>
-                    <p className="text-gray-600">
+                    <p className="text-muted">
                       Contas: {cl.accountsInvolved.join(', ')} — {cl.riskReason}
                     </p>
                     {cl.status === 'aberto' && (
@@ -1487,14 +1487,14 @@ export function AdminModeView() {
                         <button
                           type="button"
                           onClick={() => resolveIpCluster(cl.id, 'bloqueado')}
-                          className="min-h-[40px] rounded-lg bg-red-600 px-3.5 font-semibold text-white hover:bg-red-700"
+                          className="min-h-[40px] rounded-lg bg-danger px-3.5 font-semibold text-white hover:bg-danger"
                         >
                           Bloquear Grupo
                         </button>
                         <button
                           type="button"
                           onClick={() => resolveIpCluster(cl.id, 'descartado')}
-                          className="min-h-[40px] rounded-lg border border-gray-300 px-3.5 font-semibold text-gray-700"
+                          className="min-h-[40px] rounded-lg border border-line-strong px-3.5 font-semibold text-muted"
                         >
                           Descartar
                         </button>
@@ -1520,7 +1520,7 @@ export function AdminModeView() {
                 <button
                   type="button"
                   onClick={exportDailyTop3Csv}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line-strong bg-white px-4 text-xs font-semibold text-ink hover:bg-subtle"
                 >
                   <Download className="h-4 w-4" /> Exportar CSV Pódio Diário
                 </button>
@@ -1541,8 +1541,8 @@ export function AdminModeView() {
                   key: 'creator',
                   header: 'Criador',
                   render: (c) => (
-                    <span className="font-semibold text-gray-900">
-                      {c.name} <span className="font-normal text-gray-500">· {c.tiktokHandle}</span>
+                    <span className="font-semibold text-ink">
+                      {c.name} <span className="font-normal text-faint">· {c.tiktokHandle}</span>
                     </span>
                   ),
                 },
@@ -1551,7 +1551,7 @@ export function AdminModeView() {
                   header: 'Vídeos Hoje',
                   align: 'right',
                   render: (c) => (
-                    <span className="font-mono font-bold text-emerald-700 tabular-nums">
+                    <span className="font-mono font-bold text-success tabular-nums">
                       {c.dailyVideosToday || 0}
                     </span>
                   ),
@@ -1561,7 +1561,7 @@ export function AdminModeView() {
                   header: 'Pontos Hoje',
                   align: 'right',
                   render: (c) => (
-                    <span className="font-mono text-gray-800 tabular-nums">
+                    <span className="font-mono text-ink tabular-nums">
                       {c.dailyPointsToday} pts
                     </span>
                   ),
@@ -1592,8 +1592,8 @@ export function AdminModeView() {
                         onClick={() => togglePayoutHold(c.id)}
                         className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-3 text-xs font-semibold ${
                           held
-                            ? 'bg-red-100 text-red-800'
-                            : 'border border-gray-200 text-gray-700 hover:bg-gray-50'
+                            ? 'bg-danger-soft text-danger'
+                            : 'border border-line text-muted hover:bg-subtle'
                         }`}
                       >
                         <Lock className="h-3.5 w-3.5" />
@@ -1609,18 +1609,18 @@ export function AdminModeView() {
                 return (
                   <div className="space-y-2.5 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-gray-900">{c.name}</span>
-                      <span className="font-mono font-bold text-emerald-700 tabular-nums">
+                      <span className="font-bold text-ink">{c.name}</span>
+                      <span className="font-mono font-bold text-success tabular-nums">
                         {c.dailyVideosToday || 0} vídeos · {c.dailyPointsToday} pts
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-gray-500">Pontuação: {sc} pts</span>
+                      <span className="text-faint">Pontuação: {sc} pts</span>
                       <button
                         type="button"
                         onClick={() => togglePayoutHold(c.id)}
                         className={`min-h-[38px] rounded-lg px-3 font-semibold ${
-                          held ? 'bg-red-100 text-red-800' : 'border border-gray-300 text-gray-700'
+                          held ? 'bg-danger-soft text-danger' : 'border border-line-strong text-muted'
                         }`}
                       >
                         {held ? 'Bloqueado (Liberar)' : 'Elegível (Reter)'}
@@ -1657,7 +1657,7 @@ export function AdminModeView() {
               <button
                 type="button"
                 onClick={() => setConfirmCreatorAction('reject')}
-                className="flex-1 min-h-[48px] rounded-full border border-red-300 bg-white px-4 text-sm font-semibold text-red-700 hover:bg-red-50"
+                className="flex-1 min-h-[48px] rounded-full border border-danger/25 bg-white px-4 text-sm font-semibold text-danger hover:bg-danger-soft"
               >
                 Recusar cadastro
               </button>
@@ -1667,39 +1667,39 @@ export function AdminModeView() {
       >
         {selectedCreator && (
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3.5">
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-subtle p-3.5">
               <div>
-                <p className="text-gray-500">Pontuação atual</p>
-                <p className="mt-0.5 font-mono text-base font-bold text-gray-900 tabular-nums">
+                <p className="text-faint">Pontuação atual</p>
+                <p className="mt-0.5 font-mono text-base font-bold text-ink tabular-nums">
                   {computeCreatorScore(selectedCreator.scoreIndicators, state.scoreWeights)} pts
                 </p>
               </div>
               <div>
-                <p className="text-gray-500">Seguidores</p>
-                <p className="mt-0.5 font-mono text-base font-bold text-gray-900 tabular-nums">
+                <p className="text-faint">Seguidores</p>
+                <p className="mt-0.5 font-mono text-base font-bold text-ink tabular-nums">
                   {selectedCreator.followers.toLocaleString('pt-BR')}
                 </p>
               </div>
               <div>
-                <p className="text-gray-500">Vídeos aprovados</p>
-                <p className="mt-0.5 font-mono font-semibold text-gray-900 tabular-nums">
+                <p className="text-faint">Vídeos aprovados</p>
+                <p className="mt-0.5 font-mono font-semibold text-ink tabular-nums">
                   {selectedCreator.validVideosTotal}
                 </p>
               </div>
               <div>
-                <p className="text-gray-500">Código indicação</p>
-                <p className="mt-0.5 font-mono font-semibold text-gray-900">
+                <p className="text-faint">Código indicação</p>
+                <p className="mt-0.5 font-mono font-semibold text-ink">
                   {selectedCreator.referralCode || '—'}
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl border border-gray-200 p-4 space-y-2">
-              <p className="font-bold text-gray-900">Dados Privados de Contato (PII Protegido)</p>
+            <div className="rounded-xl border border-line p-4 space-y-2">
+              <p className="font-bold text-ink">Dados Privados de Contato (PII Protegido)</p>
               {piiLoading ? (
-                <p className="text-gray-500">Carregando dados protegidos...</p>
+                <p className="text-faint">Carregando dados protegidos...</p>
               ) : (
-                <div className="space-y-1 text-gray-700">
+                <div className="space-y-1 text-muted">
                   <p>
                     E-mail:{' '}
                     <span className="font-mono">
@@ -1733,13 +1733,13 @@ export function AdminModeView() {
 
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block font-semibold text-gray-700">
+                <label className="mb-1 block font-semibold text-muted">
                   Categoria do criador
                 </label>
                 <select
                   value={triageTier}
                   onChange={(e) => setTriageTier(e.target.value as CreatorTier)}
-                  className="w-full min-h-[44px] rounded-xl border border-gray-300 bg-white px-3 text-sm"
+                  className="w-full min-h-[44px] rounded-xl border border-line-strong bg-white px-3 text-sm"
                 >
                   <option value="Produtor IA">Produtor IA</option>
                   <option value="Creator Afiliado">Criador Afiliado</option>
@@ -1748,7 +1748,7 @@ export function AdminModeView() {
               </div>
 
               <div>
-                <label className="mb-1 block font-semibold text-gray-700">
+                <label className="mb-1 block font-semibold text-muted">
                   Motivo (caso recuse)
                 </label>
                 <input
@@ -1756,7 +1756,7 @@ export function AdminModeView() {
                   value={triageRejectReason}
                   onChange={(e) => setTriageRejectReason(e.target.value)}
                   placeholder="Ex.: Perfil privado ou link TikTok inconsistente"
-                  className="w-full min-h-[44px] rounded-xl border border-gray-300 px-3 text-sm"
+                  className="w-full min-h-[44px] rounded-xl border border-line-strong px-3 text-sm"
                 />
               </div>
             </div>
@@ -1793,7 +1793,7 @@ export function AdminModeView() {
                 <button
                   type="button"
                   onClick={() => setConfirmVideoDecision('strike')}
-                  className="min-h-[46px] rounded-full bg-red-600 px-3 text-xs font-semibold text-white hover:bg-red-700"
+                  className="min-h-[46px] rounded-full bg-danger px-3 text-xs font-semibold text-white hover:bg-danger"
                 >
                   Aplicar strike (-12 pts)
                 </button>
@@ -1814,19 +1814,19 @@ export function AdminModeView() {
               <ExternalLink className="h-4 w-4 shrink-0" />
             </a>
 
-            <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5 space-y-1">
-              <p className="text-gray-500">URL registrada (com trava anti-duplicidade)</p>
-              <p className="font-mono text-[11px] text-gray-900 break-all">
+            <div className="rounded-xl border border-line bg-subtle p-3.5 space-y-1">
+              <p className="text-faint">URL registrada (com trava anti-duplicidade)</p>
+              <p className="font-mono text-[11px] text-ink break-all">
                 {selectedVideo.tiktokUrl}
               </p>
-              <p className="text-gray-500 pt-1">
+              <p className="text-faint pt-1">
                 Enviado em: {formatDateTimeBR(selectedVideo.createdAt)}
               </p>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label className="mb-1 block font-semibold text-gray-700">Nota (0–100)</label>
+                <label className="mb-1 block font-semibold text-muted">Nota (0–100)</label>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -1834,11 +1834,11 @@ export function AdminModeView() {
                   max={100}
                   value={reviewScore}
                   onChange={(e) => setReviewScore(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-gray-300 px-3 font-mono text-sm tabular-nums"
+                  className="w-full min-h-[44px] rounded-xl border border-line-strong px-3 font-mono text-sm tabular-nums"
                 />
               </div>
               <div>
-                <label className="mb-1 block font-semibold text-gray-700">Moedas (CC)</label>
+                <label className="mb-1 block font-semibold text-muted">Moedas (CC)</label>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -1846,11 +1846,11 @@ export function AdminModeView() {
                   max={500}
                   value={reviewCC}
                   onChange={(e) => setReviewCC(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-gray-300 px-3 font-mono text-sm tabular-nums"
+                  className="w-full min-h-[44px] rounded-xl border border-line-strong px-3 font-mono text-sm tabular-nums"
                 />
               </div>
               <div>
-                <label className="mb-1 block font-semibold text-gray-700">Pts Diários</label>
+                <label className="mb-1 block font-semibold text-muted">Pts Diários</label>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -1858,13 +1858,13 @@ export function AdminModeView() {
                   max={500}
                   value={reviewDailyPts}
                   onChange={(e) => setReviewDailyPts(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-gray-300 px-3 font-mono text-sm tabular-nums"
+                  className="w-full min-h-[44px] rounded-xl border border-line-strong px-3 font-mono text-sm tabular-nums"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold text-gray-700">
+              <label className="mb-1 block font-semibold text-muted">
                 Retorno para o criador
               </label>
               <textarea
@@ -1890,17 +1890,17 @@ export function AdminModeView() {
         }
         onClose={() => setAuditOpen(false)}
       >
-        <div className="divide-y divide-gray-100 text-xs">
+        <div className="divide-y divide-subtle text-xs">
           {state.auditLogs.length === 0 ? (
-            <p className="py-6 text-center text-gray-500">Nenhuma ação registrada ainda.</p>
+            <p className="py-6 text-center text-faint">Nenhuma ação registrada ainda.</p>
           ) : (
             state.auditLogs.map((log) => (
               <div key={log.id} className="flex items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="font-semibold text-gray-900">
+                  <p className="font-semibold text-ink">
                     [{log.actor}] {log.action}
                   </p>
-                  <p className="text-gray-500 mt-0.5 break-words">
+                  <p className="text-faint mt-0.5 break-words">
                     {log.details} · {formatDateTimeBR(log.createdAt)}
                   </p>
                 </div>
@@ -1908,7 +1908,7 @@ export function AdminModeView() {
                   <button
                     type="button"
                     onClick={() => undoAuditAction(log.id)}
-                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-gray-300 bg-gray-50 px-2.5 font-semibold text-gray-800 hover:bg-gray-100"
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-line-strong bg-subtle px-2.5 font-semibold text-ink hover:bg-subtle"
                   >
                     <RotateCcw className="h-3 w-3" /> Desfazer
                   </button>

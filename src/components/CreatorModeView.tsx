@@ -425,10 +425,10 @@ export function CreatorModeView({
             {/* Paginated DataTable of My Submitted Videos */}
             <div className="space-y-3">
               <div>
-                <h2 className="text-base font-bold text-gray-900">
+                <h2 className="text-base font-bold text-ink">
                   Meus Vídeos Enviados ({myVideos.length})
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-faint">
                   Toque em qualquer vídeo para abrir nota, feedback da revisão manual e link salvo.
                 </p>
               </div>
@@ -477,7 +477,7 @@ export function CreatorModeView({
                     key: 'quality',
                     header: 'Nota',
                     render: (v) => (
-                      <span className="font-mono font-bold text-gray-900">
+                      <span className="font-mono font-bold text-ink">
                         {v.status === 'revisao_humana' ? 'Em análise' : `${v.qualityScore}/100`}
                       </span>
                     ),
@@ -486,7 +486,7 @@ export function CreatorModeView({
                     key: 'reward',
                     header: 'Recompensa',
                     render: (v) => (
-                      <span className="font-mono font-semibold text-emerald-700">
+                      <span className="font-mono font-semibold text-success">
                         {v.creditsAwarded > 0
                           ? `+${v.creditsAwarded} CC · +${v.dailyPointsAwarded} pts`
                           : '—'}
@@ -506,7 +506,7 @@ export function CreatorModeView({
                     header: 'Enviado em',
                     align: 'right',
                     render: (v) => (
-                      <span className="font-mono text-gray-500">
+                      <span className="font-mono text-faint">
                         {formatDateTimeBR(v.createdAt)}
                       </span>
                     ),
@@ -518,22 +518,22 @@ export function CreatorModeView({
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-gray-900 truncate">{v.productName}</p>
-                          <p className="text-[11px] text-gray-500">
+                          <p className="text-sm font-bold text-ink truncate">{v.productName}</p>
+                          <p className="text-[11px] text-faint">
                             {formatDateTimeBR(v.createdAt)}
                           </p>
                         </div>
                         <StatusText tone={meta.tone} label={meta.label} />
                       </div>
                       <p className="text-xs text-ink truncate">{v.tiktokUrl}</p>
-                      <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
-                        <span className="font-mono text-gray-700">
+                      <div className="flex items-center justify-between pt-2 border-t border-subtle text-xs">
+                        <span className="font-mono text-muted">
                           Nota:{' '}
                           <strong>
                             {v.status === 'revisao_humana' ? 'Pendente' : `${v.qualityScore}/100`}
                           </strong>
                         </span>
-                        <span className="font-mono font-semibold text-emerald-700">
+                        <span className="font-mono font-semibold text-success">
                           {v.creditsAwarded > 0 ? `+${v.creditsAwarded} CC` : 'Aguardando'}
                         </span>
                       </div>
@@ -649,8 +649,8 @@ export function CreatorModeView({
               />
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-4">
-              <h3 className="text-sm font-bold text-gray-900">Acompanhamento dos Indicados</h3>
+            <div className="rounded-xl border border-line bg-white p-5 space-y-4">
+              <h3 className="text-sm font-bold text-ink">Acompanhamento dos Indicados</h3>
               <div className="space-y-3">
                 {state.referrals.map((r) => {
                   const targetVids =
@@ -663,23 +663,23 @@ export function CreatorModeView({
                   return (
                     <div
                       key={r.id}
-                      className="rounded-xl border border-gray-200 bg-gray-50/60 p-4 space-y-3"
+                      className="rounded-xl border border-line bg-subtle/60 p-4 space-y-3"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <p className="text-sm font-bold text-gray-900">
+                          <p className="text-sm font-bold text-ink">
                             {r.referredName}{' '}
-                            <span className="font-normal text-gray-500">· {r.referredHandle}</span>
+                            <span className="font-normal text-faint">· {r.referredHandle}</span>
                           </p>
-                          <p className="mt-0.5 text-xs text-gray-600">
+                          <p className="mt-0.5 text-xs text-muted">
                             Triagem:{' '}
                             <strong
                               className={
                                 r.triagePassed
-                                  ? 'text-emerald-700'
+                                  ? 'text-success'
                                   : r.verificationStatus === 'Recusado'
-                                  ? 'text-red-600'
-                                  : 'text-amber-700'
+                                  ? 'text-danger'
+                                  : 'text-warning'
                               }
                             >
                               {r.verificationStatus}
@@ -692,10 +692,10 @@ export function CreatorModeView({
                         </div>
 
                         <div className="text-left sm:text-right text-xs">
-                          <p className="font-mono font-bold text-emerald-700">
+                          <p className="font-mono font-bold text-success">
                             +{r.rewardCC} CC você · +{r.invitedRewardCC ?? 30} CC indicado
                           </p>
-                          <p className="mt-0.5 font-semibold text-gray-700">
+                          <p className="mt-0.5 font-semibold text-muted">
                             {r.released
                               ? 'Elegível · Créditos liberados'
                               : !r.triagePassed
@@ -707,15 +707,15 @@ export function CreatorModeView({
 
                       <div className="space-y-1">
                         <div className="flex justify-between text-xs">
-                          <span className="text-gray-600">Vídeos válidos (mínimo {targetVids})</span>
-                          <span className="font-mono font-bold text-gray-900">
+                          <span className="text-muted">Vídeos válidos (mínimo {targetVids})</span>
+                          <span className="font-mono font-bold text-ink">
                             {cappedVids}/{targetVids} ({pct}%)
                           </span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded bg-gray-200">
+                        <div className="h-2 w-full overflow-hidden rounded bg-line">
                           <div
                             className={`h-full transition-all ${
-                              r.released ? 'bg-emerald-600' : 'bg-gray-900'
+                              r.released ? 'bg-success' : 'bg-ink'
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -774,7 +774,7 @@ export function CreatorModeView({
                   Ler termos completos (LGPD)
                 </button>
               </div>
-              <ul className="space-y-2 text-xs text-gray-600 leading-relaxed">
+              <ul className="space-y-2 text-xs text-muted leading-relaxed">
                 <li>
                   • <strong>Revisão manual obrigatória:</strong> Todos os vídeos enviados entram na fila de análise do Admin Mansory. Moedas (CC) e pontos no ranking são creditados somente após aprovação.
                 </li>
@@ -876,7 +876,7 @@ export function CreatorModeView({
                   Salvar Alterações
                 </button>
                 {profileSavedMsg && (
-                  <span className="text-xs font-semibold text-emerald-700">
+                  <span className="text-xs font-semibold text-success">
                     Dados atualizados!
                   </span>
                 )}
@@ -906,9 +906,9 @@ export function CreatorModeView({
       >
         {selectedVideo && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 p-4">
+            <div className="flex items-center justify-between rounded-xl border border-line bg-subtle p-4">
               <div>
-                <p className="text-xs text-gray-500">Situação da Revisão</p>
+                <p className="text-xs text-faint">Situação da Revisão</p>
                 <div className="mt-1">
                   <StatusText
                     tone={videoStatusMeta(selectedVideo.status).tone}
@@ -917,8 +917,8 @@ export function CreatorModeView({
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xs text-gray-500">Nota de Qualidade</p>
-                <p className="font-mono text-xl font-bold text-gray-900">
+                <p className="text-xs text-faint">Nota de Qualidade</p>
+                <p className="font-mono text-xl font-bold text-ink">
                   {selectedVideo.status === 'revisao_humana'
                     ? 'Em análise'
                     : `${selectedVideo.qualityScore}/100`}
@@ -940,15 +940,15 @@ export function CreatorModeView({
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-xl border border-gray-200 p-3.5">
-                <p className="text-gray-500">Moedas liberadas</p>
-                <p className="mt-1 font-mono text-lg font-bold text-emerald-700">
+              <div className="rounded-xl border border-line p-3.5">
+                <p className="text-faint">Moedas liberadas</p>
+                <p className="mt-1 font-mono text-lg font-bold text-success">
                   {selectedVideo.creditsAwarded > 0 ? `+${selectedVideo.creditsAwarded} CC` : '0 CC'}
                 </p>
               </div>
-              <div className="rounded-xl border border-gray-200 p-3.5">
-                <p className="text-gray-500">Pontos no Ranking</p>
-                <p className="mt-1 font-mono text-lg font-bold text-gray-900">
+              <div className="rounded-xl border border-line p-3.5">
+                <p className="text-faint">Pontos no Ranking</p>
+                <p className="mt-1 font-mono text-lg font-bold text-ink">
                   {selectedVideo.dailyPointsAwarded > 0
                     ? `+${selectedVideo.dailyPointsAwarded} pts`
                     : '0 pts'}
@@ -956,9 +956,9 @@ export function CreatorModeView({
               </div>
             </div>
 
-            <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-1.5 text-xs">
-              <p className="font-semibold text-gray-900">Retorno da Revisão</p>
-              <p className="text-gray-700 leading-relaxed">{selectedVideo.feedback}</p>
+            <div className="rounded-xl border border-line bg-subtle p-4 space-y-1.5 text-xs">
+              <p className="font-semibold text-ink">Retorno da Revisão</p>
+              <p className="text-muted leading-relaxed">{selectedVideo.feedback}</p>
             </div>
           </div>
         )}

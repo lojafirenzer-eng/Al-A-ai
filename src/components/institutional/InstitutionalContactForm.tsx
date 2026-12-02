@@ -203,7 +203,7 @@ export function InstitutionalContactForm({
             />
           </div>
 
-          {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
+          {error && <p className="text-xs font-medium text-danger">{error}</p>}
 
           <button
             type="submit"

@@ -23,14 +23,14 @@ const btn =
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR') : '—');
 
 const STATUS: Record<JobStatus, { label: string; cls: string }> = {
-  na_fila: { label: 'Na fila', cls: 'bg-slate-100 text-slate-700' },
-  preenchendo: { label: 'Preenchendo', cls: 'bg-indigo-50 text-indigo-800' },
-  aguardando_aprovacao: { label: 'Aguardando sua aprovação', cls: 'bg-amber-50 text-amber-900' },
-  publicando: { label: 'Publicando', cls: 'bg-indigo-50 text-indigo-800' },
-  concluida: { label: 'Publicada e confirmada', cls: 'bg-emerald-50 text-emerald-800' },
-  recusada: { label: 'Recusada', cls: 'bg-slate-100 text-slate-700' },
-  precisa_humano: { label: 'Precisa de você', cls: 'bg-red-50 text-red-800' },
-  falhou: { label: 'Falhou', cls: 'bg-red-50 text-red-800' },
+  na_fila: { label: 'Na fila', cls: 'bg-subtle text-muted' },
+  preenchendo: { label: 'Preenchendo', cls: 'bg-brand-soft text-brand-strong' },
+  aguardando_aprovacao: { label: 'Aguardando sua aprovação', cls: 'bg-warning-soft text-warning' },
+  publicando: { label: 'Publicando', cls: 'bg-brand-soft text-brand-strong' },
+  concluida: { label: 'Publicada e confirmada', cls: 'bg-success-soft text-success' },
+  recusada: { label: 'Recusada', cls: 'bg-subtle text-muted' },
+  precisa_humano: { label: 'Precisa de você', cls: 'bg-danger-soft text-danger' },
+  falhou: { label: 'Falhou', cls: 'bg-danger-soft text-danger' },
 };
 
 type Item = { kind: 'campanha' | 'cupom'; id: string; title: string; brief: Brief; sampleId: string | null };
@@ -182,7 +182,7 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
           <h3 className="flex items-center gap-2 text-sm font-bold">
             <Megaphone className="h-4 w-4 text-brand" aria-hidden="true" /> Publicar no Seller Center (colaborações e cupons)
           </h3>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-muted">
             O Claude preenche o formulário com a rede travada. Nada é salvo no TikTok até você aprovar o print final.
           </p>
         </div>
@@ -205,14 +205,14 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
 
       {storeId && (
         <div className="space-y-2 text-xs">
-          <p className={hasConsent ? 'text-emerald-700' : 'text-amber-800'}>
+          <p className={hasConsent ? 'text-success' : 'text-warning'}>
             {hasConsent ? `Lojista autorizou em ${fmt(consent[storeId])}.` : 'O lojista ainda não autorizou a publicação pela Mansory (aba da loja no painel do seller).'}
           </p>
-          <p className={link ? 'text-emerald-700' : 'text-amber-800'}>
+          <p className={link ? 'text-success' : 'text-warning'}>
             {link ? `Perfil do AdsPower: ${link.label}` : 'Ligue um perfil do AdsPower a esta loja na seção acima.'}
           </p>
-          {items.length === 0 && <p className="text-slate-500">Esta loja não tem campanhas de comissão nem cupons cadastrados.</p>}
-          <ul className="divide-y divide-slate-100">
+          {items.length === 0 && <p className="text-faint">Esta loja não tem campanhas de comissão nem cupons cadastrados.</p>}
+          <ul className="divide-y divide-subtle">
             {items.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span className="text-sm">{i.title}</span>
@@ -236,19 +236,19 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
           {Object.keys(selected.brief).length > 0 && (
             <details className="text-xs">
               <summary className="cursor-pointer font-semibold">Dados enviados ao preenchimento</summary>
-              <pre className="mt-1 whitespace-pre-wrap rounded-lg bg-slate-50 p-2">{JSON.stringify(selected.brief, null, 2)}</pre>
+              <pre className="mt-1 whitespace-pre-wrap rounded-lg bg-subtle p-2">{JSON.stringify(selected.brief, null, 2)}</pre>
             </details>
           )}
           {selected.summary && <p className="whitespace-pre-wrap rounded-lg bg-subtle p-3 text-xs">{selected.summary}</p>}
-          {selected.error && <p className="text-xs text-red-700">{selected.error}</p>}
+          {selected.error && <p className="text-xs text-danger">{selected.error}</p>}
           {selected.resultLink && (
             <a href={selected.resultLink} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand underline">
               Abrir no TikTok Shop
             </a>
           )}
-          {shotUrl && <img src={shotUrl} alt="Último print da tela do Seller Center" className="w-full rounded-lg border border-slate-200" />}
+          {shotUrl && <img src={shotUrl} alt="Último print da tela do Seller Center" className="w-full rounded-lg border border-line" />}
           {steps.length > 0 && (
-            <ol className="max-h-48 overflow-auto text-xs text-slate-600 space-y-0.5">
+            <ol className="max-h-48 overflow-auto text-xs text-muted space-y-0.5">
               {steps.map((s) => (
                 <li key={`${s.n}`}>
                   {s.n}. [{s.phase}] {s.action.tipo}
@@ -268,7 +268,7 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
               />
               <div className="flex flex-wrap gap-2">
                 {selected.status === 'aguardando_aprovacao' && (
-                  <button type="button" disabled={locked} onClick={() => void approve(selected)} className={`${btn} bg-emerald-700 text-white`}>
+                  <button type="button" disabled={locked} onClick={() => void approve(selected)} className={`${btn} bg-success text-white`}>
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Aprovar e publicar
                   </button>
                 )}
@@ -277,11 +277,11 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
                     <RefreshCw className="h-4 w-4" aria-hidden="true" /> Preencher de novo
                   </button>
                 )}
-                <button type="button" disabled={locked} onClick={() => void reject(selected)} className={`${btn} border border-slate-300`}>
+                <button type="button" disabled={locked} onClick={() => void reject(selected)} className={`${btn} border border-line-strong`}>
                   <XCircle className="h-4 w-4" aria-hidden="true" /> Recusar
                 </button>
                 {selected.status === 'precisa_humano' && (
-                  <button type="button" disabled={locked} onClick={() => void giveUp(selected)} className={`${btn} border border-red-300 text-red-700`}>
+                  <button type="button" disabled={locked} onClick={() => void giveUp(selected)} className={`${btn} border border-danger/25 text-danger`}>
                     Encerrar como falha
                   </button>
                 )}
@@ -293,8 +293,8 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
 
       {jobs.length > 0 && (
         <div>
-          <p className="text-xs font-semibold text-slate-500">Histórico</p>
-          <ul className="mt-1 divide-y divide-slate-100">
+          <p className="text-xs font-semibold text-faint">Histórico</p>
+          <ul className="mt-1 divide-y divide-subtle">
             {jobs.map((j) => (
               <li key={j.id}>
                 <button type="button" onClick={() => setSelected(j)} className="flex w-full flex-wrap items-center justify-between gap-2 py-2 text-left text-xs">
@@ -310,7 +310,7 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
       )}
 
       {message && (
-        <p role={message.ok ? 'status' : 'alert'} className={`rounded-xl px-4 py-3 text-xs ${message.ok ? 'bg-subtle' : 'bg-red-50 text-red-800'}`}>
+        <p role={message.ok ? 'status' : 'alert'} className={`rounded-xl px-4 py-3 text-xs ${message.ok ? 'bg-subtle' : 'bg-danger-soft text-danger'}`}>
           {message.text}
         </p>
       )}

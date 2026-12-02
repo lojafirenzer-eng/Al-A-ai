@@ -83,7 +83,7 @@ export function getNextVideoRewardRate(approvedCount: number): number {
 export const CREATOR_STATUS_LABELS: Record<string, { label: string; tone: string }> = {
   cadastro_incompleto: {
     label: 'Cadastro incompleto',
-    tone: 'bg-gray-100 text-[#111111] border-gray-200',
+    tone: 'bg-subtle text-[#111111] border-line',
   },
   aguardando_analise: {
     label: 'Aguardando análise',
@@ -114,7 +114,7 @@ export const CREATOR_CATEGORY_LABELS: Record<string, string> = {
 };
 
 export const VIDEO_STATUS_LABELS: Record<string, { label: string; tone: string }> = {
-  enviado: { label: 'Enviado', tone: 'bg-gray-100 text-[#111111] border-gray-200' },
+  enviado: { label: 'Enviado', tone: 'bg-subtle text-[#111111] border-line' },
   em_analise: { label: 'Em análise', tone: 'bg-[#F8F2FC] text-[#70219A] border-[#EEDCFA]' },
   aprovado: { label: 'Aprovado', tone: 'bg-[#A82BEF] text-white border-[#A82BEF]' },
   reprovado: { label: 'Reprovado', tone: 'bg-[#111111] text-white border-[#111111]' },

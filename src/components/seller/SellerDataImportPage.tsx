@@ -207,7 +207,7 @@ export function SellerDataImportPage() {
             </div>
           )}
           {message && (
-            <p role={message.ok ? 'status' : 'alert'} className={`mt-3 rounded-xl px-3 py-2 text-xs ${message.ok ? 'bg-subtle' : 'bg-red-50 text-red-800'}`}>
+            <p role={message.ok ? 'status' : 'alert'} className={`mt-3 rounded-xl px-3 py-2 text-xs ${message.ok ? 'bg-subtle' : 'bg-danger-soft text-danger'}`}>
               {message.text}
             </p>
           )}

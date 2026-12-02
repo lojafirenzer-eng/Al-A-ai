@@ -61,7 +61,7 @@ export function AdminPasswordLogin() {
         </label>
       )}
       {msg && (
-        <p role={msg.ok ? 'status' : 'alert'} className={`rounded-xl px-3 py-2 text-xs ${msg.ok ? 'bg-subtle text-ink' : 'bg-red-50 text-red-800'}`}>
+        <p role={msg.ok ? 'status' : 'alert'} className={`rounded-xl px-3 py-2 text-xs ${msg.ok ? 'bg-subtle text-ink' : 'bg-danger-soft text-danger'}`}>
           {msg.text}
         </p>
       )}
@@ -151,7 +151,7 @@ export function AdminPasswordSetupCard() {
         </form>
       )}
       {msg && (
-        <p role={msg.ok ? 'status' : 'alert'} className={`mt-2 rounded-xl px-3 py-2 text-xs ${msg.ok ? 'bg-subtle' : 'bg-red-50 text-red-800'}`}>
+        <p role={msg.ok ? 'status' : 'alert'} className={`mt-2 rounded-xl px-3 py-2 text-xs ${msg.ok ? 'bg-subtle' : 'bg-danger-soft text-danger'}`}>
           {msg.text}
         </p>
       )}

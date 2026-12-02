@@ -158,7 +158,7 @@ export function SupabaseAuthPanel() {
               {result && (
                 <p
                   role={result.ok ? 'status' : 'alert'}
-                  className={`rounded-xl px-3 py-2 text-xs ${result.ok ? 'bg-subtle text-ink' : 'bg-red-50 text-red-800'}`}
+                  className={`rounded-xl px-3 py-2 text-xs ${result.ok ? 'bg-subtle text-ink' : 'bg-danger-soft text-danger'}`}
                 >
                   {result.message || (result.ok ? 'Pronto.' : '')}
                 </p>

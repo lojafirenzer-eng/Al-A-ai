@@ -241,7 +241,7 @@ export function AdminCommunityConfigPanel() {
                       <button
                         type="button"
                         onClick={() => handleRemoveGroup(idx)}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors whitespace-nowrap shrink-0"
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-danger/25 bg-white px-3 text-xs font-semibold text-danger hover:bg-danger-soft transition-colors whitespace-nowrap shrink-0"
                       >
                         <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Remover</span>
@@ -306,14 +306,14 @@ export function AdminCommunityConfigPanel() {
           {errorMsg && (
             <div
               role="alert"
-              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800"
+              className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-xs font-medium text-danger"
             >
               {errorMsg}
             </div>
           )}
 
           {savedNotice && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+            <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success-soft px-4 py-3 text-xs font-medium text-success">
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{savedNotice}</span>
             </div>

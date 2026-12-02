@@ -532,17 +532,17 @@ export function TikTokExternalCampaignsPanel({
   return (
     <div className="space-y-5">
       {/* Operational Reality Governance Banner */}
-      <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+      <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-success">
               <ShieldCheck className="h-4 w-4" />
               Fluxo Oficial Assistido · TikTok Shop
             </div>
-            <h2 className="text-base font-bold text-gray-900">
+            <h2 className="text-base font-bold text-ink">
               Comissões, Cupons Oficiais e Amostras Grátis (Sem Simulação)
             </h2>
-            <p className="text-xs text-gray-600 max-w-3xl leading-relaxed">
+            <p className="text-xs text-muted max-w-3xl leading-relaxed">
               A Mansory organiza campanhas, registra links oficiais e audita confirmações. As
               configurações oficiais de comissão, cupons e Amostras Grátis devem ser executadas na sua
               conta <strong>TikTok Shop Seller / Affiliate Center</strong> e confirmadas aqui pelo
@@ -554,36 +554,36 @@ export function TikTokExternalCampaignsPanel({
               href={TIKTOK_AFFILIATE_CENTER_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line-strong bg-white px-3 py-2 text-xs font-semibold text-ink hover:bg-subtle"
             >
               Affiliate Center
-              <ExternalLink className="h-3.5 w-3.5 text-gray-500" />
+              <ExternalLink className="h-3.5 w-3.5 text-faint" />
             </a>
             <a
               href={TIKTOK_SELLER_CENTER_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-white hover:bg-gray-800"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-white hover:bg-ink"
             >
               TikTok Seller Center
-              <ExternalLink className="h-3.5 w-3.5 text-emerald-400" />
+              <ExternalLink className="h-3.5 w-3.5 text-success" />
             </a>
           </div>
         </div>
 
         {/* Sub-navigation between the 3 strictly separated domains */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-gray-100 p-1">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-subtle pt-4">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-subtle p-1">
             <button
               type="button"
               onClick={() => setSection('commissions')}
               className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                 section === 'commissions'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
-              <Percent className="h-3.5 w-3.5 text-emerald-600" />
+              <Percent className="h-3.5 w-3.5 text-success" />
               Aumentos de Comissão ({state.commissionCampaigns.length})
             </button>
             <button
@@ -591,11 +591,11 @@ export function TikTokExternalCampaignsPanel({
               onClick={() => setSection('coupons')}
               className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                 section === 'coupons'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
-              <Ticket className="h-3.5 w-3.5 text-emerald-600" />
+              <Ticket className="h-3.5 w-3.5 text-success" />
               Cupons Oficiais TikTok ({state.officialCoupons.length})
             </button>
             <button
@@ -603,17 +603,17 @@ export function TikTokExternalCampaignsPanel({
               onClick={() => setSection('samples')}
               className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                 section === 'samples'
-                  ? 'bg-white text-gray-900 shadow-xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
-              <Gift className="h-3.5 w-3.5 text-emerald-600" />
+              <Gift className="h-3.5 w-3.5 text-success" />
               Amostras Grátis TikTok ({state.sampleCampaigns.length})
             </button>
           </div>
 
           {pendingConfigCount > 0 && (
-            <span className="text-xs font-medium text-amber-800 font-mono tabular-nums">
+            <span className="text-xs font-medium text-warning font-mono tabular-nums">
               {pendingConfigCount} operação(ões) aguardando confirmação externa no TikTok Shop
             </span>
           )}
@@ -627,10 +627,10 @@ export function TikTokExternalCampaignsPanel({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-gray-900">
+              <h3 className="text-sm font-bold text-ink">
                 Campanhas de Aumento de Comissão (Colaboração Direcionada ou Aberta)
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-faint">
                 Crie o registro na Mansory, configure a colaboração no TikTok Shop Affiliate Center,
                 cole o link oficial e confirme após validar a ativação real.
               </p>
@@ -648,20 +648,20 @@ export function TikTokExternalCampaignsPanel({
           {showCommForm && (
             <form
               onSubmit={handleCreateCommission}
-              className="rounded-xl border border-gray-200 bg-white p-5 space-y-4"
+              className="rounded-xl border border-line bg-white p-5 space-y-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
-                <h4 className="text-sm font-bold text-gray-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-subtle pb-3">
+                <h4 className="text-sm font-bold text-ink">
                   Criar Campanha de Aumento de Comissão (Fluxo Assistido)
                 </h4>
-                <span className="text-[11px] font-medium text-amber-700">
+                <span className="text-[11px] font-medium text-warning">
                   A comissão só fica ativa após confirmação real no TikTok Shop
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Nome da campanha *
                   </label>
                   <input
@@ -670,11 +670,11 @@ export function TikTokExternalCampaignsPanel({
                     value={commName}
                     onChange={(e) => setCommName(e.target.value)}
                     placeholder="Ex.: Colaboração Direcionada 18% — Criadores Ouro Maio"
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Produto ({activeSellerStore.name}) *
                   </label>
                   <select
@@ -688,7 +688,7 @@ export function TikTokExternalCampaignsPanel({
                         setCommDesiredPct(String(prod.elevatedCommissionPct || 15));
                       }
                     }}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                   >
                     {sellerProducts.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -699,7 +699,7 @@ export function TikTokExternalCampaignsPanel({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Comissão atual (%)
                   </label>
                   <input
@@ -709,11 +709,11 @@ export function TikTokExternalCampaignsPanel({
                     step="0.5"
                     value={commCurrentPct}
                     onChange={(e) => setCommCurrentPct(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Comissão desejada (%) *
                   </label>
                   <input
@@ -724,11 +724,11 @@ export function TikTokExternalCampaignsPanel({
                     required
                     value={commDesiredPct}
                     onChange={(e) => setCommDesiredPct(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Modalidade no TikTok Shop
                   </label>
                   <select
@@ -736,33 +736,33 @@ export function TikTokExternalCampaignsPanel({
                     onChange={(e) =>
                       setCommMode(e.target.value as 'Target Collaboration' | 'Open Collaboration')
                     }
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                   >
                     <option value="Target Collaboration">Colaboração Direcionada (Target Collaboration)</option>
                     <option value="Open Collaboration">Colaboração Aberta (Open Collaboration)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">Início</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">Início</label>
                   <input
                     type="date"
                     value={commStart}
                     onChange={(e) => setCommStart(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-xs"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-xs"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">Término</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">Término</label>
                   <input
                     type="date"
                     value={commEnd}
                     onChange={(e) => setCommEnd(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-xs"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-xs"
                   />
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Público / Criadores da Colaboração
                   </label>
                   <select
@@ -770,7 +770,7 @@ export function TikTokExternalCampaignsPanel({
                     onChange={(e) =>
                       setCommScope(e.target.value as 'specific_creators' | 'eligible_group')
                     }
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                   >
                     <option value="specific_creators">Criadores específicos</option>
                     <option value="eligible_group">Grupo elegível de Criadores</option>
@@ -778,7 +778,7 @@ export function TikTokExternalCampaignsPanel({
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Status inicial na Mansory
                   </label>
                   <select
@@ -788,7 +788,7 @@ export function TikTokExternalCampaignsPanel({
                         e.target.value as 'Rascunho' | 'Aguardando configuração no TikTok'
                       )
                     }
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                   >
                     <option value="Aguardando configuração no TikTok">
                       Aguardando configuração no TikTok
@@ -799,7 +799,7 @@ export function TikTokExternalCampaignsPanel({
 
                 {commScope === 'specific_creators' && state.creators.length > 0 && (
                   <div className="sm:col-span-6">
-                    <label className="mb-1.5 block text-xs font-medium text-gray-700">
+                    <label className="mb-1.5 block text-xs font-medium text-muted">
                       Selecionar Criadores alvo ({commCreatorIds.length} selecionado(s))
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -829,19 +829,19 @@ export function TikTokExternalCampaignsPanel({
                 )}
 
                 <div className="sm:col-span-6">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Regras comerciais
                   </label>
                   <textarea
                     rows={2}
                     value={commRules}
                     onChange={(e) => setCommRules(e.target.value)}
-                    className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                 </div>
 
                 <div className="sm:col-span-6">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Link oficial da colaboração gerado pelo TikTok Shop (opcional agora — pode colar
                     depois)
                   </label>
@@ -850,29 +850,29 @@ export function TikTokExternalCampaignsPanel({
                     value={commOfficialLink}
                     onChange={(e) => setCommOfficialLink(e.target.value)}
                     placeholder="https://shop.tiktok.com/view/collaboration/..."
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                 </div>
               </div>
 
               {/* Guided 8-Step Checklist */}
-              <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-2">
+              <div className="rounded-xl border border-line bg-subtle p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                    <ListChecks className="h-4 w-4 text-emerald-700" />
+                  <p className="text-xs font-bold text-ink flex items-center gap-1.5">
+                    <ListChecks className="h-4 w-4 text-success" />
                     Passo a passo obrigatório no TikTok Shop Affiliate Center
                   </p>
                   <a
                     href={TIKTOK_AFFILIATE_CENTER_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1"
+                    className="text-xs font-semibold text-success hover:underline inline-flex items-center gap-1"
                   >
                     Abrir TikTok Shop
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
-                <ol className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 text-xs text-gray-700 list-decimal list-inside">
+                <ol className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 text-xs text-muted list-decimal list-inside">
                   {COMMISSION_GUIDED_STEPS.map((step, i) => (
                     <li key={i}>{step}</li>
                   ))}
@@ -911,12 +911,12 @@ export function TikTokExternalCampaignsPanel({
                 return (
                   <div
                     key={camp.id}
-                    className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-3"
+                    className="rounded-xl border border-line bg-white p-4 sm:p-5 space-y-3"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
-                          <span className="font-semibold text-gray-800">{camp.storeName}</span>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-faint">
+                          <span className="font-semibold text-ink">{camp.storeName}</span>
                           <span>·</span>
                           <span>
                             {camp.collaborationMode === 'Target Collaboration'
@@ -930,21 +930,21 @@ export function TikTokExternalCampaignsPanel({
                             {formatDateBR(camp.startDate)} → {formatDateBR(camp.endDate)}
                           </span>
                         </div>
-                        <h4 className="text-sm font-bold text-gray-900">{camp.campaignName}</h4>
-                        <p className="text-xs text-gray-600">
+                        <h4 className="text-sm font-bold text-ink">{camp.campaignName}</h4>
+                        <p className="text-xs text-muted">
                           Produto: <strong>{camp.productName}</strong> · Alvo:{' '}
                           {camp.targetCreatorNames.join(', ') || 'Grupo elegível'}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-3 shrink-0">
-                        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-right">
-                          <p className="text-[10px] font-semibold uppercase text-gray-500">
+                        <div className="rounded-lg border border-line bg-subtle px-3 py-1.5 text-right">
+                          <p className="text-[10px] font-semibold uppercase text-faint">
                             Comissão
                           </p>
-                          <p className="font-mono text-sm font-bold tabular-nums text-gray-900">
+                          <p className="font-mono text-sm font-bold tabular-nums text-ink">
                             {camp.currentCommissionPct}% →{' '}
-                            <span className="text-emerald-700">{camp.desiredCommissionPct}%</span>
+                            <span className="text-success">{camp.desiredCommissionPct}%</span>
                           </p>
                         </div>
                         <button
@@ -958,9 +958,9 @@ export function TikTokExternalCampaignsPanel({
                     </div>
 
                     {/* Strict Dual Status Bar: Internal vs Confirmed External */}
-                    <div className="grid grid-cols-1 gap-2 rounded-lg border border-gray-100 bg-gray-50/70 p-3 text-xs sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-2 rounded-lg border border-subtle bg-subtle/70 p-3 text-xs sm:grid-cols-3">
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                        <p className="text-[10px] font-semibold uppercase tracking-wide text-faint">
                           Status Interno (Mansory)
                         </p>
                         <div className="mt-0.5">
@@ -979,7 +979,7 @@ export function TikTokExternalCampaignsPanel({
                         </div>
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                        <p className="text-[10px] font-semibold uppercase tracking-wide text-faint">
                           Status Externo (TikTok Shop)
                         </p>
                         <div className="mt-0.5">
@@ -996,7 +996,7 @@ export function TikTokExternalCampaignsPanel({
                         </div>
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                        <p className="text-[10px] font-semibold uppercase tracking-wide text-faint">
                           Link Oficial TikTok Shop
                         </p>
                         {camp.officialLink ? (
@@ -1004,14 +1004,14 @@ export function TikTokExternalCampaignsPanel({
                             href={safeHttpHref(camp.officialLink)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-0.5 inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline truncate max-w-full"
+                            className="mt-0.5 inline-flex items-center gap-1 font-medium text-success hover:underline truncate max-w-full"
                           >
                             <Link2 className="h-3.5 w-3.5 shrink-0" />
                             Abrir colaboração
                             <ExternalLink className="h-3 w-3 shrink-0" />
                           </a>
                         ) : (
-                          <p className="mt-0.5 text-amber-700 font-medium">
+                          <p className="mt-0.5 text-warning font-medium">
                             Aguardando link oficial
                           </p>
                         )}
@@ -1032,10 +1032,10 @@ export function TikTokExternalCampaignsPanel({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-gray-900">
+              <h3 className="text-sm font-bold text-ink">
                 Cupons Oficiais da Conta TikTok Shop (Módulo Separado de Comissões)
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-faint">
                 Crie e ative o cupom no TikTok Seller Center. A Mansory registra as condições e o
                 link oficial para consulta dos Creators — sem simular ativação automática.
               </p>
@@ -1053,9 +1053,9 @@ export function TikTokExternalCampaignsPanel({
           {showCouponForm && (
             <form
               onSubmit={handleCreateCoupon}
-              className="rounded-xl border border-gray-200 bg-white p-5 space-y-4"
+              className="rounded-xl border border-line bg-white p-5 space-y-4"
             >
-              <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-950">
+              <div className="rounded-lg border border-warning/25 bg-warning-soft/70 p-3 text-xs text-warning">
                 <strong>Transparência operacional:</strong> A Mansory não cria nem ativa cupons
                 dentro da sua conta TikTok Shop. Configure primeiro em{' '}
                 <strong>TikTok Seller Center → Promoções → Cupons</strong> e depois registre os
@@ -1064,7 +1064,7 @@ export function TikTokExternalCampaignsPanel({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Nome do cupom *
                   </label>
                   <input
@@ -1073,11 +1073,11 @@ export function TikTokExternalCampaignsPanel({
                     value={cpnName}
                     onChange={(e) => setCpnName(e.target.value)}
                     placeholder="Ex.: Cupom Lançamento R$ 15 OFF"
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Produto(s) elegíveis *
                   </label>
                   <input
@@ -1086,25 +1086,25 @@ export function TikTokExternalCampaignsPanel({
                     value={cpnProducts}
                     onChange={(e) => setCpnProducts(e.target.value)}
                     placeholder="Ex.: Sérum Vitamina C 30ml e Kit Glow"
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Tipo de desconto
                   </label>
                   <select
                     value={cpnType}
                     onChange={(e) => setCpnType(e.target.value as 'percentual' | 'valor_fixo')}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                   >
                     <option value="valor_fixo">Valor Fixo (R$)</option>
                     <option value="percentual">Percentual (%)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     {cpnType === 'percentual' ? 'Percentual (%)' : 'Valor (R$)'} *
                   </label>
                   <input
@@ -1114,11 +1114,11 @@ export function TikTokExternalCampaignsPanel({
                     required
                     value={cpnValue}
                     onChange={(e) => setCpnValue(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Compra mínima (R$)
                   </label>
                   <input
@@ -1127,11 +1127,11 @@ export function TikTokExternalCampaignsPanel({
                     step="1"
                     value={cpnMinPurchase}
                     onChange={(e) => setCpnMinPurchase(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Quantidade disponível
                   </label>
                   <input
@@ -1139,21 +1139,21 @@ export function TikTokExternalCampaignsPanel({
                     min={1}
                     value={cpnQty}
                     onChange={(e) => setCpnQty(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">Validade *</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">Validade *</label>
                   <input
                     type="date"
                     required
                     value={cpnValidUntil}
                     onChange={(e) => setCpnValidUntil(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-xs"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-xs"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Código / Ref. (opcional)
                   </label>
                   <input
@@ -1161,12 +1161,12 @@ export function TikTokExternalCampaignsPanel({
                     value={cpnCodeRef}
                     onChange={(e) => setCpnCodeRef(e.target.value)}
                     placeholder="Ex.: TIKTOK15"
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
 
                 <div className="sm:col-span-4">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Link oficial TikTok Shop (quando disponível)
                   </label>
                   <input
@@ -1174,11 +1174,11 @@ export function TikTokExternalCampaignsPanel({
                     value={cpnLink}
                     onChange={(e) => setCpnLink(e.target.value)}
                     placeholder="https://shop.tiktok.com/..."
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     ID do cupom no Seller Center
                   </label>
                   <input
@@ -1186,17 +1186,17 @@ export function TikTokExternalCampaignsPanel({
                     value={cpnExtId}
                     onChange={(e) => setCpnExtId(e.target.value)}
                     placeholder="Ex.: CPN-98234"
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
 
-                <div className="sm:col-span-6 rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-2">
-                  <label className="flex items-center gap-2 text-xs font-semibold text-gray-900 cursor-pointer">
+                <div className="sm:col-span-6 rounded-lg border border-line bg-subtle p-3 space-y-2">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
                     <input
                       type="checkbox"
                       checked={cpnConfirmed}
                       onChange={(e) => setCpnConfirmed(e.target.checked)}
-                      className="h-4 w-4 rounded border-gray-300 text-emerald-600"
+                      className="h-4 w-4 rounded border-line-strong text-success"
                     />
                     Já criei e conferi este cupom ativo dentro da minha conta TikTok Seller Center
                   </label>
@@ -1207,13 +1207,13 @@ export function TikTokExternalCampaignsPanel({
                       value={cpnEvidence}
                       onChange={(e) => setCpnEvidence(e.target.value)}
                       placeholder="Evidência obrigatória: ex. ID Promoção #CPN-98234 conferido no Seller Center"
-                      className="min-h-[40px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs"
+                      className="min-h-[40px] w-full rounded-lg border border-line bg-white px-3 py-2 text-xs"
                     />
                   )}
                 </div>
               </div>
 
-              <ol className="rounded-lg border border-gray-200 bg-gray-50 p-3.5 text-xs text-gray-700 list-decimal list-inside space-y-1">
+              <ol className="rounded-lg border border-line bg-subtle p-3.5 text-xs text-muted list-decimal list-inside space-y-1">
                 {COUPON_GUIDED_STEPS.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
@@ -1248,22 +1248,22 @@ export function TikTokExternalCampaignsPanel({
               {state.officialCoupons.map((cpn) => (
                 <div
                   key={cpn.id}
-                  className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-3"
+                  className="rounded-xl border border-line bg-white p-4 sm:p-5 space-y-3"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 space-y-1">
-                      <p className="text-[11px] font-semibold text-gray-500">
+                      <p className="text-[11px] font-semibold text-faint">
                         {cpn.storeName} · Validade {formatDateBR(cpn.validUntil)} ·{' '}
                         {cpn.availableQuantity} un.
                       </p>
-                      <h4 className="text-sm font-bold text-gray-900">{cpn.couponName}</h4>
-                      <p className="text-xs text-gray-600">
+                      <h4 className="text-sm font-bold text-ink">{cpn.couponName}</h4>
+                      <p className="text-xs text-muted">
                         Produtos elegíveis: {cpn.eligibleProducts} · Compra mín.:{' '}
                         <span className="font-mono">{formatBRL(cpn.minPurchaseBrl)}</span>
                       </p>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-mono text-sm font-bold text-emerald-900 tabular-nums">
+                      <span className="rounded-lg border border-success/25 bg-success-soft px-3 py-1.5 font-mono text-sm font-bold text-success tabular-nums">
                         {cpn.discountType === 'percentual'
                           ? `${cpn.discountValue}% OFF`
                           : `${formatBRL(cpn.discountValue)} OFF`}
@@ -1277,9 +1277,9 @@ export function TikTokExternalCampaignsPanel({
                       </button>
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 gap-2 rounded-lg border border-gray-100 bg-gray-50/70 p-3 text-xs sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-2 rounded-lg border border-subtle bg-subtle/70 p-3 text-xs sm:grid-cols-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-gray-500">
+                      <p className="text-[10px] font-semibold uppercase text-faint">
                         Status Interno (Mansory)
                       </p>
                       <StatusText
@@ -1288,7 +1288,7 @@ export function TikTokExternalCampaignsPanel({
                       />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-gray-500">
+                      <p className="text-[10px] font-semibold uppercase text-faint">
                         Status Externo (TikTok Shop)
                       </p>
                       <StatusText
@@ -1301,7 +1301,7 @@ export function TikTokExternalCampaignsPanel({
                       />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-gray-500">
+                      <p className="text-[10px] font-semibold uppercase text-faint">
                         Recurso Oficial
                       </p>
                       {cpn.officialLink ? (
@@ -1309,12 +1309,12 @@ export function TikTokExternalCampaignsPanel({
                           href={safeHttpHref(cpn.officialLink)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline"
+                          className="inline-flex items-center gap-1 font-medium text-success hover:underline"
                         >
                           Abrir no TikTok Shop <ExternalLink className="h-3 w-3" />
                         </a>
                       ) : (
-                        <span className="text-gray-500">
+                        <span className="text-faint">
                           {cpn.couponCodeRef ? `Ref. ${cpn.couponCodeRef}` : 'Sem link oficial'}
                         </span>
                       )}
@@ -1334,10 +1334,10 @@ export function TikTokExternalCampaignsPanel({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-gray-900">
+              <h3 className="text-sm font-bold text-ink">
                 Campanhas de Amostras Grátis (Free Samples no TikTok Shop)
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-faint">
                 Habilite Free Samples no TikTok Shop Affiliate Center e cole o link oficial. O
                 Creator solicita diretamente no TikTok Shop e você acompanha/confirma as etapas
                 reais aqui.
@@ -1356,16 +1356,16 @@ export function TikTokExternalCampaignsPanel({
           {showSampleForm && (
             <form
               onSubmit={handleCreateSample}
-              className="rounded-xl border border-gray-200 bg-white p-5 space-y-4"
+              className="rounded-xl border border-line bg-white p-5 space-y-4"
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">Produto *</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">Produto *</label>
                   <select
                     required
                     value={smpProdId}
                     onChange={(e) => setSmpProdId(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                   >
                     {sellerProducts.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -1375,7 +1375,7 @@ export function TikTokExternalCampaignsPanel({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Qtd. Amostras *
                   </label>
                   <input
@@ -1384,33 +1384,33 @@ export function TikTokExternalCampaignsPanel({
                     required
                     value={smpQty}
                     onChange={(e) => setSmpQty(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">Score mín.</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">Score mín.</label>
                   <input
                     type="number"
                     min={0}
                     max={1000}
                     value={smpMinScore}
                     onChange={(e) => setSmpMinScore(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-sm"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">Prazo *</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">Prazo *</label>
                   <input
                     type="date"
                     required
                     value={smpDeadline}
                     onChange={(e) => setSmpDeadline(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-xs"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 font-mono text-xs"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Modalidade no TikTok Shop
                   </label>
                   <select
@@ -1420,14 +1420,14 @@ export function TikTokExternalCampaignsPanel({
                         e.target.value as 'Open Collaboration' | 'Target Collaboration'
                       )
                     }
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                   >
                     <option value="Open Collaboration">Open Collaboration</option>
                     <option value="Target Collaboration">Target Collaboration</option>
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Aprovação no TikTok Shop
                   </label>
                   <select
@@ -1435,38 +1435,38 @@ export function TikTokExternalCampaignsPanel({
                     onChange={(e) =>
                       setSmpApprovalMode(e.target.value as 'manual' | 'automatic')
                     }
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                   >
                     <option value="manual">Aprovação manual pelo Seller</option>
                     <option value="automatic">Aprovação automática (configurada no TikTok)</option>
                   </select>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Creators elegíveis
                   </label>
                   <input
                     type="text"
                     value={smpScope}
                     onChange={(e) => setSmpScope(e.target.value)}
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                 </div>
 
                 <div className="sm:col-span-6">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Regras da amostra
                   </label>
                   <textarea
                     rows={2}
                     value={smpRules}
                     onChange={(e) => setSmpRules(e.target.value)}
-                    className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                 </div>
 
                 <div className="sm:col-span-6">
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Link oficial da colaboração com Free Samples habilitado no TikTok Shop
                   </label>
                   <input
@@ -1474,17 +1474,17 @@ export function TikTokExternalCampaignsPanel({
                     value={smpLink}
                     onChange={(e) => setSmpLink(e.target.value)}
                     placeholder="https://shop.tiktok.com/view/product/..."
-                    className="min-h-[42px] w-full rounded-lg border border-gray-200 px-3 py-2 text-sm"
+                    className="min-h-[42px] w-full rounded-lg border border-line px-3 py-2 text-sm"
                   />
                 </div>
 
-                <div className="sm:col-span-6 rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-2">
-                  <label className="flex items-center gap-2 text-xs font-semibold text-gray-900 cursor-pointer">
+                <div className="sm:col-span-6 rounded-lg border border-line bg-subtle p-3 space-y-2">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
                     <input
                       type="checkbox"
                       checked={smpConfirmed}
                       onChange={(e) => setSmpConfirmed(e.target.checked)}
-                      className="h-4 w-4 rounded border-gray-300 text-emerald-600"
+                      className="h-4 w-4 rounded border-line-strong text-success"
                     />
                     Já habilitei Free Samples no TikTok Shop Affiliate Center e conferi o link acima
                   </label>
@@ -1495,19 +1495,19 @@ export function TikTokExternalCampaignsPanel({
                       value={smpEvidence}
                       onChange={(e) => setSmpEvidence(e.target.value)}
                       placeholder="Evidência obrigatória: ex. Free Samples 20 un. habilitado em Open Collaboration"
-                      className="min-h-[40px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs"
+                      className="min-h-[40px] w-full rounded-lg border border-line bg-white px-3 py-2 text-xs"
                     />
                   )}
                 </div>
               </div>
 
               {/* Guided 9-Step Free Samples Checklist */}
-              <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-2">
-                <p className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                  <ListChecks className="h-4 w-4 text-emerald-700" />
+              <div className="rounded-xl border border-line bg-subtle p-4 space-y-2">
+                <p className="text-xs font-bold text-ink flex items-center gap-1.5">
+                  <ListChecks className="h-4 w-4 text-success" />
                   Checklist obrigatório de Free Samples no TikTok Shop (9 passos)
                 </p>
-                <ol className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 text-xs text-gray-700 list-decimal list-inside">
+                <ol className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 text-xs text-muted list-decimal list-inside">
                   {SAMPLE_GUIDED_STEPS.map((s, i) => (
                     <li key={i}>{s}</li>
                   ))}
@@ -1543,22 +1543,22 @@ export function TikTokExternalCampaignsPanel({
               {state.sampleCampaigns.map((camp) => (
                 <div
                   key={camp.id}
-                  className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-3"
+                  className="rounded-xl border border-line bg-white p-4 sm:p-5 space-y-3"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex items-start gap-3 min-w-0">
                       <img
                         src={camp.productImageUrl}
                         alt={camp.productName}
-                        className={`h-14 w-14 rounded-lg border border-gray-200 object-cover shrink-0 ${getDashboardImageObjectPosition(camp.productImageUrl)}`}
+                        className={`h-14 w-14 rounded-lg border border-line object-cover shrink-0 ${getDashboardImageObjectPosition(camp.productImageUrl)}`}
                       />
                       <div className="min-w-0 space-y-0.5">
-                        <p className="text-[11px] font-semibold text-gray-500">
+                        <p className="text-[11px] font-semibold text-faint">
                           {camp.storeName} · {camp.collaborationMode} · Aprovação{' '}
                           {camp.approvalMode === 'manual' ? 'Manual' : 'Automática'}
                         </p>
-                        <h4 className="text-sm font-bold text-gray-900">{camp.productName}</h4>
-                        <p className="text-xs text-gray-600 font-mono">
+                        <h4 className="text-sm font-bold text-ink">{camp.productName}</h4>
+                        <p className="text-xs text-muted font-mono">
                           {camp.sampleQuantity} amostras · Comissão {camp.commissionPct}% · Prazo{' '}
                           {formatDateBR(camp.deadline)} · {camp.requests.length} pedido(s)
                           acompanhado(s)
@@ -1569,15 +1569,15 @@ export function TikTokExternalCampaignsPanel({
                     <button
                       type="button"
                       onClick={() => openSampleDrawer(camp)}
-                      className="min-h-[40px] rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-white hover:bg-gray-800 shrink-0"
+                      className="min-h-[40px] rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-white hover:bg-ink shrink-0"
                     >
                       Gerenciar & Pedidos ({camp.requests.length})
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-2 rounded-lg border border-gray-100 bg-gray-50/70 p-3 text-xs sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-2 rounded-lg border border-subtle bg-subtle/70 p-3 text-xs sm:grid-cols-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-gray-500">
+                      <p className="text-[10px] font-semibold uppercase text-faint">
                         Status Interno (Mansory)
                       </p>
                       <StatusText
@@ -1590,7 +1590,7 @@ export function TikTokExternalCampaignsPanel({
                       />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-gray-500">
+                      <p className="text-[10px] font-semibold uppercase text-faint">
                         Status Externo (TikTok Shop)
                       </p>
                       <StatusText
@@ -1603,7 +1603,7 @@ export function TikTokExternalCampaignsPanel({
                       />
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase text-gray-500">
+                      <p className="text-[10px] font-semibold uppercase text-faint">
                         Link Oficial Free Samples
                       </p>
                       {camp.officialLink ? (
@@ -1611,12 +1611,12 @@ export function TikTokExternalCampaignsPanel({
                           href={safeHttpHref(camp.officialLink)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline"
+                          className="inline-flex items-center gap-1 font-medium text-success hover:underline"
                         >
                           Abrir link oficial <ExternalLink className="h-3 w-3" />
                         </a>
                       ) : (
-                        <span className="text-amber-700 font-medium">Aguardando link oficial</span>
+                        <span className="text-warning font-medium">Aguardando link oficial</span>
                       )}
                     </div>
                   </div>
@@ -1642,12 +1642,12 @@ export function TikTokExternalCampaignsPanel({
       >
         {liveSelectedComm && (
           <form onSubmit={handleSaveCommissionUpdate} className="space-y-4">
-            <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5 text-xs space-y-2">
-              <p className="font-bold text-gray-900 flex items-center gap-1.5">
-                <ClipboardCheck className="h-4 w-4 text-emerald-700" />
+            <div className="rounded-xl border border-line bg-subtle p-3.5 text-xs space-y-2">
+              <p className="font-bold text-ink flex items-center gap-1.5">
+                <ClipboardCheck className="h-4 w-4 text-success" />
                 Checklist no TikTok Shop Affiliate Center
               </p>
-              <ol className="list-decimal list-inside space-y-1 text-gray-700">
+              <ol className="list-decimal list-inside space-y-1 text-muted">
                 {COMMISSION_GUIDED_STEPS.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
@@ -1656,7 +1656,7 @@ export function TikTokExternalCampaignsPanel({
                 href={TIKTOK_AFFILIATE_CENTER_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline pt-1"
+                className="inline-flex items-center gap-1 font-semibold text-success hover:underline pt-1"
               >
                 Abrir TikTok Shop Affiliate Center <ExternalLink className="h-3.5 w-3.5" />
               </a>
@@ -1664,7 +1664,7 @@ export function TikTokExternalCampaignsPanel({
 
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-800">
+                <label className="mb-1 block text-xs font-semibold text-ink">
                   Link oficial gerado pelo TikTok Shop
                 </label>
                 <div className="flex gap-2">
@@ -1673,25 +1673,25 @@ export function TikTokExternalCampaignsPanel({
                     value={editCommLink}
                     onChange={(e) => setEditCommLink(e.target.value)}
                     placeholder="https://shop.tiktok.com/view/collaboration/..."
-                    className="min-h-[40px] flex-1 rounded-lg border border-gray-200 px-3 py-2 text-xs"
+                    className="min-h-[40px] flex-1 rounded-lg border border-line px-3 py-2 text-xs"
                   />
                   <button
                     type="button"
                     disabled={inspectBusy || !editCommLink.trim()}
                     onClick={() => void inspectOfficialLink(editCommLink)}
-                    className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-line bg-white px-3 text-xs font-semibold text-muted hover:bg-subtle disabled:opacity-50"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${inspectBusy ? 'animate-spin' : ''}`} />
                     Validar
                   </button>
                 </div>
                 {inspectMessage && (
-                  <p className="mt-1 text-[11px] text-gray-600">{inspectMessage}</p>
+                  <p className="mt-1 text-[11px] text-muted">{inspectMessage}</p>
                 )}
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-800">
+                <label className="mb-1 block text-xs font-semibold text-ink">
                   ID / Referência externa da colaboração (opcional)
                 </label>
                 <input
@@ -1699,18 +1699,18 @@ export function TikTokExternalCampaignsPanel({
                   value={editCommExternalId}
                   onChange={(e) => setEditCommExternalId(e.target.value)}
                   placeholder="Ex.: TARGET-739201"
-                  className="min-h-[40px] w-full rounded-lg border border-gray-200 px-3 py-2 font-mono text-xs"
+                  className="min-h-[40px] w-full rounded-lg border border-line px-3 py-2 font-mono text-xs"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-800">
+                <label className="mb-1 block text-xs font-semibold text-ink">
                   Status Interno (Mansory — 9 estágios oficiais)
                 </label>
                 <select
                   value={editCommInternal}
                   onChange={(e) => setEditCommInternal(e.target.value as CommissionInternalStatus)}
-                  className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium"
+                  className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-xs font-medium"
                 >
                   {ALL_COMMISSION_INTERNAL_STATUSES.map((st) => (
                     <option key={st} value={st}>
@@ -1721,7 +1721,7 @@ export function TikTokExternalCampaignsPanel({
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-800">
+                <label className="mb-1 block text-xs font-semibold text-ink">
                   Status Externo Confirmado no TikTok Shop
                 </label>
                 <select
@@ -1729,7 +1729,7 @@ export function TikTokExternalCampaignsPanel({
                   onChange={(e) =>
                     setEditCommExternal(e.target.value as CommissionExternalStatusConfirmed)
                   }
-                  className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium"
+                  className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-xs font-medium"
                 >
                   {ALL_COMMISSION_EXTERNAL_STATUSES.map((st) => (
                     <option key={st} value={st}>
@@ -1740,7 +1740,7 @@ export function TikTokExternalCampaignsPanel({
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-800">
+                <label className="mb-1 block text-xs font-semibold text-ink">
                   Responsável pela confirmação (Seller) *
                 </label>
                 <input
@@ -1748,12 +1748,12 @@ export function TikTokExternalCampaignsPanel({
                   required
                   value={editCommConfirmedBy}
                   onChange={(e) => setEditCommConfirmedBy(e.target.value)}
-                  className="min-h-[40px] w-full rounded-lg border border-gray-200 px-3 py-2 text-xs"
+                  className="min-h-[40px] w-full rounded-lg border border-line px-3 py-2 text-xs"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-800">
+                <label className="mb-1 block text-xs font-semibold text-ink">
                   Evidência / Observação da conferência no TikTok Shop
                   {editCommExternal === 'Colaboração ativa e comissão confirmada' ? ' *' : ''}
                 </label>
@@ -1763,13 +1763,13 @@ export function TikTokExternalCampaignsPanel({
                   value={editCommEvidence}
                   onChange={(e) => setEditCommEvidence(e.target.value)}
                   placeholder="Ex.: Target Collaboration #TARGET-739201 enviada e ativa no Affiliate Center com 15%."
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs"
+                  className="w-full rounded-lg border border-line px-3 py-2 text-xs"
                 />
               </div>
             </div>
 
-            <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-[11px] text-amber-950 flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+            <div className="rounded-lg border border-warning/25 bg-warning-soft/70 p-3 text-[11px] text-warning flex items-start gap-2">
+              <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
               <span>
                 Somente marque <strong>Comissão confirmada</strong> após conferir no TikTok Shop
                 Affiliate Center que a colaboração está realmente ativa.
@@ -1799,7 +1799,7 @@ export function TikTokExternalCampaignsPanel({
         {liveSelectedCoupon && (
           <form onSubmit={handleSaveCouponUpdate} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-800">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Link oficial TikTok Shop
               </label>
               <input
@@ -1807,11 +1807,11 @@ export function TikTokExternalCampaignsPanel({
                 value={editCpnLink}
                 onChange={(e) => setEditCpnLink(e.target.value)}
                 placeholder="https://shop.tiktok.com/..."
-                className="min-h-[40px] w-full rounded-lg border border-gray-200 px-3 py-2 text-xs"
+                className="min-h-[40px] w-full rounded-lg border border-line px-3 py-2 text-xs"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-800">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Status Interno (Mansory)
               </label>
               <select
@@ -1819,7 +1819,7 @@ export function TikTokExternalCampaignsPanel({
                 onChange={(e) =>
                   setEditCpnInternal(e.target.value as OfficialCouponInternalStatus)
                 }
-                className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs"
+                className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-xs"
               >
                 {(
                   [
@@ -1839,7 +1839,7 @@ export function TikTokExternalCampaignsPanel({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-800">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Status Externo Confirmado (TikTok Shop)
               </label>
               <select
@@ -1847,7 +1847,7 @@ export function TikTokExternalCampaignsPanel({
                 onChange={(e) =>
                   setEditCpnExternal(e.target.value as OfficialCouponExternalStatusConfirmed)
                 }
-                className="min-h-[42px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs"
+                className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-xs"
               >
                 {(
                   [
@@ -1865,7 +1865,7 @@ export function TikTokExternalCampaignsPanel({
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-800">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Responsável pela conferência *
               </label>
               <input
@@ -1873,11 +1873,11 @@ export function TikTokExternalCampaignsPanel({
                 required
                 value={editCpnConfirmedBy}
                 onChange={(e) => setEditCpnConfirmedBy(e.target.value)}
-                className="min-h-[40px] w-full rounded-lg border border-gray-200 px-3 py-2 text-xs"
+                className="min-h-[40px] w-full rounded-lg border border-line px-3 py-2 text-xs"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-800">
+              <label className="mb-1 block text-xs font-semibold text-ink">
                 Evidência / ID no TikTok Seller Center
               </label>
               <textarea
@@ -1885,7 +1885,7 @@ export function TikTokExternalCampaignsPanel({
                 value={editCpnEvidence}
                 onChange={(e) => setEditCpnEvidence(e.target.value)}
                 placeholder="Ex.: Cupom #CPN-849201 ativo em Promoções no Seller Center."
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs"
+                className="w-full rounded-lg border border-line px-3 py-2 text-xs"
               />
             </div>
             <button
@@ -1919,26 +1919,26 @@ export function TikTokExternalCampaignsPanel({
             {/* Part A: Campaign Status & Official Link */}
             <form
               onSubmit={handleSaveSampleUpdate}
-              className="space-y-3 rounded-xl border border-gray-200 bg-gray-50/70 p-4"
+              className="space-y-3 rounded-xl border border-line bg-subtle/70 p-4"
             >
-              <h4 className="text-xs font-bold uppercase tracking-wide text-gray-800 flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+              <h4 className="text-xs font-bold uppercase tracking-wide text-ink flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-success" />
                 1. Configuração Free Samples no TikTok Shop
               </h4>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-700">
+                <label className="mb-1 block text-xs font-medium text-muted">
                   Link oficial Free Samples (TikTok Shop)
                 </label>
                 <input
                   type="url"
                   value={editSmpLink}
                   onChange={(e) => setEditSmpLink(e.target.value)}
-                  className="min-h-[40px] w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs"
+                  className="min-h-[40px] w-full rounded-lg border border-line bg-white px-3 py-2 text-xs"
                 />
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Status Interno (Mansory)
                   </label>
                   <select
@@ -1946,7 +1946,7 @@ export function TikTokExternalCampaignsPanel({
                     onChange={(e) =>
                       setEditSmpInternal(e.target.value as SampleCampaignInternalStatus)
                     }
-                    className="min-h-[40px] w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs"
+                    className="min-h-[40px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs"
                   >
                     {(
                       [
@@ -1966,7 +1966,7 @@ export function TikTokExternalCampaignsPanel({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     Status Externo (TikTok Shop)
                   </label>
                   <select
@@ -1974,7 +1974,7 @@ export function TikTokExternalCampaignsPanel({
                     onChange={(e) =>
                       setEditSmpExternal(e.target.value as SampleCampaignExternalStatusConfirmed)
                     }
-                    className="min-h-[40px] w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs"
+                    className="min-h-[40px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs"
                   >
                     {(
                       [
@@ -1999,14 +1999,14 @@ export function TikTokExternalCampaignsPanel({
                   value={editSmpConfirmedBy}
                   onChange={(e) => setEditSmpConfirmedBy(e.target.value)}
                   placeholder="Responsável (Seller)"
-                  className="min-h-[38px] rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs"
+                  className="min-h-[38px] rounded-lg border border-line bg-white px-3 py-1.5 text-xs"
                 />
                 <input
                   type="text"
                   value={editSmpEvidence}
                   onChange={(e) => setEditSmpEvidence(e.target.value)}
                   placeholder="Evidência / ID no TikTok Shop"
-                  className="min-h-[38px] rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs"
+                  className="min-h-[38px] rounded-lg border border-line bg-white px-3 py-1.5 text-xs"
                 />
               </div>
               <button
@@ -2021,22 +2021,22 @@ export function TikTokExternalCampaignsPanel({
             {/* Part B: Manual Approval & Real Order Tracking */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-xs font-bold uppercase tracking-wide text-gray-800 flex items-center gap-1.5">
-                  <Truck className="h-4 w-4 text-emerald-700" />
+                <h4 className="text-xs font-bold uppercase tracking-wide text-ink flex items-center gap-1.5">
+                  <Truck className="h-4 w-4 text-success" />
                   2. Acompanhamento de Solicitações & Aprovação Manual
                 </h4>
                 <a
                   href={TIKTOK_SELLER_CENTER_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-success hover:underline"
                 >
                   Aprovar / Recusar no TikTok Seller Center
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
 
-              <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-[11px] text-amber-950">
+              <div className="rounded-lg border border-warning/25 bg-warning-soft/70 p-3 text-[11px] text-warning">
                 Quando a aprovação for manual, aprove ou recuse a solicitação dentro do{' '}
                 <strong>TikTok Seller Center</strong> e atualize abaixo o status confirmado com data,
                 responsável e ID do pedido/evidência. A Mansory nunca aprova amostras
@@ -2045,16 +2045,16 @@ export function TikTokExternalCampaignsPanel({
 
               <form
                 onSubmit={handleSaveSampleRequest}
-                className="rounded-xl border border-gray-200 bg-white p-3.5 space-y-2.5"
+                className="rounded-xl border border-line bg-white p-3.5 space-y-2.5"
               >
-                <p className="text-xs font-bold text-gray-900">
+                <p className="text-xs font-bold text-ink">
                   {reqEditId
                     ? 'Atualizar pedido de amostra existente'
                     : 'Registrar / atualizar solicitação confirmada no TikTok Shop'}
                 </p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-gray-600">
+                    <label className="mb-1 block text-[11px] font-medium text-muted">
                       Criador
                     </label>
                     {state.creators.length > 0 ? (
@@ -2065,7 +2065,7 @@ export function TikTokExternalCampaignsPanel({
                           const found = state.creators.find((c) => c.id === e.target.value);
                           if (found) setReqCreatorName(found.name);
                         }}
-                        className="min-h-[38px] w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs"
+                        className="min-h-[38px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs"
                       >
                         {state.creators.map((cr) => (
                           <option key={cr.id} value={cr.id}>
@@ -2080,12 +2080,12 @@ export function TikTokExternalCampaignsPanel({
                         value={reqCreatorName}
                         onChange={(e) => setReqCreatorName(e.target.value)}
                         placeholder="Nome / @ do Criador"
-                        className="min-h-[38px] w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs"
+                        className="min-h-[38px] w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
                       />
                     )}
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-gray-600">
+                    <label className="mb-1 block text-[11px] font-medium text-muted">
                       Etapa confirmada no TikTok Shop
                     </label>
                     <select
@@ -2093,7 +2093,7 @@ export function TikTokExternalCampaignsPanel({
                       onChange={(e) =>
                         setReqStatus(e.target.value as SampleRequestTrackingStatus)
                       }
-                      className="min-h-[38px] w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs"
+                      className="min-h-[38px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs"
                     >
                       {SAMPLE_REQUEST_STATUS_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -2103,7 +2103,7 @@ export function TikTokExternalCampaignsPanel({
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-gray-600">
+                    <label className="mb-1 block text-[11px] font-medium text-muted">
                       ID do Pedido no TikTok Shop
                     </label>
                     <input
@@ -2111,11 +2111,11 @@ export function TikTokExternalCampaignsPanel({
                       value={reqOrderId}
                       onChange={(e) => setReqOrderId(e.target.value)}
                       placeholder="Ex.: TTS-SMP-578192"
-                      className="min-h-[38px] w-full rounded-lg border border-gray-200 px-2.5 py-1.5 font-mono text-xs"
+                      className="min-h-[38px] w-full rounded-lg border border-line px-2.5 py-1.5 font-mono text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-gray-600">
+                    <label className="mb-1 block text-[11px] font-medium text-muted">
                       Código de rastreio (se enviado)
                     </label>
                     <input
@@ -2123,11 +2123,11 @@ export function TikTokExternalCampaignsPanel({
                       value={reqTracking}
                       onChange={(e) => setReqTracking(e.target.value)}
                       placeholder="Ex.: BR892103441XX"
-                      className="min-h-[38px] w-full rounded-lg border border-gray-200 px-2.5 py-1.5 font-mono text-xs"
+                      className="min-h-[38px] w-full rounded-lg border border-line px-2.5 py-1.5 font-mono text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-gray-600">
+                    <label className="mb-1 block text-[11px] font-medium text-muted">
                       Responsável (Lojista) *
                     </label>
                     <input
@@ -2135,11 +2135,11 @@ export function TikTokExternalCampaignsPanel({
                       required
                       value={reqConfirmedBy}
                       onChange={(e) => setReqConfirmedBy(e.target.value)}
-                      className="min-h-[38px] w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs"
+                      className="min-h-[38px] w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[11px] font-medium text-gray-600">
+                    <label className="mb-1 block text-[11px] font-medium text-muted">
                       Evidência da conferência *
                     </label>
                     <input
@@ -2148,7 +2148,7 @@ export function TikTokExternalCampaignsPanel({
                       value={reqEvidence}
                       onChange={(e) => setReqEvidence(e.target.value)}
                       placeholder="Ex.: Aprovado no TikTok Seller Center em Amostras Grátis"
-                      className="min-h-[38px] w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs"
+                      className="min-h-[38px] w-full rounded-lg border border-line px-2.5 py-1.5 text-xs"
                     />
                   </div>
                 </div>
@@ -2180,16 +2180,16 @@ export function TikTokExternalCampaignsPanel({
               {/* Tracked Requests List */}
               {liveSelectedSample.requests.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase text-gray-500">
+                  <p className="text-[11px] font-semibold uppercase text-faint">
                     Solicitações e Pedidos Registrados ({liveSelectedSample.requests.length})
                   </p>
                   {liveSelectedSample.requests.map((req) => (
                     <div
                       key={req.requestId}
-                      className="rounded-lg border border-gray-200 bg-white p-3 text-xs space-y-1.5"
+                      className="rounded-lg border border-line bg-white p-3 text-xs space-y-1.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-gray-900">{req.creatorName}</span>
+                        <span className="font-bold text-ink">{req.creatorName}</span>
                         <button
                           type="button"
                           onClick={() => {
@@ -2202,12 +2202,12 @@ export function TikTokExternalCampaignsPanel({
                             setReqConfirmedBy(req.confirmedBy || '');
                             setReqEvidence(req.evidence || '');
                           }}
-                          className="text-[11px] font-semibold text-emerald-700 hover:underline"
+                          className="text-[11px] font-semibold text-success hover:underline"
                         >
                           Atualizar status
                         </button>
                       </div>
-                      <p className="text-gray-600">
+                      <p className="text-muted">
                         Status:{' '}
                         <strong>
                           {SAMPLE_REQUEST_STATUS_OPTIONS.find((o) => o.value === req.status)?.label ||
@@ -2215,7 +2215,7 @@ export function TikTokExternalCampaignsPanel({
                         </strong>
                         {req.externalOrderId ? ` · Pedido ${req.externalOrderId}` : ''}
                       </p>
-                      <p className="text-[11px] text-gray-500">
+                      <p className="text-[11px] text-faint">
                         Confirmado por {req.confirmedBy} em {formatDateTimeBR(req.confirmedAt)} ·{' '}
                         {req.evidence}
                       </p>

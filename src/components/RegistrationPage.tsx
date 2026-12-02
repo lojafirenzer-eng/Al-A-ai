@@ -719,7 +719,7 @@ export function RegistrationPage({
             </div>
 
             {errors.general && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-800">
+              <div className="flex items-start gap-2.5 rounded-xl border border-danger/25 bg-danger-soft px-3.5 py-3 text-xs text-danger">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{errors.general}</span>
               </div>
@@ -732,7 +732,7 @@ export function RegistrationPage({
               </div>
             )}
             {user && !user.emailVerified && !authNotice && (
-              <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-900">
+              <div role="status" className="rounded-xl border border-warning/25 bg-warning-soft px-3.5 py-3 text-xs text-warning">
                 Falta confirmar o e-mail {user.email}. Abra o link que enviamos e volte para continuar.
               </div>
             )}
@@ -764,7 +764,7 @@ export function RegistrationPage({
                   className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 transition-all"
                 />
                 {errors.email && (
-                  <p className="text-xs font-medium text-rose-600">{errors.email}</p>
+                  <p className="text-xs font-medium text-danger">{errors.email}</p>
                 )}
               </div>
 
@@ -785,7 +785,7 @@ export function RegistrationPage({
                   aria-invalid={Boolean(errors.password)}
                   className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 transition-all"
                 />
-                {errors.password && <p className="text-xs font-medium text-rose-600">{errors.password}</p>}
+                {errors.password && <p className="text-xs font-medium text-danger">{errors.password}</p>}
                 {authMode === 'login' && (
                   <button type="button" onClick={() => void handleForgotPassword()} className="text-xs font-semibold text-brand-strong hover:underline">
                     Esqueci minha senha
@@ -953,7 +953,7 @@ export function RegistrationPage({
                     placeholder="Seu nome completo"
                     className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
-                  {errors.name && <p className="text-xs font-medium text-rose-600">{errors.name}</p>}
+                  {errors.name && <p className="text-xs font-medium text-danger">{errors.name}</p>}
                 </div>
 
                 {/* TikTok @ */}
@@ -970,7 +970,7 @@ export function RegistrationPage({
                     className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.tiktokHandle && (
-                    <p className="text-xs font-medium text-rose-600">{errors.tiktokHandle}</p>
+                    <p className="text-xs font-medium text-danger">{errors.tiktokHandle}</p>
                   )}
                 </div>
 
@@ -988,7 +988,7 @@ export function RegistrationPage({
                     className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.tiktokUrl && (
-                    <p className="text-xs font-medium text-rose-600">{errors.tiktokUrl}</p>
+                    <p className="text-xs font-medium text-danger">{errors.tiktokUrl}</p>
                   )}
                 </div>
 
@@ -1015,7 +1015,7 @@ export function RegistrationPage({
                       />
                     </div>
                     {errors.whatsapp && (
-                      <p className="text-xs font-medium text-rose-600">{errors.whatsapp}</p>
+                      <p className="text-xs font-medium text-danger">{errors.whatsapp}</p>
                     )}
                   </div>
 
@@ -1055,7 +1055,7 @@ export function RegistrationPage({
                     className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.nicheText && (
-                    <p className="text-xs font-medium text-rose-600">{errors.nicheText}</p>
+                    <p className="text-xs font-medium text-danger">{errors.nicheText}</p>
                   )}
                 </div>
 
@@ -1073,7 +1073,7 @@ export function RegistrationPage({
                     className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.videoLink1 && (
-                    <p className="text-xs font-medium text-rose-600">{errors.videoLink1}</p>
+                    <p className="text-xs font-medium text-danger">{errors.videoLink1}</p>
                   )}
                 </div>
 
@@ -1156,7 +1156,7 @@ export function RegistrationPage({
                       className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                     {errors.brandName && (
-                      <p className="text-xs font-medium text-rose-600">{errors.brandName}</p>
+                      <p className="text-xs font-medium text-danger">{errors.brandName}</p>
                     )}
                   </div>
 
@@ -1176,7 +1176,7 @@ export function RegistrationPage({
                       className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                     {errors.brandContactName && (
-                      <p className="text-xs font-medium text-rose-600">
+                      <p className="text-xs font-medium text-danger">
                         {errors.brandContactName}
                       </p>
                     )}
@@ -1217,7 +1217,7 @@ export function RegistrationPage({
                     className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.brandHandle && (
-                    <p className="text-xs font-medium text-rose-600">{errors.brandHandle}</p>
+                    <p className="text-xs font-medium text-danger">{errors.brandHandle}</p>
                   )}
                 </div>
 
@@ -1243,7 +1243,7 @@ export function RegistrationPage({
                     />
                   </div>
                   {errors.whatsapp && (
-                    <p className="text-xs font-medium text-rose-600">{errors.whatsapp}</p>
+                    <p className="text-xs font-medium text-danger">{errors.whatsapp}</p>
                   )}
                 </div>
 
@@ -1267,7 +1267,7 @@ export function RegistrationPage({
                     className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.brandNiche && (
-                    <p className="text-xs font-medium text-rose-600">{errors.brandNiche}</p>
+                    <p className="text-xs font-medium text-danger">{errors.brandNiche}</p>
                   )}
                 </div>
 
@@ -1459,12 +1459,12 @@ export function RegistrationPage({
                 </span>
               </label>
               {errors.acceptedTerms && (
-                <p className="text-xs font-medium text-rose-600">{errors.acceptedTerms}</p>
+                <p className="text-xs font-medium text-danger">{errors.acceptedTerms}</p>
               )}
             </div>
 
             {errors.general && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-800">
+              <div className="flex items-start gap-2.5 rounded-xl border border-danger/25 bg-danger-soft px-3.5 py-3 text-xs text-danger">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{errors.general}</span>
               </div>
