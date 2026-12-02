@@ -319,18 +319,23 @@ function WorkspaceShell() {
                       <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand text-white shadow-sm shadow-brand/25">
                         <Sparkles className="h-4 w-4" aria-hidden="true" />
                       </div>
-                      <span className="font-display text-sm font-bold tracking-tight text-ink whitespace-nowrap">
+                      <span className="hidden font-display text-sm font-bold tracking-tight text-ink whitespace-nowrap sm:inline">
                         Mansory
                       </span>
                     </div>
                   </div>
 
                   {/* Zone 2: Admin 3-Environment Switcher */}
-                  <div className="flex items-center rounded-full border border-line bg-subtle p-0.5">
+                  <div
+                    role="group"
+                    aria-label="Ver a plataforma como"
+                    className="flex items-center rounded-full border border-line bg-subtle p-0.5"
+                  >
                     {adminModes.map((m) => (
                       <button
                         key={m.id}
                         type="button"
+                        aria-pressed={state.mode === m.id}
                         onClick={() => setMode(m.id)}
                         className={`min-h-[34px] rounded-full px-3 sm:px-4 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                           state.mode === m.id

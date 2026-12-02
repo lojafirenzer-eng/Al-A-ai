@@ -148,7 +148,7 @@ export function AdminMarketplaceEconomyControls() {
           <div className="grid grid-cols-3 gap-3 text-xs">
             <div>
               <label className="mb-1 block text-faint">1º Lugar (R$)</label>
-              <input
+              <input aria-label="1º Lugar (R$)"
                 type="number"
                 value={dailyCfg.firstPlaceBrl}
                 onChange={(e) =>
@@ -159,7 +159,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">2º Lugar (R$)</label>
-              <input
+              <input aria-label="2º Lugar (R$)"
                 type="number"
                 value={dailyCfg.secondPlaceBrl}
                 onChange={(e) =>
@@ -170,7 +170,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">3º Lugar (R$)</label>
-              <input
+              <input aria-label="3º Lugar (R$)"
                 type="number"
                 value={dailyCfg.thirdPlaceBrl}
                 onChange={(e) =>
@@ -184,7 +184,7 @@ export function AdminMarketplaceEconomyControls() {
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
               <label className="mb-1 block text-faint">Orçamento diário (R$)</label>
-              <input
+              <input aria-label="Orçamento diário (R$)"
                 type="number"
                 value={dailyCfg.dailyBudgetBrl}
                 onChange={(e) =>
@@ -195,7 +195,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Fuso horário oficial</label>
-              <input
+              <input aria-label="Fuso horário oficial"
                 type="text"
                 value={dailyCfg.timezone}
                 onChange={(e) => setDailyCfg((p) => ({ ...p, timezone: e.target.value }))}
@@ -207,7 +207,7 @@ export function AdminMarketplaceEconomyControls() {
           <div className="grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-faint">Pts Vídeo aprovado</label>
-              <input
+              <input aria-label="Pts Vídeo aprovado"
                 type="number"
                 value={dailyCfg.pointsVideoApproved}
                 onChange={(e) =>
@@ -218,7 +218,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Pts Qualidade ≥ 90</label>
-              <input
+              <input aria-label="Pts Qualidade ≥ 90"
                 type="number"
                 value={dailyCfg.pointsExceptionalQuality}
                 onChange={(e) =>
@@ -232,7 +232,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Pts Campanha concluída</label>
-              <input
+              <input aria-label="Pts Campanha concluída"
                 type="number"
                 value={dailyCfg.pointsCampaignCompleted}
                 onChange={(e) =>
@@ -246,7 +246,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Pts Transmissão validada</label>
-              <input
+              <input aria-label="Pts Transmissão validada"
                 type="number"
                 value={dailyCfg.pointsLiveValid}
                 onChange={(e) =>
@@ -257,7 +257,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Pts Meta comercial</label>
-              <input
+              <input aria-label="Pts Meta comercial"
                 type="number"
                 value={dailyCfg.pointsCommercialGoal}
                 onChange={(e) =>
@@ -298,7 +298,7 @@ export function AdminMarketplaceEconomyControls() {
           <div className="grid grid-cols-3 gap-3 text-xs">
             <div>
               <label className="mb-1 block text-faint">Faixa 1 (1–9 víd.)</label>
-              <input
+              <input aria-label="Faixa 1 (1–9 víd.)"
                 type="number"
                 value={econCfg.ccTier1Video}
                 onChange={(e) =>
@@ -309,7 +309,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Faixa 2 (10–19 víd.)</label>
-              <input
+              <input aria-label="Faixa 2 (10–19 víd.)"
                 type="number"
                 value={econCfg.ccTier2Video}
                 onChange={(e) =>
@@ -320,7 +320,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Faixa 3 (20+ víd.)</label>
-              <input
+              <input aria-label="Faixa 3 (20+ víd.)"
                 type="number"
                 value={econCfg.ccTier3Video}
                 onChange={(e) =>
@@ -338,7 +338,7 @@ export function AdminMarketplaceEconomyControls() {
           <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-faint">Bônus Nota ≥ 90 (CC)</label>
-              <input
+              <input aria-label="Bônus Nota ≥ 90 (CC)"
                 type="number"
                 value={econCfg.ccPerExceptionalBonus}
                 onChange={(e) =>
@@ -349,7 +349,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">CC por transmissão validada</label>
-              <input
+              <input aria-label="CC por transmissão validada"
                 type="number"
                 value={econCfg.ccPerValidLive}
                 onChange={(e) =>
@@ -360,7 +360,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Mín. vídeos indicado</label>
-              <input
+              <input aria-label="Mín. vídeos indicado"
                 type="number"
                 min={1}
                 value={econCfg.referralMinValidVideos ?? 30}
@@ -372,7 +372,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Indicação: Indicador (CC)</label>
-              <input
+              <input aria-label="Indicação: Indicador (CC)"
                 type="number"
                 value={econCfg.ccPerReferralCompleted}
                 onChange={(e) =>
@@ -383,7 +383,7 @@ export function AdminMarketplaceEconomyControls() {
             </div>
             <div>
               <label className="mb-1 block text-faint">Indicação: Indicado (CC)</label>
-              <input
+              <input aria-label="Indicação: Indicado (CC)"
                 type="number"
                 value={econCfg.ccPerReferralInvitedBonus ?? 30}
                 onChange={(e) =>
@@ -429,7 +429,7 @@ export function AdminMarketplaceEconomyControls() {
         <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3 lg:grid-cols-6">
           <div>
             <label className="mb-1 block text-faint">Cupons (R$)</label>
-            <input
+            <input aria-label="Cupons (R$)"
               type="number"
               value={budgets.couponsBrl}
               onChange={(e) => setBudgets((p) => ({ ...p, couponsBrl: Number(e.target.value) }))}
@@ -438,7 +438,7 @@ export function AdminMarketplaceEconomyControls() {
           </div>
           <div>
             <label className="mb-1 block text-faint">Leilão Amostras (R$)</label>
-            <input
+            <input aria-label="Leilão Amostras (R$)"
               type="number"
               value={budgets.sampleAuctionBrl}
               onChange={(e) =>
@@ -449,7 +449,7 @@ export function AdminMarketplaceEconomyControls() {
           </div>
           <div>
             <label className="mb-1 block text-faint">Resgate Integral (R$)</label>
-            <input
+            <input aria-label="Resgate Integral (R$)"
               type="number"
               value={budgets.sampleRedemptionBrl}
               onChange={(e) =>
@@ -460,7 +460,7 @@ export function AdminMarketplaceEconomyControls() {
           </div>
           <div>
             <label className="mb-1 block text-faint">Pódio Diário (R$)</label>
-            <input
+            <input aria-label="Pódio Diário (R$)"
               type="number"
               value={budgets.dailyTop3Brl}
               onChange={(e) => setBudgets((p) => ({ ...p, dailyTop3Brl: Number(e.target.value) }))}
@@ -469,7 +469,7 @@ export function AdminMarketplaceEconomyControls() {
           </div>
           <div>
             <label className="mb-1 block text-faint">Desafios (R$)</label>
-            <input
+            <input aria-label="Desafios (R$)"
               type="number"
               value={budgets.challengesBrl}
               onChange={(e) =>
@@ -480,7 +480,7 @@ export function AdminMarketplaceEconomyControls() {
           </div>
           <div>
             <label className="mb-1 block text-faint">Transmissões (R$)</label>
-            <input
+            <input aria-label="Transmissões (R$)"
               type="number"
               value={budgets.livesBrl}
               onChange={(e) => setBudgets((p) => ({ ...p, livesBrl: Number(e.target.value) }))}
@@ -510,14 +510,14 @@ export function AdminMarketplaceEconomyControls() {
           </div>
 
           <form onSubmit={handleAdminCreateCoupon} className="grid grid-cols-2 gap-2 text-xs">
-            <input
+            <input aria-label="Loja parceira"
               type="text"
               value={cpnSeller}
               onChange={(e) => setCpnSeller(e.target.value)}
               placeholder="Loja parceira"
               className="col-span-2 rounded-lg border border-line-strong px-2.5 py-1.5"
             />
-            <input
+            <input aria-label="Título do cupom"
               type="text"
               required
               value={cpnTitle}
@@ -525,21 +525,21 @@ export function AdminMarketplaceEconomyControls() {
               placeholder="Título do cupom"
               className="col-span-2 rounded-lg border border-line-strong px-2.5 py-1.5"
             />
-            <input
+            <input aria-label="Desconto R$"
               type="number"
               value={cpnDiscount}
               onChange={(e) => setCpnDiscount(e.target.value)}
               placeholder="Desconto R$"
               className="rounded-lg border border-line-strong px-2.5 py-1.5 font-mono"
             />
-            <input
+            <input aria-label="Custo CC"
               type="number"
               value={cpnCostCC}
               onChange={(e) => setCpnCostCC(e.target.value)}
               placeholder="Custo CC"
               className="rounded-lg border border-line-strong px-2.5 py-1.5 font-mono"
             />
-            <input
+            <input aria-label="Cotas"
               type="number"
               value={cpnQuota}
               onChange={(e) => setCpnQuota(e.target.value)}
@@ -597,14 +597,14 @@ export function AdminMarketplaceEconomyControls() {
               <option value="full_redemption">Resgate Integral (100% CC)</option>
               <option value="auction">Leilão de Amostra</option>
             </select>
-            <input
+            <input aria-label="Loja"
               type="text"
               value={smpSeller}
               onChange={(e) => setSmpSeller(e.target.value)}
               placeholder="Loja"
               className="rounded-lg border border-line-strong px-2.5 py-1.5"
             />
-            <input
+            <input aria-label="Produto da amostra"
               type="text"
               required
               value={smpName}
@@ -612,7 +612,7 @@ export function AdminMarketplaceEconomyControls() {
               placeholder="Produto da amostra *"
               className="col-span-2 rounded-lg border border-line-strong px-2.5 py-1.5"
             />
-            <input
+            <input aria-label="Valor ref. R$"
               type="number"
               step="0.01"
               value={smpRefBrl}
@@ -620,35 +620,35 @@ export function AdminMarketplaceEconomyControls() {
               placeholder="Valor ref. R$"
               className="rounded-lg border border-line-strong px-2.5 py-1.5 font-mono"
             />
-            <input
+            <input aria-label="Custo / Lance mín. CC"
               type="number"
               value={smpCostCC}
               onChange={(e) => setSmpCostCC(e.target.value)}
               placeholder="Custo / Lance mín. CC"
               className="rounded-lg border border-line-strong px-2.5 py-1.5 font-mono"
             />
-            <input
+            <input aria-label="Estoque un."
               type="number"
               value={smpUnits}
               onChange={(e) => setSmpUnits(e.target.value)}
               placeholder="Estoque un."
               className="rounded-lg border border-line-strong px-2.5 py-1.5 font-mono"
             />
-            <input
+            <input aria-label="Limite/criador"
               type="number"
               value={smpMaxPerCreator}
               onChange={(e) => setSmpMaxPerCreator(e.target.value)}
               placeholder="Limite/criador"
               className="rounded-lg border border-line-strong px-2.5 py-1.5 font-mono"
             />
-            <input
+            <input aria-label="Frete R$"
               type="number"
               value={smpShippingBrl}
               onChange={(e) => setSmpShippingBrl(e.target.value)}
               placeholder="Frete R$"
               className="rounded-lg border border-line-strong px-2.5 py-1.5 font-mono"
             />
-            <input
+            <input aria-label="Pontuação mín."
               type="number"
               value={smpMinScore}
               onChange={(e) => setSmpMinScore(e.target.value)}
@@ -689,7 +689,7 @@ export function AdminMarketplaceEconomyControls() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-faint">Estoque atual:</span>
-                    <input
+                    <input aria-label="Estoque atual"
                       type="number"
                       min={0}
                       value={draftVal}
@@ -726,7 +726,7 @@ export function AdminMarketplaceEconomyControls() {
           onSubmit={handleAdminCreateChallenge}
           className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-6"
         >
-          <input
+          <input aria-label="Título do desafio"
             type="text"
             required
             value={chgTitle}
@@ -742,14 +742,14 @@ export function AdminMarketplaceEconomyControls() {
             <option value="diario">Diário</option>
             <option value="semanal">Semanal</option>
           </select>
-          <input
+          <input aria-label="Métrica (ex.: Vídeos)"
             type="text"
             value={chgMetric}
             onChange={(e) => setChgMetric(e.target.value)}
             placeholder="Métrica (ex.: Vídeos)"
             className="rounded-lg border border-line-strong px-2.5 py-1.5"
           />
-          <input
+          <input aria-label="Meta"
             type="number"
             value={chgTarget}
             onChange={(e) => setChgTarget(e.target.value)}
@@ -772,14 +772,14 @@ export function AdminMarketplaceEconomyControls() {
               className="w-full rounded-lg border border-line-strong px-2 py-1.5 font-mono"
             />
           </div>
-          <input
+          <input aria-label="Descrição objetiva da regra do desafio"
             type="text"
             value={chgDesc}
             onChange={(e) => setChgDesc(e.target.value)}
             placeholder="Descrição objetiva da regra do desafio"
             className="sm:col-span-3 rounded-lg border border-line-strong px-3 py-1.5"
           />
-          <input
+          <input aria-label="Responsável pelo orçamento (Patrocinador)"
             type="text"
             value={chgSponsor}
             onChange={(e) => setChgSponsor(e.target.value)}

@@ -785,7 +785,7 @@ export function SellerModeView({
                     <label className="mb-1 block text-xs font-medium text-muted">
                       Nome do produto TikTok Shop *
                     </label>
-                    <input
+                    <input aria-label="Nome do produto TikTok Shop"
                       type="text"
                       required
                       value={campName}
@@ -796,7 +796,7 @@ export function SellerModeView({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-muted">Categoria</label>
-                    <input
+                    <input aria-label="Categoria"
                       type="text"
                       value={campCategory}
                       onChange={(e) => setCampCategory(e.target.value)}
@@ -805,7 +805,7 @@ export function SellerModeView({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-muted">Preço (R$)</label>
-                    <input
+                    <input aria-label="Preço (R$)"
                       type="number"
                       inputMode="decimal"
                       step="0.01"
@@ -818,7 +818,7 @@ export function SellerModeView({
                     <label className="mb-1 block text-xs font-medium text-muted">
                       Meta vídeos p/ 15%
                     </label>
-                    <input
+                    <input aria-label="Meta vídeos p/ 15%"
                       type="number"
                       inputMode="numeric"
                       value={campTargetVideos}
@@ -830,7 +830,7 @@ export function SellerModeView({
                     <label className="mb-1 block text-xs font-medium text-muted">
                       Pontuação mínima (0–1000)
                     </label>
-                    <input
+                    <input aria-label="Pontuação mínima (0–1000)"
                       type="number"
                       inputMode="numeric"
                       value={campMinScore}
@@ -842,7 +842,7 @@ export function SellerModeView({
                     <label className="mb-1 block text-xs font-medium text-muted">
                       Link oficial afiliado
                     </label>
-                    <input
+                    <input aria-label="Link oficial afiliado"
                       type="url"
                       inputMode="url"
                       value={campLink}
@@ -882,7 +882,7 @@ export function SellerModeView({
                     <label className="mb-1 block text-xs font-medium text-muted">
                       Título do cupom *
                     </label>
-                    <input
+                    <input aria-label="Título do cupom"
                       type="text"
                       required
                       value={cpnTitle}
@@ -892,7 +892,7 @@ export function SellerModeView({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-muted">Desconto (R$)</label>
-                    <input
+                    <input aria-label="Desconto (R$)"
                       type="number"
                       inputMode="numeric"
                       value={cpnDiscount}
@@ -902,7 +902,7 @@ export function SellerModeView({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-muted">Custo (CC)</label>
-                    <input
+                    <input aria-label="Custo (CC)"
                       type="number"
                       inputMode="numeric"
                       value={cpnCostCC}
@@ -940,7 +940,7 @@ export function SellerModeView({
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-muted">Modalidade</label>
-                    <select
+                    <select aria-label="Modalidade"
                       value={smpMode}
                       onChange={(e) => setSmpMode(e.target.value as 'auction' | 'full_redemption')}
                       className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
@@ -953,7 +953,7 @@ export function SellerModeView({
                     <label className="mb-1 block text-xs font-medium text-muted">
                       Produto da amostra *
                     </label>
-                    <input
+                    <input aria-label="Produto da amostra"
                       type="text"
                       required
                       value={smpName}
@@ -964,7 +964,7 @@ export function SellerModeView({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-muted">CC mín./resgate</label>
-                    <input
+                    <input aria-label="CC mín./resgate"
                       type="number"
                       inputMode="numeric"
                       value={smpCostCC}
@@ -974,7 +974,7 @@ export function SellerModeView({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-muted">Unidades</label>
-                    <input
+                    <input aria-label="Unidades"
                       type="number"
                       inputMode="numeric"
                       value={smpUnits}
@@ -1182,7 +1182,7 @@ export function SellerModeView({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Título da campanha ao vivo *
                   </label>
-                  <input
+                  <input aria-label="Título da campanha ao vivo"
                     type="text"
                     required
                     value={lcpTitle}
@@ -1195,7 +1195,7 @@ export function SellerModeView({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Produto em destaque
                   </label>
-                  <input
+                  <input aria-label="Produto em destaque"
                     type="text"
                     value={lcpProd}
                     onChange={(e) => setLcpProd(e.target.value)}
@@ -1204,7 +1204,7 @@ export function SellerModeView({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted">Patrocínio</label>
-                  <select
+                  <select aria-label="Patrocínio"
                     value={lcpSponsor}
                     onChange={(e) =>
                       setLcpSponsor(
@@ -1220,7 +1220,7 @@ export function SellerModeView({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted">Subsídio (%)</label>
-                  <input
+                  <input aria-label="Subsídio (%)"
                     type="number"
                     inputMode="numeric"
                     value={lcpSubsidy}
@@ -1230,7 +1230,7 @@ export function SellerModeView({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted">Comissão (%)</label>
-                  <input
+                  <input aria-label="Comissão (%)"
                     type="number"
                     inputMode="numeric"
                     value={lcpCommission}
@@ -1242,7 +1242,7 @@ export function SellerModeView({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Bônus (Moedas CC)
                   </label>
-                  <input
+                  <input aria-label="Bônus (Moedas CC)"
                     type="number"
                     inputMode="numeric"
                     value={lcpBonusCC}
@@ -1311,7 +1311,7 @@ export function SellerModeView({
                           <option value="Seller + Plataforma">Lojista + Plataforma</option>
                           <option value="Plataforma">Plataforma</option>
                         </select>
-                        <input
+                        <input aria-label="R$"
                           type="number"
                           inputMode="numeric"
                           value={boostBudget}
@@ -1319,7 +1319,7 @@ export function SellerModeView({
                           className="sm:col-span-2 min-h-[42px] rounded-lg border border-line px-2.5 py-1.5 font-mono text-xs"
                           placeholder="R$"
                         />
-                        <input
+                        <input aria-label="Nota ou contraproposta opcional"
                           type="text"
                           value={boostNote}
                           onChange={(e) => setBoostNote(e.target.value)}
@@ -1426,7 +1426,7 @@ export function SellerModeView({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 text-xs">
                 <div>
                   <label className="mb-1 block text-faint">Pontuação mínima</label>
-                  <select
+                  <select aria-label="Pontuação mínima"
                     value={minScoreFilter}
                     onChange={(e) => setMinScoreFilter(Number(e.target.value))}
                     className="min-h-[42px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5 font-mono"
@@ -1440,7 +1440,7 @@ export function SellerModeView({
 
                 <div>
                   <label className="mb-1 block text-faint">Nicho</label>
-                  <select
+                  <select aria-label="Nicho"
                     value={nicheFilter}
                     onChange={(e) => setNicheFilter(e.target.value)}
                     className="min-h-[42px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5"
@@ -1455,7 +1455,7 @@ export function SellerModeView({
 
                 <div>
                   <label className="mb-1 block text-faint">Histórico ao Vivo</label>
-                  <select
+                  <select aria-label="Histórico ao Vivo"
                     value={liveFilter}
                     onChange={(e) => setLiveFilter(e.target.value as 'todos' | 'com_live')}
                     className="min-h-[42px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5"
@@ -1467,7 +1467,7 @@ export function SellerModeView({
 
                 <div>
                   <label className="mb-1 block text-faint">Vendas mínimas (R$)</label>
-                  <input
+                  <input aria-label="Vendas mínimas (R$)"
                     type="number"
                     inputMode="numeric"
                     min={0}
@@ -1680,7 +1680,7 @@ export function SellerModeView({
               <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Classificação da entrega (1★ a 5★)
               </label>
-              <select
+              <select aria-label="Classificação da entrega (1★ a 5★)"
                 value={reviewStars}
                 onChange={(e) => setReviewStars(Number(e.target.value) as 1 | 2 | 3 | 4 | 5)}
                 className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
@@ -1697,7 +1697,7 @@ export function SellerModeView({
               <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Campanha avaliada
               </label>
-              <input
+              <input aria-label="Campanha avaliada"
                 type="text"
                 value={reviewCampaignTitle}
                 onChange={(e) => setReviewCampaignTitle(e.target.value)}
@@ -1709,7 +1709,7 @@ export function SellerModeView({
               <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Comentário objetivo
               </label>
-              <textarea
+              <textarea aria-label="Comentário objetivo"
                 rows={3}
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}

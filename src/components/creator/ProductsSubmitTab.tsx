@@ -522,7 +522,7 @@ export function VideoSubmissionWorkspace({
               <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Produto da campanha *
               </label>
-              <select
+              <select aria-label="Produto da campanha"
                 value={productId}
                 onChange={(e) => handleProductChange(e.target.value)}
                 className="min-h-[44px] w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
@@ -553,7 +553,7 @@ export function VideoSubmissionWorkspace({
               <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Link do vídeo publicado no TikTok *
               </label>
-              <input
+              <input aria-label="Link do vídeo publicado no TikTok"
                 type="url"
                 inputMode="url"
                 required
@@ -595,7 +595,7 @@ export function VideoSubmissionWorkspace({
               <label className="mb-1.5 block text-xs font-semibold text-muted">
                 Observações de roteiro / ferramenta usada (opcional)
               </label>
-              <input
+              <input aria-label="Observações de roteiro / ferramenta usada (opcional)"
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}

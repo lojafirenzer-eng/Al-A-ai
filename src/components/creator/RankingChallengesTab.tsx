@@ -893,7 +893,7 @@ export function RankingChallengesTab({
                         {ev.contestationStatus === 'none' ? (
                           contestingId === ev.id ? (
                             <div className="flex w-full items-center gap-2">
-                              <input
+                              <input aria-label="Explique sua justificativa para revisão do administrador..."
                                 type="text"
                                 value={contestReason}
                                 onChange={(e) => setContestReason(e.target.value)}

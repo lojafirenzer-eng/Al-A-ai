@@ -739,7 +739,7 @@ export function TikTokShopRealOnboardingTab() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <label className="block text-xs font-semibold text-muted">Responsável</label>
-                <input
+                <input aria-label="Responsável"
                   type="text"
                   value={storeContactName}
                   onChange={(e) => setStoreContactName(e.target.value)}
@@ -749,7 +749,7 @@ export function TikTokShopRealOnboardingTab() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-muted">E-mail</label>
-                <input
+                <input aria-label="E-mail"
                   type="email"
                   value={storeContactEmail}
                   onChange={(e) => setStoreContactEmail(e.target.value)}
@@ -759,7 +759,7 @@ export function TikTokShopRealOnboardingTab() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-muted">WhatsApp</label>
-                <input
+                <input aria-label="WhatsApp"
                   type="tel"
                   value={storeContactWhatsapp}
                   onChange={(e) => setStoreContactWhatsapp(e.target.value)}
@@ -775,7 +775,7 @@ export function TikTokShopRealOnboardingTab() {
                 <label className="block text-xs font-semibold text-muted">
                   Comissão Total (%)
                 </label>
-                <input
+                <input aria-label="Comissão Total (%)"
                   type="number"
                   min={1}
                   max={60}
@@ -789,7 +789,7 @@ export function TikTokShopRealOnboardingTab() {
                 <label className="block text-xs font-semibold text-muted">
                   Taxa Agência (%)
                 </label>
-                <input
+                <input aria-label="Taxa Agência (%)"
                   type="number"
                   min={0}
                   max={20}
@@ -808,7 +808,7 @@ export function TikTokShopRealOnboardingTab() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-muted">Amostras (un.)</label>
-                <input
+                <input aria-label="Amostras (un.)"
                   type="number"
                   min={0}
                   value={storeSampleStock}
@@ -818,7 +818,7 @@ export function TikTokShopRealOnboardingTab() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-muted">Pontuação Mínima</label>
-                <select
+                <select aria-label="Pontuação Mínima"
                   value={storeMinScore}
                   onChange={(e) => setStoreMinScore(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-line-strong bg-white px-2.5 py-2 font-mono text-xs"
@@ -841,7 +841,7 @@ export function TikTokShopRealOnboardingTab() {
               <label className="block text-xs font-semibold text-muted">
                 Descrição da loja para os criadores
               </label>
-              <textarea
+              <textarea aria-label="Descrição da loja para os criadores"
                 rows={2}
                 value={storeDescription}
                 onChange={(e) => setStoreDescription(e.target.value)}
@@ -1119,7 +1119,7 @@ export function TikTokShopRealOnboardingTab() {
                   Foto do Produto (Endereço da imagem ou envio de arquivo)
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  <input
+                  <input aria-label="Foto do Produto (Endereço da imagem ou envio de arquivo)"
                     type="text"
                     value={prodImageUrl.startsWith('data:image/') ? '' : prodImageUrl}
                     onChange={(e) => setProdImageUrl(e.target.value)}
@@ -1208,7 +1208,7 @@ export function TikTokShopRealOnboardingTab() {
               <label className="block text-xs font-semibold text-muted">
                 Principais benefícios e diretrizes para criadores
               </label>
-              <textarea
+              <textarea aria-label="Principais benefícios e diretrizes para criadores"
                 rows={2}
                 value={prodDescription}
                 onChange={(e) => setProdDescription(e.target.value)}
@@ -1222,7 +1222,7 @@ export function TikTokShopRealOnboardingTab() {
                 <label className="block text-xs font-semibold text-muted">
                   Comissão Base (%)
                 </label>
-                <input
+                <input aria-label="Comissão Base (%)"
                   type="number"
                   min={1}
                   max={60}
@@ -1235,7 +1235,7 @@ export function TikTokShopRealOnboardingTab() {
                 <label className="block text-xs font-semibold text-muted">
                   Comissão Meta (%)
                 </label>
-                <input
+                <input aria-label="Comissão Meta (%)"
                   type="number"
                   min={1}
                   max={60}
@@ -1248,7 +1248,7 @@ export function TikTokShopRealOnboardingTab() {
                 <label className="block text-xs font-semibold text-muted">
                   Meta Vídeos
                 </label>
-                <input
+                <input aria-label="Meta Vídeos"
                   type="number"
                   min={1}
                   max={200}
@@ -1261,7 +1261,7 @@ export function TikTokShopRealOnboardingTab() {
                 <label className="block text-xs font-semibold text-muted">
                   Amostras (un.)
                 </label>
-                <input
+                <input aria-label="Amostras (un.)"
                   type="number"
                   min={0}
                   value={prodSamples}
@@ -1276,7 +1276,7 @@ export function TikTokShopRealOnboardingTab() {
                 <label className="block text-[11px] font-semibold text-muted">
                   Limite diário por criador
                 </label>
-                <input
+                <input aria-label="Limite diário por criador"
                   type="number"
                   min={1}
                   max={20}
@@ -1289,7 +1289,7 @@ export function TikTokShopRealOnboardingTab() {
                 <label className="block text-[11px] font-semibold text-muted">
                   Pontuação mínima
                 </label>
-                <select
+                <select aria-label="Pontuação mínima"
                   value={prodMinScore}
                   onChange={(e) => setProdMinScore(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-line-strong bg-white px-2.5 py-1.5 font-mono text-xs"

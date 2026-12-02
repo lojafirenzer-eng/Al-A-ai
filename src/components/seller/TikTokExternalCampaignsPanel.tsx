@@ -664,7 +664,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Nome da campanha *
                   </label>
-                  <input
+                  <input aria-label="Nome da campanha"
                     type="text"
                     required
                     value={commName}
@@ -702,7 +702,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Comissão atual (%)
                   </label>
-                  <input
+                  <input aria-label="Comissão atual (%)"
                     type="number"
                     min={0}
                     max={79}
@@ -716,7 +716,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Comissão desejada (%) *
                   </label>
-                  <input
+                  <input aria-label="Comissão desejada (%)"
                     type="number"
                     min={1}
                     max={80}
@@ -731,7 +731,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Modalidade no TikTok Shop
                   </label>
-                  <select
+                  <select aria-label="Modalidade no TikTok Shop"
                     value={commMode}
                     onChange={(e) =>
                       setCommMode(e.target.value as 'Target Collaboration' | 'Open Collaboration')
@@ -744,7 +744,7 @@ export function TikTokExternalCampaignsPanel({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted">Início</label>
-                  <input
+                  <input aria-label="Início"
                     type="date"
                     value={commStart}
                     onChange={(e) => setCommStart(e.target.value)}
@@ -753,7 +753,7 @@ export function TikTokExternalCampaignsPanel({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted">Término</label>
-                  <input
+                  <input aria-label="Término"
                     type="date"
                     value={commEnd}
                     onChange={(e) => setCommEnd(e.target.value)}
@@ -765,7 +765,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Público / Criadores da Colaboração
                   </label>
-                  <select
+                  <select aria-label="Público / Criadores da Colaboração"
                     value={commScope}
                     onChange={(e) =>
                       setCommScope(e.target.value as 'specific_creators' | 'eligible_group')
@@ -781,7 +781,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Status inicial na Mansory
                   </label>
-                  <select
+                  <select aria-label="Status inicial na Mansory"
                     value={commInitialStatus}
                     onChange={(e) =>
                       setCommInitialStatus(
@@ -832,7 +832,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Regras comerciais
                   </label>
-                  <textarea
+                  <textarea aria-label="Regras comerciais"
                     rows={2}
                     value={commRules}
                     onChange={(e) => setCommRules(e.target.value)}
@@ -845,7 +845,7 @@ export function TikTokExternalCampaignsPanel({
                     Link oficial da colaboração gerado pelo TikTok Shop (opcional agora — pode colar
                     depois)
                   </label>
-                  <input
+                  <input aria-label="https://shop.tiktok.com/view/collaboration/..."
                     type="url"
                     value={commOfficialLink}
                     onChange={(e) => setCommOfficialLink(e.target.value)}
@@ -1067,7 +1067,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Nome do cupom *
                   </label>
-                  <input
+                  <input aria-label="Nome do cupom"
                     type="text"
                     required
                     value={cpnName}
@@ -1080,7 +1080,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Produto(s) elegíveis *
                   </label>
-                  <input
+                  <input aria-label="Produto(s) elegíveis"
                     type="text"
                     required
                     value={cpnProducts}
@@ -1094,7 +1094,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Tipo de desconto
                   </label>
-                  <select
+                  <select aria-label="Tipo de desconto"
                     value={cpnType}
                     onChange={(e) => setCpnType(e.target.value as 'percentual' | 'valor_fixo')}
                     className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
@@ -1121,7 +1121,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Compra mínima (R$)
                   </label>
-                  <input
+                  <input aria-label="Compra mínima (R$)"
                     type="number"
                     min={0}
                     step="1"
@@ -1134,7 +1134,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Quantidade disponível
                   </label>
-                  <input
+                  <input aria-label="Quantidade disponível"
                     type="number"
                     min={1}
                     value={cpnQty}
@@ -1144,7 +1144,7 @@ export function TikTokExternalCampaignsPanel({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted">Validade *</label>
-                  <input
+                  <input aria-label="Validade"
                     type="date"
                     required
                     value={cpnValidUntil}
@@ -1156,7 +1156,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Código / Ref. (opcional)
                   </label>
-                  <input
+                  <input aria-label="Código / Ref. (opcional)"
                     type="text"
                     value={cpnCodeRef}
                     onChange={(e) => setCpnCodeRef(e.target.value)}
@@ -1169,7 +1169,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Link oficial TikTok Shop (quando disponível)
                   </label>
-                  <input
+                  <input aria-label="Link oficial TikTok Shop (quando disponível)"
                     type="url"
                     value={cpnLink}
                     onChange={(e) => setCpnLink(e.target.value)}
@@ -1181,7 +1181,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     ID do cupom no Seller Center
                   </label>
-                  <input
+                  <input aria-label="ID do cupom no Seller Center"
                     type="text"
                     value={cpnExtId}
                     onChange={(e) => setCpnExtId(e.target.value)}
@@ -1201,7 +1201,7 @@ export function TikTokExternalCampaignsPanel({
                     Já criei e conferi este cupom ativo dentro da minha conta TikTok Seller Center
                   </label>
                   {cpnConfirmed && (
-                    <input
+                    <input aria-label="Evidência obrigatória: ex. ID Promoção #CPN-98234 conferido no Seller Center"
                       type="text"
                       required
                       value={cpnEvidence}
@@ -1361,7 +1361,7 @@ export function TikTokExternalCampaignsPanel({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-6">
                 <div className="sm:col-span-3">
                   <label className="mb-1 block text-xs font-medium text-muted">Produto *</label>
-                  <select
+                  <select aria-label="Produto"
                     required
                     value={smpProdId}
                     onChange={(e) => setSmpProdId(e.target.value)}
@@ -1378,7 +1378,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Qtd. Amostras *
                   </label>
-                  <input
+                  <input aria-label="Qtd. Amostras"
                     type="number"
                     min={1}
                     required
@@ -1389,7 +1389,7 @@ export function TikTokExternalCampaignsPanel({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted">Score mín.</label>
-                  <input
+                  <input aria-label="Score mín."
                     type="number"
                     min={0}
                     max={1000}
@@ -1400,7 +1400,7 @@ export function TikTokExternalCampaignsPanel({
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-muted">Prazo *</label>
-                  <input
+                  <input aria-label="Prazo"
                     type="date"
                     required
                     value={smpDeadline}
@@ -1413,7 +1413,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Modalidade no TikTok Shop
                   </label>
-                  <select
+                  <select aria-label="Modalidade no TikTok Shop"
                     value={smpCollabMode}
                     onChange={(e) =>
                       setSmpCollabMode(
@@ -1430,7 +1430,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Aprovação no TikTok Shop
                   </label>
-                  <select
+                  <select aria-label="Aprovação no TikTok Shop"
                     value={smpApprovalMode}
                     onChange={(e) =>
                       setSmpApprovalMode(e.target.value as 'manual' | 'automatic')
@@ -1445,7 +1445,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Creators elegíveis
                   </label>
-                  <input
+                  <input aria-label="Creators elegíveis"
                     type="text"
                     value={smpScope}
                     onChange={(e) => setSmpScope(e.target.value)}
@@ -1457,7 +1457,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Regras da amostra
                   </label>
-                  <textarea
+                  <textarea aria-label="Regras da amostra"
                     rows={2}
                     value={smpRules}
                     onChange={(e) => setSmpRules(e.target.value)}
@@ -1469,7 +1469,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Link oficial da colaboração com Free Samples habilitado no TikTok Shop
                   </label>
-                  <input
+                  <input aria-label="https://shop.tiktok.com/view/product/..."
                     type="url"
                     value={smpLink}
                     onChange={(e) => setSmpLink(e.target.value)}
@@ -1489,7 +1489,7 @@ export function TikTokExternalCampaignsPanel({
                     Já habilitei Free Samples no TikTok Shop Affiliate Center e conferi o link acima
                   </label>
                   {smpConfirmed && (
-                    <input
+                    <input aria-label="Evidência obrigatória: ex. Free Samples 20 un. habilitado em Open Collaboration"
                       type="text"
                       required
                       value={smpEvidence}
@@ -1668,7 +1668,7 @@ export function TikTokExternalCampaignsPanel({
                   Link oficial gerado pelo TikTok Shop
                 </label>
                 <div className="flex gap-2">
-                  <input
+                  <input aria-label="Link oficial gerado pelo TikTok Shop"
                     type="url"
                     value={editCommLink}
                     onChange={(e) => setEditCommLink(e.target.value)}
@@ -1694,7 +1694,7 @@ export function TikTokExternalCampaignsPanel({
                 <label className="mb-1 block text-xs font-semibold text-ink">
                   ID / Referência externa da colaboração (opcional)
                 </label>
-                <input
+                <input aria-label="ID / Referência externa da colaboração (opcional)"
                   type="text"
                   value={editCommExternalId}
                   onChange={(e) => setEditCommExternalId(e.target.value)}
@@ -1707,7 +1707,7 @@ export function TikTokExternalCampaignsPanel({
                 <label className="mb-1 block text-xs font-semibold text-ink">
                   Status Interno (Mansory — 9 estágios oficiais)
                 </label>
-                <select
+                <select aria-label="Status Interno (Mansory — 9 estágios oficiais)"
                   value={editCommInternal}
                   onChange={(e) => setEditCommInternal(e.target.value as CommissionInternalStatus)}
                   className="min-h-[42px] w-full rounded-lg border border-line bg-white px-3 py-2 text-xs font-medium"
@@ -1724,7 +1724,7 @@ export function TikTokExternalCampaignsPanel({
                 <label className="mb-1 block text-xs font-semibold text-ink">
                   Status Externo Confirmado no TikTok Shop
                 </label>
-                <select
+                <select aria-label="Status Externo Confirmado no TikTok Shop"
                   value={editCommExternal}
                   onChange={(e) =>
                     setEditCommExternal(e.target.value as CommissionExternalStatusConfirmed)
@@ -1743,7 +1743,7 @@ export function TikTokExternalCampaignsPanel({
                 <label className="mb-1 block text-xs font-semibold text-ink">
                   Responsável pela confirmação (Seller) *
                 </label>
-                <input
+                <input aria-label="Responsável pela confirmação (Seller)"
                   type="text"
                   required
                   value={editCommConfirmedBy}
@@ -1802,7 +1802,7 @@ export function TikTokExternalCampaignsPanel({
               <label className="mb-1 block text-xs font-semibold text-ink">
                 Link oficial TikTok Shop
               </label>
-              <input
+              <input aria-label="Link oficial TikTok Shop"
                 type="url"
                 value={editCpnLink}
                 onChange={(e) => setEditCpnLink(e.target.value)}
@@ -1814,7 +1814,7 @@ export function TikTokExternalCampaignsPanel({
               <label className="mb-1 block text-xs font-semibold text-ink">
                 Status Interno (Mansory)
               </label>
-              <select
+              <select aria-label="Status Interno (Mansory)"
                 value={editCpnInternal}
                 onChange={(e) =>
                   setEditCpnInternal(e.target.value as OfficialCouponInternalStatus)
@@ -1842,7 +1842,7 @@ export function TikTokExternalCampaignsPanel({
               <label className="mb-1 block text-xs font-semibold text-ink">
                 Status Externo Confirmado (TikTok Shop)
               </label>
-              <select
+              <select aria-label="Status Externo Confirmado (TikTok Shop)"
                 value={editCpnExternal}
                 onChange={(e) =>
                   setEditCpnExternal(e.target.value as OfficialCouponExternalStatusConfirmed)
@@ -1868,7 +1868,7 @@ export function TikTokExternalCampaignsPanel({
               <label className="mb-1 block text-xs font-semibold text-ink">
                 Responsável pela conferência *
               </label>
-              <input
+              <input aria-label="Responsável pela conferência"
                 type="text"
                 required
                 value={editCpnConfirmedBy}
@@ -1880,7 +1880,7 @@ export function TikTokExternalCampaignsPanel({
               <label className="mb-1 block text-xs font-semibold text-ink">
                 Evidência / ID no TikTok Seller Center
               </label>
-              <textarea
+              <textarea aria-label="Evidência / ID no TikTok Seller Center"
                 rows={2}
                 value={editCpnEvidence}
                 onChange={(e) => setEditCpnEvidence(e.target.value)}
@@ -1929,7 +1929,7 @@ export function TikTokExternalCampaignsPanel({
                 <label className="mb-1 block text-xs font-medium text-muted">
                   Link oficial Free Samples (TikTok Shop)
                 </label>
-                <input
+                <input aria-label="Link oficial Free Samples (TikTok Shop)"
                   type="url"
                   value={editSmpLink}
                   onChange={(e) => setEditSmpLink(e.target.value)}
@@ -1941,7 +1941,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Status Interno (Mansory)
                   </label>
-                  <select
+                  <select aria-label="Status Interno (Mansory)"
                     value={editSmpInternal}
                     onChange={(e) =>
                       setEditSmpInternal(e.target.value as SampleCampaignInternalStatus)
@@ -1969,7 +1969,7 @@ export function TikTokExternalCampaignsPanel({
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Status Externo (TikTok Shop)
                   </label>
-                  <select
+                  <select aria-label="Status Externo (TikTok Shop)"
                     value={editSmpExternal}
                     onChange={(e) =>
                       setEditSmpExternal(e.target.value as SampleCampaignExternalStatusConfirmed)
@@ -1993,7 +1993,7 @@ export function TikTokExternalCampaignsPanel({
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <input
+                <input aria-label="Responsável (Seller)"
                   type="text"
                   required
                   value={editSmpConfirmedBy}
@@ -2001,7 +2001,7 @@ export function TikTokExternalCampaignsPanel({
                   placeholder="Responsável (Seller)"
                   className="min-h-[38px] rounded-lg border border-line bg-white px-3 py-1.5 text-xs"
                 />
-                <input
+                <input aria-label="Evidência / ID no TikTok Shop"
                   type="text"
                   value={editSmpEvidence}
                   onChange={(e) => setEditSmpEvidence(e.target.value)}
@@ -2058,7 +2058,7 @@ export function TikTokExternalCampaignsPanel({
                       Criador
                     </label>
                     {state.creators.length > 0 ? (
-                      <select
+                      <select aria-label="Criador"
                         value={reqCreatorId}
                         onChange={(e) => {
                           setReqCreatorId(e.target.value);
@@ -2074,7 +2074,7 @@ export function TikTokExternalCampaignsPanel({
                         ))}
                       </select>
                     ) : (
-                      <input
+                      <input aria-label="Nome / @ do Criador"
                         type="text"
                         required
                         value={reqCreatorName}
@@ -2088,7 +2088,7 @@ export function TikTokExternalCampaignsPanel({
                     <label className="mb-1 block text-[11px] font-medium text-muted">
                       Etapa confirmada no TikTok Shop
                     </label>
-                    <select
+                    <select aria-label="Etapa confirmada no TikTok Shop"
                       value={reqStatus}
                       onChange={(e) =>
                         setReqStatus(e.target.value as SampleRequestTrackingStatus)
@@ -2106,7 +2106,7 @@ export function TikTokExternalCampaignsPanel({
                     <label className="mb-1 block text-[11px] font-medium text-muted">
                       ID do Pedido no TikTok Shop
                     </label>
-                    <input
+                    <input aria-label="ID do Pedido no TikTok Shop"
                       type="text"
                       value={reqOrderId}
                       onChange={(e) => setReqOrderId(e.target.value)}
@@ -2118,7 +2118,7 @@ export function TikTokExternalCampaignsPanel({
                     <label className="mb-1 block text-[11px] font-medium text-muted">
                       Código de rastreio (se enviado)
                     </label>
-                    <input
+                    <input aria-label="Código de rastreio (se enviado)"
                       type="text"
                       value={reqTracking}
                       onChange={(e) => setReqTracking(e.target.value)}
@@ -2130,7 +2130,7 @@ export function TikTokExternalCampaignsPanel({
                     <label className="mb-1 block text-[11px] font-medium text-muted">
                       Responsável (Lojista) *
                     </label>
-                    <input
+                    <input aria-label="Responsável (Lojista)"
                       type="text"
                       required
                       value={reqConfirmedBy}
@@ -2142,7 +2142,7 @@ export function TikTokExternalCampaignsPanel({
                     <label className="mb-1 block text-[11px] font-medium text-muted">
                       Evidência da conferência *
                     </label>
-                    <input
+                    <input aria-label="Evidência da conferência"
                       type="text"
                       required
                       value={reqEvidence}

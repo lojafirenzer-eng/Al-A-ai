@@ -653,7 +653,7 @@ export function AdminExternalOperationsTab() {
                 Esta ação registra uma nota de auditoria para o Seller revisar a operação no TikTok
                 Shop, sem modificar configurações da loja.
               </p>
-              <textarea
+              <textarea aria-label="Descreva a divergência identificada entre a Mansory e o TikTok Shop..."
                 rows={2}
                 value={divergenceNote}
                 onChange={(e) => setDivergenceNote(e.target.value)}

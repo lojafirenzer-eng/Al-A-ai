@@ -763,7 +763,7 @@ export function RewardsMarketplaceTab({
                   <option value="Strike">Infração</option>
                   <option value="Clawback">Estorno</option>
                 </select>
-                <input
+                <input aria-label="Motivo ou referência"
                   type="text"
                   value={appealReason}
                   onChange={(e) => setAppealReason(e.target.value)}
@@ -771,7 +771,7 @@ export function RewardsMarketplaceTab({
                   className="sm:col-span-2 rounded-lg border border-line px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
-              <input
+              <input aria-label="Argumento detalhado e evidência do criador..."
                 type="text"
                 value={appealArg}
                 onChange={(e) => setAppealArg(e.target.value)}

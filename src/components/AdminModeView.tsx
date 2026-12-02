@@ -552,8 +552,8 @@ export function AdminModeView() {
               <KpiCard
                 label="Receita registrada"
                 value={formatBRL(totalAgencyRevenueBrl)}
-                hint="Assinaturas, taxas e gestão"
-                tone="emerald"
+                hint={demoMode ? 'Simulado · assinaturas, taxas e gestão' : 'Ainda sem registro no banco'}
+                tone={demoMode ? 'emerald' : 'default'}
                 onClick={() => setTab('mansary_revenue')}
               />
             </div>
@@ -1343,7 +1343,7 @@ export function AdminModeView() {
                   <option value="compliance">Cumprimento</option>
                   <option value="liveQuality">Transmissões ao vivo</option>
                 </select>
-                <input
+                <input aria-label="+5 ou -5"
                   type="number"
                   inputMode="numeric"
                   value={manualDelta}
@@ -1351,7 +1351,7 @@ export function AdminModeView() {
                   placeholder="+5 ou -5"
                   className="min-h-[44px] rounded-xl border border-line-strong px-3 font-mono"
                 />
-                <input
+                <input aria-label="Justificativa"
                   type="text"
                   value={manualReason}
                   onChange={(e) => setManualReason(e.target.value)}
@@ -1736,7 +1736,7 @@ export function AdminModeView() {
                 <label className="mb-1 block font-semibold text-muted">
                   Categoria do criador
                 </label>
-                <select
+                <select aria-label="Categoria do criador"
                   value={triageTier}
                   onChange={(e) => setTriageTier(e.target.value as CreatorTier)}
                   className="w-full min-h-[44px] rounded-xl border border-line-strong bg-white px-3 text-sm"
@@ -1751,7 +1751,7 @@ export function AdminModeView() {
                 <label className="mb-1 block font-semibold text-muted">
                   Motivo (caso recuse)
                 </label>
-                <input
+                <input aria-label="Motivo (caso recuse)"
                   type="text"
                   value={triageRejectReason}
                   onChange={(e) => setTriageRejectReason(e.target.value)}
@@ -1827,7 +1827,7 @@ export function AdminModeView() {
             <div className="grid grid-cols-3 gap-2.5">
               <div>
                 <label className="mb-1 block font-semibold text-muted">Nota (0–100)</label>
-                <input
+                <input aria-label="Nota (0–100)"
                   type="number"
                   inputMode="numeric"
                   min={0}
@@ -1839,7 +1839,7 @@ export function AdminModeView() {
               </div>
               <div>
                 <label className="mb-1 block font-semibold text-muted">Moedas (CC)</label>
-                <input
+                <input aria-label="Moedas (CC)"
                   type="number"
                   inputMode="numeric"
                   min={0}
@@ -1851,7 +1851,7 @@ export function AdminModeView() {
               </div>
               <div>
                 <label className="mb-1 block font-semibold text-muted">Pts Diários</label>
-                <input
+                <input aria-label="Pts Diários"
                   type="number"
                   inputMode="numeric"
                   min={0}
@@ -1867,7 +1867,7 @@ export function AdminModeView() {
               <label className="mb-1 block font-semibold text-muted">
                 Retorno para o criador
               </label>
-              <textarea
+              <textarea aria-label="Retorno para o criador"
                 rows={3}
                 value={reviewFeedback}
                 onChange={(e) => setReviewFeedback(e.target.value)}

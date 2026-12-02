@@ -304,7 +304,7 @@ export function LiveRewardsTab() {
               <label className="mb-1 block text-xs font-medium text-muted">
                 Formato de apoio desejado
               </label>
-              <select
+              <select aria-label="Formato de apoio desejado"
                 value={format}
                 onChange={(e) => setFormat(e.target.value as LiveBoostRequest['format'])}
                 className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm text-ink"
@@ -320,7 +320,7 @@ export function LiveRewardsTab() {
               <label className="mb-1 block text-xs font-medium text-muted">
                 Quantidade planejada de transmissões
               </label>
-              <select
+              <select aria-label="Quantidade planejada de transmissões"
                 value={plannedLives}
                 onChange={(e) => setPlannedLives(Number(e.target.value) as 2 | 4 | 8 | 12)}
                 className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm font-mono text-ink"
@@ -336,7 +336,7 @@ export function LiveRewardsTab() {
               <label className="mb-1 block text-xs font-medium text-muted">
                 Duração média (minutos)
               </label>
-              <input
+              <input aria-label="Duração média (minutos)"
                 type="number"
                 min={30}
                 value={durationMinutes}
@@ -349,7 +349,7 @@ export function LiveRewardsTab() {
               <label className="mb-1 block text-xs font-medium text-muted">
                 Audiência média estimada (espectadores)
               </label>
-              <input
+              <input aria-label="Audiência média estimada (espectadores)"
                 type="number"
                 min={20}
                 value={estimatedAudience}
@@ -362,7 +362,7 @@ export function LiveRewardsTab() {
               <label className="mb-1 block text-xs font-medium text-muted">
                 Frequência e horários planejados
               </label>
-              <input
+              <input aria-label="Frequência e horários planejados"
                 type="text"
                 value={scheduleText}
                 onChange={(e) => setScheduleText(e.target.value)}
@@ -374,7 +374,7 @@ export function LiveRewardsTab() {
               <label className="mb-1 block text-xs font-medium text-muted">
                 Links de transmissões anteriores
               </label>
-              <input
+              <input aria-label="Links de transmissões anteriores"
                 type="url"
                 value={pastLiveLinks}
                 onChange={(e) => setPastLiveLinks(e.target.value)}
@@ -386,7 +386,7 @@ export function LiveRewardsTab() {
               <label className="mb-1 block text-xs font-medium text-muted">
                 Portfólio ou apresentação
               </label>
-              <input
+              <input aria-label="Portfólio ou apresentação"
                 type="url"
                 value={portfolioUrl}
                 onChange={(e) => setPortfolioUrl(e.target.value)}
@@ -470,7 +470,7 @@ export function LiveRewardsTab() {
                 <label className="mb-1 block text-xs font-medium text-muted">
                   Campanha patrocinada *
                 </label>
-                <select
+                <select aria-label="Campanha patrocinada"
                   value={campaignId}
                   onChange={(e) => setCampaignId(e.target.value)}
                   className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm text-ink"
@@ -486,7 +486,7 @@ export function LiveRewardsTab() {
                 <label className="mb-1 block text-xs font-medium text-muted">
                   Link da Transmissão / Gravação no TikTok *
                 </label>
-                <input
+                <input aria-label="Link da Transmissão / Gravação no TikTok"
                   type="url"
                   required
                   value={liveUrl}
@@ -499,7 +499,7 @@ export function LiveRewardsTab() {
                 <label className="mb-1 block text-xs font-medium text-muted">
                   Duração (min)
                 </label>
-                <input
+                <input aria-label="Duração (min)"
                   type="number"
                   min={20}
                   value={liveDuration}
@@ -511,7 +511,7 @@ export function LiveRewardsTab() {
                 <label className="mb-1 block text-xs font-medium text-muted">
                   Pico de espectadores
                 </label>
-                <input
+                <input aria-label="Pico de espectadores"
                   type="number"
                   min={1}
                   value={peakViewers}
@@ -523,7 +523,7 @@ export function LiveRewardsTab() {
                 <label className="mb-1 block text-xs font-medium text-muted">
                   Vendas estimadas (R$)
                 </label>
-                <input
+                <input aria-label="Vendas estimadas (R$)"
                   type="number"
                   min={0}
                   step="0.01"
@@ -534,7 +534,7 @@ export function LiveRewardsTab() {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-muted">Observações</label>
-                <input
+                <input aria-label="Observações"
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
