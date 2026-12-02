@@ -791,7 +791,7 @@ export function SellerModeView({
                       value={campName}
                       onChange={(e) => setCampName(e.target.value)}
                       placeholder="Ex.: Sérum Vitamina C 15%"
-                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-ink focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div>
@@ -800,7 +800,7 @@ export function SellerModeView({
                       type="text"
                       value={campCategory}
                       onChange={(e) => setCampCategory(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-ink focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div>
@@ -811,7 +811,7 @@ export function SellerModeView({
                       step="0.01"
                       value={campPrice}
                       onChange={(e) => setCampPrice(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-mono text-sm focus:border-ink focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-mono text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div>
@@ -823,7 +823,7 @@ export function SellerModeView({
                       inputMode="numeric"
                       value={campTargetVideos}
                       onChange={(e) => setCampTargetVideos(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-mono text-sm focus:border-ink focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-mono text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div>
@@ -835,7 +835,7 @@ export function SellerModeView({
                       inputMode="numeric"
                       value={campMinScore}
                       onChange={(e) => setCampMinScore(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-mono text-sm focus:border-ink focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-mono text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -847,7 +847,7 @@ export function SellerModeView({
                       inputMode="url"
                       value={campLink}
                       onChange={(e) => setCampLink(e.target.value)}
-                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-ink focus:outline-none"
+                      className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div className="flex items-end">
@@ -1714,7 +1714,7 @@ export function SellerModeView({
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
                 placeholder="Descreva a qualidade do vídeo, cumprimento do roteiro e prazos..."
-                className="w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>

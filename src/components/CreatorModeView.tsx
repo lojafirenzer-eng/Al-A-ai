@@ -825,7 +825,7 @@ export function CreatorModeView({
                     inputMode="email"
                     value={editEmail}
                     onChange={(e) => setEditEmail(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
+                    className="min-h-[44px] w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                 </div>
                 <div>
@@ -835,7 +835,7 @@ export function CreatorModeView({
                     inputMode="tel"
                     value={editWhatsapp}
                     onChange={(e) => setEditWhatsapp(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
+                    className="min-h-[44px] w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                 </div>
                 <div>

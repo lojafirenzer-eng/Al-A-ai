@@ -623,7 +623,7 @@ export function TikTokShopRealOnboardingTab() {
                   value={storeUrl}
                   onChange={(e) => setStoreUrl(e.target.value)}
                   placeholder="https://www.tiktok.com/@sualoja ou link de produto/loja"
-                  className="flex-1 min-w-0 rounded-lg border border-line-strong bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                  className="flex-1 min-w-0 rounded-lg border border-line-strong bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
                 <button
                   type="button"
@@ -674,7 +674,7 @@ export function TikTokShopRealOnboardingTab() {
                   value={storeName}
                   onChange={(e) => setStoreName(e.target.value)}
                   placeholder="Ex.: Minha Loja Oficial BR"
-                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -691,7 +691,7 @@ export function TikTokShopRealOnboardingTab() {
                   value={storeHandle}
                   onChange={(e) => setStoreHandle(e.target.value)}
                   placeholder="@sualojaoficial"
-                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-xs text-ink focus:border-brand focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
             </div>
@@ -708,7 +708,7 @@ export function TikTokShopRealOnboardingTab() {
                   id="real-store-category"
                   value={storeCategory}
                   onChange={(e) => setStoreCategory(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -731,7 +731,7 @@ export function TikTokShopRealOnboardingTab() {
                   value={storeCnpj}
                   onChange={(e) => setStoreCnpj(e.target.value)}
                   placeholder="00.000.000/0001-00"
-                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-xs text-ink focus:border-brand focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 font-mono text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
             </div>
@@ -744,7 +744,7 @@ export function TikTokShopRealOnboardingTab() {
                   value={storeContactName}
                   onChange={(e) => setStoreContactName(e.target.value)}
                   placeholder="Nome completo"
-                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
               <div>
@@ -754,7 +754,7 @@ export function TikTokShopRealOnboardingTab() {
                   value={storeContactEmail}
                   onChange={(e) => setStoreContactEmail(e.target.value)}
                   placeholder="contato@loja.com"
-                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
               <div>
@@ -764,7 +764,7 @@ export function TikTokShopRealOnboardingTab() {
                   value={storeContactWhatsapp}
                   onChange={(e) => setStoreContactWhatsapp(e.target.value)}
                   placeholder="(11) 99999-9999"
-                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
             </div>
@@ -846,7 +846,7 @@ export function TikTokShopRealOnboardingTab() {
                 value={storeDescription}
                 onChange={(e) => setStoreDescription(e.target.value)}
                 placeholder="Diferenciais da loja, prazo de envio de amostras, foco de conversão no TikTok Shop..."
-                className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
@@ -954,7 +954,7 @@ export function TikTokShopRealOnboardingTab() {
                   setTargetStoreId(e.target.value);
                   setActiveSellerStoreId(e.target.value);
                 }}
-                className="mt-1.5 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs font-semibold text-ink focus:border-brand focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs font-semibold text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               >
                 {realStores.map((st) => (
                   <option key={st.id} value={st.id}>
@@ -981,7 +981,7 @@ export function TikTokShopRealOnboardingTab() {
                 value={productUrl}
                 onChange={(e) => setProductUrl(e.target.value)}
                 placeholder="https://www.tiktok.com/view/product/1737775416995710283?..."
-                className="flex-1 min-w-0 rounded-xl border border-line bg-white px-3 py-2 font-mono text-xs text-ink focus:border-ink focus:outline-none"
+                className="flex-1 min-w-0 rounded-xl border border-line bg-white px-3 py-2 font-mono text-xs text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
               <button
                 type="submit"
@@ -1091,7 +1091,7 @@ export function TikTokShopRealOnboardingTab() {
                   value={pastedText}
                   onChange={(e) => setPastedText(e.target.value)}
                   placeholder="Ex.: Kit Sérum Facial Vitamina C 30ml&#10;R$ 89,90&#10;Comissão: 15%&#10;Hidratação profunda com entrega rápida..."
-                  className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                  className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
                 <button
                   type="button"
@@ -1124,7 +1124,7 @@ export function TikTokShopRealOnboardingTab() {
                     value={prodImageUrl.startsWith('data:image/') ? '' : prodImageUrl}
                     onChange={(e) => setProdImageUrl(e.target.value)}
                     placeholder="https://... ou envie uma foto ao lado"
-                    className="flex-1 min-w-[160px] rounded-lg border border-line-strong px-3 py-1.5 text-xs text-ink focus:border-brand focus:outline-none"
+                    className="flex-1 min-w-[160px] rounded-lg border border-line-strong px-3 py-1.5 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line-strong bg-subtle px-3 py-1.5 text-xs font-semibold text-ink hover:bg-subtle whitespace-nowrap shrink-0">
                     <ImagePlus className="h-3.5 w-3.5" />
@@ -1157,7 +1157,7 @@ export function TikTokShopRealOnboardingTab() {
                 value={prodName}
                 onChange={(e) => setProdName(e.target.value)}
                 placeholder="Nome exato do produto exibido no carrinho TikTok Shop"
-                className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
@@ -1213,7 +1213,7 @@ export function TikTokShopRealOnboardingTab() {
                 value={prodDescription}
                 onChange={(e) => setProdDescription(e.target.value)}
                 placeholder="Diferenciais, público-alvo, prova visual recomendada no vídeo 9:16..."
-                className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-line-strong px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 

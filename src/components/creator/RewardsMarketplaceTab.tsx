@@ -426,7 +426,7 @@ export function RewardsMarketplaceTab({
                               [opp.id]: Number(e.target.value),
                             }))
                           }
-                          className="w-32 rounded-lg border border-line bg-white px-3 py-1.5 font-mono text-sm text-ink focus:border-brand focus:outline-none"
+                          className="w-32 rounded-lg border border-line bg-white px-3 py-1.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                         />
                         <span className="text-xs text-muted">
                           Sua nota ponderada estimada:{' '}
@@ -758,7 +758,7 @@ export function RewardsMarketplaceTab({
                 <select
                   value={appealType}
                   onChange={(e) => setAppealType(e.target.value as 'Clawback' | 'Strike')}
-                  className="rounded-lg border border-line bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                  className="rounded-lg border border-line bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 >
                   <option value="Strike">Infração</option>
                   <option value="Clawback">Estorno</option>
@@ -768,7 +768,7 @@ export function RewardsMarketplaceTab({
                   value={appealReason}
                   onChange={(e) => setAppealReason(e.target.value)}
                   placeholder="Motivo ou referência"
-                  className="sm:col-span-2 rounded-lg border border-line px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                  className="sm:col-span-2 rounded-lg border border-line px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
               <input
@@ -776,7 +776,7 @@ export function RewardsMarketplaceTab({
                 value={appealArg}
                 onChange={(e) => setAppealArg(e.target.value)}
                 placeholder="Argumento detalhado e evidência do criador..."
-                className="w-full rounded-lg border border-line px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                className="w-full rounded-lg border border-line px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
               <button
                 type="button"

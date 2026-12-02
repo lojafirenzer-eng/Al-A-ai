@@ -194,7 +194,7 @@ export function InstitutionalMetricsBand({
                       );
                     }}
                     placeholder={item.id === 'gmv' ? 'Ex.: 2,4 mi' : 'Ex.: +350'}
-                    className="w-full rounded-xl border border-white/25 bg-white/15 px-3 py-2 font-mono text-sm text-white placeholder:text-white/55 focus:border-white focus:outline-none tabular-nums"
+                    className="w-full rounded-xl border border-white/25 bg-white/15 px-3 py-2 font-mono text-sm text-white placeholder:text-white/55 focus:border-white focus:outline-none focus:ring-2 focus:ring-brand/20 tabular-nums"
                   />
                 </div>
               </div>

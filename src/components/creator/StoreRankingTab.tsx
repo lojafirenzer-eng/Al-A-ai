@@ -693,7 +693,7 @@ export function StoreRankingTab({
                 value={productSearch}
                 onChange={(e) => setProductSearch(e.target.value)}
                 placeholder="Buscar produto, loja ou categoria..."
-                className="w-full rounded-lg border border-line-strong bg-white pl-9 pr-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
+                className="w-full rounded-lg border border-line-strong bg-white pl-9 pr-3 py-2 text-xs text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 

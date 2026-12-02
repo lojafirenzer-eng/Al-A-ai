@@ -1872,7 +1872,7 @@ export function AdminModeView() {
                 value={reviewFeedback}
                 onChange={(e) => setReviewFeedback(e.target.value)}
                 placeholder="Ex.: Excelente demonstração do produto e chamada clara para compra."
-                className="w-full rounded-xl border border-line bg-subtle p-3 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-line bg-subtle p-3 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>

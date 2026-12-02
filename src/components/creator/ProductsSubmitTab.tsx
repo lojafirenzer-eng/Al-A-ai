@@ -525,7 +525,7 @@ export function VideoSubmissionWorkspace({
               <select
                 value={productId}
                 onChange={(e) => handleProductChange(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
               >
                 {productOptions.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -560,7 +560,7 @@ export function VideoSubmissionWorkspace({
                 value={tiktokUrl}
                 onChange={(e) => setTiktokUrl(e.target.value)}
                 placeholder="https://www.tiktok.com/@seuperfil/video/750123456"
-                className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
               <p className="mt-1 text-[11px] text-faint">
                 Cole o link completo do vídeo público no TikTok. Links já enviados são bloqueados automaticamente contra duplicidade.
@@ -600,7 +600,7 @@ export function VideoSubmissionWorkspace({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Ex.: Demonstração prática com legenda nativa"
-                className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 

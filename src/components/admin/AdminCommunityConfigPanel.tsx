@@ -158,7 +158,7 @@ export function AdminCommunityConfigPanel() {
                   setSavedNotice('');
                 }}
                 placeholder="Ex.: https://wa.me/5511999999999 ou (11) 99999-9999"
-                className="mt-1.5 w-full rounded-xl border border-line bg-subtle px-3.5 py-2.5 text-sm text-ink placeholder:text-faint focus:border-ink focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-line bg-subtle px-3.5 py-2.5 text-sm text-ink placeholder:text-faint focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
@@ -180,7 +180,7 @@ export function AdminCommunityConfigPanel() {
                 }}
                 maxLength={80}
                 placeholder="Falar com o Suporte no WhatsApp"
-                className="mt-1.5 w-full rounded-xl border border-line bg-subtle px-3.5 py-2.5 text-sm text-ink placeholder:text-faint focus:border-ink focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-line bg-subtle px-3.5 py-2.5 text-sm text-ink placeholder:text-faint focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>
@@ -262,7 +262,7 @@ export function AdminCommunityConfigPanel() {
                         }
                         maxLength={100}
                         placeholder="Ex.: Avisos Gerais e Triagem"
-                        className="mt-1 w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
                       />
                     </div>
 
@@ -278,7 +278,7 @@ export function AdminCommunityConfigPanel() {
                         }
                         maxLength={400}
                         placeholder="https://chat.whatsapp.com/..."
-                        className="mt-1 w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink font-mono focus:border-ink focus:bg-white focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink font-mono focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
                       />
                     </div>
                   </div>
@@ -295,7 +295,7 @@ export function AdminCommunityConfigPanel() {
                       }
                       maxLength={260}
                       placeholder="Ex.: Receba avisos de aprovação, novidades e tire dúvidas com a equipe."
-                      className="mt-1 w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                 </div>
