@@ -12,6 +12,7 @@ import { computeCreatorScore, getScoreLevel } from '../../state/scoreEngine.ts';
 import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
 import { formatBRL, formatDateBR, formatDateTimeBR } from '../../lib/format.ts';
 import { CreatorScoreEmblem, SCORE_BENEFIT_MATRIX } from '../CreatorScoreEmblem.tsx';
+import { GmvRankingSection } from './GmvRankingSection.tsx';
 
 export type RankingHubSection = 'podium' | 'score' | 'general';
 
@@ -51,17 +52,6 @@ export function RankingChallengesTab({
       )
     : 100;
 
-  const dailyRanking = [...state.creators]
-    .filter((c) => c.verificationStatus === 'Aprovado')
-    .sort(
-      (a, b) =>
-        (b.dailyVideosToday || 0) - (a.dailyVideosToday || 0) ||
-        b.dailyPointsToday - a.dailyPointsToday ||
-        b.validVideosTotal - a.validVideosTotal
-    );
-
-  const myDailyRank = dailyRanking.findIndex((c) => c.id === activeCreator.id) + 1;
-
   const generalRanking = [...state.creators]
     .filter((c) => c.verificationStatus === 'Aprovado')
     .map((c) => {
@@ -73,12 +63,6 @@ export function RankingChallengesTab({
     .slice(0, 10);
 
   const myEvents = state.scoreEvents.filter((e) => e.creatorId === activeCreator.id);
-
-  const prizes = [
-    state.dailyTop3Config.firstPlaceBrl,
-    state.dailyTop3Config.secondPlaceBrl,
-    state.dailyTop3Config.thirdPlaceBrl,
-  ];
 
   const indicators = [
     {
@@ -95,7 +79,7 @@ export function RankingChallengesTab({
       label: 'Consistência e regularidade',
       weight: state.scoreWeights.consistency,
       value: activeCreator.scoreIndicators.consistency,
-      tip: 'Mantenha ritmo frequente de vídeos válidos aprovados ao longo da semana para subir no Pódio Diário.',
+      tip: 'Mantenha ritmo frequente de vídeos aprovados: mais vídeos vendendo somam mais GMV no ranking.',
       ctaLabel: 'Ver produtos',
       targetTab: 'products',
     },
@@ -122,9 +106,11 @@ export function RankingChallengesTab({
       label: 'Qualidade das transmissões ao vivo',
       weight: state.scoreWeights.liveQuality,
       value: activeCreator.scoreIndicators.liveQuality,
-      tip: 'Alcance 5+ vídeos válidos para liberar transmissões ao vivo e acumule pontos extras por transmissão validada.',
-      ctaLabel: 'Recompensas ao Vivo',
-      targetTab: 'live',
+      tip: activeCreator.liveAccess
+        ? 'Faça transmissões validadas para acumular pontos extras.'
+        : 'Transmissões ao Vivo são liberadas pela equipe Mansory para criadores selecionados.',
+      ctaLabel: activeCreator.liveAccess ? 'Transmissões ao Vivo' : 'Ver regras',
+      targetTab: activeCreator.liveAccess ? 'live' : 'community',
     },
   ];
 
@@ -148,17 +134,10 @@ export function RankingChallengesTab({
       targetTab: 'submit',
     },
     {
-      title: 'Subir para 5+ vídeos válidos para liberar Transmissões ao Vivo',
-      detail: `${activeCreator.validVideosTotal} vídeo(s) válido(s) até agora · 5 vídeos ou revisão antecipada.`,
-      progress: Math.min(100, Math.round((activeCreator.validVideosTotal / 5) * 100)),
-      ctaLabel: 'Acessar Recompensas ao Vivo',
-      targetTab: 'live',
-    },
-    {
-      title: 'Participar do próximo Leilão ou Resgate de Amostra',
-      detail: `Saldo atual de ${state.creditBalanceCC} Moedas de Criador disponível na Central e Carteira de Recompensas.`,
+      title: 'Trocar Moedas por cupom na loja onde você postou',
+      detail: `Saldo atual de ${state.creditBalanceCC} Moedas de Criador. As moedas vêm das lojas e viram cupom de compra na loja que as deu.`,
       progress: Math.min(100, Math.round((state.creditBalanceCC / 50) * 100)),
-      ctaLabel: 'Ir para Central de Recompensas',
+      ctaLabel: 'Ver cupons das lojas',
       targetTab: 'marketplace',
     },
   ];
@@ -179,7 +158,7 @@ export function RankingChallengesTab({
         </h1>
         <p className="mt-1 text-sm text-muted max-w-3xl">
           Acompanhe sua Pontuação do Criador, veja exatamente o que fazer para subir de nível e
-          desbloquear benefícios, dispute o Pódio Diário e conclua desafios ativos.
+          desbloquear benefícios, suba no ranking de vendas (GMV) e conclua desafios ativos.
         </p>
       </div>
 
@@ -198,7 +177,6 @@ export function RankingChallengesTab({
                 <span className="text-xs font-normal text-faint">/ 1.000 pts</span>
               </p>
               <p className="text-xs text-faint font-mono tabular-nums">
-                Pódio hoje: #{myDailyRank || '—'} ({activeCreator.dailyVideosToday || 0} víd.) ·
                 Infrações: {activeCreator.strikes}/3
               </p>
             </div>
@@ -282,7 +260,7 @@ export function RankingChallengesTab({
             }`}
           >
             <Trophy className="h-3.5 w-3.5" />
-            Pódio Diário e Desafios ({state.challenges.length})
+            Ranking de vendas e Desafios ({state.challenges.length})
           </button>
           <button
             type="button"
@@ -316,241 +294,14 @@ export function RankingChallengesTab({
       {/* ===================================================================== */}
       {section === 'podium' && (
         <div className="space-y-6">
-          {/* PÓDIO DIÁRIO */}
-          <div className="rounded-xl border border-line bg-white p-6 space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-warning" />
-                  <h2 className="text-lg font-bold text-ink">
-                    Pódio Diário de Criadores — Premiação por Vídeos do Dia
-                  </h2>
-                </div>
-                <p className="mt-1 text-xs text-muted">
-                  Premiação automática aos 3 criadores que mais postaram vídeos válidos e aprovados
-                  no dia (desempate por pontos diários · fechamento às 23h59 no{' '}
-                  <span className="font-semibold text-ink">
-                    {state.dailyTop3Config.timezone === 'America/Sao_Paulo'
-                      ? 'Horário de Brasília'
-                      : state.dailyTop3Config.timezone}
-                  </span>{' '}
-                  · orçamento:{' '}
-                  <strong className="font-mono tabular-nums text-success">
-                    {formatBRL(state.dailyTop3Config.dailyBudgetBrl)}
-                  </strong>
-                  ). Sem solicitação de saque via Pix.
-                </p>
-              </div>
-              <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
-                <span className="rounded border border-warning/25 bg-warning-soft px-2.5 py-1 font-bold text-warning">
-                  1º {formatBRL(state.dailyTop3Config.firstPlaceBrl)}
-                </span>
-                <span className="rounded border border-line bg-subtle px-2.5 py-1 font-bold text-ink">
-                  2º {formatBRL(state.dailyTop3Config.secondPlaceBrl)}
-                </span>
-                <span className="rounded border border-warning/25 bg-warning-soft px-2.5 py-1 font-bold text-warning">
-                  3º {formatBRL(state.dailyTop3Config.thirdPlaceBrl)}
-                </span>
-              </div>
-            </div>
-
-            {/* Visual 3-place Podium */}
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end">
-              {dailyRanking[1] && (
-                <div className="order-2 md:order-1 rounded-xl border border-line bg-subtle p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-muted">2º Lugar</span>
-                    <span className="font-mono text-sm font-bold tabular-nums text-success">
-                      {formatBRL(state.dailyTop3Config.secondPlaceBrl)}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-sm font-bold text-ink">{dailyRanking[1].name}</p>
-                  <p className="text-xs text-faint">
-                    {dailyRanking[1].tiktokHandle} ·{' '}
-                    <strong className="font-mono tabular-nums text-success">
-                      {dailyRanking[1].dailyVideosToday || 0} vídeos hoje
-                    </strong>{' '}
-                    ·{' '}
-                    <span className="font-mono tabular-nums text-brand-strong">
-                      {dailyRanking[1].dailyPointsToday} pts
-                    </span>
-                  </p>
-                </div>
-              )}
-
-              {dailyRanking[0] && (
-                <div className="order-1 md:order-2 rounded-xl border-2 border-warning/25 bg-warning-soft/60 p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-warning">
-                      1º Lugar · Líder do Dia
-                    </span>
-                    <span className="font-mono text-base font-bold tabular-nums text-success">
-                      {formatBRL(state.dailyTop3Config.firstPlaceBrl)}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-base font-bold text-ink">{dailyRanking[0].name}</p>
-                  <p className="text-xs text-muted">
-                    {dailyRanking[0].tiktokHandle} ·{' '}
-                    <strong className="font-mono tabular-nums text-success">
-                      {dailyRanking[0].dailyVideosToday || 0} vídeos hoje
-                    </strong>{' '}
-                    ·{' '}
-                    <span className="font-mono tabular-nums text-brand-strong">
-                      {dailyRanking[0].dailyPointsToday} pts
-                    </span>
-                  </p>
-                </div>
-              )}
-
-              {dailyRanking[2] && (
-                <div className="order-3 rounded-xl border border-warning/25 bg-warning-soft/40 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-warning">3º Lugar</span>
-                    <span className="font-mono text-sm font-bold tabular-nums text-success">
-                      {formatBRL(state.dailyTop3Config.thirdPlaceBrl)}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-sm font-bold text-ink">{dailyRanking[2].name}</p>
-                  <p className="text-xs text-faint">
-                    {dailyRanking[2].tiktokHandle} ·{' '}
-                    <strong className="font-mono tabular-nums text-success">
-                      {dailyRanking[2].dailyVideosToday || 0} vídeos hoje
-                    </strong>{' '}
-                    ·{' '}
-                    <span className="font-mono tabular-nums text-brand-strong">
-                      {dailyRanking[2].dailyPointsToday} pts
-                    </span>
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 rounded-lg border border-subtle bg-subtle p-3 text-xs sm:grid-cols-5">
-              <div>
-                <span className="text-faint block">Vídeo aprovado</span>
-                <span className="font-mono font-bold tabular-nums text-ink">
-                  +{state.dailyTop3Config.pointsVideoApproved} pts
-                </span>
-              </div>
-              <div>
-                <span className="text-faint block">Qualidade ≥ 90</span>
-                <span className="font-mono font-bold tabular-nums text-ink">
-                  +{state.dailyTop3Config.pointsExceptionalQuality} pts
-                </span>
-              </div>
-              <div>
-                <span className="text-faint block">Campanha concluída</span>
-                <span className="font-mono font-bold tabular-nums text-ink">
-                  +{state.dailyTop3Config.pointsCampaignCompleted} pts
-                </span>
-              </div>
-              <div>
-                <span className="text-faint block">Transmissão validada</span>
-                <span className="font-mono font-bold tabular-nums text-ink">
-                  +{state.dailyTop3Config.pointsLiveValid} pts
-                </span>
-              </div>
-              <div>
-                <span className="text-faint block">Meta comercial</span>
-                <span className="font-mono font-bold tabular-nums text-ink">
-                  +{state.dailyTop3Config.pointsCommercialGoal} pts
-                </span>
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-line bg-subtle/70 p-3.5 text-xs text-muted">
-              <p className="font-semibold text-ink mb-1">
-                Regras oficiais do Pódio Diário (Top 3)
-              </p>
-              <p>
-                Contabilização diária em{' '}
-                <span className="font-mono">{state.dailyTop3Config.timezone}</span> · Critério
-                principal: maior quantidade de vídeos válidos aprovados no dia (desempate por
-                pontos diários) · Máx. 3 vídeos premiados por produto/dia · Vídeos duplicados,
-                reprovados ou suspeitos de fraude não pontuam · Premiação creditada automaticamente
-                após fechamento diário (sem saque manual via Pix).
-              </p>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-line text-faint">
-                    <th className="py-2 pr-3 font-semibold">Posição</th>
-                    <th className="py-2 px-3 font-semibold">Criador</th>
-                    <th className="py-2 px-3 font-semibold">Nível · Pontuação</th>
-                    <th className="py-2 px-3 font-semibold">Vídeos Válidos Hoje</th>
-                    <th className="py-2 px-3 font-semibold">Pontos Hoje</th>
-                    <th className="py-2 pl-3 font-semibold">Prêmio Diário</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-subtle">
-                  {dailyRanking.map((c, idx) => {
-                    const isMe = c.id === activeCreator.id;
-                    const prize = idx < 3 ? prizes[idx] : 0;
-                    const cScore = computeCreatorScore(c.scoreIndicators, state.scoreWeights);
-                    const cLevel = getScoreLevel(cScore, state.scoreLevels);
-                    return (
-                      <tr key={c.id} className={isMe ? 'bg-brand-soft/50' : ''}>
-                        <td className="py-2.5 pr-3 font-mono font-bold tabular-nums text-ink">
-                          #{idx + 1}
-                        </td>
-                        <td className="py-2.5 px-3 font-medium text-ink">
-                          {c.name} <span className="text-faint">· {c.tiktokHandle}</span>
-                          {isMe && (
-                            <span className="ml-1.5 text-brand-strong font-semibold">(Você)</span>
-                          )}
-                        </td>
-                        <td className="py-2.5 px-3 font-mono tabular-nums text-muted">
-                          <span className="font-sans font-semibold text-brand-strong">
-                            {cLevel.name}
-                          </span>{' '}
-                          · {cScore} pts
-                        </td>
-                        <td className="py-2.5 px-3 font-mono font-bold tabular-nums text-success">
-                          {c.dailyVideosToday || 0} vídeos
-                        </td>
-                        <td className="py-2.5 px-3 font-mono font-semibold tabular-nums text-brand-strong">
-                          {c.dailyPointsToday} pts
-                        </td>
-                        <td className="py-2.5 pl-3 font-mono font-semibold tabular-nums text-success">
-                          {prize > 0 ? formatBRL(prize) : '—'}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {state.dailyClosures.length > 0 && (
-              <div className="border-t border-subtle pt-3">
-                <p className="text-xs font-semibold text-muted mb-2">
-                  Últimos fechamentos diários ({state.dailyClosures.length})
-                </p>
-                <div className="space-y-1.5 text-xs text-muted">
-                  {state.dailyClosures.slice(0, 3).map((dc) => (
-                    <div key={dc.id} className="flex flex-wrap justify-between gap-2">
-                      <span>
-                        <strong>{formatDateBR(dc.dateLabel)}:</strong>{' '}
-                        {dc.winners
-                          .map(
-                            (w) =>
-                              `${w.position}º ${w.creatorName} (${
-                                w.dailyVideos !== undefined ? `${w.dailyVideos} víd. · ` : ''
-                              }${formatBRL(w.prizeBrl)})`
-                          )
-                          .join(' · ')}
-                      </span>
-                      <span className="font-mono font-semibold tabular-nums text-success">
-                        Premiação diária: {formatBRL(dc.totalPaidBrl)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          {/* RANKING POR GMV + VÍDEOS QUE MAIS VENDEM (dados reais do TikTok Shop) */}
+          <GmvRankingSection
+            prizes={{
+              first: state.dailyTop3Config.firstPlaceBrl,
+              second: state.dailyTop3Config.secondPlaceBrl,
+              third: state.dailyTop3Config.thirdPlaceBrl,
+            }}
+          />
 
           {/* DESAFIOS DOS CRIADORES */}
           <div className="rounded-xl border border-line bg-white p-5 sm:p-6 space-y-4">

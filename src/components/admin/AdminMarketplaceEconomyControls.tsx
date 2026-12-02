@@ -595,7 +595,6 @@ export function AdminMarketplaceEconomyControls() {
               className="rounded-lg border border-line-strong bg-white px-2.5 py-1.5"
             >
               <option value="full_redemption">Resgate Integral (100% CC)</option>
-              <option value="auction">Leilão de Amostra</option>
             </select>
             <input aria-label="Loja"
               type="text"

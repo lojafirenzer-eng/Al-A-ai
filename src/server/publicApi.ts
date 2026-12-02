@@ -15,6 +15,7 @@ import { rateLimit } from './security.js';
 import { extractWithClaude, validateExtractInput } from './intelligence.js';
 import { decideNextAction, validateActInput } from './publication.js';
 import { inspectTikTokShopLink, parsePastedSellerCenterText } from './tiktokShop.js';
+import { fetchTikTokPreview, remixWithClaude, validateRemixInput } from './creatorScript.js';
 
 export const publicApiRouter = express.Router();
 
@@ -41,6 +42,33 @@ publicApiRouter.post('/gemini/angle', requireUser, limitAi, async (req, res) => 
     existingAngles: Array.isArray(existingAngles) ? existingAngles.map(String) : [],
   });
   res.json(result);
+});
+
+// Creator: official TikTok preview (thumbnail/author) for a top-selling video. Numeric ID only.
+publicApiRouter.get('/tiktok/video-preview', requireUser, limitFetch, async (req, res) => {
+  const id = String(req.query.id || '');
+  if (!/^\d{15,22}$/.test(id)) return res.status(400).json({ error: 'Vídeo inválido.' });
+  try {
+    res.set('Cache-Control', 'private, max-age=3600');
+    return res.json(await fetchTikTokPreview(id));
+  } catch {
+    return res.json({ thumbnailUrl: null, authorName: '', authorUrl: null, title: '' });
+  }
+});
+
+// Creator: "Remodelar" — new script inspired by a top-selling video (Claude, server-side key).
+publicApiRouter.post('/creator/remix-script', requireUser, limitAi, async (req, res) => {
+  const input = validateRemixInput(req.body);
+  if (!input.ok) return res.status(400).json({ error: input.error });
+  const apiKey = process.env.ANTHROPIC_API_KEY || '';
+  if (!apiKey) return res.status(503).json({ error: 'Remodelar indisponível: ANTHROPIC_API_KEY não configurada.' });
+  try {
+    return res.json(await remixWithClaude(input.value, { apiKey, model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5' }));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'erro';
+    console.error('[creator] remix failed:', message);
+    return res.status(502).json({ error: 'Não foi possível gerar o roteiro agora. Tente de novo.' });
+  }
 });
 
 publicApiRouter.post('/tiktok-shop/inspect-link', requireUser, limitFetch, async (req, res) => {

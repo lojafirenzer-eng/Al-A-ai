@@ -26,7 +26,7 @@ import { computeCreatorScore, getScoreLevel } from '../state/scoreEngine.ts';
 import { CreatorRecord, CreatorTier, ScoreIndicators, ScoreWeights, VideoSubmission } from '../state/types.ts';
 import { getProgressiveVideoTier, useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
 import { useAuth } from '../state/AuthContext.tsx';
-import { fetchCreatorPrivateContact } from '../lib/platformService.ts';
+import { adminSetCreatorLiveAccess, fetchCreatorPrivateContact } from '../lib/platformService.ts';
 import { formatBRL, formatDateTimeBR, safeHttpHref } from '../lib/format.ts';
 import { AdminCommunityConfigPanel } from './admin/AdminCommunityConfigPanel.tsx';
 import { AdminExternalOperationsTab } from './admin/AdminExternalOperationsTab.tsx';
@@ -39,6 +39,8 @@ import { AdminBrainTab } from './admin/AdminBrainTab.tsx';
 import { consumePairingFromUrl } from '../lib/sellerAgent.ts';
 import { AdminPasswordLogin, AdminPasswordSetupCard } from './admin/AdminPasswordLogin.tsx';
 import {
+  BTN_PRIMARY,
+  BTN_SECONDARY,
   ConfirmDialog,
   DataTable,
   DetailDrawer,
@@ -93,6 +95,23 @@ export function AdminModeView() {
   // Filters
   const [creatorFilter, setCreatorFilter] = useState('pendentes');
   const [videoFilter, setVideoFilter] = useState('pendentes');
+
+  const [liveAccessBusy, setLiveAccessBusy] = useState(false);
+  const [liveAccessError, setLiveAccessError] = useState('');
+
+  async function handleToggleLiveAccess(enabled: boolean) {
+    if (!selectedCreator) return;
+    setLiveAccessBusy(true);
+    setLiveAccessError('');
+    try {
+      await adminSetCreatorLiveAccess({ creatorId: selectedCreator.id, creatorName: selectedCreator.name, enabled });
+      setSelectedCreator({ ...selectedCreator, liveAccess: enabled });
+    } catch (err) {
+      setLiveAccessError(err instanceof Error ? err.message : 'Não foi possível alterar a liberação.');
+    } finally {
+      setLiveAccessBusy(false);
+    }
+  }
 
   // Creator Inspection Drawer (fetches isolated PII in production)
   const [selectedCreator, setSelectedCreator] = useState<CreatorRecord | null>(null);
@@ -1692,6 +1711,37 @@ export function AdminModeView() {
                   {selectedCreator.referralCode || '—'}
                 </p>
               </div>
+            </div>
+
+            <div className="rounded-xl border border-line p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-bold text-ink">Transmissões ao Vivo</p>
+                  <p className="mt-0.5 text-faint">
+                    {selectedCreator.liveAccess
+                      ? 'Liberadas: o criador vê e usa a área de transmissões.'
+                      : 'Bloqueadas: o criador não vê a área de transmissões.'}
+                  </p>
+                </div>
+                {demoMode ? (
+                  <span className="text-faint">Disponível só em Produção Real</span>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={liveAccessBusy}
+                    aria-pressed={selectedCreator.liveAccess === true}
+                    onClick={() => void handleToggleLiveAccess(!selectedCreator.liveAccess)}
+                    className={selectedCreator.liveAccess ? BTN_SECONDARY : BTN_PRIMARY}
+                  >
+                    {liveAccessBusy
+                      ? 'Salvando…'
+                      : selectedCreator.liveAccess
+                      ? 'Bloquear transmissões'
+                      : 'Liberar transmissões'}
+                  </button>
+                )}
+              </div>
+              {liveAccessError && <p role="alert" className="mt-2 text-danger">{liveAccessError}</p>}
             </div>
 
             <div className="rounded-xl border border-line p-4 space-y-2">
