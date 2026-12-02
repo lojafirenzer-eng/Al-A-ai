@@ -27,6 +27,7 @@ import { CreatorRecord, CreatorTier, ScoreIndicators, ScoreWeights, VideoSubmiss
 import { getProgressiveVideoTier, useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
 import { useAuth } from '../state/AuthContext.tsx';
 import { adminSetCreatorLiveAccess, fetchCreatorPrivateContact } from '../lib/platformService.ts';
+import { PostalAddress, formatAddress } from '../lib/address.ts';
 import { formatBRL, formatDateTimeBR, safeHttpHref } from '../lib/format.ts';
 import { AdminCommunityConfigPanel } from './admin/AdminCommunityConfigPanel.tsx';
 import { AdminExternalOperationsTab } from './admin/AdminExternalOperationsTab.tsx';
@@ -122,6 +123,7 @@ export function AdminModeView() {
     uf: string;
     pixType?: string;
     pixKey?: string;
+    address?: PostalAddress | null;
   } | null>(null);
   const [piiLoading, setPiiLoading] = useState(false);
   const [triageTier, setTriageTier] = useState<CreatorTier>('Produtor IA');
@@ -1769,7 +1771,14 @@ export function AdminModeView() {
                     </span>
                   </p>
                   <p>
-                    UF: <span>{selectedCreatorPii?.uf || selectedCreator.uf || 'SP'}</span>
+                    Endereço:{' '}
+                    <span>
+                      {selectedCreatorPii?.address
+                        ? formatAddress(selectedCreatorPii.address)
+                        : selectedCreator.address
+                        ? formatAddress(selectedCreator.address)
+                        : `Não informado · UF ${selectedCreatorPii?.uf || selectedCreator.uf || 'SP'}`}
+                    </span>
                   </p>
                   <p>
                     Chave Pix:{' '}

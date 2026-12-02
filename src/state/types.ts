@@ -188,6 +188,8 @@ export interface CreatorRecord {
   gmvTotalBrl: number;
   /** Transmissões ao Vivo liberadas pelo admin para este criador (creators.live_access). */
   liveAccess?: boolean;
+  /** Endereço completo (PII: só dono e admin). */
+  address?: import('../lib/address.ts').PostalAddress | null;
   campaignCompliancePct: number;
   dailyVideosToday: number;
   dailyPointsToday: number;
