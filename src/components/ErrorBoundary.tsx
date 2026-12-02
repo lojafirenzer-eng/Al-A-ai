@@ -39,22 +39,22 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F8F2FC] flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#EEDCFA] bg-white p-6 shadow-sm space-y-4">
+        <div className="min-h-screen bg-subtle flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F8F2FC] text-[#70219A] border border-[#EEDCFA] shrink-0">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-subtle text-brand-strong border border-line shrink-0">
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-[#111111]">
+                <h2 className="text-base font-bold text-ink">
                   Algo precisou ser recarregado
                 </h2>
-                <p className="text-xs text-[#6E7080]">
+                <p className="text-xs text-faint">
                   Seus dados salvos continuam protegidos.
                 </p>
               </div>
             </div>
-            <p className="rounded-lg border border-[#EEDCFA] bg-[#F8F2FC] p-3 text-xs text-[#70219A] break-words">
+            <p className="rounded-lg border border-line bg-subtle p-3 text-xs text-brand-strong break-words">
               {this.state.message}
             </p>
             <button
@@ -63,7 +63,7 @@ export class ErrorBoundary extends React.Component<
                 this.setState({ hasError: false, message: '' });
                 window.location.reload();
               }}
-              className="inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#A82BEF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#70219A] transition-colors"
+              className="inline-flex w-full min-h-[44px] items-center justify-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-strong transition-colors"
             >
               <RotateCcw className="h-4 w-4" />
               Recarregar plataforma

@@ -294,7 +294,7 @@ export function SellerCampaignWalletTab() {
           <button
             type="button"
             onClick={() => rechargeCampaignWallet(grossNum, rechargePurpose)}
-            className="w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+            className="w-full rounded-full bg-gradient-to-br from-ink to-ink px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
           >
             Confirmar Recarga na Carteira de Campanhas
           </button>

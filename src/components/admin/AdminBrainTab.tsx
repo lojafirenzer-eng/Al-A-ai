@@ -163,17 +163,17 @@ export function AdminBrainTab() {
         title="Cérebro · Leitor do Seller"
         description="Comande daqui o leitor que roda neste computador: login no Seller, leituras, agendamento, registro e envio dos números de vídeos para o banco da Mansory."
         secondaryAction={
-          <button type="button" onClick={() => void refresh()} className={`${btn} border border-[#EEDCFA] bg-white hover:bg-[#F8F2FC]`}>
+          <button type="button" onClick={() => void refresh()} className={`${btn} border border-line bg-white hover:bg-subtle`}>
             <RefreshCw className="h-4 w-4" aria-hidden="true" /> Atualizar
           </button>
         }
       />
 
       {/* 1. Connection */}
-      <section className="rounded-2xl border border-[#EEDCFA] bg-white p-4">
+      <section className="rounded-2xl border border-line bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold">
-            <Brain className="h-4 w-4 text-[#A82BEF]" aria-hidden="true" /> Conexão com o agente
+            <Brain className="h-4 w-4 text-brand" aria-hidden="true" /> Conexão com o agente
           </h3>
           {conn === 'online' && <StatusText tone="success" label="Conectado" />}
           {conn === 'checking' && <StatusText tone="neutral" label="Verificando…" />}
@@ -183,7 +183,7 @@ export function AdminBrainTab() {
         </div>
 
         {(conn === 'offline' || conn === 'no-token' || conn === 'unauthorized') && (
-          <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs text-[#4A4B57]">
+          <ol className="mt-3 list-decimal space-y-1 pl-5 text-xs text-muted">
             <li>Neste computador, abra a pasta do Leitor do Seller e dê dois cliques em <strong>5 - Ligar agente do painel.bat</strong>.</li>
             <li>Deixe a janela aberta e copie o <strong>código de pareamento</strong> que aparece nela.</li>
             <li>Cole abaixo e clique em Conectar (só na primeira vez neste navegador).</li>
@@ -199,16 +199,16 @@ export function AdminBrainTab() {
                 placeholder="Código de pareamento"
                 autoComplete="off"
                 spellCheck={false}
-                className="w-full rounded-xl border border-[#EEDCFA] px-3 py-2.5 font-mono text-xs"
+                className="w-full rounded-xl border border-line px-3 py-2.5 font-mono text-xs"
               />
             </label>
-            <button type="button" onClick={connect} className={`${btn} bg-[#111111] text-white`}>
+            <button type="button" onClick={connect} className={`${btn} bg-ink text-white`}>
               Conectar
             </button>
           </div>
         )}
         {online && (
-          <p className="mt-2 text-[11px] text-[#6E7080]">
+          <p className="mt-2 text-[11px] text-faint">
             O agente só aceita comandos deste site e com o código de pareamento. Ele só lê o Seller: não clica, não altera
             a loja e não envia o seu login para ninguém.{' '}
             <button type="button" className="underline" onClick={() => { saveAgentToken(''); setToken(''); setConn('no-token'); }}>
@@ -222,16 +222,16 @@ export function AdminBrainTab() {
         <>
           {/* 2. Situation + actions */}
           <section className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-2xl border border-[#EEDCFA] bg-white p-4 text-xs">
+            <div className="rounded-2xl border border-line bg-white p-4 text-xs">
               <h3 className="mb-3 text-sm font-bold">Situação</h3>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-                <dt className="text-[#6E7080]">Login no Seller</dt>
+                <dt className="text-faint">Login no Seller</dt>
                 <dd>{status.logadoEm ? `Ok desde ${fmt(status.logadoEm)}` : <span className="text-amber-800">Não feito</span>}</dd>
-                <dt className="text-[#6E7080]">Última leitura</dt>
+                <dt className="text-faint">Última leitura</dt>
                 <dd>{fmt(status.ultimaLeitura)}</dd>
-                <dt className="text-[#6E7080]">Tarefa agora</dt>
+                <dt className="text-faint">Tarefa agora</dt>
                 <dd>{running ? `${status.rodando} (desde ${fmt(status.desde)})` : 'Nenhuma'}</dd>
-                <dt className="text-[#6E7080]">Último resultado</dt>
+                <dt className="text-faint">Último resultado</dt>
                 <dd>
                   {status.ultimaTarefa
                     ? status.ultimaTarefa.resultado.erro
@@ -241,44 +241,44 @@ export function AdminBrainTab() {
                 </dd>
                 {status.ultimoErro && (
                   <>
-                    <dt className="text-[#6E7080]">Último erro</dt>
+                    <dt className="text-faint">Último erro</dt>
                     <dd className="text-red-700">{status.ultimoErro.msg} · {fmt(status.ultimoErro.em)}</dd>
                   </>
                 )}
               </dl>
             </div>
 
-            <div className="space-y-3 rounded-2xl border border-[#EEDCFA] bg-white p-4">
+            <div className="space-y-3 rounded-2xl border border-line bg-white p-4">
               <h3 className="text-sm font-bold">Ações</h3>
               <div className="grid gap-2 sm:grid-cols-3">
-                <button type="button" disabled={running} onClick={() => void act('Janela de login aberta no computador. Entre no Seller e feche a janela ao terminar.', () => agent.openLogin(token))} className={`${btn} border border-[#EEDCFA] bg-white hover:bg-[#F8F2FC]`}>
+                <button type="button" disabled={running} onClick={() => void act('Janela de login aberta no computador. Entre no Seller e feche a janela ao terminar.', () => agent.openLogin(token))} className={`${btn} border border-line bg-white hover:bg-subtle`}>
                   <LogIn className="h-4 w-4" aria-hidden="true" /> Login no Seller
                 </button>
-                <button type="button" disabled={running || !status.logadoEm} onClick={() => void act('Leitura completa iniciada (alguns minutos, janela minimizada).', () => agent.read(token, true))} className={`${btn} bg-[#111111] text-white`}>
+                <button type="button" disabled={running || !status.logadoEm} onClick={() => void act('Leitura completa iniciada (alguns minutos, janela minimizada).', () => agent.read(token, true))} className={`${btn} bg-ink text-white`}>
                   <Play className="h-4 w-4" aria-hidden="true" /> Ler agora
                 </button>
-                <button type="button" disabled={running || !status.logadoEm} onClick={() => void act('Leitura rápida iniciada.', () => agent.read(token, false))} className={`${btn} border border-[#EEDCFA] bg-white hover:bg-[#F8F2FC]`}>
+                <button type="button" disabled={running || !status.logadoEm} onClick={() => void act('Leitura rápida iniciada.', () => agent.read(token, false))} className={`${btn} border border-line bg-white hover:bg-subtle`}>
                   <Zap className="h-4 w-4" aria-hidden="true" /> Leitura rápida
                 </button>
               </div>
-              <p className="text-[11px] text-[#6E7080]">
+              <p className="text-[11px] text-faint">
                 Se o Seller pedir captcha, a janela aparece na tela deste computador e espera você resolver.
               </p>
 
-              <div className="border-t border-[#F3E8FB] pt-3">
+              <div className="border-t border-brand-soft pt-3">
                 <label className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                  <Clock className="h-4 w-4 text-[#A82BEF]" aria-hidden="true" /> Leitura diária às
-                  <input type="time" value={schedule} onChange={(e) => setSchedule(e.target.value)} className="rounded-lg border border-[#EEDCFA] px-2 py-1.5 font-mono" />
-                  <button type="button" onClick={() => void saveSchedule(schedule || null)} className={`${btn} min-h-[36px] bg-[#111111] text-white`}>
+                  <Clock className="h-4 w-4 text-brand" aria-hidden="true" /> Leitura diária às
+                  <input type="time" value={schedule} onChange={(e) => setSchedule(e.target.value)} className="rounded-lg border border-line px-2 py-1.5 font-mono" />
+                  <button type="button" onClick={() => void saveSchedule(schedule || null)} className={`${btn} min-h-[36px] bg-ink text-white`}>
                     Salvar
                   </button>
                   {status.agendamento.horario && (
-                    <button type="button" onClick={() => void saveSchedule(null)} className={`${btn} min-h-[36px] border border-[#EEDCFA]`}>
+                    <button type="button" onClick={() => void saveSchedule(null)} className={`${btn} min-h-[36px] border border-line`}>
                       Desligar
                     </button>
                   )}
                 </label>
-                <p className="mt-1 text-[11px] text-[#6E7080]">
+                <p className="mt-1 text-[11px] text-faint">
                   Roda uma vez por dia enquanto o agente estiver ligado neste computador
                   {status.agendamento.ultimoDia ? ` · última execução agendada: ${status.agendamento.ultimoDia}` : ''}.
                 </p>
@@ -287,12 +287,12 @@ export function AdminBrainTab() {
           </section>
 
           {/* 3. Send to database */}
-          <section className="rounded-2xl border border-[#EEDCFA] bg-white p-4">
+          <section className="rounded-2xl border border-line bg-white p-4">
             <h3 className="text-sm font-bold">Enviar números para o banco da Mansory</h3>
             {!session ? (
-              <p className="mt-2 text-xs text-[#4A4B57]">
+              <p className="mt-2 text-xs text-muted">
                 Para gravar no banco, entre também na conta do novo banco (Supabase):{' '}
-                <a className="font-semibold text-[#70219A] underline" href="/?supabase-auth=1" target="_blank" rel="noopener noreferrer">
+                <a className="font-semibold text-brand-strong underline" href="/?supabase-auth=1" target="_blank" rel="noopener noreferrer">
                   entrar
                 </a>
                 . Depois volte e clique em Atualizar.
@@ -301,7 +301,7 @@ export function AdminBrainTab() {
               <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
                 <label className="flex-1 text-xs font-semibold">
                   Loja
-                  <select value={storeId} onChange={(e) => setStoreId(e.target.value)} className="mt-1 w-full rounded-xl border border-[#EEDCFA] bg-white px-3 py-2.5 text-sm">
+                  <select value={storeId} onChange={(e) => setStoreId(e.target.value)} className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm">
                     <option value="">Sem loja vinculada (admin)</option>
                     {stores.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -310,10 +310,10 @@ export function AdminBrainTab() {
                     ))}
                   </select>
                 </label>
-                <button type="button" disabled={importing || running} onClick={() => void importLatest()} className={`${btn} bg-[#A82BEF] text-white`}>
+                <button type="button" disabled={importing || running} onClick={() => void importLatest()} className={`${btn} bg-brand text-white`}>
                   <Download className="h-4 w-4" aria-hidden="true" /> {importing ? 'Enviando…' : 'Enviar última leitura'}
                 </button>
-                <a href="/?importar-seller=1" target="_blank" rel="noopener noreferrer" className={`${btn} border border-[#EEDCFA]`}>
+                <a href="/?importar-seller=1" target="_blank" rel="noopener noreferrer" className={`${btn} border border-line`}>
                   Ver ranking de vídeos
                 </a>
               </div>
@@ -327,28 +327,28 @@ export function AdminBrainTab() {
           {session && <AdminPublishSection token={token} stores={stores} busy={running} />}
 
           {notice && (
-            <p role={notice.ok ? 'status' : 'alert'} className={`rounded-xl px-4 py-3 text-xs ${notice.ok ? 'bg-[#F8F2FC]' : 'bg-red-50 text-red-800'}`}>
+            <p role={notice.ok ? 'status' : 'alert'} className={`rounded-xl px-4 py-3 text-xs ${notice.ok ? 'bg-subtle' : 'bg-red-50 text-red-800'}`}>
               {notice.text}
             </p>
           )}
 
           {/* 4. Activity log */}
-          <section className="rounded-2xl border border-[#EEDCFA] bg-white p-4">
+          <section className="rounded-2xl border border-line bg-white p-4">
             <h3 className="text-sm font-bold">Registro do agente</h3>
-            <p className="mb-2 text-[11px] text-[#6E7080]">Cada página aberta e cada pedido bloqueado pela proteção de só-leitura.</p>
+            <p className="mb-2 text-[11px] text-faint">Cada página aberta e cada pedido bloqueado pela proteção de só-leitura.</p>
             {events.length === 0 ? (
-              <p className="text-xs text-[#6E7080]">Nenhuma atividade ainda.</p>
+              <p className="text-xs text-faint">Nenhuma atividade ainda.</p>
             ) : (
-              <ul className="max-h-80 divide-y divide-[#F3E8FB] overflow-y-auto text-xs">
+              <ul className="max-h-80 divide-y divide-brand-soft overflow-y-auto text-xs">
                 {events.map((ev, i) => (
                   <li key={`${ev.em}-${i}`} className="flex flex-wrap gap-x-3 py-1.5">
-                    <span className="font-mono text-[#6E7080]">{fmt(ev.em)}</span>
+                    <span className="font-mono text-faint">{fmt(ev.em)}</span>
                     <span className={ev.tipo === 'bloqueado' || ev.tipo === 'consulta-erro' || ev.tipo === 'captcha' ? 'text-amber-800' : ''}>
                       {EVENT_LABEL[ev.tipo] || ev.tipo}
                     </span>
                     {typeof ev.videos === 'number' && <span>{ev.videos} vídeos</span>}
-                    {ev.url && <span className="truncate text-[#6E7080]">{ev.url.replace(/^https:\/\//, '')}</span>}
-                    {ev.motivo && <span className="text-[#6E7080]">({ev.motivo})</span>}
+                    {ev.url && <span className="truncate text-faint">{ev.url.replace(/^https:\/\//, '')}</span>}
+                    {ev.motivo && <span className="text-faint">({ev.motivo})</span>}
                   </li>
                 ))}
               </ul>

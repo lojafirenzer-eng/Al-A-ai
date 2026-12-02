@@ -235,17 +235,17 @@ export function CreatorModeView({
     return (
       <div className="min-h-screen bg-white px-4 py-12 flex items-center justify-center">
         <div className="w-full max-w-sm text-center space-y-4">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F8F2FC] text-[#A82BEF] border border-[#EEDCFA]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-subtle text-brand border border-line">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <p className="text-sm font-semibold text-[#111111]">
+          <p className="text-sm font-semibold text-ink">
             Redirecionando para a página de cadastro...
           </p>
           {onGoToOfficialRegistration && (
             <button
               type="button"
               onClick={onGoToOfficialRegistration}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#A82BEF] px-5 text-xs font-semibold text-white hover:bg-[#70219A] transition-colors"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-brand px-5 text-xs font-semibold text-white hover:bg-brand-strong transition-colors"
             >
               Ir para o cadastro
             </button>
@@ -294,29 +294,29 @@ export function CreatorModeView({
             <div className="flex items-center gap-2.5">
               <CreatorScoreEmblem levelId={activeCreatorLevel.id} size="sm" />
               <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-[#0F1016]">{activeCreator.name}</p>
-                <p className="truncate text-[11px] text-[#6E7080]">
+                <p className="truncate text-xs font-bold text-ink">{activeCreator.name}</p>
+                <p className="truncate text-[11px] text-faint">
                   {activeCreatorLevel.name} ·{' '}
-                  <span className="font-mono font-semibold text-[#0B1530] tabular-nums">
+                  <span className="font-mono font-semibold text-ink tabular-nums">
                     {activeCreatorScore} pts
                   </span>
                 </p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-3">
-              <div className="flex items-center justify-between text-[11px] text-[#6E7080]">
+            <div className="rounded-2xl border border-line bg-subtle p-3">
+              <div className="flex items-center justify-between text-[11px] text-faint">
                 <span>Moedas de Criador</span>
-                <Coins className="h-3.5 w-3.5 text-[#0B1530]" />
+                <Coins className="h-3.5 w-3.5 text-ink" />
               </div>
-              <p className="mt-0.5 font-mono text-base font-bold tabular-nums text-[#0F1016]">
+              <p className="mt-0.5 font-mono text-base font-bold tabular-nums text-ink">
                 {state.creditBalanceCC.toLocaleString('pt-BR')} CC
               </p>
               {tab !== 'marketplace' && (
                 <button
                   type="button"
                   onClick={() => navigateTo('marketplace')}
-                  className="mt-2 w-full min-h-[36px] rounded-full border border-[#E2E8F0] bg-white py-1.5 text-center text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
+                  className="mt-2 w-full min-h-[36px] rounded-full border border-line bg-white py-1.5 text-center text-xs font-semibold text-ink hover:bg-subtle transition-colors"
                 >
                   Abrir Central
                 </button>
@@ -381,7 +381,7 @@ export function CreatorModeView({
                 <button
                   type="button"
                   onClick={() => navigateTo('stores')}
-                  className="min-h-[42px] rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
+                  className="min-h-[42px] rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle transition-colors"
                 >
                   Explorar Lojas
                 </button>
@@ -457,7 +457,7 @@ export function CreatorModeView({
                   <button
                     type="button"
                     onClick={() => navigateTo('submit')}
-                    className="min-h-[42px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+                    className="min-h-[42px] rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
                   >
                     Enviar primeiro vídeo
                   </button>
@@ -468,8 +468,8 @@ export function CreatorModeView({
                     header: 'Produto & Link',
                     render: (v) => (
                       <div className="min-w-0 max-w-[260px]">
-                        <p className="font-semibold text-[#0F1016] truncate">{v.productName}</p>
-                        <p className="text-[11px] text-[#0B1530] truncate">{v.tiktokUrl}</p>
+                        <p className="font-semibold text-ink truncate">{v.productName}</p>
+                        <p className="text-[11px] text-ink truncate">{v.tiktokUrl}</p>
                       </div>
                     ),
                   },
@@ -525,7 +525,7 @@ export function CreatorModeView({
                         </div>
                         <StatusText tone={meta.tone} label={meta.label} />
                       </div>
-                      <p className="text-xs text-[#0B1530] truncate">{v.tiktokUrl}</p>
+                      <p className="text-xs text-ink truncate">{v.tiktokUrl}</p>
                       <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
                         <span className="font-mono text-gray-700">
                           Nota:{' '}
@@ -576,51 +576,51 @@ export function CreatorModeView({
               description={`Indicação direta (sem multinível): após triagem cadastral, missões de ativação e mínimo de ${state.economyConfig.referralMinValidVideos || 30} vídeos válidos, ambos ganham +${state.economyConfig.ccPerReferralCompleted} CC.`}
             />
 
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="rounded-2xl border border-line bg-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <p className="text-xs font-medium text-[#6E7080]">Seu código e link de convite</p>
-                <p className="mt-1 font-mono text-xl font-bold text-[#0F1016]">
+                <p className="text-xs font-medium text-faint">Seu código e link de convite</p>
+                <p className="mt-1 font-mono text-xl font-bold text-ink">
                   {activeCreator.referralCode}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCopyReferral}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#0F1016] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132652] transition-colors"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-ink px-5 py-2 text-xs font-semibold text-white hover:bg-brand-strong transition-colors"
               >
                 {copiedRef ? <Check className="h-4 w-4 text-[#38BDF8]" /> : <Copy className="h-4 w-4" />}
                 {copiedRef ? 'Link copiado!' : 'Copiar link de indicação'}
               </button>
             </div>
 
-            <div className="rounded-2xl border border-[#0B1530]/20 bg-[#0B1530]/[0.04] p-5 space-y-3">
+            <div className="rounded-2xl border border-ink/20 bg-ink/[0.04] p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-[#0F1016]">
+                <h2 className="text-sm font-bold text-ink">
                   Critérios para ambos ganharem +{state.economyConfig.ccPerReferralCompleted} CC
                 </h2>
-                <span className="font-mono text-xs font-bold text-[#0B1530]">
+                <span className="font-mono text-xs font-bold text-ink">
                   +{state.economyConfig.ccPerReferralCompleted} CC Indicador · +
                   {state.economyConfig.ccPerReferralInvitedBonus ?? 30} CC Indicado
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3 text-xs">
-                <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
-                  <p className="font-bold text-[#0F1016]">1. Aprovação na Triagem</p>
-                  <p className="mt-1 text-[#4A4B57]">
+                <div className="rounded-xl border border-line bg-white p-3.5">
+                  <p className="font-bold text-ink">1. Aprovação na Triagem</p>
+                  <p className="mt-1 text-muted">
                     O indicado precisa enviar dados válidos e ser aprovado pela equipe Mansory.
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
-                  <p className="font-bold text-[#0F1016]">2. Missões de Ativação</p>
-                  <p className="mt-1 text-[#4A4B57]">
+                <div className="rounded-xl border border-line bg-white p-3.5">
+                  <p className="font-bold text-ink">2. Missões de Ativação</p>
+                  <p className="mt-1 text-muted">
                     Conta ativa no TikTok Shop dentro das diretrizes, sem infrações impeditivas.
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-white p-3.5">
-                  <p className="font-bold text-[#0F1016]">
+                <div className="rounded-xl border border-line bg-white p-3.5">
+                  <p className="font-bold text-ink">
                     3. Mínimo de {state.economyConfig.referralMinValidVideos || 30} Vídeos Aprovados
                   </p>
-                  <p className="mt-1 text-[#4A4B57]">
+                  <p className="mt-1 text-muted">
                     O indicado deve ter pelo menos{' '}
                     <strong className="font-mono">
                       {state.economyConfig.referralMinValidVideos || 30} vídeos aprovados
@@ -740,12 +740,12 @@ export function CreatorModeView({
             <CommunityGroupsGrid communityConfig={communityConfig} />
 
             {safeHttpHref(communityConfig.supportWhatsappUrl) && (
-              <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="rounded-2xl border border-line bg-white p-5 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-sm font-bold text-[#0F1016]">
+                  <h3 className="text-sm font-bold text-ink">
                     Atendimento e Suporte Mansory
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#4A4B57]">
+                  <p className="mt-0.5 text-xs text-muted">
                     Precisa falar diretamente com a equipe? Acesse nosso canal oficial no WhatsApp.
                   </p>
                 </div>
@@ -753,7 +753,7 @@ export function CreatorModeView({
                   href={safeHttpHref(communityConfig.supportWhatsappUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0B1530] px-5 text-xs font-semibold text-white hover:bg-[#132652] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-ink px-5 text-xs font-semibold text-white hover:bg-brand-strong transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>{communityConfig.supportLabel || 'Falar com o Suporte no WhatsApp'}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -761,15 +761,15 @@ export function CreatorModeView({
               </div>
             )}
 
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 space-y-3">
+            <div className="rounded-2xl border border-line bg-white p-6 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-[#0F1016]">
+                <h3 className="text-base font-bold text-ink">
                   Regulamento de Revisão Manual e Antifraude
                 </h3>
                 <button
                   type="button"
                   onClick={() => setLegalOpen(true)}
-                  className="text-xs font-semibold text-[#0B1530] hover:underline"
+                  className="text-xs font-semibold text-ink hover:underline"
                 >
                   Ler termos completos (LGPD)
                 </button>
@@ -797,21 +797,21 @@ export function CreatorModeView({
               description="Mantenha seus contatos atualizados para recebimento de amostras, notificações de campanhas e validação de premiações."
             />
 
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+            <div className="rounded-2xl border border-line bg-white p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
                 <div className="flex items-center gap-3">
                   <CreatorScoreEmblem levelId={activeCreatorLevel.id} size="md" />
                   <div>
-                    <p className="text-base font-bold text-[#0F1016]">{activeCreator.name}</p>
-                    <p className="text-xs text-[#6E7080]">
+                    <p className="text-base font-bold text-ink">{activeCreator.name}</p>
+                    <p className="text-xs text-faint">
                       {activeCreator.tiktokHandle} · {activeCreator.tier} ·{' '}
                       {activeCreator.verificationStatus}
                     </p>
                   </div>
                 </div>
                 <div className="text-right text-xs">
-                  <p className="text-[#6E7080]">Infrações ativas</p>
-                  <p className="font-mono text-base font-bold text-[#0F1016]">
+                  <p className="text-faint">Infrações ativas</p>
+                  <p className="font-mono text-base font-bold text-ink">
                     {activeCreator.strikes} / 3
                   </p>
                 </div>
@@ -819,43 +819,43 @@ export function CreatorModeView({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#4A4B57]">E-mail</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">E-mail</label>
                   <input
                     type="email"
                     inputMode="email"
                     value={editEmail}
                     onChange={(e) => setEditEmail(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
+                    className="min-h-[44px] w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#4A4B57]">WhatsApp</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">WhatsApp</label>
                   <input
                     type="tel"
                     inputMode="tel"
                     value={editWhatsapp}
                     onChange={(e) => setEditWhatsapp(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#0F1016] focus:border-[#0B1530] focus:bg-white focus:outline-none"
+                    className="min-h-[44px] w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#4A4B57]">
+                  <label className="mb-1 block text-xs font-medium text-muted">
                     CPF (Protegido em coleção privada)
                   </label>
                   <input
                     type="text"
                     disabled
                     value={activeCreator.cpf || 'Pendente — conclua cadastro'}
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-[#F1F5FA] px-3.5 py-2 font-mono text-sm text-[#6E7080]"
+                    className="min-h-[44px] w-full rounded-xl border border-line bg-subtle px-3.5 py-2 font-mono text-sm text-faint"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#4A4B57]">Estado (UF)</label>
+                  <label className="mb-1 block text-xs font-medium text-muted">Estado (UF)</label>
                   <input
                     type="text"
                     disabled
                     value={activeCreator.uf}
-                    className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-[#F1F5FA] px-3.5 py-2 text-sm text-[#6E7080]"
+                    className="min-h-[44px] w-full rounded-xl border border-line bg-subtle px-3.5 py-2 text-sm text-faint"
                   />
                 </div>
               </div>
@@ -871,7 +871,7 @@ export function CreatorModeView({
                     setProfileSavedMsg(true);
                     setTimeout(() => setProfileSavedMsg(false), 2500);
                   }}
-                  className="min-h-[44px] rounded-full bg-[#0F1016] px-5 py-2 text-sm font-semibold text-white hover:bg-[#132652] transition-colors"
+                  className="min-h-[44px] rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white hover:bg-brand-strong transition-colors"
                 >
                   Salvar Alterações
                 </button>
@@ -884,7 +884,7 @@ export function CreatorModeView({
                   <button
                     type="button"
                     onClick={onGoToOfficialRegistration}
-                    className="min-h-[44px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+                    className="min-h-[44px] rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
                   >
                     Ir para página de cadastro
                   </button>
@@ -926,13 +926,13 @@ export function CreatorModeView({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E2E8F0] p-4 space-y-2 text-xs">
-              <p className="font-semibold text-[#4A4B57]">Link original salvo</p>
+            <div className="rounded-2xl border border-line p-4 space-y-2 text-xs">
+              <p className="font-semibold text-muted">Link original salvo</p>
               <a
                 href={safeHttpHref(selectedVideo.tiktokUrl)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 font-medium text-[#0B1530] hover:underline break-all"
+                className="inline-flex items-center gap-1.5 font-medium text-ink hover:underline break-all"
               >
                 {selectedVideo.tiktokUrl}
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" />

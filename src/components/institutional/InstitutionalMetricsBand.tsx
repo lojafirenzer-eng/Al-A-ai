@@ -43,7 +43,7 @@ export function InstitutionalMetricsBand({
   return (
     <section
       aria-labelledby="mansory-metrics-heading"
-      className="relative overflow-hidden rounded-[2rem] border border-[#C45BFA]/30 bg-gradient-to-r from-[#70219A] via-[#A82BEF] to-[#C45BFA] px-6 py-7 text-white shadow-xl shadow-[#70219A]/15 sm:px-9 sm:py-8"
+      className="relative overflow-hidden rounded-2xl border border-brand-bright/30 bg-gradient-to-r from-brand-strong via-brand to-brand-bright px-6 py-7 text-white shadow-xl shadow-brand-strong/15 sm:px-9 sm:py-8"
     >
       {/* Subtle lilac ambient glows inside highlight showcase band */}
       <div
@@ -52,14 +52,14 @@ export function InstitutionalMetricsBand({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 left-12 h-52 w-52 rounded-full bg-[#70219A]/50 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 left-12 h-52 w-52 rounded-full bg-brand-strong/50 blur-3xl"
       />
 
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <h2
             id="mansory-metrics-heading"
-            className="text-xs font-bold uppercase tracking-[0.14em] text-[#EEDCFA]"
+            className="text-xs font-bold uppercase tracking-[0.14em] text-line"
           >
             Indicadores da operação Mansory
           </h2>
@@ -69,7 +69,7 @@ export function InstitutionalMetricsBand({
           <button
             type="button"
             onClick={editing ? () => setEditing(false) : openEditor}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-[#70219A] hover:bg-[#F8F2FC] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-brand-strong hover:bg-subtle transition-colors whitespace-nowrap shrink-0"
           >
             <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
             {editing ? 'Fechar edição' : 'Editar indicadores'}
@@ -108,13 +108,13 @@ export function InstitutionalMetricsBand({
                 >
                   <dt className="font-mono text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl lg:text-[2.65rem] leading-none text-white">
                     {metric.prefix && (
-                      <span className="mr-1 text-[0.5em] font-medium text-[#EEDCFA]">
+                      <span className="mr-1 text-[0.5em] font-medium text-line">
                         {metric.prefix}
                       </span>
                     )}
                     {metric.value}
                     {metric.unit && (
-                      <span className="ml-1 text-[0.55em] font-medium text-[#EEDCFA]">
+                      <span className="ml-1 text-[0.55em] font-medium text-line">
                         {metric.unit}
                       </span>
                     )}
@@ -138,13 +138,13 @@ export function InstitutionalMetricsBand({
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/90 shrink-0">
                 <span>Criadores</span>
-                <span aria-hidden="true" className="text-[#EEDCFA]">·</span>
+                <span aria-hidden="true" className="text-line">·</span>
                 <span>Marcas</span>
-                <span aria-hidden="true" className="text-[#EEDCFA]">·</span>
+                <span aria-hidden="true" className="text-line">·</span>
                 <span>Vídeos</span>
-                <span aria-hidden="true" className="text-[#EEDCFA]">·</span>
+                <span aria-hidden="true" className="text-line">·</span>
                 <span>Campanhas</span>
-                <span aria-hidden="true" className="text-[#EEDCFA]">·</span>
+                <span aria-hidden="true" className="text-line">·</span>
                 <span>Vendas (R$)</span>
               </div>
             </div>
@@ -166,7 +166,7 @@ export function InstitutionalMetricsBand({
             <button
               type="button"
               onClick={handleClearAll}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-white/85 hover:text-[#EEDCFA]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-white/85 hover:text-line"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Ocultar todos
@@ -212,7 +212,7 @@ export function InstitutionalMetricsBand({
             </button>
             <button
               type="submit"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-white px-5 py-1.5 text-xs font-bold text-[#70219A] hover:bg-[#F8F2FC] whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-white px-5 py-1.5 text-xs font-bold text-brand-strong hover:bg-subtle whitespace-nowrap shrink-0"
             >
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
               Salvar indicadores

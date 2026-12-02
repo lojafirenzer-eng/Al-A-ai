@@ -14,9 +14,9 @@ import {
 type View = 'login' | 'signup' | 'forgot' | 'recovery';
 
 const inputClass =
-  'mt-1 w-full rounded-xl border border-[#EEDCFA] bg-white px-3 py-2.5 text-sm text-[#111111] outline-none focus:border-[#A82BEF] focus:ring-2 focus:ring-[#A82BEF]/20';
+  'mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20';
 const primaryBtn =
-  'min-h-[44px] w-full rounded-full bg-[#111111] px-4 text-sm font-semibold text-white hover:bg-black disabled:opacity-60';
+  'min-h-[44px] w-full rounded-full bg-ink px-4 text-sm font-semibold text-white hover:bg-black disabled:opacity-60';
 
 /**
  * Supabase login (phase 2 of the migration, docs/SUPABASE.md).
@@ -76,19 +76,19 @@ export function SupabaseAuthPanel() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-white px-4 py-10 text-[#111111]">
-      <div className="w-full max-w-sm rounded-2xl border border-[#EEDCFA] bg-white p-6 shadow-xs">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#A82BEF]">Supabase · teste</p>
+    <main className="flex min-h-screen items-center justify-center bg-white px-4 py-10 text-ink">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-white p-6 shadow-xs">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-brand">Supabase · teste</p>
         <h1 className="mt-1 font-display text-xl font-bold">{session && view !== 'recovery' ? 'Você está conectado' : titles[view]}</h1>
 
-        {!ready && <div className="mt-6 h-24 animate-pulse rounded-xl bg-[#F8F2FC]" aria-hidden="true" />}
+        {!ready && <div className="mt-6 h-24 animate-pulse rounded-xl bg-subtle" aria-hidden="true" />}
 
         {ready && session && view !== 'recovery' && (
           <div className="mt-4 space-y-3 text-sm">
-            <p className="text-[#4A4B57]">
-              Conta: <strong className="text-[#111111]">{session.user.email}</strong>
+            <p className="text-muted">
+              Conta: <strong className="text-ink">{session.user.email}</strong>
             </p>
-            <p className="text-xs text-[#6E7080]">
+            <p className="text-xs text-faint">
               Login pelo {session.user.app_metadata?.provider === 'google' ? 'Google' : 'e-mail'} funcionando. As telas da
               plataforma passam a usar esta conta na próxima etapa da migração.
             </p>
@@ -106,12 +106,12 @@ export function SupabaseAuthPanel() {
                   type="button"
                   disabled={busy}
                   onClick={() => void run(signInWithGoogleSupabase)}
-                  className="mt-5 min-h-[44px] w-full rounded-full border border-[#EEDCFA] bg-white px-4 text-sm font-semibold hover:bg-[#F8F2FC] disabled:opacity-60"
+                  className="mt-5 min-h-[44px] w-full rounded-full border border-line bg-white px-4 text-sm font-semibold hover:bg-subtle disabled:opacity-60"
                 >
                   Continuar com Google
                 </button>
-                <div className="my-4 flex items-center gap-3 text-[11px] text-[#6E7080]" aria-hidden="true">
-                  <span className="h-px flex-1 bg-[#EEDCFA]" /> ou com e-mail <span className="h-px flex-1 bg-[#EEDCFA]" />
+                <div className="my-4 flex items-center gap-3 text-[11px] text-faint" aria-hidden="true">
+                  <span className="h-px flex-1 bg-line" /> ou com e-mail <span className="h-px flex-1 bg-line" />
                 </div>
               </>
             )}
@@ -150,7 +150,7 @@ export function SupabaseAuthPanel() {
                     required
                   />
                   {view !== 'login' && (
-                    <span className="mt-1 block text-[11px] font-normal text-[#6E7080]">Mínimo de 8 caracteres, com letras e números.</span>
+                    <span className="mt-1 block text-[11px] font-normal text-faint">Mínimo de 8 caracteres, com letras e números.</span>
                   )}
                 </label>
               )}
@@ -158,7 +158,7 @@ export function SupabaseAuthPanel() {
               {result && (
                 <p
                   role={result.ok ? 'status' : 'alert'}
-                  className={`rounded-xl px-3 py-2 text-xs ${result.ok ? 'bg-[#F8F2FC] text-[#111111]' : 'bg-red-50 text-red-800'}`}
+                  className={`rounded-xl px-3 py-2 text-xs ${result.ok ? 'bg-subtle text-ink' : 'bg-red-50 text-red-800'}`}
                 >
                   {result.message || (result.ok ? 'Pronto.' : '')}
                 </p>
@@ -180,16 +180,16 @@ export function SupabaseAuthPanel() {
             <div className="mt-4 flex flex-col gap-1.5 text-xs">
               {view === 'login' && (
                 <>
-                  <button type="button" className="text-left text-[#70219A] hover:underline" onClick={() => { setView('signup'); setResult(null); }}>
+                  <button type="button" className="text-left text-brand-strong hover:underline" onClick={() => { setView('signup'); setResult(null); }}>
                     Não tem conta? Criar conta
                   </button>
-                  <button type="button" className="text-left text-[#70219A] hover:underline" onClick={() => { setView('forgot'); setResult(null); }}>
+                  <button type="button" className="text-left text-brand-strong hover:underline" onClick={() => { setView('forgot'); setResult(null); }}>
                     Esqueci minha senha
                   </button>
                 </>
               )}
               {view !== 'login' && view !== 'recovery' && (
-                <button type="button" className="text-left text-[#70219A] hover:underline" onClick={() => { setView('login'); setResult(null); }}>
+                <button type="button" className="text-left text-brand-strong hover:underline" onClick={() => { setView('login'); setResult(null); }}>
                   Já tenho conta: entrar
                 </button>
               )}
@@ -197,7 +197,7 @@ export function SupabaseAuthPanel() {
           </>
         )}
 
-        <a href="/" className="mt-6 block text-center text-xs text-[#6E7080] hover:underline">
+        <a href="/" className="mt-6 block text-center text-xs text-faint hover:underline">
           Voltar para a Mansory
         </a>
       </div>

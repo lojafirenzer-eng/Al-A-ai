@@ -981,12 +981,12 @@ export function TikTokShopRealOnboardingTab() {
                 value={productUrl}
                 onChange={(e) => setProductUrl(e.target.value)}
                 placeholder="https://www.tiktok.com/view/product/1737775416995710283?..."
-                className="flex-1 min-w-0 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 font-mono text-xs text-[#0F1016] focus:border-[#0B1530] focus:outline-none"
+                className="flex-1 min-w-0 rounded-xl border border-line bg-white px-3 py-2 font-mono text-xs text-ink focus:border-ink focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={inspectingProduct}
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 whitespace-nowrap shrink-0 transition-all"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-br from-ink to-ink px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink disabled:opacity-60 whitespace-nowrap shrink-0 transition-all"
               >
                 {inspectingProduct ? (
                   <>
@@ -1342,7 +1342,7 @@ export function TikTokShopRealOnboardingTab() {
             <button
               type="submit"
               disabled={savingProduct}
-              className="inline-flex w-full min-h-[42px] items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 transition-all"
+              className="inline-flex w-full min-h-[42px] items-center justify-center gap-2 rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2.5 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink disabled:opacity-60 transition-all"
             >
               {savingProduct ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

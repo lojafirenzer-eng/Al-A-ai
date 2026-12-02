@@ -563,7 +563,7 @@ export function TikTokExternalCampaignsPanel({
               href={TIKTOK_SELLER_CENTER_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#111827] px-3 py-2 text-xs font-semibold text-white hover:bg-gray-800"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-white hover:bg-gray-800"
             >
               TikTok Seller Center
               <ExternalLink className="h-3.5 w-3.5 text-emerald-400" />
@@ -638,7 +638,7 @@ export function TikTokExternalCampaignsPanel({
             <button
               type="button"
               onClick={() => setShowCommForm((v) => !v)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gradient-to-br from-ink to-ink px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
             >
               <Plus className="h-4 w-4" />
               {showCommForm ? 'Fechar formulário' : 'Nova Campanha de Comissão'}
@@ -816,8 +816,8 @@ export function TikTokExternalCampaignsPanel({
                             }
                             className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
                               checked
-                                ? 'border-[#0B1530] bg-[#0B1530]/10 text-[#0B1530]'
-                                : 'border-[#E2E8F0] bg-white text-[#4A4B57] hover:bg-[#F1F5FA]'
+                                ? 'border-ink bg-ink/10 text-ink'
+                                : 'border-line bg-white text-muted hover:bg-subtle'
                             }`}
                           >
                             {cr.name} ({cr.tiktokHandle})
@@ -883,14 +883,14 @@ export function TikTokExternalCampaignsPanel({
                 <button
                   type="button"
                   onClick={() => setShowCommForm(false)}
-                  className="min-h-[40px] rounded-full border border-[#E2E8F0] px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
+                  className="min-h-[40px] rounded-full border border-line px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-[40px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 transition-all"
+                  className="min-h-[40px] rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink disabled:opacity-60 transition-all"
                 >
                   {busy ? 'Salvando...' : 'Salvar Campanha de Comissão'}
                 </button>
@@ -950,7 +950,7 @@ export function TikTokExternalCampaignsPanel({
                         <button
                           type="button"
                           onClick={() => openCommDrawer(camp)}
-                          className="min-h-[40px] rounded-full bg-[#0F1016] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132652] transition-colors"
+                          className="min-h-[40px] rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-brand-strong transition-colors"
                         >
                           Gerenciar / Confirmar
                         </button>
@@ -1043,7 +1043,7 @@ export function TikTokExternalCampaignsPanel({
             <button
               type="button"
               onClick={() => setShowCouponForm((v) => !v)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gradient-to-br from-ink to-ink px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
             >
               <Plus className="h-4 w-4" />
               {showCouponForm ? 'Fechar formulário' : 'Registrar Cupom Oficial TikTok'}
@@ -1223,14 +1223,14 @@ export function TikTokExternalCampaignsPanel({
                 <button
                   type="button"
                   onClick={() => setShowCouponForm(false)}
-                  className="min-h-[40px] rounded-full border border-[#E2E8F0] px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
+                  className="min-h-[40px] rounded-full border border-line px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-[40px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 transition-all"
+                  className="min-h-[40px] rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink disabled:opacity-60 transition-all"
                 >
                   {busy ? 'Salvando...' : 'Salvar Registro de Cupom'}
                 </button>
@@ -1271,7 +1271,7 @@ export function TikTokExternalCampaignsPanel({
                       <button
                         type="button"
                         onClick={() => openCouponDrawer(cpn)}
-                        className="min-h-[40px] rounded-full bg-[#0F1016] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132652] transition-colors"
+                        className="min-h-[40px] rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-brand-strong transition-colors"
                       >
                         Atualizar / Confirmar
                       </button>
@@ -1346,7 +1346,7 @@ export function TikTokExternalCampaignsPanel({
             <button
               type="button"
               onClick={() => setShowSampleForm((v) => !v)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gradient-to-br from-ink to-ink px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
             >
               <Plus className="h-4 w-4" />
               {showSampleForm ? 'Fechar formulário' : 'Nova Campanha de Amostras TikTok'}
@@ -1518,14 +1518,14 @@ export function TikTokExternalCampaignsPanel({
                 <button
                   type="button"
                   onClick={() => setShowSampleForm(false)}
-                  className="min-h-[40px] rounded-full border border-[#E2E8F0] px-4 py-2 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
+                  className="min-h-[40px] rounded-full border border-line px-4 py-2 text-xs font-semibold text-ink hover:bg-subtle transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-[40px] rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 transition-all"
+                  className="min-h-[40px] rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink disabled:opacity-60 transition-all"
                 >
                   {busy ? 'Salvando...' : 'Salvar Campanha de Amostras'}
                 </button>
@@ -1569,7 +1569,7 @@ export function TikTokExternalCampaignsPanel({
                     <button
                       type="button"
                       onClick={() => openSampleDrawer(camp)}
-                      className="min-h-[40px] rounded-lg bg-[#111827] px-3.5 py-2 text-xs font-semibold text-white hover:bg-gray-800 shrink-0"
+                      className="min-h-[40px] rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-white hover:bg-gray-800 shrink-0"
                     >
                       Gerenciar & Pedidos ({camp.requests.length})
                     </button>
@@ -1779,7 +1779,7 @@ export function TikTokExternalCampaignsPanel({
             <button
               type="submit"
               disabled={busy}
-              className="min-h-[42px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 transition-all"
+              className="min-h-[42px] w-full rounded-full bg-gradient-to-br from-ink to-ink px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink disabled:opacity-60 transition-all"
             >
               {busy ? 'Salvando confirmação...' : 'Salvar Atualização e Registrar Histórico'}
             </button>
@@ -1891,7 +1891,7 @@ export function TikTokExternalCampaignsPanel({
             <button
               type="submit"
               disabled={busy}
-              className="min-h-[42px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 transition-all"
+              className="min-h-[42px] w-full rounded-full bg-gradient-to-br from-ink to-ink px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink disabled:opacity-60 transition-all"
             >
               {busy ? 'Salvando...' : 'Salvar Atualização do Cupom'}
             </button>
@@ -2012,7 +2012,7 @@ export function TikTokExternalCampaignsPanel({
               <button
                 type="submit"
                 disabled={busy}
-                className="min-h-[40px] w-full rounded-full bg-[#0F1016] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132652] disabled:opacity-60 transition-colors"
+                className="min-h-[40px] w-full rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-brand-strong disabled:opacity-60 transition-colors"
               >
                 Salvar Status da Campanha
               </button>
@@ -2162,7 +2162,7 @@ export function TikTokExternalCampaignsPanel({
                         setReqTracking('');
                         setReqEvidence('');
                       }}
-                      className="min-h-[38px] rounded-full border border-[#E2E8F0] px-4 text-xs font-semibold text-[#0F1016] hover:bg-[#F1F5FA] transition-colors"
+                      className="min-h-[38px] rounded-full border border-line px-4 text-xs font-semibold text-ink hover:bg-subtle transition-colors"
                     >
                       Novo registro
                     </button>
@@ -2170,7 +2170,7 @@ export function TikTokExternalCampaignsPanel({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="min-h-[38px] flex-1 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-1.5 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 transition-all"
+                    className="min-h-[38px] flex-1 rounded-full bg-gradient-to-br from-ink to-ink px-4 py-1.5 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink disabled:opacity-60 transition-all"
                   >
                     {reqEditId ? 'Atualizar Pedido de Amostra' : 'Registrar Acompanhamento'}
                   </button>

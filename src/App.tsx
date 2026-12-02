@@ -43,13 +43,13 @@ const AdminModeView = lazy(() =>
 function ViewLoadingFallback() {
   return (
     <div className="mx-auto max-w-[1280px] p-6 space-y-4">
-      <div className="h-8 w-56 animate-pulse rounded-xl bg-[#EEDCFA]" />
+      <div className="h-8 w-56 animate-pulse rounded-xl bg-line" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[1, 2, 3, 4].map((n) => (
-          <div key={n} className="h-24 animate-pulse rounded-2xl bg-white border border-[#EEDCFA]" />
+          <div key={n} className="h-24 animate-pulse rounded-2xl bg-white border border-line" />
         ))}
       </div>
-      <div className="h-64 animate-pulse rounded-2xl bg-white border border-[#EEDCFA]" />
+      <div className="h-64 animate-pulse rounded-2xl bg-white border border-line" />
     </div>
   );
 }
@@ -246,30 +246,30 @@ function WorkspaceShell() {
 
   if (accountBlocked && surface !== 'institutional') {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-white px-4 text-[#111111]">
-        <div role="alert" className="w-full max-w-md rounded-2xl border border-[#EEDCFA] bg-white p-6 text-center shadow-xs">
+      <main className="flex min-h-screen items-center justify-center bg-white px-4 text-ink">
+        <div role="alert" className="w-full max-w-md rounded-2xl border border-line bg-white p-6 text-center shadow-xs">
           <h1 className="font-display text-lg font-bold">Acesso suspenso</h1>
-          <p className="mt-2 text-sm text-[#4A4B57]">
+          <p className="mt-2 text-sm text-muted">
             Sua conta foi suspensa pela administração da Mansory e não pode acessar a plataforma no momento.
           </p>
           {accountBlockReason && (
-            <p className="mt-3 rounded-xl bg-[#F8F2FC] px-3 py-2 text-xs text-[#4A4B57]">
+            <p className="mt-3 rounded-xl bg-subtle px-3 py-2 text-xs text-muted">
               Motivo informado: {accountBlockReason}
             </p>
           )}
-          <p className="mt-3 text-xs text-[#6E7080]">Se acredita que houve um engano, fale com o suporte.</p>
+          <p className="mt-3 text-xs text-faint">Se acredita que houve um engano, fale com o suporte.</p>
           <div className="mt-5 flex justify-center gap-2">
             <button
               type="button"
               onClick={handleReturnToSite}
-              className="min-h-[44px] rounded-full border border-[#EEDCFA] px-4 text-xs font-semibold hover:bg-[#F8F2FC]"
+              className="min-h-[44px] rounded-full border border-line px-4 text-xs font-semibold hover:bg-subtle"
             >
               Voltar ao site
             </button>
             <button
               type="button"
               onClick={() => void logout()}
-              className="min-h-[44px] rounded-full bg-[#111111] px-4 text-xs font-semibold text-white hover:bg-black"
+              className="min-h-[44px] rounded-full bg-ink px-4 text-xs font-semibold text-white hover:bg-black"
             >
               Sair da conta
             </button>
@@ -297,17 +297,17 @@ function WorkspaceShell() {
             resumeAfterLogin={resumeAfterLogin?.surface === 'registration'}
           />
         ) : (
-          <div className="min-h-screen bg-[#FFFFFF] text-[#111111]">
+          <div className="min-h-screen bg-white text-ink">
             {/* Top Environment Switcher Header — Exclusive to Admin accounts */}
             {isAdmin && (
-              <header className="sticky top-0 z-30 h-14 border-b border-[#EEDCFA] bg-white/95 backdrop-blur-xl pt-safe">
+              <header className="sticky top-0 z-30 h-14 border-b border-line bg-white/95 backdrop-blur-xl pt-safe">
                 <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-5">
                   {/* Zone 1: Back + Mansory Wordmark */}
                   <div className="flex items-center gap-2 min-w-0">
                     <button
                       type="button"
                       onClick={handleReturnToSite}
-                      className="inline-flex h-10 w-10 sm:w-auto sm:px-3 items-center justify-center gap-1.5 rounded-full border border-[#EEDCFA] bg-white text-xs font-medium text-[#4A4B57] hover:bg-[#F8F2FC] hover:text-[#111111] transition-colors shrink-0"
+                      className="inline-flex h-10 w-10 sm:w-auto sm:px-3 items-center justify-center gap-1.5 rounded-full border border-line bg-white text-xs font-medium text-muted hover:bg-subtle hover:text-ink transition-colors shrink-0"
                       title="Voltar para o site institucional"
                       aria-label="Voltar para o site institucional"
                     >
@@ -316,17 +316,17 @@ function WorkspaceShell() {
                     </button>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#A82BEF] text-white shadow-sm shadow-[#A82BEF]/25">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand text-white shadow-sm shadow-brand/25">
                         <Sparkles className="h-4 w-4" aria-hidden="true" />
                       </div>
-                      <span className="font-display text-sm font-bold tracking-tight text-[#111111] whitespace-nowrap">
+                      <span className="font-display text-sm font-bold tracking-tight text-ink whitespace-nowrap">
                         Mansory
                       </span>
                     </div>
                   </div>
 
                   {/* Zone 2: Admin 3-Environment Switcher */}
-                  <div className="flex items-center rounded-full border border-[#EEDCFA] bg-[#F8F2FC] p-0.5">
+                  <div className="flex items-center rounded-full border border-line bg-subtle p-0.5">
                     {adminModes.map((m) => (
                       <button
                         key={m.id}
@@ -334,8 +334,8 @@ function WorkspaceShell() {
                         onClick={() => setMode(m.id)}
                         className={`min-h-[34px] rounded-full px-3 sm:px-4 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                           state.mode === m.id
-                            ? 'bg-[#A82BEF] text-white shadow-xs'
-                            : 'text-[#4A4B57] hover:text-[#111111]'
+                            ? 'bg-brand text-white shadow-xs'
+                            : 'text-muted hover:text-ink'
                         }`}
                       >
                         {m.label}
@@ -355,8 +355,8 @@ function WorkspaceShell() {
                       }
                       className={`hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition-colors ${
                         demoMode
-                          ? 'border-[#C45BFA] bg-[#EEDCFA] text-[#70219A] hover:bg-[#EEDCFA]/80'
-                          : 'border-[#EEDCFA] bg-[#F8F2FC] text-[#70219A] hover:bg-[#EEDCFA]'
+                          ? 'border-brand-bright bg-line text-brand-strong hover:bg-line/80'
+                          : 'border-line bg-subtle text-brand-strong hover:bg-line'
                       }`}
                     >
                       {demoMode ? (
@@ -366,7 +366,7 @@ function WorkspaceShell() {
                         </>
                       ) : (
                         <>
-                          <ShieldCheck className="h-3.5 w-3.5 text-[#A82BEF]" />
+                          <ShieldCheck className="h-3.5 w-3.5 text-brand" />
                           Produção Real
                         </>
                       )}
@@ -377,7 +377,7 @@ function WorkspaceShell() {
                         type="button"
                         disabled={authBusy}
                         onClick={() => void signInWithGoogle()}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#A82BEF] px-3.5 sm:px-4 text-xs font-semibold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-all whitespace-nowrap disabled:opacity-60"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-brand px-3.5 sm:px-4 text-xs font-semibold text-white shadow-sm shadow-brand/25 hover:bg-brand-strong transition-all whitespace-nowrap disabled:opacity-60"
                       >
                         <LogIn className="h-3.5 w-3.5" />
                         <span>{authBusy ? 'Entrando...' : 'Entrar Google'}</span>
@@ -388,7 +388,7 @@ function WorkspaceShell() {
                           <button
                             type="button"
                             onClick={() => handleGoToOfficialRegistration('creator')}
-                            className="hidden md:inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#A82BEF] px-3.5 text-xs font-semibold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-all whitespace-nowrap"
+                            className="hidden md:inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-brand px-3.5 text-xs font-semibold text-white shadow-sm shadow-brand/25 hover:bg-brand-strong transition-all whitespace-nowrap"
                           >
                             <UserPlus className="h-3.5 w-3.5" />
                             Cadastro Criador
@@ -398,12 +398,12 @@ function WorkspaceShell() {
                           type="button"
                           onClick={() => void logout()}
                           title={`Sair (${user.email || 'conta'})`}
-                          className="inline-flex h-10 sm:w-auto sm:px-3 items-center justify-center gap-1.5 rounded-full border border-[#EEDCFA] bg-white px-2.5 text-xs font-medium text-[#4A4B57] hover:bg-[#F8F2FC] hover:text-[#111111] transition-colors"
+                          className="inline-flex h-10 sm:w-auto sm:px-3 items-center justify-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-xs font-medium text-muted hover:bg-subtle hover:text-ink transition-colors"
                         >
-                          <span className="hidden lg:inline max-w-[120px] truncate text-[#4A4B57]">
+                          <span className="hidden lg:inline max-w-[120px] truncate text-muted">
                             {user.displayName?.split(' ')[0] || user.email?.split('@')[0]}
                           </span>
-                          <LogOut className="h-4 w-4 text-[#6E7080]" />
+                          <LogOut className="h-4 w-4 text-faint" />
                         </button>
                       </>
                     )}
@@ -414,7 +414,7 @@ function WorkspaceShell() {
 
             {/* Explicit Banner when Admin activates isolated Demo/Test Mode */}
             {isAdmin && demoMode && (
-              <div className="border-b border-[#EEDCFA] bg-[#F8F2FC] px-4 py-2 text-xs text-[#70219A]">
+              <div className="border-b border-line bg-subtle px-4 py-2 text-xs text-brand-strong">
                 <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">
                     <strong>Modo Teste ativo:</strong> você está visualizando dados de simulação.
@@ -423,7 +423,7 @@ function WorkspaceShell() {
                   <button
                     type="button"
                     onClick={() => setDemoMode(false)}
-                    className="rounded-full bg-[#A82BEF] px-3.5 py-1 font-semibold text-white hover:bg-[#70219A] transition-colors"
+                    className="rounded-full bg-brand px-3.5 py-1 font-semibold text-white hover:bg-brand-strong transition-colors"
                   >
                     Voltar para Produção Real
                   </button>
@@ -451,13 +451,13 @@ function WorkspaceShell() {
 
       {/* Toast Notification (Positioned above mobile bottom nav) */}
       {toast && (
-        <div className="fixed bottom-20 left-3 right-3 z-50 sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-md rounded-2xl border border-white/10 bg-[#111111] px-4 py-3 text-xs font-medium text-white shadow-2xl flex items-center justify-between gap-3">
+        <div className="fixed bottom-20 left-3 right-3 z-50 sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-md rounded-2xl border border-white/10 bg-ink px-4 py-3 text-xs font-medium text-white shadow-2xl flex items-center justify-between gap-3">
           <span
             className={
               toast.tone === 'error'
-                ? 'text-[#EEDCFA]'
+                ? 'text-line'
                 : toast.tone === 'success'
-                ? 'text-[#C45BFA]'
+                ? 'text-brand-bright'
                 : 'text-white/90'
             }
           >

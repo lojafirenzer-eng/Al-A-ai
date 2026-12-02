@@ -107,11 +107,11 @@ export function MansoryInstitutionalSite({
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#FFFFFF] text-[#111111] overflow-x-clip">
+    <div className="relative min-h-screen flex flex-col bg-white text-ink overflow-x-clip">
       {/* Subtle Purple ambient top radial glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[420px] w-[780px] max-w-full rounded-full bg-[#A82BEF]/[0.07] blur-[120px]"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[420px] w-[780px] max-w-full rounded-full bg-brand/[0.07] blur-[120px]"
       />
       <InstitutionalHeader
         activeRoute={activeRoute}

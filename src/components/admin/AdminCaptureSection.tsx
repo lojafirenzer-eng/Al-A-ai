@@ -99,16 +99,16 @@ export function AdminCaptureSection({ token, stores, busy }: { token: string; st
   const ex = current?.extracted;
 
   return (
-    <section className="rounded-2xl border border-[#EEDCFA] bg-white p-4" aria-labelledby="captura-titulo">
+    <section className="rounded-2xl border border-line bg-white p-4" aria-labelledby="captura-titulo">
       <h3 id="captura-titulo" className="text-sm font-bold">Lojas e captura (AdsPower → Seller Center → Claude)</h3>
-      <p className="mt-1 text-[11px] text-[#6E7080]">
+      <p className="mt-1 text-[11px] text-faint">
         O agente abre o perfil do AdsPower ligado à loja, tira o print da lista de produtos (só leitura) e o Claude lê os dados. Cada captura fica registrada com o print como evidência.
       </p>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <label className="text-xs font-semibold">
           Loja
-          <select value={storeId} onChange={(e) => setStoreId(e.target.value)} className="mt-1 w-full rounded-xl border border-[#EEDCFA] bg-white px-3 py-2.5 text-sm">
+          <select value={storeId} onChange={(e) => setStoreId(e.target.value)} className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm">
             <option value="">Escolha a loja</option>
             {stores.map((s) => (
               <option key={s.id} value={s.id}>
@@ -121,7 +121,7 @@ export function AdminCaptureSection({ token, stores, busy }: { token: string; st
         <div className="flex items-end gap-2">
           <label className="flex-1 text-xs font-semibold">
             Perfil do AdsPower
-            <select value={profileChoice} onChange={(e) => setProfileChoice(e.target.value)} disabled={!storeId} className="mt-1 w-full rounded-xl border border-[#EEDCFA] bg-white px-3 py-2.5 text-sm">
+            <select value={profileChoice} onChange={(e) => setProfileChoice(e.target.value)} disabled={!storeId} className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm">
               <option value="">{profiles.length ? 'Escolha o perfil' : 'Nenhum perfil (AdsPower aberto?)'}</option>
               {profiles.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -131,24 +131,24 @@ export function AdminCaptureSection({ token, stores, busy }: { token: string; st
               ))}
             </select>
           </label>
-          <button type="button" aria-label="Recarregar perfis do AdsPower" onClick={() => void loadProfiles()} className={`${btn} border border-[#EEDCFA]`}>
+          <button type="button" aria-label="Recarregar perfis do AdsPower" onClick={() => void loadProfiles()} className={`${btn} border border-line`}>
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" disabled={!storeId || !profileChoice || profileChoice === link?.profileId} onClick={() => void saveLink()} className={`${btn} border border-[#EEDCFA]`}>
+        <button type="button" disabled={!storeId || !profileChoice || profileChoice === link?.profileId} onClick={() => void saveLink()} className={`${btn} border border-line`}>
           <Link2 className="h-4 w-4" aria-hidden="true" /> Ligar perfil à loja
         </button>
-        <button type="button" disabled={!link || capturing || busy} onClick={() => void capture()} className={`${btn} bg-[#A82BEF] text-white`}>
+        <button type="button" disabled={!link || capturing || busy} onClick={() => void capture()} className={`${btn} bg-brand text-white`}>
           <Camera className="h-4 w-4" aria-hidden="true" /> {capturing ? 'Abrindo perfil e capturando…' : 'Capturar página de produtos'}
         </button>
       </div>
       {storeId && !link && <p className="mt-2 text-xs text-amber-900">Ligue um perfil do AdsPower a esta loja para poder capturar.</p>}
 
       {message && (
-        <p role={message.ok ? 'status' : 'alert'} className={`mt-3 rounded-xl px-3 py-2 text-xs ${message.ok ? 'bg-[#F8F2FC]' : 'bg-red-50 text-red-800'}`}>
+        <p role={message.ok ? 'status' : 'alert'} className={`mt-3 rounded-xl px-3 py-2 text-xs ${message.ok ? 'bg-subtle' : 'bg-red-50 text-red-800'}`}>
           {message.text}
         </p>
       )}
@@ -159,7 +159,7 @@ export function AdminCaptureSection({ token, stores, busy }: { token: string; st
             <span className={`rounded-full px-2.5 py-1 font-semibold ${STATUS[current.status].cls}`}>{STATUS[current.status].label}</span>
             <span>Loja na tela: <strong>{current.visibleStoreName || '—'}</strong></span>
             {current.confidence != null && <span>Confiança: {Math.round(current.confidence * 100)}%</span>}
-            <span className="text-[#6E7080]">{fmt(current.capturedAt)}</span>
+            <span className="text-faint">{fmt(current.capturedAt)}</span>
           </div>
           {current.status === 'precisa_login' && (
             <p className="text-xs text-amber-900">Entre na loja do Seller Center dentro desse perfil no AdsPower e capture de novo.</p>
@@ -177,18 +177,18 @@ export function AdminCaptureSection({ token, stores, busy }: { token: string; st
           )}
           <div className="grid gap-3 lg:grid-cols-2">
             {imageUrl ? (
-              <a href={imageUrl} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-[#EEDCFA]">
+              <a href={imageUrl} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-line">
                 <img src={imageUrl} alt="Print da página de produtos do Seller Center" className="w-full" />
               </a>
             ) : (
-              <div className="rounded-xl border border-dashed border-[#EEDCFA] p-6 text-center text-xs text-[#6E7080]">Sem print nesta captura.</div>
+              <div className="rounded-xl border border-dashed border-line p-6 text-center text-xs text-faint">Sem print nesta captura.</div>
             )}
             <div className="space-y-3 overflow-x-auto">
               {(ex?.indicadores || []).length > 0 && (
                 <ul className="grid grid-cols-2 gap-2 text-xs">
                   {ex!.indicadores!.map((i, k) => (
-                    <li key={k} className="rounded-xl bg-[#F8F2FC] px-3 py-2">
-                      <span className="block text-[#6E7080]">{i.nome}</span>
+                    <li key={k} className="rounded-xl bg-subtle px-3 py-2">
+                      <span className="block text-faint">{i.nome}</span>
                       <strong>{i.valor} {i.unidade}</strong>
                     </li>
                   ))}
@@ -198,16 +198,16 @@ export function AdminCaptureSection({ token, stores, busy }: { token: string; st
                 <table key={k} className="w-full text-left text-xs">
                   <caption className="mb-1 text-left font-semibold">{t.titulo || 'Tabela'}</caption>
                   <thead>
-                    <tr>{t.colunas.map((c, j) => <th key={j} scope="col" className="border-b border-[#EEDCFA] px-2 py-1">{c}</th>)}</tr>
+                    <tr>{t.colunas.map((c, j) => <th key={j} scope="col" className="border-b border-line px-2 py-1">{c}</th>)}</tr>
                   </thead>
                   <tbody>
                     {t.linhas.map((l, j) => (
-                      <tr key={j} className="border-b border-[#F3E8FB]">{l.map((c, m) => <td key={m} className="px-2 py-1">{c}</td>)}</tr>
+                      <tr key={j} className="border-b border-brand-soft">{l.map((c, m) => <td key={m} className="px-2 py-1">{c}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>
               ))}
-              {ex?.observacoes && <p className="text-xs text-[#4A4B57]">{ex.observacoes}</p>}
+              {ex?.observacoes && <p className="text-xs text-muted">{ex.observacoes}</p>}
             </div>
           </div>
         </div>
@@ -216,15 +216,15 @@ export function AdminCaptureSection({ token, stores, busy }: { token: string; st
       {history.length > 0 && (
         <div className="mt-4">
           <h4 className="text-xs font-bold">Histórico desta loja</h4>
-          <p className="text-[11px] text-[#6E7080]">{history.length} capturas · {tokens.toLocaleString('pt-BR')} tokens do Claude usados</p>
-          <ul className="mt-2 divide-y divide-[#F3E8FB] text-xs">
+          <p className="text-[11px] text-faint">{history.length} capturas · {tokens.toLocaleString('pt-BR')} tokens do Claude usados</p>
+          <ul className="mt-2 divide-y divide-brand-soft text-xs">
             {history.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => setCurrent(c)} className="flex w-full flex-wrap items-center gap-x-3 py-1.5 text-left hover:bg-[#F8F2FC]">
-                  <span className="font-mono text-[#6E7080]">{fmt(c.capturedAt)}</span>
+                <button type="button" onClick={() => setCurrent(c)} className="flex w-full flex-wrap items-center gap-x-3 py-1.5 text-left hover:bg-subtle">
+                  <span className="font-mono text-faint">{fmt(c.capturedAt)}</span>
                   <span className={`rounded-full px-2 py-0.5 ${STATUS[c.status].cls}`}>{STATUS[c.status].label}</span>
                   {c.confidence != null && <span>{Math.round(c.confidence * 100)}%</span>}
-                  <span className="text-[#6E7080]">{(c.inputTokens + c.outputTokens).toLocaleString('pt-BR')} tokens</span>
+                  <span className="text-faint">{(c.inputTokens + c.outputTokens).toLocaleString('pt-BR')} tokens</span>
                 </button>
               </li>
             ))}

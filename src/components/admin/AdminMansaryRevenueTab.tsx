@@ -222,7 +222,7 @@ export function AdminMansaryRevenueTab() {
           <button
             type="button"
             onClick={() => recordGrowthServiceFee(Number(serviceFeeAmount), serviceFeeDesc)}
-            className="rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+            className="rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-xs font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
           >
             Registrar Receita de Serviço Mansory
           </button>

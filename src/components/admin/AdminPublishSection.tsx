@@ -176,24 +176,24 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
   const storeName = (id: string) => stores.find((s) => s.id === id)?.name || 'Loja';
 
   return (
-    <section className="rounded-2xl border border-[#EEDCFA] bg-white p-5 space-y-4">
+    <section className="rounded-2xl border border-line bg-white p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-bold">
-            <Megaphone className="h-4 w-4 text-[#A82BEF]" aria-hidden="true" /> Publicar no Seller Center (colaborações e cupons)
+            <Megaphone className="h-4 w-4 text-brand" aria-hidden="true" /> Publicar no Seller Center (colaborações e cupons)
           </h3>
           <p className="mt-1 text-xs text-slate-600">
             O Claude preenche o formulário com a rede travada. Nada é salvo no TikTok até você aprovar o print final.
           </p>
         </div>
-        <button type="button" onClick={() => void reload()} className={`${btn} border border-[#EEDCFA]`} aria-label="Atualizar lista">
+        <button type="button" onClick={() => void reload()} className={`${btn} border border-line`} aria-label="Atualizar lista">
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       <label className="block text-xs font-semibold">
         Loja
-        <select value={storeId} onChange={(e) => setStoreId(e.target.value)} className="mt-1 w-full rounded-xl border border-[#EEDCFA] bg-white px-3 py-2.5 text-sm">
+        <select value={storeId} onChange={(e) => setStoreId(e.target.value)} className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm">
           <option value="">Escolha a loja</option>
           {stores.map((s) => (
             <option key={s.id} value={s.id}>
@@ -216,7 +216,7 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
             {items.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span className="text-sm">{i.title}</span>
-                <button type="button" disabled={locked || !hasConsent || !link} onClick={() => void start(i)} className={`${btn} bg-[#A82BEF] text-white`}>
+                <button type="button" disabled={locked || !hasConsent || !link} onClick={() => void start(i)} className={`${btn} bg-brand text-white`}>
                   <Send className="h-4 w-4" aria-hidden="true" /> Preencher no Seller Center
                 </button>
               </li>
@@ -226,7 +226,7 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
       )}
 
       {selected && (
-        <div className="rounded-xl border border-[#EEDCFA] p-4 space-y-3">
+        <div className="rounded-xl border border-line p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-semibold">
               {storeName(selected.storeId)} · {selected.flow === 'cupom_vendedor' ? 'Cupom' : 'Colaboração'}
@@ -239,10 +239,10 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
               <pre className="mt-1 whitespace-pre-wrap rounded-lg bg-slate-50 p-2">{JSON.stringify(selected.brief, null, 2)}</pre>
             </details>
           )}
-          {selected.summary && <p className="whitespace-pre-wrap rounded-lg bg-[#F8F2FC] p-3 text-xs">{selected.summary}</p>}
+          {selected.summary && <p className="whitespace-pre-wrap rounded-lg bg-subtle p-3 text-xs">{selected.summary}</p>}
           {selected.error && <p className="text-xs text-red-700">{selected.error}</p>}
           {selected.resultLink && (
-            <a href={selected.resultLink} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-[#A82BEF] underline">
+            <a href={selected.resultLink} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand underline">
               Abrir no TikTok Shop
             </a>
           )}
@@ -264,7 +264,7 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={300}
                 placeholder="Motivo (para recusar ou encerrar)"
-                className="w-full rounded-xl border border-[#EEDCFA] px-3 py-2.5 text-sm"
+                className="w-full rounded-xl border border-line px-3 py-2.5 text-sm"
               />
               <div className="flex flex-wrap gap-2">
                 {selected.status === 'aguardando_aprovacao' && (
@@ -273,7 +273,7 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
                   </button>
                 )}
                 {selected.status === 'precisa_humano' && !selected.approvedAt && (
-                  <button type="button" disabled={locked} onClick={() => void retry(selected)} className={`${btn} bg-[#A82BEF] text-white`}>
+                  <button type="button" disabled={locked} onClick={() => void retry(selected)} className={`${btn} bg-brand text-white`}>
                     <RefreshCw className="h-4 w-4" aria-hidden="true" /> Preencher de novo
                   </button>
                 )}
@@ -310,7 +310,7 @@ export function AdminPublishSection({ token, stores, busy }: { token: string; st
       )}
 
       {message && (
-        <p role={message.ok ? 'status' : 'alert'} className={`rounded-xl px-4 py-3 text-xs ${message.ok ? 'bg-[#F8F2FC]' : 'bg-red-50 text-red-800'}`}>
+        <p role={message.ok ? 'status' : 'alert'} className={`rounded-xl px-4 py-3 text-xs ${message.ok ? 'bg-subtle' : 'bg-red-50 text-red-800'}`}>
           {message.text}
         </p>
       )}

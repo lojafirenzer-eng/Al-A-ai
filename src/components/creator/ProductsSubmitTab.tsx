@@ -227,7 +227,7 @@ export function ProductCard({
           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition ${
             lockedByScore || limitReached
               ? 'bg-slate-300 cursor-not-allowed'
-              : 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530]'
+              : 'bg-gradient-to-br from-ink to-ink shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink'
           }`}
         >
           {lockedByScore ? (
@@ -341,7 +341,7 @@ export function ProductAnglesPanel({
             className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition ${
               lockedByScore || limitReached
                 ? 'bg-slate-300 cursor-not-allowed'
-                : 'bg-gradient-to-br from-[#0B1530] to-[#060C1E] shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530]'
+                : 'bg-gradient-to-br from-ink to-ink shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink'
             }`}
           >
             {lockedByScore
@@ -525,7 +525,7 @@ export function VideoSubmissionWorkspace({
               <select
                 value={productId}
                 onChange={(e) => handleProductChange(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F1016] focus:border-[#0B1530] focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
               >
                 {productOptions.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -560,7 +560,7 @@ export function VideoSubmissionWorkspace({
                 value={tiktokUrl}
                 onChange={(e) => setTiktokUrl(e.target.value)}
                 placeholder="https://www.tiktok.com/@seuperfil/video/750123456"
-                className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm text-[#0F1016] focus:border-[#0B1530] focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
               />
               <p className="mt-1 text-[11px] text-gray-500">
                 Cole o link completo do vídeo público no TikTok. Links já enviados são bloqueados automaticamente contra duplicidade.
@@ -571,9 +571,9 @@ export function VideoSubmissionWorkspace({
               <label className="mb-1.5 block text-xs font-semibold text-gray-700">
                 Referência do arquivo 9:16 (opcional)
               </label>
-              <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-[#E2E8F0] bg-[#F1F5FA]/70 px-3.5 py-2.5 text-xs text-[#4A4B57] hover:border-[#0B1530]">
+              <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-line bg-subtle/70 px-3.5 py-2.5 text-xs text-muted hover:border-ink">
                 <span className="flex items-center gap-2 truncate">
-                  <FileVideo className="h-4 w-4 text-[#0B1530] shrink-0" />
+                  <FileVideo className="h-4 w-4 text-ink shrink-0" />
                   <span className="truncate">{fileName}</span>
                 </span>
                 <input
@@ -585,7 +585,7 @@ export function VideoSubmissionWorkspace({
                     if (f) setFileName(f.name);
                   }}
                 />
-                <span className="inline-flex items-center gap-1 font-semibold text-[#0B1530] shrink-0">
+                <span className="inline-flex items-center gap-1 font-semibold text-ink shrink-0">
                   <Upload className="h-3.5 w-3.5" /> Selecionar
                 </span>
               </label>
@@ -600,13 +600,13 @@ export function VideoSubmissionWorkspace({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Ex.: Demonstração prática com legenda nativa"
-                className="min-h-[44px] w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm text-[#0F1016] focus:border-[#0B1530] focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
-              className="min-h-[48px] w-full rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] transition-all"
+              className="min-h-[48px] w-full rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
             >
               Enviar Link para Revisão do Admin
             </button>
@@ -670,9 +670,9 @@ export function VideoSubmissionWorkspace({
                             {c.val}/{c.max}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5FA]">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle">
                           <div
-                            className="h-full bg-[#0B1530]"
+                            className="h-full bg-ink"
                             style={{ width: `${(c.val / c.max) * 100}%` }}
                           />
                         </div>
@@ -689,7 +689,7 @@ export function VideoSubmissionWorkspace({
                   href={safeHttpHref(latestVideo.tiktokUrl)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1530] hover:underline break-all"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:underline break-all"
                 >
                   Abrir vídeo salvo no TikTok <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                 </a>

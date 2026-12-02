@@ -577,8 +577,8 @@ export function RegistrationPage({
   // =========================================================================
   if (completedInfo) {
     return (
-      <div className="min-h-screen bg-white text-[#111111] flex flex-col">
-        <header className="w-full bg-gradient-to-r from-[#70219A] via-[#A82BEF] to-[#C45BFA] text-white">
+      <div className="min-h-screen bg-white text-ink flex flex-col">
+        <header className="w-full bg-gradient-to-r from-brand-strong via-brand to-brand-bright text-white">
           <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
             <MansoryWordmark tone="light" showMark size="sm" />
             <span className="inline-flex items-center rounded-full border border-white/30 bg-white/15 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
@@ -589,23 +589,23 @@ export function RegistrationPage({
 
         <main className="flex-1 flex items-center justify-center px-4 py-12">
           <div className="w-full max-w-xl space-y-6">
-            <div className="rounded-3xl border border-[#EEDCFA] bg-white p-7 sm:p-9 shadow-sm text-center space-y-4">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F8F2FC] text-[#A82BEF] border border-[#EEDCFA]">
+            <div className="rounded-3xl border border-line bg-white p-7 sm:p-9 shadow-sm text-center space-y-4">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-subtle text-brand border border-line">
                 <CheckCircle2 className="h-7 w-7" />
               </div>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#70219A]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-strong">
                 Cadastro concluído
               </p>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111]">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">
                 Bem-vindo(a), {completedInfo.displayName}!
               </h1>
-              <p className="text-sm leading-relaxed text-[#4A4B57]">{completedInfo.detail}</p>
+              <p className="text-sm leading-relaxed text-muted">{completedInfo.detail}</p>
 
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={() => onCompleteToPlatform(completedInfo.mode)}
-                  className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#A82BEF] px-6 text-sm font-semibold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-colors"
+                  className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-brand px-6 text-sm font-semibold text-white shadow-sm shadow-brand/25 hover:bg-brand-strong transition-colors"
                 >
                   {completedInfo.mode === 'creator'
                     ? 'Ir para o Portal do Criador'
@@ -615,7 +615,7 @@ export function RegistrationPage({
                 <button
                   type="button"
                   onClick={onBackToSite}
-                  className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-xl border border-[#E5E7EB] bg-white px-5 text-sm font-semibold text-[#111111] hover:bg-[#F8F2FC] transition-colors"
+                  className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-xl border border-line bg-white px-5 text-sm font-semibold text-ink hover:bg-subtle transition-colors"
                 >
                   Voltar ao site
                 </button>
@@ -623,8 +623,8 @@ export function RegistrationPage({
             </div>
 
             {completedInfo.mode === 'creator' && (
-              <div className="rounded-3xl border border-[#EEDCFA] bg-[#F8F2FC]/50 p-6">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#70219A] mb-3">
+              <div className="rounded-3xl border border-line bg-subtle/50 p-6">
+                <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand-strong mb-3">
                   Comunidade oficial no WhatsApp
                 </p>
                 <CommunityGroupsGrid communityConfig={communityConfig} compact />
@@ -641,14 +641,14 @@ export function RegistrationPage({
   // =========================================================================
   if (step === 1) {
     return (
-      <div className="min-h-screen bg-white text-[#111111] flex flex-col justify-between">
+      <div className="min-h-screen bg-white text-ink flex flex-col justify-between">
         {/* Minimal top bar */}
         <header className="w-full px-5 sm:px-8 pt-6 pb-2">
           <div className="mx-auto flex max-w-5xl items-center justify-between">
             <button
               type="button"
               onClick={onBackToSite}
-              className="inline-flex items-center text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A82BEF]"
+              className="inline-flex items-center text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
               aria-label="Voltar para a Mansory"
             >
               <MansoryWordmark tone="dark" showMark size="sm" />
@@ -656,7 +656,7 @@ export function RegistrationPage({
             <button
               type="button"
               onClick={onBackToSite}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] px-3.5 py-1.5 text-xs font-semibold text-[#4A4B57] hover:border-[#C45BFA] hover:text-[#70219A] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-muted hover:border-brand-bright hover:text-brand-strong transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Voltar ao site
@@ -668,10 +668,10 @@ export function RegistrationPage({
         <main className="flex-1 flex items-center justify-center px-5 py-10">
           <div className="w-full max-w-[420px] space-y-6">
             <div className="text-center space-y-2.5">
-              <h1 className="font-display text-3xl sm:text-[2.35rem] font-extrabold tracking-[-0.03em] text-[#111111]">
+              <h1 className="font-display text-3xl sm:text-[2.35rem] font-extrabold tracking-[-0.03em] text-ink">
                 Cadastre-se
               </h1>
-              <p className="text-sm sm:text-[0.95rem] text-[#6E7080]">
+              <p className="text-sm sm:text-[0.95rem] text-faint">
                 {profileType === 'creator'
                   ? 'Crie sua conta e conecte seu perfil a marcas no TikTok Shop!'
                   : 'Conteúdo de alta conversão para sua marca no TikTok Shop!'}
@@ -682,7 +682,7 @@ export function RegistrationPage({
             <div
               role="tablist"
               aria-label="Tipo de conta"
-              className="grid grid-cols-2 rounded-full border border-[#E5E7EB] bg-[#F8F9FA] p-1"
+              className="grid grid-cols-2 rounded-full border border-line bg-subtle p-1"
             >
               <button
                 type="button"
@@ -694,8 +694,8 @@ export function RegistrationPage({
                 }}
                 className={`min-h-[42px] rounded-full px-3 text-xs sm:text-sm font-semibold transition-all ${
                   profileType === 'creator'
-                    ? 'bg-white text-[#111111] shadow-sm border border-[#EEDCFA]'
-                    : 'text-[#6E7080] hover:text-[#111111]'
+                    ? 'bg-white text-ink shadow-sm border border-line'
+                    : 'text-faint hover:text-ink'
                 }`}
               >
                 Para criadores
@@ -710,8 +710,8 @@ export function RegistrationPage({
                 }}
                 className={`min-h-[42px] rounded-full px-3 text-xs sm:text-sm font-semibold transition-all ${
                   profileType === 'marca'
-                    ? 'bg-white text-[#111111] shadow-sm border border-[#EEDCFA]'
-                    : 'text-[#6E7080] hover:text-[#111111]'
+                    ? 'bg-white text-ink shadow-sm border border-line'
+                    : 'text-faint hover:text-ink'
                 }`}
               >
                 Para marcas e lojas
@@ -726,8 +726,8 @@ export function RegistrationPage({
             )}
 
             {authNotice && (
-              <div role="status" className="flex items-start gap-2.5 rounded-xl border border-[#EEDCFA] bg-[#F8F2FC] px-3.5 py-3 text-xs text-[#4A4B57]">
-                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[#A82BEF]" />
+              <div role="status" className="flex items-start gap-2.5 rounded-xl border border-line bg-subtle px-3.5 py-3 text-xs text-muted">
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-brand" />
                 <span>{authNotice}</span>
               </div>
             )}
@@ -737,7 +737,7 @@ export function RegistrationPage({
               </div>
             )}
             {resumeAfterLogin && user?.emailVerified && (
-              <p role="status" className="flex items-center justify-center gap-2 text-xs text-[#6E7080]">
+              <p role="status" className="flex items-center justify-center gap-2 text-xs text-faint">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Entrando na sua conta…
               </p>
             )}
@@ -747,7 +747,7 @@ export function RegistrationPage({
               <div className="space-y-1.5">
                 <label
                   htmlFor="reg-email"
-                  className="block text-sm font-semibold text-[#111111]"
+                  className="block text-sm font-semibold text-ink"
                 >
                   E-mail
                 </label>
@@ -761,7 +761,7 @@ export function RegistrationPage({
                     if (errors.email) setErrors({});
                   }}
                   placeholder="Digite seu e-mail"
-                  className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20 transition-all"
+                  className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 transition-all"
                 />
                 {errors.email && (
                   <p className="text-xs font-medium text-rose-600">{errors.email}</p>
@@ -769,7 +769,7 @@ export function RegistrationPage({
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="reg-password" className="block text-sm font-semibold text-[#111111]">
+                <label htmlFor="reg-password" className="block text-sm font-semibold text-ink">
                   {authMode === 'signup' ? 'Crie uma senha' : 'Senha'}
                 </label>
                 <input
@@ -783,11 +783,11 @@ export function RegistrationPage({
                   }}
                   placeholder={authMode === 'signup' ? 'Mínimo 8 caracteres, com letras e números' : 'Digite sua senha'}
                   aria-invalid={Boolean(errors.password)}
-                  className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20 transition-all"
+                  className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 transition-all"
                 />
                 {errors.password && <p className="text-xs font-medium text-rose-600">{errors.password}</p>}
                 {authMode === 'login' && (
-                  <button type="button" onClick={() => void handleForgotPassword()} className="text-xs font-semibold text-[#70219A] hover:underline">
+                  <button type="button" onClick={() => void handleForgotPassword()} className="text-xs font-semibold text-brand-strong hover:underline">
                     Esqueci minha senha
                   </button>
                 )}
@@ -796,7 +796,7 @@ export function RegistrationPage({
               <button
                 type="submit"
                 disabled={authBusyLocal}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#A82BEF] px-5 text-sm font-bold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-colors disabled:opacity-60"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-white shadow-sm shadow-brand/25 hover:bg-brand-strong transition-colors disabled:opacity-60"
               >
                 {authBusyLocal && <Loader2 className="h-4 w-4 animate-spin" />}
                 {authBusyLocal ? 'Aguarde…' : authMode === 'signup' ? 'Criar conta' : 'Entrar'}
@@ -805,11 +805,11 @@ export function RegistrationPage({
 
             {/* Divider OU */}
             <div className="relative flex items-center justify-center py-1">
-              <div className="h-px w-full bg-[#E5E7EB]" />
-              <span className="bg-white px-4 text-xs font-medium uppercase tracking-wider text-[#6E7080]">
+              <div className="h-px w-full bg-line" />
+              <span className="bg-white px-4 text-xs font-medium uppercase tracking-wider text-faint">
                 OU
               </span>
-              <div className="h-px w-full bg-[#E5E7EB]" />
+              <div className="h-px w-full bg-line" />
             </div>
 
             {/* Continue with Google */}
@@ -817,10 +817,10 @@ export function RegistrationPage({
               type="button"
               disabled={googleBusy}
               onClick={() => void handleContinueWithGoogle(false)}
-              className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#D1D5DB] bg-white px-5 text-sm font-semibold text-[#111111] hover:border-[#C45BFA] hover:bg-[#F8F2FC] transition-colors disabled:opacity-60"
+              className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-line-strong bg-white px-5 text-sm font-semibold text-ink hover:border-brand-bright hover:bg-subtle transition-colors disabled:opacity-60"
             >
               {googleBusy ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#A82BEF]" />
+                <Loader2 className="h-4 w-4 animate-spin text-brand" />
               ) : (
                 <GoogleColorIcon className="h-5 w-5" />
               )}
@@ -828,7 +828,7 @@ export function RegistrationPage({
             </button>
 
             {/* Existing account link */}
-            <p className="text-center text-sm text-[#6E7080]">
+            <p className="text-center text-sm text-faint">
               {authMode === 'signup' ? 'Já tem uma conta?' : 'Ainda não tem conta?'}{' '}
               <button
                 type="button"
@@ -838,7 +838,7 @@ export function RegistrationPage({
                   setErrors({});
                   setAuthNotice('');
                 }}
-                className="font-bold text-[#111111] hover:text-[#70219A] hover:underline underline-offset-4 transition-colors"
+                className="font-bold text-ink hover:text-brand-strong hover:underline underline-offset-4 transition-colors"
               >
                 {authMode === 'signup' ? 'Entrar' : 'Criar conta'}
               </button>
@@ -848,8 +848,8 @@ export function RegistrationPage({
 
         {/* Minimal footer */}
         <footer className="w-full px-5 sm:px-8 py-6">
-          <div className="mx-auto max-w-5xl text-center sm:text-left text-xs text-[#6E7080] space-y-1">
-            <p className="font-medium text-[#4A4B57]">© 2026 Mansory</p>
+          <div className="mx-auto max-w-5xl text-center sm:text-left text-xs text-faint space-y-1">
+            <p className="font-medium text-muted">© 2026 Mansory</p>
             <p>Todos os direitos reservados · Plataforma oficial TikTok Shop</p>
           </div>
         </footer>
@@ -861,9 +861,9 @@ export function RegistrationPage({
   // PASSO 2 DE 3 & PASSO 3 DE 3 — PURPLE HEADER + PROGRESS BAR (SCREENSHOT 2)
   // =========================================================================
   return (
-    <div className="min-h-screen bg-white text-[#111111] flex flex-col">
+    <div className="min-h-screen bg-white text-ink flex flex-col">
       {/* Vibrant Purple Gradient Top Bar (inspired by Screenshot 2) */}
-      <header className="w-full bg-gradient-to-r from-[#70219A] via-[#A82BEF] to-[#C45BFA] text-white shadow-sm">
+      <header className="w-full bg-gradient-to-r from-brand-strong via-brand to-brand-bright text-white shadow-sm">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
           <button
             type="button"
@@ -893,7 +893,7 @@ export function RegistrationPage({
               setStep(1);
             }
           }}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6E7080] hover:text-[#111111] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-faint hover:text-ink transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Voltar
@@ -902,7 +902,7 @@ export function RegistrationPage({
         <button
           type="button"
           onClick={() => void handleExit()}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A4B57] hover:text-[#70219A] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-brand-strong transition-colors"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sair
@@ -913,13 +913,13 @@ export function RegistrationPage({
       <main className="flex-1 mx-auto w-full max-w-[540px] px-5 pt-6 pb-14">
         {/* Progress Indicator */}
         <div className="flex items-center justify-center gap-3 mb-7">
-          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#EEDCFA]">
+          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-line">
             <div
-              className="h-full rounded-full bg-[#A82BEF] transition-all duration-300"
+              className="h-full rounded-full bg-brand transition-all duration-300"
               style={{ width: step === 2 ? '66%' : '100%' }}
             />
           </div>
-          <span className="text-xs font-semibold text-[#6E7080]">Passo {step} de 3</span>
+          <span className="text-xs font-semibold text-faint">Passo {step} de 3</span>
         </div>
 
         {/* ================================================================= */}
@@ -928,10 +928,10 @@ export function RegistrationPage({
         {step === 2 && (
           <form onSubmit={handleContinueFromStep2} className="space-y-5">
             <div className="space-y-1.5">
-              <h1 className="font-display text-2xl sm:text-[2rem] font-extrabold tracking-[-0.03em] text-[#111111]">
+              <h1 className="font-display text-2xl sm:text-[2rem] font-extrabold tracking-[-0.03em] text-ink">
                 {profileType === 'creator' ? 'Perfil do criador' : 'Perfil da marca'}
               </h1>
-              <p className="text-sm text-[#6E7080]">
+              <p className="text-sm text-faint">
                 {profileType === 'creator'
                   ? 'Ajuda as marcas a conhecerem o seu perfil e seu nicho de atuação.'
                   : 'Ajuda os criadores a entenderem o seu negócio no TikTok Shop.'}
@@ -942,7 +942,7 @@ export function RegistrationPage({
               <div className="space-y-4">
                 {/* Nome completo */}
                 <div className="space-y-1.5">
-                  <label htmlFor="cr-name" className="block text-sm font-semibold text-[#111111]">
+                  <label htmlFor="cr-name" className="block text-sm font-semibold text-ink">
                     Nome completo
                   </label>
                   <input
@@ -951,14 +951,14 @@ export function RegistrationPage({
                     value={creatorName}
                     onChange={(e) => setCreatorName(e.target.value)}
                     placeholder="Seu nome completo"
-                    className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                    className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.name && <p className="text-xs font-medium text-rose-600">{errors.name}</p>}
                 </div>
 
                 {/* TikTok @ */}
                 <div className="space-y-1.5">
-                  <label htmlFor="cr-handle" className="block text-sm font-semibold text-[#111111]">
+                  <label htmlFor="cr-handle" className="block text-sm font-semibold text-ink">
                     TikTok
                   </label>
                   <input
@@ -967,7 +967,7 @@ export function RegistrationPage({
                     value={tiktokHandle}
                     onChange={(e) => handleChangeHandle(e.target.value)}
                     placeholder="@seuperfil"
-                    className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                    className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.tiktokHandle && (
                     <p className="text-xs font-medium text-rose-600">{errors.tiktokHandle}</p>
@@ -976,7 +976,7 @@ export function RegistrationPage({
 
                 {/* Link do perfil no TikTok */}
                 <div className="space-y-1.5">
-                  <label htmlFor="cr-url" className="block text-sm font-semibold text-[#111111]">
+                  <label htmlFor="cr-url" className="block text-sm font-semibold text-ink">
                     Link do perfil no TikTok
                   </label>
                   <input
@@ -985,7 +985,7 @@ export function RegistrationPage({
                     value={tiktokUrl}
                     onChange={(e) => setTiktokUrl(e.target.value)}
                     placeholder="https://www.tiktok.com/@seuperfil"
-                    className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                    className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.tiktokUrl && (
                     <p className="text-xs font-medium text-rose-600">{errors.tiktokUrl}</p>
@@ -997,12 +997,12 @@ export function RegistrationPage({
                   <div className="sm:col-span-2 space-y-1.5">
                     <label
                       htmlFor="cr-whatsapp"
-                      className="block text-sm font-semibold text-[#111111]"
+                      className="block text-sm font-semibold text-ink"
                     >
                       WhatsApp
                     </label>
-                    <div className="flex h-12 w-full overflow-hidden rounded-xl border border-[#D1D5DB] bg-white focus-within:border-[#A82BEF] focus-within:ring-2 focus-within:ring-[#A82BEF]/20">
-                      <span className="inline-flex items-center gap-1.5 border-r border-[#E5E7EB] bg-[#F9FAFB] px-3 text-xs font-semibold text-[#4A4B57] shrink-0">
+                    <div className="flex h-12 w-full overflow-hidden rounded-xl border border-line-strong bg-white focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
+                      <span className="inline-flex items-center gap-1.5 border-r border-line bg-subtle px-3 text-xs font-semibold text-muted shrink-0">
                         BR +55
                       </span>
                       <input
@@ -1011,7 +1011,7 @@ export function RegistrationPage({
                         value={creatorWhatsapp}
                         onChange={(e) => setCreatorWhatsapp(e.target.value)}
                         placeholder="(11) 99999-9999"
-                        className="h-full w-full bg-transparent px-3.5 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:outline-none"
+                        className="h-full w-full bg-transparent px-3.5 text-sm text-ink placeholder:text-faint focus:outline-none"
                       />
                     </div>
                     {errors.whatsapp && (
@@ -1020,14 +1020,14 @@ export function RegistrationPage({
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="cr-uf" className="block text-sm font-semibold text-[#111111]">
+                    <label htmlFor="cr-uf" className="block text-sm font-semibold text-ink">
                       Estado (UF)
                     </label>
                     <select
                       id="cr-uf"
                       value={uf}
                       onChange={(e) => setUf(e.target.value)}
-                      className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-3 text-sm text-[#111111] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                      className="h-12 w-full rounded-xl border border-line-strong bg-white px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     >
                       {BRAZIL_UFS.map((code) => (
                         <option key={code} value={code}>
@@ -1041,10 +1041,10 @@ export function RegistrationPage({
                 {/* NICHO — CAMPO DE TEXTO LIVRE (O CRIADOR ESCREVE EM QUAL ATUA) */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="cr-niche" className="block text-sm font-semibold text-[#111111]">
+                    <label htmlFor="cr-niche" className="block text-sm font-semibold text-ink">
                       Em qual nicho você atua?
                     </label>
-                    <span className="text-xs text-[#6E7080]">Escreva livremente</span>
+                    <span className="text-xs text-faint">Escreva livremente</span>
                   </div>
                   <input
                     id="cr-niche"
@@ -1052,7 +1052,7 @@ export function RegistrationPage({
                     value={nicheText}
                     onChange={(e) => setNicheText(e.target.value)}
                     placeholder="Ex: Beleza e skincare, casa e cozinha, fitness, moda..."
-                    className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                    className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.nicheText && (
                     <p className="text-xs font-medium text-rose-600">{errors.nicheText}</p>
@@ -1061,7 +1061,7 @@ export function RegistrationPage({
 
                 {/* Vídeo de exemplo no TikTok */}
                 <div className="space-y-1.5">
-                  <label htmlFor="cr-video" className="block text-sm font-semibold text-[#111111]">
+                  <label htmlFor="cr-video" className="block text-sm font-semibold text-ink">
                     Link de 1 vídeo publicado no TikTok
                   </label>
                   <input
@@ -1070,7 +1070,7 @@ export function RegistrationPage({
                     value={videoLink1}
                     onChange={(e) => setVideoLink1(e.target.value)}
                     placeholder="https://www.tiktok.com/@seuperfil/video/..."
-                    className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                    className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.videoLink1 && (
                     <p className="text-xs font-medium text-rose-600">{errors.videoLink1}</p>
@@ -1082,9 +1082,9 @@ export function RegistrationPage({
                   <div className="space-y-1.5">
                     <label
                       htmlFor="cr-followers"
-                      className="block text-sm font-semibold text-[#111111]"
+                      className="block text-sm font-semibold text-ink"
                     >
-                      Seguidores <span className="font-normal text-[#6E7080]">(opcional)</span>
+                      Seguidores <span className="font-normal text-faint">(opcional)</span>
                     </label>
                     <input
                       id="cr-followers"
@@ -1093,15 +1093,15 @@ export function RegistrationPage({
                       value={followers}
                       onChange={(e) => setFollowers(e.target.value)}
                       placeholder="Ex: 12000"
-                      className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                      className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                   <div className="space-y-1.5">
                     <label
                       htmlFor="cr-portfolio"
-                      className="block text-sm font-semibold text-[#111111]"
+                      className="block text-sm font-semibold text-ink"
                     >
-                      Portfólio <span className="font-normal text-[#6E7080]">(opcional)</span>
+                      Portfólio <span className="font-normal text-faint">(opcional)</span>
                     </label>
                     <input
                       id="cr-portfolio"
@@ -1109,28 +1109,28 @@ export function RegistrationPage({
                       value={portfolioUrl}
                       onChange={(e) => setPortfolioUrl(e.target.value)}
                       placeholder="https://..."
-                      className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                      className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
                 </div>
 
                 {/* Experiência TikTok Shop */}
-                <div className="rounded-2xl border border-[#EEDCFA] bg-[#F8F2FC]/60 p-4 space-y-2.5">
-                  <label className="flex items-center gap-2.5 text-sm text-[#111111] cursor-pointer">
+                <div className="rounded-2xl border border-line bg-subtle/60 p-4 space-y-2.5">
+                  <label className="flex items-center gap-2.5 text-sm text-ink cursor-pointer">
                     <input
                       type="checkbox"
                       checked={inTiktokShop}
                       onChange={(e) => setInTiktokShop(e.target.checked)}
-                      className="h-4 w-4 rounded border-[#C45BFA] accent-[#A82BEF]"
+                      className="h-4 w-4 rounded border-brand-bright accent-brand"
                     />
                     <span>Já produzo conteúdo para o TikTok Shop</span>
                   </label>
-                  <label className="flex items-center gap-2.5 text-sm text-[#111111] cursor-pointer">
+                  <label className="flex items-center gap-2.5 text-sm text-ink cursor-pointer">
                     <input
                       type="checkbox"
                       checked={hasAffiliateAccess}
                       onChange={(e) => setHasAffiliateAccess(e.target.checked)}
-                      className="h-4 w-4 rounded border-[#C45BFA] accent-[#A82BEF]"
+                      className="h-4 w-4 rounded border-brand-bright accent-brand"
                     />
                     <span>Já tenho vitrine / acesso de afiliado ativo</span>
                   </label>
@@ -1143,7 +1143,7 @@ export function RegistrationPage({
                   <div className="space-y-1.5">
                     <label
                       htmlFor="br-name"
-                      className="block text-sm font-semibold text-[#111111]"
+                      className="block text-sm font-semibold text-ink"
                     >
                       Nome da marca ou loja
                     </label>
@@ -1153,7 +1153,7 @@ export function RegistrationPage({
                       value={brandName}
                       onChange={(e) => setBrandName(e.target.value)}
                       placeholder="Ex: Aura Skin Brasil"
-                      className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                      className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                     {errors.brandName && (
                       <p className="text-xs font-medium text-rose-600">{errors.brandName}</p>
@@ -1163,7 +1163,7 @@ export function RegistrationPage({
                   <div className="space-y-1.5">
                     <label
                       htmlFor="br-contact"
-                      className="block text-sm font-semibold text-[#111111]"
+                      className="block text-sm font-semibold text-ink"
                     >
                       Nome do responsável
                     </label>
@@ -1173,7 +1173,7 @@ export function RegistrationPage({
                       value={brandContactName}
                       onChange={(e) => setBrandContactName(e.target.value)}
                       placeholder="Seu nome"
-                      className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                      className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                     {errors.brandContactName && (
                       <p className="text-xs font-medium text-rose-600">
@@ -1185,11 +1185,11 @@ export function RegistrationPage({
 
                 {/* Site da marca (with https:// prefix like Screenshot 2) */}
                 <div className="space-y-1.5">
-                  <label htmlFor="br-site" className="block text-sm font-semibold text-[#111111]">
+                  <label htmlFor="br-site" className="block text-sm font-semibold text-ink">
                     Site da marca ou loja
                   </label>
-                  <div className="flex h-12 w-full overflow-hidden rounded-xl border border-[#D1D5DB] bg-white focus-within:border-[#A82BEF] focus-within:ring-2 focus-within:ring-[#A82BEF]/20">
-                    <span className="inline-flex items-center pl-4 pr-1 text-sm text-[#6E7080] select-none">
+                  <div className="flex h-12 w-full overflow-hidden rounded-xl border border-line-strong bg-white focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
+                    <span className="inline-flex items-center pl-4 pr-1 text-sm text-faint select-none">
                       https://
                     </span>
                     <input
@@ -1198,14 +1198,14 @@ export function RegistrationPage({
                       value={brandWebsite.replace(/^https?:\/\//i, '')}
                       onChange={(e) => setBrandWebsite(e.target.value)}
                       placeholder="www.suamarca.com.br"
-                      className="h-full w-full bg-transparent pr-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:outline-none"
+                      className="h-full w-full bg-transparent pr-4 text-sm text-ink placeholder:text-faint focus:outline-none"
                     />
                   </div>
                 </div>
 
                 {/* Instagram / TikTok */}
                 <div className="space-y-1.5">
-                  <label htmlFor="br-handle" className="block text-sm font-semibold text-[#111111]">
+                  <label htmlFor="br-handle" className="block text-sm font-semibold text-ink">
                     Instagram ou TikTok
                   </label>
                   <input
@@ -1214,7 +1214,7 @@ export function RegistrationPage({
                     value={brandHandle}
                     onChange={(e) => setBrandHandle(e.target.value)}
                     placeholder="@suamarca"
-                    className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                    className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.brandHandle && (
                     <p className="text-xs font-medium text-rose-600">{errors.brandHandle}</p>
@@ -1225,12 +1225,12 @@ export function RegistrationPage({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="br-whatsapp"
-                    className="block text-sm font-semibold text-[#111111]"
+                    className="block text-sm font-semibold text-ink"
                   >
                     WhatsApp
                   </label>
-                  <div className="flex h-12 w-full overflow-hidden rounded-xl border border-[#D1D5DB] bg-white focus-within:border-[#A82BEF] focus-within:ring-2 focus-within:ring-[#A82BEF]/20">
-                    <span className="inline-flex items-center gap-1.5 border-r border-[#E5E7EB] bg-[#F9FAFB] px-3 text-xs font-semibold text-[#4A4B57] shrink-0">
+                  <div className="flex h-12 w-full overflow-hidden rounded-xl border border-line-strong bg-white focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
+                    <span className="inline-flex items-center gap-1.5 border-r border-line bg-subtle px-3 text-xs font-semibold text-muted shrink-0">
                       BR +55
                     </span>
                     <input
@@ -1239,7 +1239,7 @@ export function RegistrationPage({
                       value={brandWhatsapp}
                       onChange={(e) => setBrandWhatsapp(e.target.value)}
                       placeholder="(11) 99999-9999"
-                      className="h-full w-full bg-transparent px-3.5 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:outline-none"
+                      className="h-full w-full bg-transparent px-3.5 text-sm text-ink placeholder:text-faint focus:outline-none"
                     />
                   </div>
                   {errors.whatsapp && (
@@ -1252,11 +1252,11 @@ export function RegistrationPage({
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="br-niche"
-                      className="block text-sm font-semibold text-[#111111]"
+                      className="block text-sm font-semibold text-ink"
                     >
                       Nicho da marca
                     </label>
-                    <span className="text-xs text-[#6E7080]">Categoria do seu negócio</span>
+                    <span className="text-xs text-faint">Categoria do seu negócio</span>
                   </div>
                   <input
                     id="br-niche"
@@ -1264,7 +1264,7 @@ export function RegistrationPage({
                     value={brandNiche}
                     onChange={(e) => setBrandNiche(e.target.value)}
                     placeholder="Ex: Cosméticos e skincare, moda, suplementos, casa..."
-                    className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                    className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   {errors.brandNiche && (
                     <p className="text-xs font-medium text-rose-600">{errors.brandNiche}</p>
@@ -1273,9 +1273,9 @@ export function RegistrationPage({
 
                 {/* Objetivo (opcional) */}
                 <div className="space-y-1.5">
-                  <label htmlFor="br-obj" className="block text-sm font-semibold text-[#111111]">
+                  <label htmlFor="br-obj" className="block text-sm font-semibold text-ink">
                     Objetivo no TikTok Shop{' '}
-                    <span className="font-normal text-[#6E7080]">(opcional)</span>
+                    <span className="font-normal text-faint">(opcional)</span>
                   </label>
                   <textarea
                     id="br-obj"
@@ -1283,7 +1283,7 @@ export function RegistrationPage({
                     value={brandObjectives}
                     onChange={(e) => setBrandObjectives(e.target.value)}
                     placeholder="Conte brevemente sobre seus produtos e meta de vendas"
-                    className="w-full rounded-xl border border-[#D1D5DB] bg-white px-4 py-3 text-sm text-[#111111] placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                    className="w-full rounded-xl border border-line-strong bg-white px-4 py-3 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                 </div>
               </div>
@@ -1291,7 +1291,7 @@ export function RegistrationPage({
 
             <button
               type="submit"
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#A82BEF] px-6 text-sm font-bold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-colors"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-sm shadow-brand/25 hover:bg-brand-strong transition-colors"
             >
               Continuar
               <ArrowRight className="h-4 w-4" />
@@ -1305,24 +1305,24 @@ export function RegistrationPage({
         {step === 3 && (
           <form onSubmit={handleFinishRegistration} className="space-y-5">
             <div className="space-y-1.5">
-              <h1 className="font-display text-2xl sm:text-[2rem] font-extrabold tracking-[-0.03em] text-[#111111]">
+              <h1 className="font-display text-2xl sm:text-[2rem] font-extrabold tracking-[-0.03em] text-ink">
                 Finalizar cadastro
               </h1>
-              <p className="text-sm text-[#6E7080]">
+              <p className="text-sm text-faint">
                 Confira seus dados e conclua o cadastro para liberar seu acesso.
               </p>
             </div>
 
             {/* Summary card */}
-            <div className="rounded-2xl border border-[#EEDCFA] bg-[#F8F2FC]/60 p-5 space-y-3 text-sm">
+            <div className="rounded-2xl border border-line bg-subtle/60 p-5 space-y-3 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#70219A]">
+                <span className="text-xs font-bold uppercase tracking-wider text-brand-strong">
                   Resumo do perfil
                 </span>
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="text-xs font-semibold text-[#70219A] hover:underline"
+                  className="text-xs font-semibold text-brand-strong hover:underline"
                 >
                   Editar dados
                 </button>
@@ -1331,53 +1331,53 @@ export function RegistrationPage({
               {profileType === 'creator' ? (
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
                   <div>
-                    <dt className="text-[#6E7080]">Nome</dt>
-                    <dd className="font-semibold text-[#111111]">{creatorName}</dd>
+                    <dt className="text-faint">Nome</dt>
+                    <dd className="font-semibold text-ink">{creatorName}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#6E7080]">E-mail</dt>
-                    <dd className="font-semibold text-[#111111] truncate">
+                    <dt className="text-faint">E-mail</dt>
+                    <dd className="font-semibold text-ink truncate">
                       {email || user?.email}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#6E7080]">TikTok</dt>
-                    <dd className="font-semibold text-[#111111]">
+                    <dt className="text-faint">TikTok</dt>
+                    <dd className="font-semibold text-ink">
                       {tiktokHandle.startsWith('@') ? tiktokHandle : `@${tiktokHandle}`}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#6E7080]">WhatsApp / UF</dt>
-                    <dd className="font-semibold text-[#111111]">
+                    <dt className="text-faint">WhatsApp / UF</dt>
+                    <dd className="font-semibold text-ink">
                       +55 {creatorWhatsapp} · {uf}
                     </dd>
                   </div>
                   <div className="sm:col-span-2">
-                    <dt className="text-[#6E7080]">Nicho de atuação</dt>
-                    <dd className="font-semibold text-[#111111]">{nicheText}</dd>
+                    <dt className="text-faint">Nicho de atuação</dt>
+                    <dd className="font-semibold text-ink">{nicheText}</dd>
                   </div>
                 </dl>
               ) : (
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs">
                   <div>
-                    <dt className="text-[#6E7080]">Marca / Loja</dt>
-                    <dd className="font-semibold text-[#111111]">{brandName}</dd>
+                    <dt className="text-faint">Marca / Loja</dt>
+                    <dd className="font-semibold text-ink">{brandName}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#6E7080]">Responsável</dt>
-                    <dd className="font-semibold text-[#111111]">{brandContactName}</dd>
+                    <dt className="text-faint">Responsável</dt>
+                    <dd className="font-semibold text-ink">{brandContactName}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#6E7080]">Perfil</dt>
-                    <dd className="font-semibold text-[#111111]">{brandHandle}</dd>
+                    <dt className="text-faint">Perfil</dt>
+                    <dd className="font-semibold text-ink">{brandHandle}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#6E7080]">WhatsApp</dt>
-                    <dd className="font-semibold text-[#111111]">+55 {brandWhatsapp}</dd>
+                    <dt className="text-faint">WhatsApp</dt>
+                    <dd className="font-semibold text-ink">+55 {brandWhatsapp}</dd>
                   </div>
                   <div className="sm:col-span-2">
-                    <dt className="text-[#6E7080]">Nicho da marca</dt>
-                    <dd className="font-semibold text-[#111111]">{brandNiche}</dd>
+                    <dt className="text-faint">Nicho da marca</dt>
+                    <dd className="font-semibold text-ink">{brandNiche}</dd>
                   </div>
                 </dl>
               )}
@@ -1385,9 +1385,9 @@ export function RegistrationPage({
 
             {profileType === 'creator' && (
               <div className="space-y-1.5">
-                <label htmlFor="cr-ref" className="block text-sm font-semibold text-[#111111]">
+                <label htmlFor="cr-ref" className="block text-sm font-semibold text-ink">
                   Código de indicação{' '}
-                  <span className="font-normal text-[#6E7080]">(opcional)</span>
+                  <span className="font-normal text-faint">(opcional)</span>
                 </label>
                 <input
                   id="cr-ref"
@@ -1395,33 +1395,33 @@ export function RegistrationPage({
                   value={referredByCode}
                   onChange={(e) => setReferredByCode(e.target.value.toUpperCase())}
                   placeholder="Ex: MANSORY-XXXX"
-                  className="h-12 w-full rounded-xl border border-[#D1D5DB] bg-white px-4 text-sm uppercase text-[#111111] placeholder:normal-case placeholder:text-[#9CA3AF] focus:border-[#A82BEF] focus:outline-none focus:ring-2 focus:ring-[#A82BEF]/20"
+                  className="h-12 w-full rounded-xl border border-line-strong bg-white px-4 text-sm uppercase text-ink placeholder:normal-case placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
             )}
 
             {/* Google connection box when not signed in yet */}
             {!user && !demoMode ? (
-              <div className="flex items-start gap-3 rounded-2xl border border-[#EEDCFA] bg-white p-4 text-xs text-[#4A4B57]">
-                <ShieldCheck className="h-5 w-5 text-[#A82BEF] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4 text-xs text-muted">
+                <ShieldCheck className="h-5 w-5 text-brand shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   Ao clicar em concluir, abriremos a confirmação rápida com sua{' '}
-                  <strong className="text-[#111111]">conta Google</strong> para proteger e salvar
+                  <strong className="text-ink">conta Google</strong> para proteger e salvar
                   seu acesso oficial na Mansory.
                 </p>
               </div>
             ) : user ? (
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#EEDCFA] bg-white px-4 py-3 text-xs">
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-xs">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <GoogleColorIcon className="h-4 w-4 shrink-0" />
-                  <span className="truncate text-[#4A4B57]">
-                    Conta conectada: <strong className="text-[#111111]">{user.email}</strong>
+                  <span className="truncate text-muted">
+                    Conta conectada: <strong className="text-ink">{user.email}</strong>
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => void logout()}
-                  className="text-xs font-semibold text-[#70219A] hover:underline shrink-0"
+                  className="text-xs font-semibold text-brand-strong hover:underline shrink-0"
                 >
                   Trocar
                 </button>
@@ -1430,19 +1430,19 @@ export function RegistrationPage({
 
             {/* Consents */}
             <div className="space-y-3 pt-1">
-              <label className="flex items-start gap-2.5 text-xs text-[#4A4B57] cursor-pointer">
+              <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
                 <input
                   type="checkbox"
                   checked={whatsappOptIn}
                   onChange={(e) => setWhatsappOptIn(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-[#C45BFA] accent-[#A82BEF]"
+                  className="mt-0.5 h-4 w-4 rounded border-brand-bright accent-brand"
                 />
                 <span>
                   Aceito receber avisos sobre a aprovação do meu cadastro e campanhas pelo WhatsApp.
                 </span>
               </label>
 
-              <label className="flex items-start gap-2.5 text-xs text-[#4A4B57] cursor-pointer">
+              <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
                 <input
                   type="checkbox"
                   checked={acceptedTerms}
@@ -1452,7 +1452,7 @@ export function RegistrationPage({
                       setErrors((prev) => ({ ...prev, acceptedTerms: undefined }));
                     }
                   }}
-                  className="mt-0.5 h-4 w-4 rounded border-[#C45BFA] accent-[#A82BEF]"
+                  className="mt-0.5 h-4 w-4 rounded border-brand-bright accent-brand"
                 />
                 <span>
                   Li e concordo com os Termos de Uso e a Política de Privacidade (LGPD) da Mansory.
@@ -1471,15 +1471,15 @@ export function RegistrationPage({
             )}
 
             {existingAccountNotice && (
-              <div className="rounded-2xl border border-[#C45BFA] bg-[#F8F2FC] p-4 space-y-3">
+              <div className="rounded-2xl border border-brand-bright bg-subtle p-4 space-y-3">
                 <div className="space-y-1">
-                  <p className="text-sm font-bold text-[#70219A]">{existingAccountNotice.title}</p>
-                  <p className="text-xs text-[#4A4B57]">{existingAccountNotice.detail}</p>
+                  <p className="text-sm font-bold text-brand-strong">{existingAccountNotice.title}</p>
+                  <p className="text-xs text-muted">{existingAccountNotice.detail}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onCompleteToPlatform(existingAccountNotice.mode)}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#A82BEF] px-4 text-xs font-bold text-white hover:bg-[#70219A] transition-colors"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-strong transition-colors"
                 >
                   Acessar meu painel agora
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -1490,7 +1490,7 @@ export function RegistrationPage({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#A82BEF] px-6 text-sm font-bold text-white shadow-sm shadow-[#A82BEF]/25 hover:bg-[#70219A] transition-colors disabled:opacity-60"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 text-sm font-bold text-white shadow-sm shadow-brand/25 hover:bg-brand-strong transition-colors disabled:opacity-60"
             >
               {submitting ? (
                 <>

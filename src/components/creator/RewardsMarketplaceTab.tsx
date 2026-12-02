@@ -84,10 +84,10 @@ export function RewardsMarketplaceTab({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#111111]">
+          <h1 className="text-2xl font-bold text-ink">
             Central e Carteira de Recompensas
           </h1>
-          <p className="mt-1 text-sm text-[#4A4B57] max-w-3xl">
+          <p className="mt-1 text-sm text-muted max-w-3xl">
             Acompanhe seus saldos e extratos, troque Moedas de Criador por cupons de desconto,
             dispute o leilão de amostras ou faça resgate integral de produtos — sem saque via Pix.
           </p>
@@ -96,47 +96,47 @@ export function RewardsMarketplaceTab({
 
       {/* UNIFIED WALLET KPI STRIP (Real rewards & cash balances only) */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#EEDCFA] bg-[#F8F2FC] p-4">
-          <p className="text-xs font-medium text-[#70219A]">Moedas de Criador Disponíveis</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#111111]">
+        <div className="rounded-xl border border-line bg-subtle p-4">
+          <p className="text-xs font-medium text-brand-strong">Moedas de Criador Disponíveis</p>
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">
             {state.creditBalanceCC.toLocaleString('pt-BR')} CC
           </p>
-          <p className="mt-1 text-[11px] text-[#70219A]">
+          <p className="mt-1 text-[11px] text-brand-strong">
             Cupons, Leilão e Resgate de Amostras
           </p>
         </div>
-        <div className="rounded-xl border border-[#EEDCFA] bg-white p-4">
-          <p className="text-xs font-medium text-[#6E7080]">Premiações Pódio Diário</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#111111]">
+        <div className="rounded-xl border border-line bg-white p-4">
+          <p className="text-xs font-medium text-faint">Premiações Pódio Diário</p>
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">
             {formatBRL(state.walletVideosBrl)}
           </p>
-          <p className="mt-1 text-[11px] text-[#6E7080] font-mono tabular-nums">
+          <p className="mt-1 text-[11px] text-faint font-mono tabular-nums">
             #{dailyLeaderRank || '—'} hoje · {activeCreator.dailyVideosToday || 0} víd. (crédito automático)
           </p>
         </div>
-        <div className="rounded-xl border border-[#EEDCFA] bg-white p-4">
-          <p className="text-xs font-medium text-[#6E7080]">Indicações e Transmissões</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#111111]">
+        <div className="rounded-xl border border-line bg-white p-4">
+          <p className="text-xs font-medium text-faint">Indicações e Transmissões</p>
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">
             {formatBRL(state.walletReferralsLivesBrl)}
           </p>
-          <p className="mt-1 text-[11px] text-[#6E7080]">
+          <p className="mt-1 text-[11px] text-faint">
             Bônus financeiros de transmissões e indicações
           </p>
         </div>
       </div>
 
       {/* Clear Top-Level Domain Split: Official TikTok Shop vs Internal Mansory CC Benefits */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#EEDCFA] bg-white p-1.5 w-fit">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-white p-1.5 w-fit">
         <button
           type="button"
           onClick={() => setHubDomain('tiktok_official')}
           className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
             hubDomain === 'tiktok_official'
-              ? 'bg-[#A82BEF] text-white'
-              : 'text-[#4A4B57] hover:bg-[#F8F2FC]'
+              ? 'bg-brand text-white'
+              : 'text-muted hover:bg-subtle'
           }`}
         >
-          <ShieldCheck className={`h-4 w-4 ${hubDomain === 'tiktok_official' ? 'text-white' : 'text-[#A82BEF]'}`} />
+          <ShieldCheck className={`h-4 w-4 ${hubDomain === 'tiktok_official' ? 'text-white' : 'text-brand'}`} />
           Campanhas Oficiais TikTok Shop ({officialCount})
         </button>
         <button
@@ -144,11 +144,11 @@ export function RewardsMarketplaceTab({
           onClick={() => setHubDomain('mansory_cc')}
           className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
             hubDomain === 'mansory_cc'
-              ? 'bg-[#A82BEF] text-white'
-              : 'text-[#4A4B57] hover:bg-[#F8F2FC]'
+              ? 'bg-brand text-white'
+              : 'text-muted hover:bg-subtle'
           }`}
         >
-          <Coins className={`h-4 w-4 ${hubDomain === 'mansory_cc' ? 'text-white' : 'text-[#A82BEF]'}`} />
+          <Coins className={`h-4 w-4 ${hubDomain === 'mansory_cc' ? 'text-white' : 'text-brand'}`} />
           Benefícios Internos Mansory · Moedas CC
         </button>
       </div>
@@ -158,17 +158,17 @@ export function RewardsMarketplaceTab({
       {hubDomain === 'mansory_cc' && (
         <div className="space-y-6">
           {/* Unified Segmented Navigation Bar for Internal Mansory CC Benefits */}
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-[#F8F2FC] border border-[#EEDCFA] p-1 w-fit">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-subtle border border-line p-1 w-fit">
             <button
               type="button"
               onClick={() => setSubTab('coupons')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition ${
                 subTab === 'coupons'
-                  ? 'bg-white text-[#70219A] shadow-sm'
-                  : 'text-[#4A4B57] hover:text-[#111111]'
+                  ? 'bg-white text-brand-strong shadow-sm'
+                  : 'text-muted hover:text-ink'
               }`}
             >
-              <Ticket className="h-3.5 w-3.5 text-[#A82BEF]" />
+              <Ticket className="h-3.5 w-3.5 text-brand" />
               Cupons em CC ({state.coupons.length})
             </button>
             <button
@@ -176,11 +176,11 @@ export function RewardsMarketplaceTab({
               onClick={() => setSubTab('auction')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition ${
                 subTab === 'auction'
-                  ? 'bg-white text-[#70219A] shadow-sm'
-                  : 'text-[#4A4B57] hover:text-[#111111]'
+                  ? 'bg-white text-brand-strong shadow-sm'
+                  : 'text-muted hover:text-ink'
               }`}
             >
-              <Gavel className="h-3.5 w-3.5 text-[#A82BEF]" />
+              <Gavel className="h-3.5 w-3.5 text-brand" />
               Leilão de Amostras CC ({auctionOpps.length})
             </button>
             <button
@@ -188,11 +188,11 @@ export function RewardsMarketplaceTab({
               onClick={() => setSubTab('samples')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition ${
                 subTab === 'samples'
-                  ? 'bg-white text-[#70219A] shadow-sm'
-                  : 'text-[#4A4B57] hover:text-[#111111]'
+                  ? 'bg-white text-brand-strong shadow-sm'
+                  : 'text-muted hover:text-ink'
               }`}
             >
-              <PackageCheck className="h-3.5 w-3.5 text-[#A82BEF]" />
+              <PackageCheck className="h-3.5 w-3.5 text-brand" />
               Resgate de Amostras CC ({fullRedemptionOpps.length})
             </button>
             <button
@@ -200,11 +200,11 @@ export function RewardsMarketplaceTab({
               onClick={() => setSubTab('wallet')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition ${
                 subTab === 'wallet'
-                  ? 'bg-white text-[#70219A] shadow-sm'
-                  : 'text-[#4A4B57] hover:text-[#111111]'
+                  ? 'bg-white text-brand-strong shadow-sm'
+                  : 'text-muted hover:text-ink'
               }`}
             >
-              <ReceiptText className="h-3.5 w-3.5 text-[#A82BEF]" />
+              <ReceiptText className="h-3.5 w-3.5 text-brand" />
               Extratos, Regras e Contestações ({state.creditTransactions.length})
             </button>
           </div>
@@ -218,23 +218,23 @@ export function RewardsMarketplaceTab({
               return (
                 <div
                   key={cpn.id}
-                  className="rounded-xl border border-[#EEDCFA] bg-white p-5 flex flex-col justify-between"
+                  className="rounded-xl border border-line bg-white p-5 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-medium text-[#70219A]">{cpn.sellerName}</p>
-                        <h3 className="mt-0.5 text-base font-bold text-[#111111]">{cpn.title}</h3>
+                        <p className="text-xs font-medium text-brand-strong">{cpn.sellerName}</p>
+                        <h3 className="mt-0.5 text-base font-bold text-ink">{cpn.title}</h3>
                       </div>
-                      <span className="font-mono text-lg font-bold tabular-nums text-[#A82BEF]">
+                      <span className="font-mono text-lg font-bold tabular-nums text-brand">
                         {formatBRL(cpn.discountBrl)}
                       </span>
                     </div>
 
-                    <dl className="mt-3 space-y-1.5 text-xs text-[#4A4B57]">
+                    <dl className="mt-3 space-y-1.5 text-xs text-muted">
                       <div className="flex justify-between">
                         <dt>Custo:</dt>
-                        <dd className="font-mono font-semibold text-[#111111] tabular-nums">
+                        <dd className="font-mono font-semibold text-ink tabular-nums">
                           {cpn.costCC} CC
                         </dd>
                       </div>
@@ -247,11 +247,11 @@ export function RewardsMarketplaceTab({
                         <dd className="font-mono tabular-nums">{formatDateBR(cpn.validUntil)}</dd>
                       </div>
                     </dl>
-                    <p className="mt-3 text-xs text-[#6E7080]">
-                      <span className="font-medium text-[#111111]">Elegível:</span>{' '}
+                    <p className="mt-3 text-xs text-faint">
+                      <span className="font-medium text-ink">Elegível:</span>{' '}
                       {cpn.eligibleProducts}
                     </p>
-                    <p className="mt-1 text-xs text-[#6E7080]">{cpn.rules}</p>
+                    <p className="mt-1 text-xs text-faint">{cpn.rules}</p>
                   </div>
 
                   <button
@@ -260,8 +260,8 @@ export function RewardsMarketplaceTab({
                     onClick={() => redeemCoupon(cpn.id)}
                     className={`mt-4 w-full rounded-full px-4 py-2.5 text-sm font-semibold transition ${
                       canAfford
-                        ? 'bg-[#A82BEF] text-white shadow-sm shadow-[#A82BEF]/20 hover:bg-[#70219A]'
-                        : 'bg-[#F8F2FC] text-[#6E7080] cursor-not-allowed'
+                        ? 'bg-brand text-white shadow-sm shadow-brand/20 hover:bg-brand-strong'
+                        : 'bg-subtle text-faint cursor-not-allowed'
                     }`}
                   >
                     {cpn.quotaRemaining <= 0
@@ -273,41 +273,41 @@ export function RewardsMarketplaceTab({
             })}
           </div>
 
-          <div className="rounded-xl border border-[#EEDCFA] bg-white p-5">
-            <h3 className="text-sm font-semibold text-[#111111] mb-3">
+          <div className="rounded-xl border border-line bg-white p-5">
+            <h3 className="text-sm font-semibold text-ink mb-3">
               Meus Cupons Resgatados
             </h3>
             {state.redeemedCoupons.length === 0 ? (
-              <p className="text-xs text-[#6E7080]">Nenhum cupom resgatado ainda.</p>
+              <p className="text-xs text-faint">Nenhum cupom resgatado ainda.</p>
             ) : (
-              <div className="divide-y divide-[#EEDCFA]">
+              <div className="divide-y divide-line">
                 {state.redeemedCoupons.map((rc) => (
                   <div
                     key={rc.id}
                     className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs"
                   >
                     <div>
-                      <p className="font-semibold text-[#111111]">{rc.title}</p>
-                      <p className="text-[#6E7080]">
+                      <p className="font-semibold text-ink">{rc.title}</p>
+                      <p className="text-faint">
                         Resgatado em {formatDateTimeBR(rc.redeemedAt)} · {rc.costCC} CC utilizados
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded border border-[#EEDCFA] bg-[#F8F2FC] px-2.5 py-1 font-mono font-bold text-[#111111]">
+                      <span className="rounded border border-line bg-subtle px-2.5 py-1 font-mono font-bold text-ink">
                         {rc.code}
                       </span>
                       <button
                         type="button"
                         onClick={() => copyCouponCode(rc.code)}
-                        className="inline-flex items-center gap-1 rounded border border-[#EEDCFA] bg-white px-2.5 py-1 font-medium text-[#111111] hover:bg-[#F8F2FC] whitespace-nowrap"
+                        className="inline-flex items-center gap-1 rounded border border-line bg-white px-2.5 py-1 font-medium text-ink hover:bg-subtle whitespace-nowrap"
                       >
                         {copiedCode === rc.code ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-[#A82BEF]" /> Copiado
+                            <Check className="h-3.5 w-3.5 text-brand" /> Copiado
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3.5 w-3.5 text-[#70219A]" /> Copiar
+                            <Copy className="h-3.5 w-3.5 text-brand-strong" /> Copiar
                           </>
                         )}
                       </button>
@@ -323,15 +323,15 @@ export function RewardsMarketplaceTab({
       {/* 2. SAMPLE AUCTION */}
       {subTab === 'auction' && (
         <div className="space-y-5">
-          <div className="rounded-xl border border-[#EEDCFA] bg-[#F8F2FC] p-4 text-xs text-[#111111]">
-            <p className="font-semibold text-[#70219A]">Fórmula transparente do Leilão de Amostras</p>
-            <p className="mt-1 text-[#4A4B57]">
+          <div className="rounded-xl border border-line bg-subtle p-4 text-xs text-ink">
+            <p className="font-semibold text-brand-strong">Fórmula transparente do Leilão de Amostras</p>
+            <p className="mt-1 text-muted">
               Seleção ponderada:{' '}
-              <span className="font-mono font-semibold text-[#111111]">40% Pontuação do Criador</span> +{' '}
-              <span className="font-mono font-semibold text-[#111111]">30% Oferta de Créditos</span> +{' '}
-              <span className="font-mono font-semibold text-[#111111]">20% Histórico de Campanhas</span> +{' '}
-              <span className="font-mono font-semibold text-[#111111]">10% Compatibilidade com o Produto</span>.
-              Criadores não selecionados recebem <strong className="text-[#70219A]">100% dos créditos devolvidos</strong>.
+              <span className="font-mono font-semibold text-ink">40% Pontuação do Criador</span> +{' '}
+              <span className="font-mono font-semibold text-ink">30% Oferta de Créditos</span> +{' '}
+              <span className="font-mono font-semibold text-ink">20% Histórico de Campanhas</span> +{' '}
+              <span className="font-mono font-semibold text-ink">10% Compatibilidade com o Produto</span>.
+              Criadores não selecionados recebem <strong className="text-brand-strong">100% dos créditos devolvidos</strong>.
             </p>
           </div>
 
@@ -351,56 +351,56 @@ export function RewardsMarketplaceTab({
             return (
               <div
                 key={opp.id}
-                className="rounded-xl border border-[#EEDCFA] bg-white p-5 space-y-5"
+                className="rounded-xl border border-line bg-white p-5 space-y-5"
               >
                 <div className="flex flex-col gap-5 md:flex-row">
                   <img
                     src={opp.imageUrl}
                     alt={opp.productName}
                     referrerPolicy="no-referrer"
-                    className={`h-36 w-full rounded-lg border border-[#EEDCFA] object-cover md:w-44 shrink-0 ${getDashboardImageObjectPosition(opp.imageUrl)}`}
+                    className={`h-36 w-full rounded-lg border border-line object-cover md:w-44 shrink-0 ${getDashboardImageObjectPosition(opp.imageUrl)}`}
                   />
                   <div className="flex-1 space-y-2">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-medium text-[#70219A]">
+                        <p className="text-xs font-medium text-brand-strong">
                           {opp.sellerName} · {opp.category}
                         </p>
-                        <h3 className="text-lg font-bold text-[#111111]">{opp.productName}</h3>
+                        <h3 className="text-lg font-bold text-ink">{opp.productName}</h3>
                       </div>
                       <span
                         className={`text-xs font-semibold ${
-                          opp.status === 'aberta' ? 'text-[#A82BEF]' : 'text-[#6E7080]'
+                          opp.status === 'aberta' ? 'text-brand' : 'text-faint'
                         }`}
                       >
                         {opp.status === 'aberta' ? 'Leilão Aberto' : 'Leilão Encerrado'}
                       </span>
                     </div>
 
-                    <p className="text-xs text-[#4A4B57]">{opp.rules}</p>
+                    <p className="text-xs text-muted">{opp.rules}</p>
 
                     <div className="grid grid-cols-2 gap-3 pt-1 text-xs sm:grid-cols-4">
                       <div>
-                        <span className="text-[#6E7080] block">Valor referência</span>
-                        <span className="font-mono font-semibold tabular-nums text-[#111111]">
+                        <span className="text-faint block">Valor referência</span>
+                        <span className="font-mono font-semibold tabular-nums text-ink">
                           {formatBRL(opp.referenceValueBrl)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7080] block">Lance mínimo</span>
-                        <span className="font-mono font-semibold tabular-nums text-[#111111]">
+                        <span className="text-faint block">Lance mínimo</span>
+                        <span className="font-mono font-semibold tabular-nums text-ink">
                           {opp.costOrMinBidCC} CC
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7080] block">Unidades / Prazo</span>
-                        <span className="font-mono font-semibold tabular-nums text-[#111111]">
+                        <span className="text-faint block">Unidades / Prazo</span>
+                        <span className="font-mono font-semibold tabular-nums text-ink">
                           {opp.unitsRemaining}/{opp.unitsTotal} un · {opp.shippingSlaDays}d úteis
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#6E7080] block">Pontuação mínima · Limite</span>
-                        <span className="font-mono font-semibold tabular-nums text-[#111111]">
+                        <span className="text-faint block">Pontuação mínima · Limite</span>
+                        <span className="font-mono font-semibold tabular-nums text-ink">
                           {opp.minScoreRequired} pts · {opp.maxPerCreator ?? 1}/criador
                         </span>
                       </div>
@@ -409,9 +409,9 @@ export function RewardsMarketplaceTab({
                 </div>
 
                 {opp.status === 'aberta' && !myBid && (
-                  <div className="rounded-lg border border-[#EEDCFA] bg-[#F8F2FC]/60 p-4 flex flex-wrap items-end justify-between gap-4">
+                  <div className="rounded-lg border border-line bg-subtle/60 p-4 flex flex-wrap items-end justify-between gap-4">
                     <div className="space-y-1">
-                      <label className="block text-xs font-medium text-[#111111]">
+                      <label className="block text-xs font-medium text-ink">
                         Sua oferta em Moedas de Criador (mín. {opp.costOrMinBidCC} CC)
                       </label>
                       <div className="flex items-center gap-3">
@@ -426,11 +426,11 @@ export function RewardsMarketplaceTab({
                               [opp.id]: Number(e.target.value),
                             }))
                           }
-                          className="w-32 rounded-lg border border-[#EEDCFA] bg-white px-3 py-1.5 font-mono text-sm text-[#111111] focus:border-[#A82BEF] focus:outline-none"
+                          className="w-32 rounded-lg border border-line bg-white px-3 py-1.5 font-mono text-sm text-ink focus:border-brand focus:outline-none"
                         />
-                        <span className="text-xs text-[#4A4B57]">
+                        <span className="text-xs text-muted">
                           Sua nota ponderada estimada:{' '}
-                          <strong className="font-mono tabular-nums text-[#70219A]">
+                          <strong className="font-mono tabular-nums text-brand-strong">
                             {previewWeighted} pts
                           </strong>
                         </span>
@@ -443,8 +443,8 @@ export function RewardsMarketplaceTab({
                       onClick={() => placeSampleBid(opp.id, bidVal)}
                       className={`rounded-full px-5 py-2 text-sm font-semibold text-white whitespace-nowrap transition ${
                         scoreBlocked || state.creditBalanceCC < bidVal
-                          ? 'bg-[#EEDCFA] text-[#6E7080] cursor-not-allowed'
-                          : 'bg-[#A82BEF] hover:bg-[#70219A]'
+                          ? 'bg-line text-faint cursor-not-allowed'
+                          : 'bg-brand hover:bg-brand-strong'
                       }`}
                     >
                       {scoreBlocked
@@ -455,18 +455,18 @@ export function RewardsMarketplaceTab({
                 )}
 
                 {myBid && (
-                  <div className="rounded-lg border border-[#EEDCFA] bg-[#F8F2FC] px-4 py-3 text-xs text-[#111111] flex flex-wrap items-center justify-between gap-2">
+                  <div className="rounded-lg border border-line bg-subtle px-4 py-3 text-xs text-ink flex flex-wrap items-center justify-between gap-2">
                     <span>
-                      Seu lance de <strong className="font-mono text-[#70219A]">{myBid.bidCC} CC</strong> foi
+                      Seu lance de <strong className="font-mono text-brand-strong">{myBid.bidCC} CC</strong> foi
                       registrado (Nota ponderada:{' '}
-                      <strong className="font-mono text-[#70219A]">{myBid.totalWeightedScore} pts</strong>).
+                      <strong className="font-mono text-brand-strong">{myBid.totalWeightedScore} pts</strong>).
                       Situação: <strong className="capitalize">{myBid.status}</strong>.
                     </span>
                     {opp.status === 'aberta' && (
                       <button
                         type="button"
                         onClick={() => selectSampleAuctionWinners(opp.id)}
-                        className="rounded-full border border-[#C45BFA] bg-white px-3 py-1 font-semibold text-[#70219A] hover:bg-[#EEDCFA]/60 whitespace-nowrap"
+                        className="rounded-full border border-brand-bright bg-white px-3 py-1 font-semibold text-brand-strong hover:bg-line/60 whitespace-nowrap"
                       >
                         Simular apuração do Lojista/Administrador
                       </button>
@@ -476,13 +476,13 @@ export function RewardsMarketplaceTab({
 
                 {/* Bids leaderboard */}
                 <div>
-                  <p className="text-xs font-semibold text-[#111111] mb-2">
+                  <p className="text-xs font-semibold text-ink mb-2">
                     Classificação atual das ofertas ({opp.bids.length})
                   </p>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#EEDCFA] text-[#6E7080]">
+                        <tr className="border-b border-line text-faint">
                           <th className="py-2 pr-3 font-semibold">Criador</th>
                           <th className="py-2 px-3 font-semibold">Pontuação (40%)</th>
                           <th className="py-2 px-3 font-semibold">Lance (30%)</th>
@@ -492,22 +492,22 @@ export function RewardsMarketplaceTab({
                           <th className="py-2 pl-3 font-semibold">Situação</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EEDCFA] font-mono tabular-nums">
+                      <tbody className="divide-y divide-line font-mono tabular-nums">
                         {[...opp.bids]
                           .sort((a, b) => b.totalWeightedScore - a.totalWeightedScore)
                           .map((b) => (
                             <tr key={b.id}>
-                              <td className="py-2 pr-3 font-sans font-medium text-[#111111]">
+                              <td className="py-2 pr-3 font-sans font-medium text-ink">
                                 {b.creatorName}
                               </td>
                               <td className="py-2 px-3">{b.creatorScore}</td>
                               <td className="py-2 px-3">{b.bidCC} CC</td>
                               <td className="py-2 px-3">{b.campaignHistoryPct}%</td>
                               <td className="py-2 px-3">{b.productMatchPct}%</td>
-                              <td className="py-2 px-3 font-bold text-[#70219A]">
+                              <td className="py-2 px-3 font-bold text-brand-strong">
                                 {b.totalWeightedScore}
                               </td>
-                              <td className="py-2 pl-3 font-sans font-medium text-[#4A4B57]">
+                              <td className="py-2 pl-3 font-sans font-medium text-muted">
                                 {b.status}
                               </td>
                             </tr>
@@ -545,45 +545,45 @@ export function RewardsMarketplaceTab({
               return (
                 <div
                   key={opp.id}
-                  className="rounded-xl border border-[#EEDCFA] bg-white p-5 flex flex-col justify-between space-y-4"
+                  className="rounded-xl border border-line bg-white p-5 flex flex-col justify-between space-y-4"
                 >
                   <div className="flex gap-4">
                     <img
                       src={opp.imageUrl}
                       alt={opp.productName}
                       referrerPolicy="no-referrer"
-                      className={`h-24 w-24 rounded-lg border border-[#EEDCFA] object-cover shrink-0 ${getDashboardImageObjectPosition(opp.imageUrl)}`}
+                      className={`h-24 w-24 rounded-lg border border-line object-cover shrink-0 ${getDashboardImageObjectPosition(opp.imageUrl)}`}
                     />
                     <div className="space-y-1">
-                      <p className="text-xs font-medium text-[#70219A]">{opp.sellerName}</p>
-                      <h3 className="text-base font-bold text-[#111111]">{opp.productName}</h3>
-                      <p className="text-xs text-[#4A4B57]">{opp.rules}</p>
+                      <p className="text-xs font-medium text-brand-strong">{opp.sellerName}</p>
+                      <h3 className="text-base font-bold text-ink">{opp.productName}</h3>
+                      <p className="text-xs text-muted">{opp.rules}</p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 rounded-lg border border-[#EEDCFA] bg-[#F8F2FC]/60 p-3 text-xs sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2 rounded-lg border border-line bg-subtle/60 p-3 text-xs sm:grid-cols-4">
                     <div>
-                      <span className="text-[#6E7080] block">Resgate 100%</span>
-                      <span className="font-mono font-bold tabular-nums text-[#70219A]">
+                      <span className="text-faint block">Resgate 100%</span>
+                      <span className="font-mono font-bold tabular-nums text-brand-strong">
                         {opp.costOrMinBidCC} CC (R$ 0,00)
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#6E7080] block">Valor ref.</span>
-                      <span className="font-mono font-semibold tabular-nums text-[#111111]">
+                      <span className="text-faint block">Valor ref.</span>
+                      <span className="font-mono font-semibold tabular-nums text-ink">
                         {formatBRL(opp.referenceValueBrl)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#6E7080] block">Frete e Prazo</span>
-                      <span className="font-mono font-semibold tabular-nums text-[#111111]">
+                      <span className="text-faint block">Frete e Prazo</span>
+                      <span className="font-mono font-semibold tabular-nums text-ink">
                         {opp.shippingBrl === 0 ? 'Grátis' : formatBRL(opp.shippingBrl)} ·{' '}
                         {opp.shippingSlaDays}d úteis
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#6E7080] block">Estoque · Limite</span>
-                      <span className="font-mono font-semibold tabular-nums text-[#111111]">
+                      <span className="text-faint block">Estoque · Limite</span>
+                      <span className="font-mono font-semibold tabular-nums text-ink">
                         {opp.unitsRemaining}/{opp.unitsTotal} un · {myRedemptionsCount}/
                         {maxPerCreator}
                       </span>
@@ -591,13 +591,13 @@ export function RewardsMarketplaceTab({
                   </div>
 
                   {/* Flexible CC slider */}
-                  <div className="space-y-2 rounded-lg border border-[#EEDCFA] p-3.5">
+                  <div className="space-y-2 rounded-lg border border-line p-3.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#111111] flex items-center gap-1.5">
-                        <Coins className="h-3.5 w-3.5 text-[#A82BEF]" />
+                      <span className="font-medium text-ink flex items-center gap-1.5">
+                        <Coins className="h-3.5 w-3.5 text-brand" />
                         Quanto deseja abater em Moedas de Criador?
                       </span>
-                      <span className="font-mono font-bold tabular-nums text-[#70219A]">
+                      <span className="font-mono font-bold tabular-nums text-brand-strong">
                         {boundedSlider} CC (-{formatBRL(discountBrl)})
                       </span>
                     </div>
@@ -613,18 +613,18 @@ export function RewardsMarketplaceTab({
                           [opp.id]: Number(e.target.value),
                         }))
                       }
-                      className="w-full accent-[#A82BEF]"
+                      className="w-full accent-brand"
                     />
-                    <div className="flex items-center justify-between text-xs text-[#4A4B57]">
+                    <div className="flex items-center justify-between text-xs text-muted">
                       <span>
                         Valor do produto:{' '}
-                        <strong className="font-mono tabular-nums text-[#111111]">
+                        <strong className="font-mono tabular-nums text-ink">
                           {formatBRL(remainingProductBrl)}
                         </strong>
                       </span>
                       <span>
                         Frete transparente:{' '}
-                        <strong className="font-mono tabular-nums text-[#111111]">
+                        <strong className="font-mono tabular-nums text-ink">
                           {opp.shippingBrl === 0 ? 'R$ 0,00' : formatBRL(opp.shippingBrl)}
                         </strong>
                       </span>
@@ -646,8 +646,8 @@ export function RewardsMarketplaceTab({
                         limitReached ||
                         opp.unitsRemaining <= 0 ||
                         state.creditBalanceCC < opp.costOrMinBidCC
-                          ? 'bg-[#F8F2FC] text-[#6E7080] cursor-not-allowed'
-                          : 'bg-[#A82BEF] text-white shadow-sm shadow-[#A82BEF]/20 hover:bg-[#70219A]'
+                          ? 'bg-subtle text-faint cursor-not-allowed'
+                          : 'bg-brand text-white shadow-sm shadow-brand/20 hover:bg-brand-strong'
                       }`}
                     >
                       {scoreBlocked
@@ -661,7 +661,7 @@ export function RewardsMarketplaceTab({
                         type="button"
                         disabled={scoreBlocked || limitReached || opp.unitsRemaining <= 0}
                         onClick={() => redeemSample(opp.id, boundedSlider)}
-                        className="rounded-full border border-[#C45BFA] bg-white px-3.5 py-2 text-xs font-semibold text-[#70219A] hover:bg-[#F8F2FC] disabled:opacity-50 whitespace-nowrap"
+                        className="rounded-full border border-brand-bright bg-white px-3.5 py-2 text-xs font-semibold text-brand-strong hover:bg-subtle disabled:opacity-50 whitespace-nowrap"
                       >
                         Aplicar {boundedSlider} CC
                       </button>
@@ -672,14 +672,14 @@ export function RewardsMarketplaceTab({
             })}
           </div>
 
-          <div className="rounded-xl border border-[#EEDCFA] bg-white p-5">
-            <h3 className="text-sm font-semibold text-[#111111] mb-3">
+          <div className="rounded-xl border border-line bg-white p-5">
+            <h3 className="text-sm font-semibold text-ink mb-3">
               Meus Pedidos de Amostras e Resgates
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#EEDCFA] text-[#6E7080]">
+                  <tr className="border-b border-line text-faint">
                     <th className="py-2 pr-3 font-semibold">Produto</th>
                     <th className="py-2 px-3 font-semibold">Modalidade</th>
                     <th className="py-2 px-3 font-semibold">CC usados</th>
@@ -688,27 +688,27 @@ export function RewardsMarketplaceTab({
                     <th className="py-2 pl-3 font-semibold">Envio</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEDCFA]">
+                <tbody className="divide-y divide-line">
                   {state.sampleOrders.map((ord) => (
                     <tr key={ord.id}>
-                      <td className="py-2.5 pr-3 font-medium text-[#111111]">{ord.productName}</td>
-                      <td className="py-2.5 px-3 text-[#4A4B57]">
+                      <td className="py-2.5 pr-3 font-medium text-ink">{ord.productName}</td>
+                      <td className="py-2.5 px-3 text-muted">
                         {ord.mode === 'full_redemption'
                           ? 'Resgate Integral'
                           : ord.mode === 'auction'
                           ? 'Leilão'
                           : 'Desconto Flexível'}
                       </td>
-                      <td className="py-2.5 px-3 font-mono font-semibold tabular-nums text-[#111111]">
+                      <td className="py-2.5 px-3 font-mono font-semibold tabular-nums text-ink">
                         {ord.ccSpent} CC
                       </td>
-                      <td className="py-2.5 px-3 font-mono tabular-nums text-[#70219A]">
+                      <td className="py-2.5 px-3 font-mono tabular-nums text-brand-strong">
                         -{formatBRL(ord.discountAppliedBrl)}
                       </td>
                       <td className="py-2.5 px-3 font-mono tabular-nums">
                         {formatBRL(ord.cashPaidBrl + ord.shippingBrl)}
                       </td>
-                      <td className="py-2.5 pl-3 font-medium text-[#A82BEF]">
+                      <td className="py-2.5 pl-3 font-medium text-brand">
                         {ord.status === 'enviado' ? 'Enviado' : 'Aguardando envio'}
                       </td>
                     </tr>
@@ -724,25 +724,25 @@ export function RewardsMarketplaceTab({
       {subTab === 'wallet' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-xl border border-[#EEDCFA] bg-white p-5 space-y-4">
-              <h3 className="text-sm font-bold text-[#111111]">
+            <div className="rounded-xl border border-line bg-white p-5 space-y-4">
+              <h3 className="text-sm font-bold text-ink">
                 Como funcionam suas recompensas (Sem saque via Pix)
               </h3>
-              <ul className="space-y-2 text-xs text-[#4A4B57] leading-relaxed">
+              <ul className="space-y-2 text-xs text-muted leading-relaxed">
                 <li>
-                  • <strong className="text-[#111111]">Cupons nas Lojas Parceiras:</strong> troque suas Moedas de Criador por
+                  • <strong className="text-ink">Cupons nas Lojas Parceiras:</strong> troque suas Moedas de Criador por
                   descontos imediatos na compra de produtos das marcas parceiras.
                 </li>
                 <li>
-                  • <strong className="text-[#111111]">Leilão de Amostras:</strong> dê lances com moedas para disputar kits e
+                  • <strong className="text-ink">Leilão de Amostras:</strong> dê lances com moedas para disputar kits e
                   amostras grátis com devolução integral caso não seja selecionado.
                 </li>
                 <li>
-                  • <strong className="text-[#111111]">Resgate Integral de Amostras:</strong> resgate produtos 100% com suas
+                  • <strong className="text-ink">Resgate Integral de Amostras:</strong> resgate produtos 100% com suas
                   Moedas de Criador (R$ 0,00 no produto).
                 </li>
                 <li>
-                  • <strong className="text-[#111111]">Premiação Diária — Top Vídeos do Dia:</strong> os 3 criadores que mais
+                  • <strong className="text-ink">Premiação Diária — Top Vídeos do Dia:</strong> os 3 criadores que mais
                   postarem vídeos válidos no dia recebem automaticamente o prêmio diário sem
                   precisar solicitar saque Pix.
                 </li>
@@ -750,15 +750,15 @@ export function RewardsMarketplaceTab({
             </div>
 
             {/* Appeal / Contestation form */}
-            <div className="rounded-xl border border-[#EEDCFA] bg-white p-5 space-y-3">
-              <h3 className="text-sm font-bold text-[#111111]">
+            <div className="rounded-xl border border-line bg-white p-5 space-y-3">
+              <h3 className="text-sm font-bold text-ink">
                 Contestar Estorno ou Infração (Prazo 5 dias úteis)
               </h3>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <select
                   value={appealType}
                   onChange={(e) => setAppealType(e.target.value as 'Clawback' | 'Strike')}
-                  className="rounded-lg border border-[#EEDCFA] bg-white px-3 py-2 text-xs text-[#111111] focus:border-[#A82BEF] focus:outline-none"
+                  className="rounded-lg border border-line bg-white px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
                 >
                   <option value="Strike">Infração</option>
                   <option value="Clawback">Estorno</option>
@@ -768,7 +768,7 @@ export function RewardsMarketplaceTab({
                   value={appealReason}
                   onChange={(e) => setAppealReason(e.target.value)}
                   placeholder="Motivo ou referência"
-                  className="sm:col-span-2 rounded-lg border border-[#EEDCFA] px-3 py-2 text-xs text-[#111111] focus:border-[#A82BEF] focus:outline-none"
+                  className="sm:col-span-2 rounded-lg border border-line px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
                 />
               </div>
               <input
@@ -776,7 +776,7 @@ export function RewardsMarketplaceTab({
                 value={appealArg}
                 onChange={(e) => setAppealArg(e.target.value)}
                 placeholder="Argumento detalhado e evidência do criador..."
-                className="w-full rounded-lg border border-[#EEDCFA] px-3 py-2 text-xs text-[#111111] focus:border-[#A82BEF] focus:outline-none"
+                className="w-full rounded-lg border border-line px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
               />
               <button
                 type="button"
@@ -790,7 +790,7 @@ export function RewardsMarketplaceTab({
                   setAppealReason('');
                   setAppealArg('');
                 }}
-                className="rounded-full bg-[#111111] px-4 py-2 text-xs font-semibold text-white hover:bg-[#70219A] transition-colors whitespace-nowrap"
+                className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-brand-strong transition-colors whitespace-nowrap"
               >
                 Enviar Contestação Formal
               </button>
@@ -799,19 +799,19 @@ export function RewardsMarketplaceTab({
 
           {/* Dual Ledger: CC + Cash */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-xl border border-[#EEDCFA] bg-white p-5">
-              <h3 className="text-sm font-bold text-[#111111] mb-3">
+            <div className="rounded-xl border border-line bg-white p-5">
+              <h3 className="text-sm font-bold text-ink mb-3">
                 Extrato de Moedas de Criador (CC)
               </h3>
-              <div className="divide-y divide-[#EEDCFA] text-xs">
+              <div className="divide-y divide-line text-xs">
                 {state.creditTransactions.map((tx) => (
                   <div key={tx.id} className="flex items-center justify-between gap-3 py-2.5">
                     <div>
-                      <p className="font-medium text-[#111111]">{tx.description}</p>
-                      <p className="text-[#4A4B57]">
+                      <p className="font-medium text-ink">{tx.description}</p>
+                      <p className="text-muted">
                         {tx.originSource} · {tx.budgetSponsor}
                       </p>
-                      <p className="text-[#6E7080]">
+                      <p className="text-faint">
                         {formatDateTimeBR(tx.createdAt)} · {tx.status}
                         {tx.balanceAfterCC !== undefined
                           ? ` · Saldo após: ${tx.balanceAfterCC} CC`
@@ -820,7 +820,7 @@ export function RewardsMarketplaceTab({
                     </div>
                     <span
                       className={`font-mono font-bold tabular-nums shrink-0 ${
-                        tx.amountCC >= 0 ? 'text-[#A82BEF]' : 'text-[#4A4B57]'
+                        tx.amountCC >= 0 ? 'text-brand' : 'text-muted'
                       }`}
                     >
                       {tx.amountCC >= 0 ? `+${tx.amountCC}` : tx.amountCC} CC
@@ -830,22 +830,22 @@ export function RewardsMarketplaceTab({
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#EEDCFA] bg-white p-5">
-              <h3 className="text-sm font-bold text-[#111111] mb-3">
+            <div className="rounded-xl border border-line bg-white p-5">
+              <h3 className="text-sm font-bold text-ink mb-3">
                 Extrato Financeiro em Reais (R$)
               </h3>
-              <div className="divide-y divide-[#EEDCFA] text-xs">
+              <div className="divide-y divide-line text-xs">
                 {state.cashTransactions.map((tx) => (
                   <div key={tx.id} className="flex items-center justify-between gap-3 py-2.5">
                     <div>
-                      <p className="font-medium text-[#111111]">{tx.description}</p>
-                      <p className="text-[#6E7080]">
+                      <p className="font-medium text-ink">{tx.description}</p>
+                      <p className="text-faint">
                         {tx.origin} · {formatDateTimeBR(tx.createdAt)} · {tx.status}
                       </p>
                     </div>
                     <span
                       className={`font-mono font-bold tabular-nums shrink-0 ${
-                        tx.amountBrl >= 0 ? 'text-[#A82BEF]' : 'text-[#70219A]'
+                        tx.amountBrl >= 0 ? 'text-brand' : 'text-brand-strong'
                       }`}
                     >
                       {tx.amountBrl >= 0 ? `+${formatBRL(tx.amountBrl)}` : formatBRL(tx.amountBrl)}

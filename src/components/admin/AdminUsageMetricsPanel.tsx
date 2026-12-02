@@ -38,10 +38,10 @@ export function AdminUsageMetricsPanel() {
     <section aria-labelledby="usage-metrics-title" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 id="usage-metrics-title" className="text-sm font-bold text-[#111111]">
+          <h3 id="usage-metrics-title" className="text-sm font-bold text-ink">
             Uso real da plataforma
           </h3>
-          <p className="text-xs text-[#6E7080]">
+          <p className="text-xs text-faint">
             Usuários logados contados a partir da implantação do tracking. Modo Teste não é contado.
           </p>
         </div>
@@ -49,7 +49,7 @@ export function AdminUsageMetricsPanel() {
           type="button"
           onClick={() => void load()}
           disabled={loading}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#EEDCFA] bg-white px-3 py-1.5 text-xs font-semibold text-[#111111] hover:bg-[#F8F2FC] disabled:opacity-60"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:bg-subtle disabled:opacity-60"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
           {loading ? 'Atualizando…' : 'Atualizar'}
@@ -65,7 +65,7 @@ export function AdminUsageMetricsPanel() {
       {!metrics && loading && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden="true">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-[84px] animate-pulse rounded-2xl border border-[#EEDCFA] bg-[#F8F2FC]/60" />
+            <div key={i} className="h-[84px] animate-pulse rounded-2xl border border-line bg-subtle/60" />
           ))}
         </div>
       )}
@@ -93,7 +93,7 @@ export function AdminUsageMetricsPanel() {
               tone="amber"
             />
           </div>
-          <p className="text-[11px] text-[#6E7080]">
+          <p className="text-[11px] text-faint">
             Atualizado em {formatDateTimeBR(metrics.computedAt.toISOString())}. DAU usa o início do dia no
             fuso do seu navegador.
           </p>

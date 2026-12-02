@@ -675,7 +675,7 @@ export function AdminExternalOperationsTab() {
                     type="button"
                     disabled={busy}
                     onClick={() => void handleToggleDivergence(false)}
-                    className="min-h-[40px] flex-1 rounded-full bg-gradient-to-br from-[#0B1530] to-[#060C1E] px-4 py-2 font-semibold text-white shadow-sm shadow-[#0B1530]/20 hover:from-[#132652] hover:to-[#0B1530] disabled:opacity-60 transition-all"
+                    className="min-h-[40px] flex-1 rounded-full bg-gradient-to-br from-ink to-ink px-4 py-2 font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink disabled:opacity-60 transition-all"
                   >
                     Encerrar Sinalização de Divergência
                   </button>
