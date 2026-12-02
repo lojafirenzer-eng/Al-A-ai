@@ -144,6 +144,7 @@ export interface QuickCreatorInput {
 
 export interface CompleteCreatorOnboardingInput {
   cpf?: string;
+  address?: import('../lib/address.ts').PostalAddress;
   uf: string;
   tiktokHandle: string;
   tiktokUrl: string;
@@ -1497,6 +1498,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           whatsapp: cleanWhatsapp,
           cpf: step2?.cpf?.trim() || '',
           uf: step2?.uf || 'SP',
+          address: step2?.address,
           pixType: step2?.pixType || undefined,
           pixKey: step2?.pixKey?.trim() || '',
           followers: step2 ? Number(step2.followers || 0) : 0,
@@ -1648,6 +1650,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         ? updateRealCreatorProfile(user.uid, {
             cpf: cleanCpf,
             uf: input.uf,
+            address: input.address,
             tiktokHandle: cleanHandle,
             tiktokUrl: input.tiktokUrl.trim(),
             followers: Number(input.followers || 0),
@@ -1672,6 +1675,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
             whatsapp: activeCreator.whatsapp || '',
             cpf: cleanCpf,
             uf: input.uf,
+            address: input.address,
             followers: Number(input.followers || 0),
             sampleVideoLinks: sampleLinks,
             inTiktokShop: input.inTiktokShop,

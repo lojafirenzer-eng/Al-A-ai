@@ -6,6 +6,7 @@
  * (only admins change fees/plans/approvals, scores, wallets...). This module
  * only shapes payloads and turns database errors into Portuguese messages.
  */
+import { PostalAddress, addressFromRow, addressToRow } from './address.ts';
 import { supabase } from './supabase.ts';
 import { normalizeTikTokVideoUrl } from './tiktokLinks.ts';
 import { dateOrNull, isoOrNull, rowIso, toDb, uuidOrNull } from './rows.ts';
@@ -241,6 +242,7 @@ function fixRefs(o: Record<string, unknown>): Record<string, unknown> {
 // ─── Creators ─────────────────────────────────────────────────────────────────
 export async function registerRealCreator(params: {
   uid: string;
+  address?: PostalAddress;
   email: string;
   name: string;
   tiktokHandle: string;
@@ -307,6 +309,7 @@ export async function registerRealCreator(params: {
     uf: clampString(params.uf || 'SP', 4),
     pix_type: params.pixType || '',
     pix_key: clampString(params.pixKey, 160),
+    ...(params.address ? addressToRow(params.address) : {}),
   });
   if (privErr) fail(privErr, 'dados de contato');
   changed();
@@ -348,7 +351,10 @@ export async function updateRealCreatorProfile(uid: string, patch: Partial<Creat
   if (patch.uf !== undefined) pii.uf = clampString(patch.uf, 4);
   if (patch.pixType !== undefined) pii.pixType = patch.pixType || '';
   if (patch.pixKey !== undefined) pii.pixKey = clampString(patch.pixKey, 160);
-  const piiRow = toDb(pii, CREATOR_PRIVATE_COLS);
+  const piiRow: Record<string, unknown> = {
+    ...toDb(pii, CREATOR_PRIVATE_COLS),
+    ...(patch.address ? addressToRow(patch.address) : {}),
+  };
   if (Object.keys(piiRow).length) {
     const { error } = await supabase.from('creator_private').upsert({ user_id: uid, ...piiRow });
     if (error) fail(error, 'dados de contato');
@@ -363,6 +369,7 @@ export async function fetchCreatorPrivateContact(uid: string): Promise<{
   uf: string;
   pixType?: 'CPF' | 'E-mail' | 'Telefone' | 'Aleatória';
   pixKey?: string;
+  address: PostalAddress | null;
 } | null> {
   const { data, error } = await supabase.from('creator_private').select('*').eq('user_id', uid).maybeSingle();
   if (error) fail(error, 'contato do creator');
@@ -375,6 +382,7 @@ export async function fetchCreatorPrivateContact(uid: string): Promise<{
     uf: String(d.uf || 'SP'),
     pixType: (d.pix_type as 'CPF' | 'E-mail' | 'Telefone' | 'Aleatória') || 'CPF',
     pixKey: String(d.pix_key || ''),
+    address: addressFromRow(d),
   };
 }
 

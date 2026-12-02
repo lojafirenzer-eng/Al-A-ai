@@ -10,6 +10,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase.ts';
 import { fromDb } from '../lib/rows.ts';
+import { PostalAddress, addressFromRow } from '../lib/address.ts';
 import { translateAuthError } from '../lib/supabaseAuthErrors.ts';
 import { validatePassword as validateAdminPassword } from '../lib/supabaseAuthErrors.ts';
 import {
@@ -90,6 +91,7 @@ export interface PlatformData {
     uf: string;
     pixType?: 'CPF' | 'E-mail' | 'Telefone' | 'Aleatória';
     pixKey?: string;
+    address?: PostalAddress | null;
   } | null;
   stores: StoreProfile[];
   myStores: StoreProfile[];
@@ -178,6 +180,7 @@ function mapCreator(
     uf: string;
     pixType?: 'CPF' | 'E-mail' | 'Telefone' | 'Aleatória';
     pixKey?: string;
+    address?: PostalAddress | null;
   } | null
 ): CreatorRecord {
   const indicators: ScoreIndicators = score
@@ -224,6 +227,7 @@ function mapCreator(
     validVideosTotal: Number(d.validVideosTotal || 0),
     gmvTotalBrl: Number(d.gmvTotalBrl || 0),
     liveAccess: d.liveAccess === true,
+    address: priv?.address ?? null,
     campaignCompliancePct: indicators.compliance,
     dailyVideosToday: Number(d.dailyVideosToday || 0),
     dailyPointsToday: Number(d.dailyPointsToday || 0),
@@ -771,6 +775,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           uf: String(raw.myPrivate.uf || 'SP'),
           pixType: (raw.myPrivate.pix_type as 'CPF' | 'E-mail' | 'Telefone' | 'Aleatória') || 'CPF',
           pixKey: String(raw.myPrivate.pix_key || ''),
+          address: addressFromRow(raw.myPrivate),
         }
       : null;
 

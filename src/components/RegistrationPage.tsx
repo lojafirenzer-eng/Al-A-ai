@@ -18,10 +18,7 @@ import {
   getExistingOwnedStoreSummary,
 } from '../lib/platformService.ts';
 
-const BRAZIL_UFS = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG',
-  'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
-];
+import { BRAZIL_UFS, PostalAddress, formatAddress, formatCep, lookupCep, normalizeCep, validateAddress } from '../lib/address.ts';
 
 function GoogleColorIcon({ className = 'h-5 w-5' }: { className?: string }) {
   return (
@@ -56,6 +53,13 @@ export interface RegistrationPageProps {
 }
 
 interface RegistrationErrors {
+  addr_cep?: string;
+  addr_street?: string;
+  addr_number?: string;
+  addr_complement?: string;
+  addr_district?: string;
+  addr_city?: string;
+  addr_uf?: string;
   email?: string;
   password?: string;
   name?: string;
@@ -134,6 +138,42 @@ export function RegistrationPage({
     hasRealCreatorProfile && activeCreator.whatsapp ? activeCreator.whatsapp : ''
   );
   const [uf, setUf] = useState(hasRealCreatorProfile && activeCreator.uf ? activeCreator.uf : 'SP');
+  // Endereço completo (PII: creator_private). A UF acima faz parte dele.
+  const savedAddress = hasRealCreatorProfile ? activeCreator.address : null;
+  const [addr, setAddr] = useState({
+    cep: savedAddress ? formatCep(savedAddress.cep) : '',
+    street: savedAddress?.street || '',
+    number: savedAddress?.number || '',
+    complement: savedAddress?.complement || '',
+    district: savedAddress?.district || '',
+    city: savedAddress?.city || '',
+  });
+  const [cepLookup, setCepLookup] = useState<'idle' | 'busy' | 'found' | 'notfound'>('idle');
+  const fullAddress: PostalAddress = { ...addr, uf };
+  const setAddrField = (k: keyof typeof addr, v: string) => setAddr((prev) => ({ ...prev, [k]: v }));
+
+  async function handleCepChange(value: string) {
+    const masked = formatCep(value);
+    setAddrField('cep', masked);
+    if (normalizeCep(masked).length !== 8) {
+      setCepLookup('idle');
+      return;
+    }
+    setCepLookup('busy');
+    const found = await lookupCep(masked);
+    if (!found || Object.keys(found).length === 0) {
+      setCepLookup('notfound');
+      return;
+    }
+    setAddr((prev) => ({
+      ...prev,
+      street: found.street || prev.street,
+      district: found.district || prev.district,
+      city: found.city || prev.city,
+    }));
+    if (found.uf) setUf(found.uf);
+    setCepLookup('found');
+  }
   const [nicheText, setNicheText] = useState(
     hasRealCreatorProfile && activeCreator.niches?.length
       ? activeCreator.niches.join(', ')
@@ -361,6 +401,10 @@ export function RegistrationPage({
       if (nicheText.trim().length < 2) {
         nextErrors.nicheText = 'Escreva em qual nicho você atua.';
       }
+      const addrErrors = validateAddress(fullAddress);
+      for (const [k, v] of Object.entries(addrErrors)) {
+        (nextErrors as Record<string, string>)[`addr_${k}`] = v as string;
+      }
       if (!videoLink1.trim() || !/^https?:\/\/.+/i.test(videoLink1.trim())) {
         nextErrors.videoLink1 = 'Cole o link de pelo menos 1 vídeo publicado no TikTok.';
       }
@@ -435,6 +479,7 @@ export function RegistrationPage({
           const res = completeCreatorOnboarding(activeCreator.id, {
             cpf: '',
             uf,
+            address: fullAddress,
             tiktokHandle: cleanHandle,
             tiktokUrl: tiktokUrl.trim(),
             followers: Number(followers.replace(/\D/g, '') || 0),
@@ -477,6 +522,7 @@ export function RegistrationPage({
           step2: {
             cpf: '',
             uf,
+            address: fullAddress,
             tiktokHandle: cleanHandle,
             tiktokUrl: tiktokUrl.trim(),
             followers: Number(followers.replace(/\D/g, '') || 0),
@@ -992,9 +1038,8 @@ export function RegistrationPage({
                   )}
                 </div>
 
-                {/* WhatsApp (+55 box like Screenshot 2) + UF */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                  <div className="sm:col-span-2 space-y-1.5">
+                {/* WhatsApp (+55) */}
+                  <div className="space-y-1.5">
                     <label
                       htmlFor="cr-whatsapp"
                       className="block text-sm font-semibold text-ink"
@@ -1019,24 +1064,148 @@ export function RegistrationPage({
                     )}
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label htmlFor="cr-uf" className="block text-sm font-semibold text-ink">
-                      Estado (UF)
-                    </label>
-                    <select
-                      id="cr-uf"
-                      value={uf}
-                      onChange={(e) => setUf(e.target.value)}
-                      className="h-12 w-full rounded-xl border border-line-strong bg-white px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-                    >
-                      {BRAZIL_UFS.map((code) => (
-                        <option key={code} value={code}>
-                          {code}
-                        </option>
-                      ))}
-                    </select>
+
+                {/* ENDEREÇO COMPLETO (PII: só o criador e a equipe Mansory veem) */}
+                <fieldset className="space-y-3.5 rounded-xl border border-line p-4">
+                  <legend className="px-1 text-sm font-semibold text-ink">Endereço completo</legend>
+                  <p className="-mt-1 text-xs text-faint">
+                    Usado para o envio de amostras pelas lojas. Só você e a equipe Mansory veem.
+                  </p>
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                    <div className="space-y-1.5">
+                      <label htmlFor="cr-cep" className="block text-sm font-semibold text-ink">CEP</label>
+                      <input
+                        id="cr-cep"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="postal-code"
+                        maxLength={9}
+                        value={addr.cep}
+                        onChange={(e) => void handleCepChange(e.target.value)}
+                        placeholder="00000-000"
+                        aria-invalid={Boolean(errors.addr_cep)}
+                        aria-describedby="cr-cep-ajuda"
+                        className="h-12 w-full rounded-xl border border-line-strong bg-white px-3.5 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      />
+                      <p id="cr-cep-ajuda" className={`text-xs ${errors.addr_cep ? 'font-medium text-danger' : 'text-faint'}`} aria-live="polite">
+                        {errors.addr_cep
+                          ? errors.addr_cep
+                          : cepLookup === 'busy'
+                          ? 'Buscando endereço…'
+                          : cepLookup === 'found'
+                          ? 'Endereço encontrado. Confira e complete.'
+                          : cepLookup === 'notfound'
+                          ? 'CEP não encontrado. Preencha o endereço à mão.'
+                          : 'Digite o CEP para preencher o endereço.'}
+                      </p>
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <label htmlFor="cr-street" className="block text-sm font-semibold text-ink">Rua / Avenida</label>
+                      <input
+                        id="cr-street"
+                        type="text"
+                        autoComplete="address-line1"
+                        value={addr.street}
+                        onChange={(e) => setAddrField('street', e.target.value)}
+                        placeholder="Ex.: Rua das Flores"
+                        aria-invalid={Boolean(errors.addr_street)}
+                        aria-describedby={errors.addr_street ? 'cr-street-erro' : undefined}
+                        className="h-12 w-full rounded-xl border border-line-strong bg-white px-3.5 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      />
+                      {errors.addr_street && (
+                        <p id="cr-street-erro" className="text-xs font-medium text-danger">{errors.addr_street}</p>
+                      )}
+                    </div>
                   </div>
-                </div>
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                    <div className="space-y-1.5">
+                      <label htmlFor="cr-number" className="block text-sm font-semibold text-ink">Número</label>
+                      <input
+                        id="cr-number"
+                        type="text"
+                        autoComplete="address-line2"
+                        value={addr.number}
+                        onChange={(e) => setAddrField('number', e.target.value)}
+                        placeholder="Ex.: 120 ou S/N"
+                        aria-invalid={Boolean(errors.addr_number)}
+                        aria-describedby={errors.addr_number ? 'cr-number-erro' : undefined}
+                        className="h-12 w-full rounded-xl border border-line-strong bg-white px-3.5 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      />
+                      {errors.addr_number && (
+                        <p id="cr-number-erro" className="text-xs font-medium text-danger">{errors.addr_number}</p>
+                      )}
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <label htmlFor="cr-complement" className="block text-sm font-semibold text-ink">Complemento (opcional)</label>
+                      <input
+                        id="cr-complement"
+                        type="text"
+                        autoComplete="address-line3"
+                        value={addr.complement}
+                        onChange={(e) => setAddrField('complement', e.target.value)}
+                        placeholder="Apto, bloco, casa"
+                        aria-invalid={Boolean(errors.addr_complement)}
+                        aria-describedby={errors.addr_complement ? 'cr-complement-erro' : undefined}
+                        className="h-12 w-full rounded-xl border border-line-strong bg-white px-3.5 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      />
+                      {errors.addr_complement && (
+                        <p id="cr-complement-erro" className="text-xs font-medium text-danger">{errors.addr_complement}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                    <div className="space-y-1.5">
+                      <label htmlFor="cr-district" className="block text-sm font-semibold text-ink">Bairro</label>
+                      <input
+                        id="cr-district"
+                        type="text"
+                        autoComplete="address-level3"
+                        value={addr.district}
+                        onChange={(e) => setAddrField('district', e.target.value)}
+                        placeholder="Ex.: Centro"
+                        aria-invalid={Boolean(errors.addr_district)}
+                        aria-describedby={errors.addr_district ? 'cr-district-erro' : undefined}
+                        className="h-12 w-full rounded-xl border border-line-strong bg-white px-3.5 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      />
+                      {errors.addr_district && (
+                        <p id="cr-district-erro" className="text-xs font-medium text-danger">{errors.addr_district}</p>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="cr-city" className="block text-sm font-semibold text-ink">Cidade</label>
+                      <input
+                        id="cr-city"
+                        type="text"
+                        autoComplete="address-level2"
+                        value={addr.city}
+                        onChange={(e) => setAddrField('city', e.target.value)}
+                        placeholder="Ex.: Colinas"
+                        aria-invalid={Boolean(errors.addr_city)}
+                        aria-describedby={errors.addr_city ? 'cr-city-erro' : undefined}
+                        className="h-12 w-full rounded-xl border border-line-strong bg-white px-3.5 text-sm text-ink placeholder:text-faint focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      />
+                      {errors.addr_city && (
+                        <p id="cr-city-erro" className="text-xs font-medium text-danger">{errors.addr_city}</p>
+                      )}
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="cr-uf" className="block text-sm font-semibold text-ink">Estado (UF)</label>
+                      <select
+                        id="cr-uf"
+                        autoComplete="address-level1"
+                        value={uf}
+                        onChange={(e) => setUf(e.target.value)}
+                        className="h-12 w-full rounded-xl border border-line-strong bg-white px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      >
+                        {BRAZIL_UFS.map((code) => (
+                          <option key={code} value={code}>
+                            {code}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </fieldset>
 
                 {/* NICHO — CAMPO DE TEXTO LIVRE (O CRIADOR ESCREVE EM QUAL ATUA) */}
                 <div className="space-y-1.5">
@@ -1347,10 +1516,12 @@ export function RegistrationPage({
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-faint">WhatsApp / UF</dt>
-                    <dd className="font-semibold text-ink">
-                      +55 {creatorWhatsapp} · {uf}
-                    </dd>
+                    <dt className="text-faint">WhatsApp</dt>
+                    <dd className="font-semibold text-ink">+55 {creatorWhatsapp}</dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="text-faint">Endereço</dt>
+                    <dd className="font-semibold text-ink">{formatAddress(fullAddress)}</dd>
                   </div>
                   <div className="sm:col-span-2">
                     <dt className="text-faint">Nicho de atuação</dt>
