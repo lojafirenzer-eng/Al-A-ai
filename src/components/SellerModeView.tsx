@@ -113,7 +113,7 @@ export function SellerModeView({
   const [showCpnForm, setShowCpnForm] = useState(false);
 
   // New Sample Form
-  const [smpMode, setSmpMode] = useState<'auction' | 'full_redemption'>('auction');
+  const [smpMode, setSmpMode] = useState<'auction' | 'full_redemption'>('full_redemption');
   const [smpName, setSmpName] = useState('');
   const [smpValue, setSmpValue] = useState('119.90');
   const [smpCostCC, setSmpCostCC] = useState('40');
@@ -752,7 +752,7 @@ export function SellerModeView({
                     : 'text-muted hover:text-ink'
                 }`}
               >
-                Benefícios Internos Mansory · Moedas CC ({state.products.length})
+                Benefícios aos Criadores · Moedas CC e Amostras ({state.products.length})
               </button>
             </div>
 
@@ -945,7 +945,6 @@ export function SellerModeView({
                       onChange={(e) => setSmpMode(e.target.value as 'auction' | 'full_redemption')}
                       className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                     >
-                      <option value="auction">Leilão de Amostra</option>
                       <option value="full_redemption">Resgate Integral</option>
                     </select>
                   </div>
@@ -1109,6 +1108,7 @@ export function SellerModeView({
             />
 
             {/* Active Auctions Control */}
+            {state.sampleOpportunities.some((o) => o.mode === 'auction') && (
             <div className="rounded-2xl border border-line bg-white p-5 space-y-3">
               <div className="flex items-center gap-2">
                 <Gavel className="h-4 w-4 text-ink" />
@@ -1157,6 +1157,7 @@ export function SellerModeView({
                   ))}
               </div>
             </div>
+            )}
               </div>
             )}
           </div>

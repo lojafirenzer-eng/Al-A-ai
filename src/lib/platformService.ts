@@ -546,6 +546,26 @@ export async function adminReviewVideo(params: {
   changed();
 }
 
+/** Admin unlocks/locks "Transmissões ao Vivo" for one creator (creators.live_access; guard: admin only). */
+export async function adminSetCreatorLiveAccess(params: {
+  creatorId: string;
+  creatorName: string;
+  enabled: boolean;
+}): Promise<void> {
+  const { error } = await supabase
+    .from('creators')
+    .update({ live_access: params.enabled })
+    .eq('user_id', params.creatorId);
+  if (error) fail(error, 'liberação de transmissões ao vivo');
+  await audit(
+    params.enabled ? 'Transmissões ao Vivo liberadas' : 'Transmissões ao Vivo bloqueadas',
+    params.creatorName,
+    params.creatorId,
+    'creator'
+  );
+  changed();
+}
+
 export async function adminAdjustCreatorScore(params: {
   adminEmail: string;
   creator: CreatorRecord;

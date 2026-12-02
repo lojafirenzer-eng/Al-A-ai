@@ -36,6 +36,10 @@ Leia `EXECUTION_PLAN.md` (status) e `docs/AUDIT.md` (diagnóstico P0–P3).
 - Banco/autenticação: **só Supabase** (decisão de 2026-11-27; Firebase removido). Login Google + e-mail/senha com confirmação. Cadastro de creator exige conta criada no passo 1 (insert autenticado; nunca anônimo).
 - **Taxa da Mansory (`agencyFeePct`) e plano (`planId`) da loja são definidos só pelo admin.** Seller começa com 3% e `starter` (`DEFAULT_AGENCY_FEE_PCT`/`DEFAULT_SELLER_PLAN_ID` em `platformService.ts` + `private.default_agency_fee_pct()` e `private.guard_stores` no banco — mudar juntos). A parte do creator nunca passa de (comissão total − taxa Mansory).
 - Mudança de plano não gera receita no ledger: plano alterado ≠ pagamento confirmado.
+- **Premiação da Mansory é por GMV** (decisão de 2026-12-02): ranking e prêmios pelo total vendido com os vídeos aprovados do criador (`public.creator_gmv_ranking`; vídeo ↔ criador pelo ID do TikTok no link enviado, cruzado com `video_metrics`). A vitrine "Vídeos que mais vendem" (`public.top_selling_videos`) tem "Remodelar" (`POST /api/creator/remix-script`, Claude no servidor). Sem leitura do período = ranking vazio, nunca número inventado.
+- **Moedas CC e amostras são benefício do lojista**, resgatáveis em cupom só na loja que as deu. A Mansory não dá CC próprio; não existe mais leilão de amostras (só resgate integral).
+- **Transmissões ao Vivo bloqueadas por padrão**: `creators.live_access` (só admin muda, `private.guard_creators`); sem liberação o criador não vê a aba. O admin libera na ficha do criador (Triagem).
+- **Enviar vídeo = só o link** para revisão do admin (sem arquivo nem observações).
 - **Sem API oficial do TikTok Shop** (decisão de 2026-11-27): dados de vídeos vêm do Leitor do Seller, comandado pelo admin na aba **Cérebro** (agente local).
 
 ## Analytics

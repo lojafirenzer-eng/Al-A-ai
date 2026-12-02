@@ -3,7 +3,6 @@ import {
   Check,
   Coins,
   Copy,
-  Gavel,
   PackageCheck,
   ReceiptText,
   ShieldCheck,
@@ -15,7 +14,7 @@ import { formatBRL, formatDateBR, formatDateTimeBR } from '../../lib/format.ts';
 import { getDashboardImageObjectPosition } from '../../lib/dashboardMedia.ts';
 import { TikTokExternalOffersPanel } from './TikTokExternalOffersPanel.tsx';
 
-export type RewardsHubSection = 'coupons' | 'auction' | 'samples' | 'wallet';
+export type RewardsHubSection = 'coupons' | 'samples' | 'wallet';
 
 interface RewardsMarketplaceTabProps {
   initialSection?: RewardsHubSection;
@@ -60,19 +59,7 @@ export function RewardsMarketplaceTab({
     state.commissionCampaigns.filter((c) => c.creatorVisible).length +
     state.officialCoupons.filter((c) => c.creatorVisible).length;
 
-  const auctionOpps = state.sampleOpportunities.filter((o) => o.mode === 'auction');
   const fullRedemptionOpps = state.sampleOpportunities.filter((o) => o.mode === 'full_redemption');
-
-  const dailyLeaderRank =
-    [...state.creators]
-      .filter((c) => c.verificationStatus === 'Aprovado')
-      .sort(
-        (a, b) =>
-          (b.dailyVideosToday || 0) - (a.dailyVideosToday || 0) ||
-          b.dailyPointsToday - a.dailyPointsToday ||
-          b.validVideosTotal - a.validVideosTotal
-      )
-      .findIndex((c) => c.id === activeCreator.id) + 1;
 
   function copyCouponCode(code: string) {
     navigator.clipboard?.writeText(code);
@@ -102,16 +89,16 @@ export function RewardsMarketplaceTab({
             {state.creditBalanceCC.toLocaleString('pt-BR')} CC
           </p>
           <p className="mt-1 text-[11px] text-brand-strong">
-            Cupons, Leilão e Resgate de Amostras
+            Cupons e amostras das lojas onde você postou
           </p>
         </div>
         <div className="rounded-xl border border-line bg-white p-4">
-          <p className="text-xs font-medium text-faint">Premiações Pódio Diário</p>
+          <p className="text-xs font-medium text-faint">Premiações por GMV</p>
           <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">
             {formatBRL(state.walletVideosBrl)}
           </p>
           <p className="mt-1 text-[11px] text-faint font-mono tabular-nums">
-            #{dailyLeaderRank || '—'} hoje · {activeCreator.dailyVideosToday || 0} víd. (crédito automático)
+            Top 3 do ranking de vendas · pago pela Mansory
           </p>
         </div>
         <div className="rounded-xl border border-line bg-white p-4">
@@ -149,7 +136,7 @@ export function RewardsMarketplaceTab({
           }`}
         >
           <Coins className={`h-4 w-4 ${hubDomain === 'mansory_cc' ? 'text-white' : 'text-brand'}`} />
-          Benefícios Internos Mansory · Moedas CC
+          Benefícios das Lojas · Moedas CC
         </button>
       </div>
 
@@ -157,6 +144,10 @@ export function RewardsMarketplaceTab({
 
       {hubDomain === 'mansory_cc' && (
         <div className="space-y-6">
+          <p className="max-w-3xl text-sm leading-relaxed text-muted">
+            As Moedas de Criador e as amostras são dadas pelo lojista. As moedas viram cupom de compra
+            só na loja que as deu, onde você postou o vídeo. A Mansory premia pelo GMV no ranking de vendas.
+          </p>
           {/* Unified Segmented Navigation Bar for Internal Mansory CC Benefits */}
           <div className="flex flex-wrap items-center gap-1 rounded-lg bg-subtle border border-line p-1 w-fit">
             <button
@@ -170,18 +161,6 @@ export function RewardsMarketplaceTab({
             >
               <Ticket className="h-3.5 w-3.5 text-brand" />
               Cupons em CC ({state.coupons.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab('auction')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition ${
-                subTab === 'auction'
-                  ? 'bg-white text-brand-strong shadow-sm'
-                  : 'text-muted hover:text-ink'
-              }`}
-            >
-              <Gavel className="h-3.5 w-3.5 text-brand" />
-              Leilão de Amostras CC ({auctionOpps.length})
             </button>
             <button
               type="button"
@@ -317,208 +296,6 @@ export function RewardsMarketplaceTab({
               </div>
             )}
           </div>
-        </div>
-      )}
-
-      {/* 2. SAMPLE AUCTION */}
-      {subTab === 'auction' && (
-        <div className="space-y-5">
-          <div className="rounded-xl border border-line bg-subtle p-4 text-xs text-ink">
-            <p className="font-semibold text-brand-strong">Fórmula transparente do Leilão de Amostras</p>
-            <p className="mt-1 text-muted">
-              Seleção ponderada:{' '}
-              <span className="font-mono font-semibold text-ink">40% Pontuação do Criador</span> +{' '}
-              <span className="font-mono font-semibold text-ink">30% Oferta de Créditos</span> +{' '}
-              <span className="font-mono font-semibold text-ink">20% Histórico de Campanhas</span> +{' '}
-              <span className="font-mono font-semibold text-ink">10% Compatibilidade com o Produto</span>.
-              Criadores não selecionados recebem <strong className="text-brand-strong">100% dos créditos devolvidos</strong>.
-            </p>
-          </div>
-
-          {auctionOpps.map((opp) => {
-            const bidVal = bidAmountByOpp[opp.id] ?? opp.costOrMinBidCC;
-            const myBid = opp.bids.find((b) => b.creatorId === activeCreator.id);
-            const productMatch = activeCreator.niches.includes(opp.category) ? 95 : 74;
-            const previewWeighted = computeSampleAuctionScore({
-              creatorScore: activeCreatorScore,
-              bidCC: bidVal,
-              maxBidReferenceCC: Math.max(opp.costOrMinBidCC * 2.5, bidVal, 80),
-              campaignHistoryPct: activeCreator.campaignCompliancePct,
-              productMatchPct: productMatch,
-            });
-            const scoreBlocked = activeCreatorScore < opp.minScoreRequired;
-
-            return (
-              <div
-                key={opp.id}
-                className="rounded-xl border border-line bg-white p-5 space-y-5"
-              >
-                <div className="flex flex-col gap-5 md:flex-row">
-                  <img
-                    src={opp.imageUrl}
-                    alt={opp.productName}
-                    referrerPolicy="no-referrer"
-                    className={`h-36 w-full rounded-lg border border-line object-cover md:w-44 shrink-0 ${getDashboardImageObjectPosition(opp.imageUrl)}`}
-                  />
-                  <div className="flex-1 space-y-2">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <p className="text-xs font-medium text-brand-strong">
-                          {opp.sellerName} · {opp.category}
-                        </p>
-                        <h3 className="text-lg font-bold text-ink">{opp.productName}</h3>
-                      </div>
-                      <span
-                        className={`text-xs font-semibold ${
-                          opp.status === 'aberta' ? 'text-brand' : 'text-faint'
-                        }`}
-                      >
-                        {opp.status === 'aberta' ? 'Leilão Aberto' : 'Leilão Encerrado'}
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-muted">{opp.rules}</p>
-
-                    <div className="grid grid-cols-2 gap-3 pt-1 text-xs sm:grid-cols-4">
-                      <div>
-                        <span className="text-faint block">Valor referência</span>
-                        <span className="font-mono font-semibold tabular-nums text-ink">
-                          {formatBRL(opp.referenceValueBrl)}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-faint block">Lance mínimo</span>
-                        <span className="font-mono font-semibold tabular-nums text-ink">
-                          {opp.costOrMinBidCC} CC
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-faint block">Unidades / Prazo</span>
-                        <span className="font-mono font-semibold tabular-nums text-ink">
-                          {opp.unitsRemaining}/{opp.unitsTotal} un · {opp.shippingSlaDays}d úteis
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-faint block">Pontuação mínima · Limite</span>
-                        <span className="font-mono font-semibold tabular-nums text-ink">
-                          {opp.minScoreRequired} pts · {opp.maxPerCreator ?? 1}/criador
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {opp.status === 'aberta' && !myBid && (
-                  <div className="rounded-lg border border-line bg-subtle/60 p-4 flex flex-wrap items-end justify-between gap-4">
-                    <div className="space-y-1">
-                      <label className="block text-xs font-medium text-ink">
-                        Sua oferta em Moedas de Criador (mín. {opp.costOrMinBidCC} CC)
-                      </label>
-                      <div className="flex items-center gap-3">
-                        <input
-                          type="number"
-                          min={opp.costOrMinBidCC}
-                          max={state.creditBalanceCC}
-                          value={bidVal}
-                          onChange={(e) =>
-                            setBidAmountByOpp((prev) => ({
-                              ...prev,
-                              [opp.id]: Number(e.target.value),
-                            }))
-                          }
-                          className="w-32 rounded-lg border border-line bg-white px-3 py-1.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-                        />
-                        <span className="text-xs text-muted">
-                          Sua nota ponderada estimada:{' '}
-                          <strong className="font-mono tabular-nums text-brand-strong">
-                            {previewWeighted} pts
-                          </strong>
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={scoreBlocked || state.creditBalanceCC < bidVal}
-                      onClick={() => placeSampleBid(opp.id, bidVal)}
-                      className={`rounded-full px-5 py-2 text-sm font-semibold text-white whitespace-nowrap transition ${
-                        scoreBlocked || state.creditBalanceCC < bidVal
-                          ? 'bg-line text-faint cursor-not-allowed'
-                          : 'bg-brand hover:bg-brand-strong'
-                      }`}
-                    >
-                      {scoreBlocked
-                        ? `Exige ${opp.minScoreRequired} pts`
-                        : `Enviar lance de ${bidVal} CC`}
-                    </button>
-                  </div>
-                )}
-
-                {myBid && (
-                  <div className="rounded-lg border border-line bg-subtle px-4 py-3 text-xs text-ink flex flex-wrap items-center justify-between gap-2">
-                    <span>
-                      Seu lance de <strong className="font-mono text-brand-strong">{myBid.bidCC} CC</strong> foi
-                      registrado (Nota ponderada:{' '}
-                      <strong className="font-mono text-brand-strong">{myBid.totalWeightedScore} pts</strong>).
-                      Situação: <strong className="capitalize">{myBid.status}</strong>.
-                    </span>
-                    {opp.status === 'aberta' && (
-                      <button
-                        type="button"
-                        onClick={() => selectSampleAuctionWinners(opp.id)}
-                        className="rounded-full border border-brand-bright bg-white px-3 py-1 font-semibold text-brand-strong hover:bg-line/60 whitespace-nowrap"
-                      >
-                        Simular apuração do Lojista/Administrador
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {/* Bids leaderboard */}
-                <div>
-                  <p className="text-xs font-semibold text-ink mb-2">
-                    Classificação atual das ofertas ({opp.bids.length})
-                  </p>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-line text-faint">
-                          <th className="py-2 pr-3 font-semibold">Criador</th>
-                          <th className="py-2 px-3 font-semibold">Pontuação (40%)</th>
-                          <th className="py-2 px-3 font-semibold">Lance (30%)</th>
-                          <th className="py-2 px-3 font-semibold">Histórico (20%)</th>
-                          <th className="py-2 px-3 font-semibold">Afinidade (10%)</th>
-                          <th className="py-2 px-3 font-semibold">Nota Final</th>
-                          <th className="py-2 pl-3 font-semibold">Situação</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-line font-mono tabular-nums">
-                        {[...opp.bids]
-                          .sort((a, b) => b.totalWeightedScore - a.totalWeightedScore)
-                          .map((b) => (
-                            <tr key={b.id}>
-                              <td className="py-2 pr-3 font-sans font-medium text-ink">
-                                {b.creatorName}
-                              </td>
-                              <td className="py-2 px-3">{b.creatorScore}</td>
-                              <td className="py-2 px-3">{b.bidCC} CC</td>
-                              <td className="py-2 px-3">{b.campaignHistoryPct}%</td>
-                              <td className="py-2 px-3">{b.productMatchPct}%</td>
-                              <td className="py-2 px-3 font-bold text-brand-strong">
-                                {b.totalWeightedScore}
-                              </td>
-                              <td className="py-2 pl-3 font-sans font-medium text-muted">
-                                {b.status}
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
         </div>
       )}
 
@@ -734,17 +511,12 @@ export function RewardsMarketplaceTab({
                   descontos imediatos na compra de produtos das marcas parceiras.
                 </li>
                 <li>
-                  • <strong className="text-ink">Leilão de Amostras:</strong> dê lances com moedas para disputar kits e
-                  amostras grátis com devolução integral caso não seja selecionado.
-                </li>
-                <li>
                   • <strong className="text-ink">Resgate Integral de Amostras:</strong> resgate produtos 100% com suas
                   Moedas de Criador (R$ 0,00 no produto).
                 </li>
                 <li>
-                  • <strong className="text-ink">Premiação Diária — Top Vídeos do Dia:</strong> os 3 criadores que mais
-                  postarem vídeos válidos no dia recebem automaticamente o prêmio diário sem
-                  precisar solicitar saque Pix.
+                  • <strong className="text-ink">Premiação por GMV:</strong> a Mansory premia os criadores que mais
+                  venderam com seus vídeos aprovados (GMV lido do TikTok Shop), conforme o ranking de vendas.
                 </li>
               </ul>
             </div>

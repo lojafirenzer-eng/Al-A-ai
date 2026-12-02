@@ -186,6 +186,8 @@ export interface CreatorRecord {
   liveCount: number;
   validVideosTotal: number;
   gmvTotalBrl: number;
+  /** Transmissões ao Vivo liberadas pelo admin para este criador (creators.live_access). */
+  liveAccess?: boolean;
   campaignCompliancePct: number;
   dailyVideosToday: number;
   dailyPointsToday: number;

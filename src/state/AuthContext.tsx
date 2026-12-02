@@ -223,6 +223,7 @@ function mapCreator(
     liveCount: 0,
     validVideosTotal: Number(d.validVideosTotal || 0),
     gmvTotalBrl: Number(d.gmvTotalBrl || 0),
+    liveAccess: d.liveAccess === true,
     campaignCompliancePct: indicators.compliance,
     dailyVideosToday: Number(d.dailyVideosToday || 0),
     dailyPointsToday: Number(d.dailyPointsToday || 0),

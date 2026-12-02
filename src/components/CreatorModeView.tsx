@@ -159,6 +159,10 @@ export function CreatorModeView({
       setTab('marketplace');
       return;
     }
+    if (nextTab === 'live' && !canUseLive) {
+      setTab('dashboard');
+      return;
+    }
     setTab(nextTab as CreatorTabId);
   }
 
@@ -168,6 +172,8 @@ export function CreatorModeView({
     setCopiedRef(true);
     setTimeout(() => setCopiedRef(false), 2000);
   }
+
+  const canUseLive = demoMode || activeCreator.liveAccess === true;
 
   const navGroups: NavGroup[] = [
     {
@@ -187,7 +193,10 @@ export function CreatorModeView({
           icon: Store,
           mobilePrimary: true,
         },
-        { id: 'live', label: 'Transmissões ao Vivo', shortLabel: 'Lives', icon: Radio },
+        // Transmissões ao Vivo: só aparece para quem o admin liberou (creators.live_access).
+        ...(canUseLive
+          ? [{ id: 'live' as const, label: 'Transmissões ao Vivo', shortLabel: 'Lives', icon: Radio }]
+          : []),
       ],
     },
     {
@@ -566,7 +575,7 @@ export function CreatorModeView({
             onNavigateTab={navigateTo}
           />
         )}
-        {tab === 'live' && <LiveRewardsTab />}
+        {tab === 'live' && canUseLive && <LiveRewardsTab />}
 
         {/* TAB — INDICAÇÕES */}
         {tab === 'referrals' && (
