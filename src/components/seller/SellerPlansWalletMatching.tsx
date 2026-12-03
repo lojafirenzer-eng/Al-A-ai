@@ -205,6 +205,9 @@ export function SellerCampaignWalletTab() {
   const [allocPurpose, setAllocPurpose] = useState('Amostras subsidiadas e cupons de criadores');
   const [allocType, setAllocType] = useState<'campanha' | 'destaque'>('campanha');
 
+  const storeBalanceBrl = activeSellerStore.walletBalanceBrl ?? state.campaignWalletBalanceBrl;
+  const storeReservedBrl = activeSellerStore.walletReservedBrl ?? state.campaignWalletReservedBrl;
+  const storeWalletTxs = state.campaignWalletTransactions.filter((t) => t.storeId === activeSellerStore.id);
   const grossNum = Number(rechargeGross || 0);
   const feePct = activeSellerPlan.rechargeFeePct;
   const feePreview = Number(((grossNum * feePct) / 100).toFixed(2));
@@ -219,7 +222,7 @@ export function SellerCampaignWalletTab() {
             <Wallet className="h-4 w-4 text-success" />
           </div>
           <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-success">
-            {formatBRL(state.campaignWalletBalanceBrl)}
+            {formatBRL(storeBalanceBrl)}
           </p>
           <p className="mt-1 text-[11px] text-success">
             Conta segregada exclusiva para criadores — não se mistura à receita livre da Mansory.
@@ -229,7 +232,7 @@ export function SellerCampaignWalletTab() {
         <div className="rounded-xl border border-line bg-white p-5">
           <p className="text-xs font-medium text-faint">Alocado em Campanhas Ativas</p>
           <p className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-ink">
-            {formatBRL(state.campaignWalletReservedBrl)}
+            {formatBRL(storeReservedBrl)}
           </p>
           <p className="mt-1 text-[11px] text-faint">
             Vídeos, bônus, amostras subsidiadas, cupons e transmissões ao vivo
@@ -386,7 +389,7 @@ export function SellerCampaignWalletTab() {
               </tr>
             </thead>
             <tbody className="divide-y divide-subtle">
-              {state.campaignWalletTransactions.map((tx) => (
+              {storeWalletTxs.map((tx) => (
                 <tr key={tx.id}>
                   <td className="py-2.5 pr-3 font-medium text-ink">{tx.purpose}</td>
                   <td className="py-2.5 px-3 font-mono tabular-nums">
@@ -416,10 +419,11 @@ export function SellerCampaignWalletTab() {
 }
 
 export function SellerCreatorMatchingTab() {
-  const { state, activeSellerPlan, inviteMatchedCreator } = useCreatorRewardsStore();
-  const [productId, setProductId] = useState(state.products[0]?.id || '');
+  const { state, activeSellerStore, activeSellerPlan, inviteMatchedCreator } = useCreatorRewardsStore();
+  const storeProducts = state.products.filter((p) => p.storeId === activeSellerStore.id);
+  const [productId, setProductId] = useState(storeProducts[0]?.id || '');
 
-  const selectedProduct = state.products.find((p) => p.id === productId) || state.products[0];
+  const selectedProduct = storeProducts.find((p) => p.id === productId) || storeProducts[0];
 
   const rankedCreators = state.creators
     .filter((c) => c.verificationStatus === 'Aprovado')
@@ -466,7 +470,7 @@ export function SellerCreatorMatchingTab() {
             onChange={(e) => setProductId(e.target.value)}
             className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs font-semibold text-ink"
           >
-            {state.products.map((p) => (
+            {storeProducts.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name} ({p.category})
               </option>

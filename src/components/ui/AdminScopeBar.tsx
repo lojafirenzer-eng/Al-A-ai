@@ -7,7 +7,14 @@ import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
  * criador/loja da plataforma. Se não for o próprio perfil/loja do admin, a tela é só consulta
  * (as ações em nome da pessoa ficam bloqueadas em useCreatorRewardsStore → guardAdminView).
  */
-export function AdminScopeBar({ kind }: { kind: 'creator' | 'seller' }) {
+export function AdminScopeBar({
+  kind,
+  showSelector = true,
+}: {
+  kind: 'creator' | 'seller';
+  /** No painel do lojista o seletor de loja já existe (barra multilojas); aqui fica só o resumo e o aviso. */
+  showSelector?: boolean;
+}) {
   const { isAdmin, user } = useAuth();
   const { state, activeCreator, activeSellerStore, setActiveCreatorId, setActiveSellerStoreId, isProductionLive } =
     useCreatorRewardsStore();
@@ -40,7 +47,7 @@ export function AdminScopeBar({ kind }: { kind: 'creator' | 'seller' }) {
         <Eye className="h-4 w-4" aria-hidden="true" />
         Visão do admin · {options.length} {isCreator ? (options.length === 1 ? 'criador' : 'criadores') : options.length === 1 ? 'loja' : 'lojas'}
       </p>
-      {options.length > 0 ? (
+      {!showSelector ? null : options.length > 0 ? (
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
           <label htmlFor={selectId} className="shrink-0 text-sm text-brand-ink">
             {isCreator ? 'Ver criador:' : 'Ver loja:'}

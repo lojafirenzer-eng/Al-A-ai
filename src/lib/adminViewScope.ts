@@ -50,6 +50,8 @@ export const SELLER_WRITE_ACTIONS = [
   'updateOfficialTikTokCoupon',
   'createSampleTikTokCampaign',
   'updateSampleTikTokCampaign',
+  'importProductsBatchFromFile',
+  'activateProductWithCampaign',
 ] as const;
 
 export const VIEW_ONLY_MESSAGE =
