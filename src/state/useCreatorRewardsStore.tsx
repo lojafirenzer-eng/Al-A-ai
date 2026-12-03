@@ -4928,6 +4928,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     commercialRules: string;
     officialLink?: string;
     initialStatus?: 'Rascunho' | 'Aguardando configuração no TikTok';
+    creatorFilterRules?: CampaignCreatorFilterRules;
   }): Promise<ActionResult> {
     if (!input.campaignName.trim()) {
       notify('Informe o nome da campanha de comissão.', 'error');
@@ -5566,6 +5567,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     officialLink?: string;
     confirmedInTikTok?: boolean;
     confirmationEvidence?: string;
+    creatorFilterRules?: CampaignCreatorFilterRules;
   }): Promise<ActionResult> {
     const store =
       effectiveState.stores.find((s) => s.id === input.storeId) || activeSellerStore;
