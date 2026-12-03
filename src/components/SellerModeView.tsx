@@ -15,7 +15,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { computeCreatorScore, getScoreLevel } from '../state/scoreEngine.ts';
-import { CreatorRecord, LiveBoostRequest, ProductItem } from '../state/types.ts';
+import { CampaignCreatorFilterRules, CreatorRecord, LiveBoostRequest, ProductItem } from '../state/types.ts';
 import { useCreatorRewardsStore } from '../state/useCreatorRewardsStore.tsx';
 import { useAuth } from '../state/AuthContext.tsx';
 import { formatBRL, safeHttpHref } from '../lib/format.ts';
@@ -31,6 +31,7 @@ import {
 } from './seller/SellerPlansWalletMatching.tsx';
 import { TikTokShopRealOnboardingTab } from './seller/TikTokShopRealOnboardingTab.tsx';
 import { TikTokExternalCampaignsPanel } from './seller/TikTokExternalCampaignsPanel.tsx';
+import { CampaignCreatorFilterBox, DEFAULT_CAMPAIGN_CREATOR_FILTERS, filterCreatorsByRules } from './seller/CampaignCreatorFilterBox.tsx';
 import {
   ConfirmDialog,
   ConsolidatedStatusNotice,
@@ -71,6 +72,7 @@ export function SellerModeView({
     brandOnboardingDraft,
     activeSellerStore,
     activeSellerPlan,
+    setActiveSellerStoreId,
     createVideoCampaign,
     updateProductMinScore,
     createCouponOffer,
@@ -104,6 +106,11 @@ export function SellerModeView({
   const [campTargetVideos, setCampTargetVideos] = useState('15');
   const [campMinScore, setCampMinScore] = useState('400');
   const [showCampForm, setShowCampForm] = useState(false);
+  const [campExistingProductId, setCampExistingProductId] = useState<string>('');
+  const [campCreatorRules, setCampCreatorRules] = useState<CampaignCreatorFilterRules>({
+    ...DEFAULT_CAMPAIGN_CREATOR_FILTERS,
+  });
+
 
   // New Coupon Form
   const [cpnTitle, setCpnTitle] = useState('Cupom R$ 25 de desconto');
@@ -144,6 +151,8 @@ export function SellerModeView({
   const [liveFilter, setLiveFilter] = useState<'todos' | 'com_live'>('todos');
   const [minGmvFilter, setMinGmvFilter] = useState(0);
   const [availFilter, setAvailFilter] = useState(false);
+  const [ufFilter, setUfFilter] = useState('Todos');
+  const [minSamplesFilter, setMinSamplesFilter] = useState(0);
 
   const [reviewCreator, setReviewCreator] = useState<CreatorRecord | null>(null);
   const [reviewStars, setReviewStars] = useState<1 | 2 | 3 | 4 | 5>(5);
@@ -161,13 +170,30 @@ export function SellerModeView({
     onConfirm: () => void;
   } | null>(null);
 
+  const storeProducts = useMemo(
+    () => state.products.filter((p) => p.storeId === activeSellerStore.id),
+    [state.products, activeSellerStore.id]
+  );
+  const storeWalletBalance = activeSellerStore.walletBalanceBrl ?? state.campaignWalletBalanceBrl;
+  const storeWalletTransactions = useMemo(
+    () => state.campaignWalletTransactions.filter((t) => t.storeId === activeSellerStore.id),
+    [state.campaignWalletTransactions, activeSellerStore.id]
+  );
   const realStores = state.stores.filter((s) => s.isRealRegistered);
-  const realProducts = state.products.filter((p) => p.isRealImported);
-  const totalVideosValid = state.products.reduce((s, p) => s + p.validVideosCount, 0);
-  const pendingVideosCount = state.videos.filter((v) => v.status === 'revisao_humana').length;
-  const totalGmv = state.creators.reduce((s, c) => s + c.gmvTotalBrl, 0);
+  const realProducts = storeProducts.filter((p) => p.isRealImported);
+  const awaitingCampaignProducts = storeProducts.filter((p) => !p.active || p.awaitingCampaign);
+  const totalVideosValid = storeProducts.reduce((s, p) => s + p.validVideosCount, 0);
+  const storeProductIds = useMemo(() => new Set(storeProducts.map((p) => p.id)), [storeProducts]);
+  const pendingVideosCount = state.videos.filter(
+    (v) => v.status === 'revisao_humana' && storeProductIds.has(v.productId)
+  ).length;
+  const totalGmv =
+    activeSellerStore.totalGmvBrl ??
+    storeWalletTransactions
+      .filter((t) => t.grossAmountBrl > 0)
+      .reduce((sum, t) => sum + t.grossAmountBrl, 0);
   const pendingBoostsCount = state.liveBoosts.filter((b) => b.status === 'pendente').length;
-  const readyFor15Products = state.products.filter(
+  const readyFor15Products = storeProducts.filter(
     (p) => p.validVideosCount >= p.targetValidVideos && !p.upgraded15Confirmed
   );
   const openAuctions = state.sampleOpportunities.filter(
@@ -182,9 +208,11 @@ export function SellerModeView({
       if (liveFilter === 'com_live' && !c.hasLiveHistory) return false;
       if (c.gmvTotalBrl < minGmvFilter) return false;
       if (availFilter && !c.availableForSamples) return false;
+      if (ufFilter !== 'Todos' && (c.uf || '').toUpperCase() !== ufFilter) return false;
+      if ((c.samplesAcceptedCount ?? 0) < minSamplesFilter) return false;
       return true;
     });
-  }, [state.creators, state.scoreWeights, minScoreFilter, nicheFilter, liveFilter, minGmvFilter, availFilter]);
+  }, [state.creators, state.scoreWeights, minScoreFilter, nicheFilter, liveFilter, minGmvFilter, availFilter, ufFilter, minSamplesFilter]);
 
   const checklistSteps: OperationalStep[] = useMemo(() => {
     const hasRealStore = realStores.length > 0;
@@ -328,21 +356,30 @@ export function SellerModeView({
 
   function handleCreateCamp(e: React.FormEvent) {
     e.preventDefault();
-    if (!campName.trim()) return;
+    const chosenExisting = campExistingProductId
+      ? storeProducts.find((p) => p.id === campExistingProductId)
+      : undefined;
+    const finalName = chosenExisting ? chosenExisting.name : campName.trim();
+    if (!finalName) return;
     createVideoCampaign({
-      name: campName,
-      category: campCategory,
+      existingProductId: chosenExisting?.id,
+      name: finalName,
+      category: chosenExisting?.category || campCategory,
       storeId: activeSellerStore.id,
       sellerName: activeSellerStore.name,
-      priceBrl: Number(campPrice),
-      affiliateLink: campLink,
+      priceBrl: chosenExisting?.priceBrl ?? Number(campPrice),
+      affiliateLink: chosenExisting?.affiliateLink || campLink,
       dailyLimit: Number(campDailyLimit),
       targetValidVideos: Number(campTargetVideos),
-      minScoreRequired: Number(campMinScore),
+      minScoreRequired: Math.max(Number(campMinScore), campCreatorRules.minScore || 0),
       imageUrl:
-        DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY[campCategory] || DASHBOARD_MEDIA.productSerum,
+        chosenExisting?.imageUrl ||
+        DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY[campCategory] ||
+        DASHBOARD_MEDIA.productSerum,
+      creatorFilterRules: campCreatorRules,
     });
     setCampName('');
+    setCampExistingProductId('');
     setShowCampForm(false);
   }
 
@@ -431,12 +468,36 @@ export function SellerModeView({
         }
         sidebarFooter={
           <div className="space-y-2.5 text-xs">
-            <div className="flex items-center justify-between text-faint">
-              <span>Carteira Segregada</span>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-faint">
+                <span>Loja Ativa ({state.stores.length})</span>
+                <button
+                  type="button"
+                  onClick={() => setSubTab('tiktok_import')}
+                  className="text-[11px] font-bold text-brand-strong hover:underline"
+                >
+                  + Nova Loja
+                </button>
+              </div>
+              <select
+                aria-label="Selecionar loja ativa"
+                value={activeSellerStore.id}
+                onChange={(e) => setActiveSellerStoreId(e.target.value)}
+                className="w-full rounded-lg border border-line-strong bg-white px-2.5 py-1.5 text-xs font-semibold text-ink"
+              >
+                {state.stores.map((st) => (
+                  <option key={st.id} value={st.id}>
+                    {st.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-center justify-between text-faint pt-1 border-t border-line">
+              <span>Carteira da Loja</span>
               <Wallet className="h-3.5 w-3.5 text-ink" />
             </div>
             <p className="font-mono text-base font-bold tabular-nums text-ink">
-              {formatBRL(state.campaignWalletBalanceBrl)}
+              {formatBRL(storeWalletBalance)}
             </p>
             <p className="text-[11px] text-faint">
               Plano <strong className="text-ink">{activeSellerPlan.name}</strong> · Taxa{' '}
@@ -452,6 +513,37 @@ export function SellerModeView({
           </div>
         }
       >
+        {/* Multi-Store Switcher & Isolation Bar (Admin / Multi-Store Lojista) */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-xs">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <Store className="h-4 w-4 text-brand shrink-0" />
+            <span className="text-xs font-semibold text-muted">Loja selecionada:</span>
+            <select
+              aria-label="Alternar loja"
+              value={activeSellerStore.id}
+              onChange={(e) => setActiveSellerStoreId(e.target.value)}
+              className="min-h-[38px] rounded-xl border border-line-strong bg-subtle px-3 py-1.5 text-xs font-bold text-ink"
+            >
+              {state.stores.map((st) => (
+                <option key={st.id} value={st.id}>
+                  {st.name} · {st.category}
+                </option>
+              ))}
+            </select>
+            <span className="text-[11px] text-faint font-mono">
+              {storeProducts.length} produto(s) · {awaitingCampaignProducts.length} aguardando campanha · Faturamento {formatBRL(totalGmv)}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSubTab('tiktok_import')}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-brand px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-strong transition-colors whitespace-nowrap shrink-0"
+          >
+            <PlusCircle className="h-3.5 w-3.5" />
+            Criar Loja / Importar Produtos
+          </button>
+        </div>
+
         {/* Single Consolidated Brand Onboarding Notice */}
         {activeSellerStore.onboardingPending && (
           <ConsolidatedStatusNotice
@@ -499,14 +591,14 @@ export function SellerModeView({
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               <KpiCard
                 label="Orçamento Segregado"
-                value={formatBRL(state.campaignWalletBalanceBrl)}
+                value={formatBRL(storeWalletBalance)}
                 hint={`Plano ${activeSellerPlan.name} (${activeSellerPlan.rechargeFeePct}% recarga)`}
                 tone="emerald"
                 onClick={() => setSubTab('wallet')}
               />
               <KpiCard
                 label="Produtos & Campanhas"
-                value={state.products.length}
+                value={storeProducts.length}
                 hint={`${realProducts.length} importado(s) do TikTok Shop`}
                 onClick={() => setSubTab('tiktok_import')}
               />
@@ -781,13 +873,41 @@ export function SellerModeView({
                   </button>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block text-xs font-semibold text-brand-strong">
+                      Produto já importado na loja ({storeProducts.length} no estoque · {awaitingCampaignProducts.length} ocultos aguardando campanha)
+                    </label>
+                    <select
+                      aria-label="Selecionar produto importado da loja"
+                      value={campExistingProductId}
+                      onChange={(e) => {
+                        const id = e.target.value;
+                        setCampExistingProductId(id);
+                        const found = storeProducts.find((p) => p.id === id);
+                        if (found) {
+                          setCampName(found.name);
+                          setCampCategory(found.category);
+                          setCampPrice(String(found.priceBrl));
+                          setCampLink(found.affiliateLink);
+                        }
+                      }}
+                      className="min-h-[44px] w-full rounded-xl border border-brand/40 bg-brand-soft/25 px-3 py-2 text-sm font-semibold text-ink"
+                    >
+                      <option value="">+ Criar novo produto avulso abaixo</option>
+                      {storeProducts.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} — {formatBRL(p.priceBrl)} {p.active && !p.awaitingCampaign ? '(Já ativo)' : '(Oculto · Liberar com esta campanha)'}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <div className="sm:col-span-2">
                     <label className="mb-1 block text-xs font-medium text-muted">
                       Nome do produto TikTok Shop *
                     </label>
                     <input aria-label="Nome do produto TikTok Shop"
                       type="text"
-                      required
+                      required={!campExistingProductId}
                       value={campName}
                       onChange={(e) => setCampName(e.target.value)}
                       placeholder="Ex.: Sérum Vitamina C 15%"
@@ -855,10 +975,17 @@ export function SellerModeView({
                       type="submit"
                       className="min-h-[44px] w-full rounded-full bg-gradient-to-br from-ink to-ink px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-ink/20 hover:from-brand-strong hover:to-ink transition-all"
                     >
-                      Publicar Campanha
+                      Publicar Campanha e Liberar Produto
                     </button>
                   </div>
                 </div>
+                <CampaignCreatorFilterBox
+                  creators={state.creators}
+                  weights={state.scoreWeights}
+                  levels={state.scoreLevels}
+                  rules={campCreatorRules}
+                  onChangeRules={setCampCreatorRules}
+                />
               </form>
             )}
 
@@ -995,7 +1122,7 @@ export function SellerModeView({
 
             {/* Campaigns & 15% upgrades DataTable */}
             <DataTable<ProductItem>
-              rows={state.products}
+              rows={storeProducts}
               rowKey={(p) => p.id}
               searchPlaceholder="Buscar campanha por produto ou loja..."
               searchPredicate={(p, q) =>
@@ -1475,6 +1602,33 @@ export function SellerModeView({
                     step={500}
                     value={minGmvFilter}
                     onChange={(e) => setMinGmvFilter(Number(e.target.value))}
+                    className="min-h-[42px] w-full rounded-lg border border-line px-2.5 py-1.5 font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-faint">Estado (UF)</label>
+                  <select
+                    aria-label="Estado (UF)"
+                    value={ufFilter}
+                    onChange={(e) => setUfFilter(e.target.value)}
+                    className="min-h-[42px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5 font-mono"
+                  >
+                    <option value="Todos">Todos os estados</option>
+                    {['SP', 'RJ', 'MG', 'PR', 'RS', 'SC', 'BA', 'PE', 'CE', 'GO', 'DF'].map((u) => (
+                      <option key={u} value={u}>{u}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-faint">Mín. amostras aceitas</label>
+                  <input
+                    aria-label="Mín. amostras aceitas"
+                    type="number"
+                    min={0}
+                    value={minSamplesFilter}
+                    onChange={(e) => setMinSamplesFilter(Number(e.target.value))}
                     className="min-h-[42px] w-full rounded-lg border border-line px-2.5 py-1.5 font-mono"
                   />
                 </div>

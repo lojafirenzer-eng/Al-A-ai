@@ -14,6 +14,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { StoreProfile } from '../../state/types.ts';
+import { filterCreatorsByRules } from '../seller/CampaignCreatorFilterBox.tsx';
 import {
   getProgressiveVideoTier,
   useCreatorRewardsStore,
@@ -88,6 +89,17 @@ export function StoreRankingTab({
     }
   }, [initialSection, initialProductId, navigationNonce]);
 
+  const creatorVisibleProducts = useMemo(() => {
+    return state.products.filter((p) => {
+      if (!p.active || p.awaitingCampaign) return false;
+      if (p.creatorFilterRules) {
+        const matched = filterCreatorsByRules([activeCreator], p.creatorFilterRules, state.scoreWeights);
+        if (matched.length === 0) return false;
+      }
+      return true;
+    });
+  }, [state.products, activeCreator, state.scoreWeights]);
+
   const categories = useMemo(
     () => [
       'Todas',
@@ -132,7 +144,7 @@ export function StoreRankingTab({
 
   const filteredCatalogProducts = useMemo(() => {
     const q = productSearch.trim().toLowerCase();
-    return state.products.filter((p) => {
+    return creatorVisibleProducts.filter((p) => {
       if (selectedCategory !== 'Todas' && p.category !== selectedCategory) return false;
       if (productStoreFilter !== 'all') {
         const targetStore = state.stores.find((s) => s.id === productStoreFilter);
@@ -192,7 +204,7 @@ export function StoreRankingTab({
   // VIEW A: SELECTED STORE INTEGRATED HUB (Store + Products + AI + Submit)
   // =========================================================================
   if (selectedStore) {
-    const storeProducts = getProductsForStore(selectedStore, state.products);
+    const storeProducts = getProductsForStore(selectedStore, creatorVisibleProducts);
     const storeProductIds = new Set(storeProducts.map((p) => p.id));
     const storeVideoCount = state.videos.filter(
       (v) => v.creatorId === activeCreator.id && storeProductIds.has(v.productId)
@@ -473,7 +485,7 @@ export function StoreRankingTab({
             }`}
           >
             <ShoppingBag className="h-3.5 w-3.5" />
-            Produtos e Roteiros IA ({state.products.length})
+            Produtos e Roteiros IA ({creatorVisibleProducts.length})
           </button>
           <button
             type="button"

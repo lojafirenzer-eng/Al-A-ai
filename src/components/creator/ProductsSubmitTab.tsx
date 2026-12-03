@@ -406,7 +406,9 @@ export function VideoSubmissionWorkspace({
   const { state, activeCreator, submitVideo } = useCreatorRewardsStore();
 
   const productOptions =
-    availableProducts && availableProducts.length > 0 ? availableProducts : state.products;
+    availableProducts && availableProducts.length > 0
+      ? availableProducts.filter((p) => p.active && !p.awaitingCampaign)
+      : state.products.filter((p) => p.active && !p.awaitingCampaign);
 
   const [productId, setProductId] = useState(
     selectedProductId && productOptions.some((p) => p.id === selectedProductId)

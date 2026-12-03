@@ -21,6 +21,7 @@ import { useAuth } from '../../state/AuthContext.tsx';
 import { SellerAutomationConsent } from './SellerAutomationConsent.tsx';
 import { StoreProfile } from '../../state/types.ts';
 import { formatBRL, safeHttpHref } from '../../lib/format.ts';
+import { generateSampleProductsCsv, parseProductImportFile, type ImportedProductDraft } from '../../lib/productFileImport.ts';
 import {
   DASHBOARD_MEDIA,
   DASHBOARD_PRODUCT_IMAGES_BY_CATEGORY,
@@ -134,13 +135,16 @@ export function TikTokShopRealOnboardingTab() {
     updateRealTikTokStore,
     deleteRealTikTokStore,
     importRealTikTokProduct,
+    importProductsBatchFromFile,
+    activateProductWithCampaign,
     deleteRealTikTokProduct,
   } = useCreatorRewardsStore();
   // The Mansory fee is defined only by the administration (enforced by private.guard_stores in supabase/migrations).
   const { isAdmin: canEditAgencyFee } = useAuth();
 
-  const realStores = state.stores.filter((s) => s.isRealRegistered);
-  const realProducts = state.products.filter((p) => p.isRealImported);
+  const realStores = state.stores.filter((s) => s.isRealRegistered || s.id === activeSellerStore.id);
+  const storeProductsAll = state.products.filter((p) => p.storeId === activeSellerStore.id);
+  const realProducts = storeProductsAll.length > 0 ? storeProductsAll : state.products.filter((p) => p.isRealImported);
 
   // ==================== SECTION 1: REAL STORE REGISTRATION ====================
   const [editingStoreId, setEditingStoreId] = useState<string | null>(null);
@@ -199,6 +203,54 @@ export function TikTokShopRealOnboardingTab() {
   const [prodGenAiAngle, setProdGenAiAngle] = useState(true);
   const [savingProduct, setSavingProduct] = useState(false);
   const [productFormError, setProductFormError] = useState('');
+
+  // ==================== SECTION 3: BATCH FILE IMPORT (CSV / JSON) ====================
+  const [batchDrafts, setBatchDrafts] = useState<ImportedProductDraft[]>([]);
+  const [batchFileName, setBatchFileName] = useState('');
+  const [batchErrors, setBatchErrors] = useState<string[]>([]);
+  const [importingBatch, setImportingBatch] = useState(false);
+
+  async function handleBatchFileChange(file: File | undefined) {
+    setBatchErrors([]);
+    setBatchDrafts([]);
+    if (!file) return;
+    setBatchFileName(file.name);
+    const text = await file.text();
+    const res = parseProductImportFile(text, file.name, Number(storeCommissionPct || 12));
+    if (res.errors.length > 0) setBatchErrors(res.errors);
+    setBatchDrafts(res.items);
+  }
+
+  function handleDownloadCsvTemplate() {
+    const csv = generateSampleProductsCsv();
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'modelo-produtos-mansory.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function handleConfirmBatchImport() {
+    if (!targetStoreId) {
+      setBatchErrors(['Cadastre ou selecione uma loja antes de importar o arquivo.']);
+      return;
+    }
+    if (batchDrafts.length === 0) return;
+    setImportingBatch(true);
+    try {
+      const res = await importProductsBatchFromFile(targetStoreId, batchDrafts);
+      if (res.ok) {
+        setBatchDrafts([]);
+        setBatchFileName('');
+      } else {
+        setBatchErrors([res.message]);
+      }
+    } finally {
+      setImportingBatch(false);
+    }
+  }
 
   // Pre-fill store registration fields from Brand Step 1 official onboarding
   useEffect(() => {
@@ -562,8 +614,7 @@ export function TikTokShopRealOnboardingTab() {
             <p className="text-sm text-muted leading-relaxed">
               Cadastre sua loja oficial do TikTok Shop com o link da loja e importe produtos
               diretamente pelos links da Central do Vendedor ou da vitrine TikTok Shop. Tudo fica
-              salvo no banco de dados da plataforma e publicado imediatamente na vitrine dos
-              criadores.
+              salvo exclusivamente no catálogo desta loja e fica oculto até que você crie uma campanha vinculada para liberá-lo aos criadores.
             </p>
           </div>
           <div className="flex items-center gap-6 text-xs text-muted font-mono tabular-nums">
@@ -1355,6 +1406,110 @@ export function TikTokShopRealOnboardingTab() {
         </section>
       </div>
 
+      {/* BATCH FILE IMPORT SECTION (CSV / JSON) */}
+      <section className="rounded-xl border border-line bg-white p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-subtle pb-4">
+          <div>
+            <p className="text-xs font-semibold text-brand-strong">
+              Importação em Lote via Arquivo · Estoque Isolado por Loja
+            </p>
+            <h3 className="text-base font-bold text-ink">
+              Importar Produtos da Loja por Arquivo (CSV ou JSON)
+            </h3>
+            <p className="mt-1 text-xs text-muted max-w-3xl">
+              Suba sua planilha CSV ou arquivo JSON com os produtos da loja{' '}
+              <strong>{activeSellerStore.name}</strong>. Os produtos entram no estoque da loja e{' '}
+              <strong>só ficam visíveis para os criadores após você criar uma campanha</strong> para
+              eles.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleDownloadCsvTemplate}
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line-strong bg-subtle px-3.5 py-2 text-xs font-semibold text-ink hover:bg-line/60 whitespace-nowrap shrink-0"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            Baixar planilha modelo (.CSV)
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-end">
+          <div className="sm:col-span-4">
+            <label className="mb-1 block text-xs font-semibold text-muted">
+              Loja de Destino *
+            </label>
+            <select
+              value={targetStoreId || activeSellerStore.id}
+              onChange={(e) => {
+                setTargetStoreId(e.target.value);
+                setActiveSellerStoreId(e.target.value);
+              }}
+              className="min-h-[42px] w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-xs font-semibold text-ink"
+            >
+              {state.stores.map((st) => (
+                <option key={st.id} value={st.id}>
+                  {st.name} ({st.category})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="sm:col-span-5">
+            <label className="mb-1 block text-xs font-semibold text-muted">
+              Arquivo de Produtos (.csv, .tsv ou .json)
+            </label>
+            <input
+              type="file"
+              accept=".csv,.tsv,.txt,.json,text/csv,application/json"
+              onChange={(e) => void handleBatchFileChange(e.target.files?.[0])}
+              className="block w-full rounded-lg border border-line-strong bg-subtle px-3 py-2 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-ink file:px-3 file:py-1 file:text-xs file:font-semibold file:text-white"
+            />
+          </div>
+
+          <div className="sm:col-span-3">
+            <button
+              type="button"
+              disabled={importingBatch || batchDrafts.length === 0}
+              onClick={() => void handleConfirmBatchImport()}
+              className="min-h-[42px] w-full rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-brand-strong disabled:opacity-50"
+            >
+              {importingBatch
+                ? 'Importando...'
+                : batchDrafts.length > 0
+                ? `Importar ${batchDrafts.length} produto(s)`
+                : 'Importar para a Loja'}
+            </button>
+          </div>
+        </div>
+
+        {batchErrors.length > 0 && (
+          <div className="rounded-lg border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-xs text-danger">
+            {batchErrors.join(' · ')}
+          </div>
+        )}
+
+        {batchDrafts.length > 0 && (
+          <div className="rounded-xl border border-line bg-subtle/60 p-4 space-y-2.5">
+            <p className="text-xs font-bold text-ink">
+              Pré-visualização do arquivo "{batchFileName}" ({batchDrafts.length} produtos prontos):
+            </p>
+            <div className="max-h-48 overflow-y-auto divide-y divide-line text-xs bg-white rounded-lg border border-line px-3">
+              {batchDrafts.map((item, idx) => (
+                <div key={idx} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <div>
+                    <p className="font-semibold text-ink">{item.name}</p>
+                    <p className="text-[11px] text-faint">
+                      {item.category} · Comissão {item.baseCommissionPct}% → {item.elevatedCommissionPct}% · {item.samplesAvailable} amostras
+                    </p>
+                  </div>
+                  <span className="font-mono font-bold text-ink">{formatBRL(item.priceBrl)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
       {/* SAVED REAL STORES TABLE */}
       <section className="rounded-xl border border-line bg-white p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1537,6 +1692,20 @@ export function TikTokShopRealOnboardingTab() {
                     </td>
                     <td className="py-3 pl-3 text-right">
                       <div className="inline-flex items-center gap-2">
+                        {p.active && !p.awaitingCampaign ? (
+                          <span className="rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success whitespace-nowrap">
+                            Ativo p/ Criadores
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void activateProductWithCampaign(p.id)}
+                            className="rounded-full bg-warning-soft border border-warning/30 px-2.5 py-1 text-[11px] font-semibold text-warning hover:bg-warning hover:text-white whitespace-nowrap transition-colors"
+                            title="Produto oculto até ter campanha. Clique para liberar rapidamente ou crie uma campanha completa na aba Campanhas."
+                          >
+                            Aguardando Campanha · Liberar
+                          </button>
+                        )}
                         <a
                           href={safeHttpHref(p.tiktokShopUrl || p.affiliateLink)}
                           target="_blank"

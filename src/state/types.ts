@@ -45,6 +45,9 @@ export interface StoreProfile {
   agencyFeePct: number; // Modelo C agency share authorized by seller & creator
   creatorNetCommissionPct: number;
   sampleStockTotal: number;
+  walletBalanceBrl?: number;
+  walletReservedBrl?: number;
+  totalGmvBrl?: number;
   conversionRatePct: number;
   creatorSatisfaction: number; // 0..5
   acceptsAiVideos: boolean;
@@ -161,6 +164,7 @@ export interface CreatorRecord {
   whatsapp: string;
   cpf: string;
   uf: string;
+  city?: string;
   pixType?: 'CPF' | 'E-mail' | 'Telefone' | 'Aleatória';
   pixKey?: string;
   tiktokHandle: string;
@@ -185,6 +189,8 @@ export interface CreatorRecord {
   hasLiveHistory: boolean;
   liveCount: number;
   validVideosTotal: number;
+  samplesAcceptedCount?: number;
+  samplesCompletedCount?: number;
   gmvTotalBrl: number;
   /** Transmissões ao Vivo liberadas pelo admin para este criador (creators.live_access). */
   liveAccess?: boolean;
@@ -209,6 +215,18 @@ export interface CreativeAngle {
   script916: string;
   aiVideoPrompt: string;
   isAiGenerated?: boolean;
+}
+
+
+export interface CampaignCreatorFilterRules {
+  allowedUfs: string[];
+  cityQuery?: string;
+  minScore: number;
+  minVideosPosted: number;
+  minSamplesAccepted: number;
+  requireAvailableForSamples: boolean;
+  requireLiveHistory: boolean;
+  minFollowers: number;
 }
 
 export interface ProductItem {
@@ -239,6 +257,8 @@ export interface ProductItem {
   samplesAvailable?: number;
   extraBonusNote?: string;
   active: boolean;
+  awaitingCampaign?: boolean;
+  creatorFilterRules?: CampaignCreatorFilterRules;
   isRealImported?: boolean;
   extractionStatus?: 'extracted' | 'partial' | 'captcha_protected' | 'manual';
   createdAt?: string;
@@ -282,6 +302,7 @@ export interface CouponOffer {
   validUntil: string;
   eligibleProducts: string;
   rules: string;
+  creatorFilterRules?: CampaignCreatorFilterRules;
 }
 
 export interface RedeemedCoupon {
@@ -323,6 +344,7 @@ export interface SampleOpportunity {
   maxPerCreator: number;
   minScoreRequired: number;
   rules: string;
+  creatorFilterRules?: CampaignCreatorFilterRules;
   status: 'aberta' | 'encerrada';
   bids: SampleBid[];
 }
@@ -375,6 +397,8 @@ export interface LiveCampaign {
   targetLives: number;
   minScoreRequired: number;
   active: boolean;
+  awaitingCampaign?: boolean;
+  creatorFilterRules?: CampaignCreatorFilterRules;
 }
 
 export interface LiveBroadcast {
@@ -659,6 +683,7 @@ export interface CommissionCampaign {
   startDate: string;
   endDate: string;
   commercialRules: string;
+  creatorFilterRules?: CampaignCreatorFilterRules;
   officialLink: string;
   externalId?: string;
   internalStatus: CommissionInternalStatus;
@@ -728,6 +753,7 @@ export interface SampleTikTokCampaign {
   minScoreRequired: number;
   deadline: string;
   rules: string;
+  creatorFilterRules?: CampaignCreatorFilterRules;
   collaborationMode: 'Open Collaboration' | 'Target Collaboration';
   approvalMode: 'manual' | 'automatic';
   officialLink: string;
@@ -824,6 +850,8 @@ export interface CommunityGroupConfig {
   description: string;
   url: string;
   active: boolean;
+  awaitingCampaign?: boolean;
+  creatorFilterRules?: CampaignCreatorFilterRules;
 }
 
 export interface CommunityConfig {
