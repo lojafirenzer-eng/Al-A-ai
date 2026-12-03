@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AdminScopeBar } from './ui/AdminScopeBar.tsx';
 import {
   Award,
   Crown,
@@ -513,6 +514,7 @@ export function SellerModeView({
           </div>
         }
       >
+        <AdminScopeBar kind="seller" showSelector={false} />
         {/* Multi-Store Switcher & Isolation Bar (Admin / Multi-Store Lojista) */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-xs">
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AdminScopeBar } from './ui/AdminScopeBar.tsx';
 import {
   Check,
   Coins,
@@ -334,6 +335,7 @@ export function CreatorModeView({
           </div>
         }
       >
+        <AdminScopeBar kind="creator" />
         {/* SINGLE CONSOLIDATED ONBOARDING / STATUS NOTICE PER SCREEN */}
         {(() => {
           if (!user && !demoMode) {

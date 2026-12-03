@@ -1,4 +1,5 @@
 import { authedFetch } from '../lib/api.ts';
+import { guardAdminView, pickActiveCreatorId } from '../lib/adminViewScope.ts';
 import { trackEvent } from '../lib/analytics.ts';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
@@ -796,9 +797,14 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     const creatorsList =
       production.creators.length > 0 ? production.creators : [fallbackUserCreator];
 
-    const effectiveActiveCreatorId =
-      production.myCreatorProfile?.id ||
-      (isAdmin && production.creators.length > 0 ? production.creators[0].id : user.uid);
+    // O admin escolhe qualquer criador (seletor no painel do criador); os demais veem só o próprio.
+    const effectiveActiveCreatorId = pickActiveCreatorId({
+      isAdmin,
+      requestedId: state.activeCreatorId,
+      creators: production.creators,
+      myCreatorId: production.myCreatorProfile?.id,
+      userUid: user.uid,
+    });
 
     // Strictly real stores scoped by current role/mode (ZERO demo data)
     const approvedActiveStores = production.stores.filter(
@@ -6198,7 +6204,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     (effectiveState.walletVideosBrl + effectiveState.walletReferralsLivesBrl).toFixed(2)
   );
 
-  const value: CreatorRewardsContextValue = {
+  const baseValue: CreatorRewardsContextValue = {
     state: effectiveState,
     isProductionLive,
     hasRealCreatorProfile,
@@ -6293,6 +6299,17 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     communityConfig,
     saveCommunityConfig,
   };
+
+  // Admin vendo outro criador/loja: só consulta (as gravações usam o login do admin e misturariam identidades).
+  const viewingOtherCreator = Boolean(isProductionLive && isAdmin && user && activeCreator.id !== user.uid);
+  const viewingOtherStore = Boolean(
+    isProductionLive && isAdmin && user && activeSellerStore.ownerUid && activeSellerStore.ownerUid !== user.uid
+  );
+  const value = guardAdminView(
+    baseValue as unknown as Record<string, unknown>,
+    { creator: viewingOtherCreator, seller: viewingOtherStore },
+    (message) => notify(message, 'info')
+  ) as unknown as CreatorRewardsContextValue;
 
   return <CreatorRewardsContext.Provider value={value}>{children}</CreatorRewardsContext.Provider>;
 }
