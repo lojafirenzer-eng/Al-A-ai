@@ -954,6 +954,7 @@ export async function createRealProduct(params: {
   acceptsAiVideos: boolean;
   acceptsLives: boolean;
   extractionStatus?: 'extracted' | 'partial' | 'captcha_protected' | 'manual';
+  active?: boolean;
 }): Promise<{ productId: string }> {
   const category = clampString(params.category || 'Beleza & Skincare', 80);
   const cleanUrl = clampString(params.tiktokShopUrl, 600);
@@ -979,7 +980,7 @@ export async function createRealProduct(params: {
       acceptsAiVideos: Boolean(params.acceptsAiVideos),
       acceptsLives: Boolean(params.acceptsLives),
       extractionStatus: params.extractionStatus || 'manual',
-      active: true,
+      active: params.active ?? false,
     },
     PRODUCT_COLS
   );

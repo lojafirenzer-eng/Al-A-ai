@@ -10,6 +10,7 @@ import {
 import { createInitialState } from './seedState.ts';
 import { useAuth } from './AuthContext.tsx';
 import { normalizeTikTokVideoUrl } from '../lib/tiktokLinks.ts';
+import { ImportedProductDraft } from '../lib/productFileImport.ts';
 import { DASHBOARD_MEDIA, resolveDashboardMediaUrl } from '../lib/dashboardMedia.ts';
 import {
   adminAdjustCreatorScore,
@@ -220,6 +221,8 @@ export interface RealTikTokProductInput {
   acceptsLives: boolean;
   extractionStatus?: 'extracted' | 'partial' | 'captcha_protected' | 'manual';
   generateAiAngle?: boolean;
+  active?: boolean;
+  creatorFilterRules?: CampaignCreatorFilterRules;
 }
 
 interface CreatorRewardsContextValue {
@@ -319,6 +322,7 @@ interface CreatorRewardsContextValue {
   submitAppeal: (input: { type: 'Clawback' | 'Strike'; reason: string; argument: string }) => ActionResult;
   // Seller actions
   createVideoCampaign: (input: {
+    existingProductId?: string;
     name: string;
     category: string;
     storeId?: string;
@@ -329,6 +333,7 @@ interface CreatorRewardsContextValue {
     targetValidVideos: number;
     minScoreRequired: number;
     imageUrl: string;
+    creatorFilterRules?: CampaignCreatorFilterRules;
   }) => ActionResult;
   confirmProduct15Upgrade: (productId: string) => ActionResult;
   updateProductMinScore: (productId: string, minScoreRequired: number) => ActionResult;
@@ -428,6 +433,8 @@ interface CreatorRewardsContextValue {
     rejectionReason?: string
   ) => Promise<ActionResult>;
   importRealTikTokProduct: (input: RealTikTokProductInput) => Promise<ActionResult>;
+  importProductsBatchFromFile: (storeId: string, items: ImportedProductDraft[]) => Promise<ActionResult>;
+  activateProductWithCampaign: (productId: string, rules?: CampaignCreatorFilterRules) => Promise<ActionResult>;
   toggleRealProductActive: (productId: string, active: boolean) => Promise<ActionResult>;
   deleteRealTikTokProduct: (productId: string) => Promise<ActionResult>;
   refreshRealTikTokCatalog: () => Promise<void>;
@@ -447,6 +454,7 @@ interface CreatorRewardsContextValue {
     commercialRules: string;
     officialLink?: string;
     initialStatus?: 'Rascunho' | 'Aguardando configuração no TikTok';
+    creatorFilterRules?: CampaignCreatorFilterRules;
   }) => Promise<ActionResult>;
   updateCommissionCampaign: (
     campaignId: string,
@@ -503,6 +511,7 @@ interface CreatorRewardsContextValue {
     officialLink?: string;
     confirmedInTikTok?: boolean;
     confirmationEvidence?: string;
+    creatorFilterRules?: CampaignCreatorFilterRules;
   }) => Promise<ActionResult>;
   updateSampleTikTokCampaign: (
     campaignId: string,
@@ -813,7 +822,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           ? production.products
           : production.products.filter((p) => p.ownerUid === user.uid)
         : production.products.filter(
-            (p) => p.active && (!p.storeId || approvedStoreIds.has(p.storeId))
+            (p) => p.active === true && !p.awaitingCampaign && (!p.storeId || approvedStoreIds.has(p.storeId))
           );
 
     const activeStoreValid = scopedStores.some((s) => s.id === state.activeSellerStoreId);
@@ -2716,6 +2725,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
   // ---- SELLER ACTIONS ----
 
   function createVideoCampaign(input: {
+    existingProductId?: string;
     name: string;
     category: string;
     storeId?: string;
@@ -2726,8 +2736,51 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     targetValidVideos: number;
     minScoreRequired: number;
     imageUrl: string;
+    creatorFilterRules?: CampaignCreatorFilterRules;
   }): ActionResult {
+    const effectiveMinScore = input.creatorFilterRules
+      ? Math.max(input.minScoreRequired, input.creatorFilterRules.minScore || 0)
+      : input.minScoreRequired;
+
+    if (input.existingProductId && isProductionLive && user) {
+      void updateRealProduct(input.existingProductId, {
+        active: true,
+        minScoreRequired: effectiveMinScore,
+        dailyLimit: input.dailyLimit,
+        targetValidVideos: input.targetValidVideos,
+      });
+    }
+
     setState((prev) => {
+      if (input.existingProductId) {
+        const target = prev.products.find((p) => p.id === input.existingProductId);
+        if (target) {
+          const auditEntry = pushAudit(
+            prev,
+            'Seller',
+            `Campanha publicada e produto liberado para criadores: ${target.name}`,
+            `Meta ${input.targetValidVideos} vídeos · Pontuação mínima ${effectiveMinScore} pts.`
+          );
+          return {
+            ...prev,
+            products: prev.products.map((p) =>
+              p.id === input.existingProductId
+                ? {
+                    ...p,
+                    active: true,
+                    awaitingCampaign: false,
+                    dailyLimit: input.dailyLimit,
+                    targetValidVideos: input.targetValidVideos,
+                    minScoreRequired: effectiveMinScore,
+                    creatorFilterRules: input.creatorFilterRules,
+                  }
+                : p
+            ),
+            auditLogs: [auditEntry, ...prev.auditLogs],
+          };
+        }
+      }
+
       const newProduct: ProductItem = {
         id: makeId('prod'),
         storeId: input.storeId || prev.activeSellerStoreId,
@@ -2744,8 +2797,10 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         baseCommissionPct: 10,
         elevatedCommissionPct: 15,
         upgraded15Confirmed: false,
-        minScoreRequired: input.minScoreRequired,
+        minScoreRequired: effectiveMinScore,
         active: true,
+        awaitingCampaign: false,
+        creatorFilterRules: input.creatorFilterRules,
         angles: [
           {
             id: makeId('ang'),
@@ -4052,6 +4107,14 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       );
       return {
         ...prev,
+        stores: prev.stores.map((s) =>
+          s.id === activeSellerStore.id
+            ? {
+                ...s,
+                walletBalanceBrl: Number(((s.walletBalanceBrl ?? 0) + netRewardsBrl).toFixed(2)),
+              }
+            : s
+        ),
         campaignWalletBalanceBrl: Number((prev.campaignWalletBalanceBrl + netRewardsBrl).toFixed(2)),
         campaignWalletTransactions: [
           {
@@ -4100,8 +4163,9 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     if (!Number.isFinite(amountBrl) || amountBrl <= 0) {
       return { ok: false, message: 'Informe um valor válido.' };
     }
-    if (amountBrl > state.campaignWalletBalanceBrl) {
-      const msg = 'Saldo insuficiente na Carteira de Campanhas Mansory para esta alocação.';
+    const storeBal = activeSellerStore.walletBalanceBrl ?? state.campaignWalletBalanceBrl;
+    if (amountBrl > storeBal) {
+      const msg = `Saldo insuficiente na carteira de ${activeSellerStore.name} para esta alocação.`;
       notify(msg, 'error');
       return { ok: false, message: msg };
     }
@@ -4119,17 +4183,24 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         campaignWalletReservedBrl: isSponsoredHighlight
           ? prev.campaignWalletReservedBrl
           : Number((prev.campaignWalletReservedBrl + amountBrl).toFixed(2)),
-        stores: isSponsoredHighlight
-          ? prev.stores.map((s) =>
-              s.id === activeSellerStore.id
-                ? {
-                    ...s,
-                    isSponsoredHighlight: true,
-                    sponsoredPositionLabel: 'Destaque Patrocinado · Publicidade',
-                  }
-                : s
-            )
-          : prev.stores,
+        stores: prev.stores.map((s) => {
+          if (s.id !== activeSellerStore.id) return s;
+          const nextBal = Number(Math.max(0, (s.walletBalanceBrl ?? state.campaignWalletBalanceBrl) - amountBrl).toFixed(2));
+          const nextRes = isSponsoredHighlight
+            ? (s.walletReservedBrl ?? 0)
+            : Number(((s.walletReservedBrl ?? 0) + amountBrl).toFixed(2));
+          return {
+            ...s,
+            walletBalanceBrl: nextBal,
+            walletReservedBrl: nextRes,
+            ...(isSponsoredHighlight
+              ? {
+                  isSponsoredHighlight: true,
+                  sponsoredPositionLabel: 'Destaque Patrocinado · Publicidade',
+                }
+              : {}),
+          };
+        }),
         campaignWalletTransactions: [
           {
             id: makeId('cwt'),
@@ -4614,8 +4685,9 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
           acceptsAiVideos: input.acceptsAiVideos,
           acceptsLives: input.acceptsLives,
           extractionStatus: input.extractionStatus,
+          active: input.active ?? false,
         });
-        notify(`Produto "${input.name}" publicado em tempo real para criadores!`);
+        notify(`Produto "${input.name}" importado para a loja! Crie uma campanha para liberá-lo aos criadores.`);
         return { ok: true, message: 'Produto publicado.', data: { id: productId } };
       } catch {
         const msg =
@@ -4642,7 +4714,12 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         return { ok: false, message: msg };
       }
 
-      const savedProduct = data.product;
+      const savedProduct: ProductItem = {
+        ...data.product,
+        active: input.active ?? false,
+        awaitingCampaign: !(input.active ?? false),
+        creatorFilterRules: input.creatorFilterRules,
+      };
       setState((prev) => {
         const nextProducts = [savedProduct, ...prev.products.filter((p) => p.id !== savedProduct.id)];
         const storeProdCount = nextProducts.filter((p) => p.storeId === input.storeId).length;
@@ -4668,7 +4745,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         };
       });
 
-      notify(`Produto "${savedProduct.name}" importado do TikTok Shop e publicado para creators!`);
+      notify(`Produto "${savedProduct.name}" importado para a loja! Crie uma campanha para liberá-lo aos criadores.`);
       return { ok: true, message: 'Produto importado com sucesso.', data: savedProduct };
     } catch {
       const msg = 'Erro de conexão ao salvar produto importado.';
@@ -4804,6 +4881,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     }
     const actorName = user?.displayName || user?.email || store.name || 'Seller';
 
+    await activateProductWithCampaign(prod.id, input.creatorFilterRules);
     if (isProductionLive && user) {
       try {
         const res = await createCommissionCampaignDb({
@@ -4925,6 +5003,16 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
     setState((prev) => ({
       ...prev,
+      products: prev.products.map((p) =>
+        p.id === prod.id
+          ? {
+              ...p,
+              active: true,
+              awaitingCampaign: false,
+              creatorFilterRules: input.creatorFilterRules || p.creatorFilterRules,
+            }
+          : p
+      ),
       commissionCampaigns: [newCamp, ...prev.commissionCampaigns],
       externalOperations: [newOp, ...prev.externalOperations],
       auditLogs: [
@@ -5430,6 +5518,7 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
     const actorName = user?.displayName || user?.email || store.name || 'Seller';
 
+    await activateProductWithCampaign(prod.id, input.creatorFilterRules);
     if (isProductionLive && user) {
       try {
         const res = await createSampleCampaign({
@@ -5554,6 +5643,16 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
 
     setState((prev) => ({
       ...prev,
+      products: prev.products.map((p) =>
+        p.id === prod.id
+          ? {
+              ...p,
+              active: true,
+              awaitingCampaign: false,
+              creatorFilterRules: input.creatorFilterRules || p.creatorFilterRules,
+            }
+          : p
+      ),
       sampleCampaigns: [newCamp, ...prev.sampleCampaigns],
       externalOperations: [newOp, ...prev.externalOperations],
     }));
@@ -6105,6 +6204,8 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
     deleteRealTikTokStore,
     triageStore,
     importRealTikTokProduct,
+    importProductsBatchFromFile,
+    activateProductWithCampaign,
     toggleRealProductActive,
     deleteRealTikTokProduct,
     refreshRealTikTokCatalog,

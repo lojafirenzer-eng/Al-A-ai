@@ -27,6 +27,7 @@ import {
   SampleCampaignExternalStatusConfirmed,
   SampleCampaignInternalStatus,
   SampleRequestTrackingStatus,
+  CampaignCreatorFilterRules,
   SampleTikTokCampaign,
 } from '../../state/types.ts';
 import {
@@ -39,6 +40,7 @@ import {
 } from '../../lib/tiktokExternal.ts';
 import { formatBRL, formatDateBR, formatDateTimeBR, safeHttpHref } from '../../lib/format.ts';
 import { DetailDrawer, EmptyState, StatusText } from '../ui/MansoryUI.tsx';
+import { CampaignCreatorFilterBox, DEFAULT_CAMPAIGN_CREATOR_FILTERS } from './CampaignCreatorFilterBox.tsx';
 
 export type SellerExternalSection = 'commissions' | 'coupons' | 'samples';
 
@@ -108,8 +110,7 @@ export function TikTokExternalCampaignsPanel({
 
   // Scoped Seller products
   const sellerProducts = useMemo(() => {
-    const byStore = state.products.filter((p) => p.storeId === activeSellerStore.id);
-    return byStore.length > 0 ? byStore : state.products;
+    return state.products.filter((p) => p.storeId === activeSellerStore.id);
   }, [state.products, activeSellerStore.id]);
 
   // --- COMMISSION FORM STATE ---
@@ -123,6 +124,7 @@ export function TikTokExternalCampaignsPanel({
     'specific_creators'
   );
   const [commCreatorIds, setCommCreatorIds] = useState<string[]>([]);
+  const [commFilterRules, setCommFilterRules] = useState<CampaignCreatorFilterRules>({ ...DEFAULT_CAMPAIGN_CREATOR_FILTERS });
   const [commCurrentPct, setCommCurrentPct] = useState('10');
   const [commDesiredPct, setCommDesiredPct] = useState('15');
   const [commStart, setCommStart] = useState(defaultFutureDate(0));
@@ -183,6 +185,7 @@ export function TikTokExternalCampaignsPanel({
   const [smpQty, setSmpQty] = useState('20');
   const [smpScope, setSmpScope] = useState('Criadores aprovados com Pontuação ≥ 550');
   const [smpMinScore, setSmpMinScore] = useState('550');
+  const [smpFilterRules, setSmpFilterRules] = useState<CampaignCreatorFilterRules>({ ...DEFAULT_CAMPAIGN_CREATOR_FILTERS, minScore: 550 });
   const [smpDeadline, setSmpDeadline] = useState(defaultFutureDate(21));
   const [smpRules, setSmpRules] = useState(
     'Publicar ao menos 1 vídeo demonstrando o produto no TikTok Shop em até 14 dias após o recebimento da amostra.'
@@ -361,6 +364,7 @@ export function TikTokExternalCampaignsPanel({
       commercialRules: commRules,
       officialLink: commOfficialLink,
       initialStatus: commInitialStatus,
+      creatorFilterRules: commFilterRules,
     });
     setBusy(false);
     if (res.ok) {
@@ -468,6 +472,7 @@ export function TikTokExternalCampaignsPanel({
       officialLink: smpLink,
       confirmedInTikTok: smpConfirmed,
       confirmationEvidence: smpEvidence,
+      creatorFilterRules: smpFilterRules,
     });
     setBusy(false);
     if (res.ok) {
@@ -797,36 +802,24 @@ export function TikTokExternalCampaignsPanel({
                   </select>
                 </div>
 
-                {commScope === 'specific_creators' && state.creators.length > 0 && (
-                  <div className="sm:col-span-6">
-                    <label className="mb-1.5 block text-xs font-medium text-muted">
-                      Selecionar Criadores alvo ({commCreatorIds.length} selecionado(s))
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {state.creators.slice(0, 12).map((cr) => {
-                        const checked = commCreatorIds.includes(cr.id);
-                        return (
-                          <button
-                            key={cr.id}
-                            type="button"
-                            onClick={() =>
-                              setCommCreatorIds((prev) =>
-                                checked ? prev.filter((id) => id !== cr.id) : [...prev, cr.id]
-                              )
-                            }
-                            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                              checked
-                                ? 'border-ink bg-ink/10 text-ink'
-                                : 'border-line bg-white text-muted hover:bg-subtle'
-                            }`}
-                          >
-                            {cr.name} ({cr.tiktokHandle})
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                <div className="sm:col-span-6">
+                  <CampaignCreatorFilterBox
+                    creators={state.creators}
+                    weights={state.scoreWeights}
+                    levels={state.scoreLevels}
+                    rules={commFilterRules}
+                    onChangeRules={(next) => {
+                      setCommFilterRules(next);
+                    }}
+                    selectedCreatorIds={commCreatorIds}
+                    onToggleCreatorId={(id) =>
+                      setCommCreatorIds((prev) =>
+                        prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+                      )
+                    }
+                    onSelectAllMatching={(ids) => setCommCreatorIds(ids)}
+                  />
+                </div>
 
                 <div className="sm:col-span-6">
                   <label className="mb-1 block text-xs font-medium text-muted">
@@ -1453,6 +1446,18 @@ export function TikTokExternalCampaignsPanel({
                   />
                 </div>
 
+                <div className="sm:col-span-6">
+                  <CampaignCreatorFilterBox
+                    creators={state.creators}
+                    weights={state.scoreWeights}
+                    levels={state.scoreLevels}
+                    rules={smpFilterRules}
+                    onChangeRules={(next) => {
+                      setSmpFilterRules(next);
+                      setSmpMinScore(String(next.minScore || 0));
+                    }}
+                  />
+                </div>
                 <div className="sm:col-span-6">
                   <label className="mb-1 block text-xs font-medium text-muted">
                     Regras da amostra
