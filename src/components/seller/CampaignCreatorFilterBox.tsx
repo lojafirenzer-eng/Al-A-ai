@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useCreatorRewardsStore } from '../../state/useCreatorRewardsStore.tsx';
 import { Check, Filter, MapPin, PackageCheck, Trophy, Users, Video } from 'lucide-react';
 import { BRAZIL_UFS } from '../../lib/address.ts';
 import { computeCreatorScore, getScoreLevel } from '../../state/scoreEngine.ts';
@@ -68,6 +69,10 @@ export function CampaignCreatorFilterBox({
   onToggleCreatorId,
   onSelectAllMatching,
 }: CampaignCreatorFilterBoxProps) {
+  // Em produção ainda não há dado de amostras aceitas nem de histórico de lives:
+  // esses filtros ficam ocultos (zerariam a lista), até existir a fonte no banco.
+  const { isProductionLive } = useCreatorRewardsStore();
+  const showUnbackedFilters = !isProductionLive;
   const matchingCreators = useMemo(
     () => filterCreatorsByRules(creators, rules, weights),
     [creators, rules, weights]
@@ -145,6 +150,7 @@ export function CampaignCreatorFilterBox({
           />
         </div>
 
+        {showUnbackedFilters && (
         <div>
           <label className="mb-1 flex items-center gap-1 font-semibold text-muted">
             <PackageCheck className="h-3.5 w-3.5 text-brand" /> Mín. amostras aceitas
@@ -157,9 +163,11 @@ export function CampaignCreatorFilterBox({
               onChangeRules({ ...rules, minSamplesAccepted: Math.max(0, Number(e.target.value)) })
             }
             placeholder="Ex.: 2"
+            aria-label="Mínimo de amostras aceitas"
             className="min-h-[40px] w-full rounded-lg border border-line-strong bg-white px-2.5 py-1.5 font-mono"
           />
         </div>
+        )}
 
         <div>
           <label className="mb-1 flex items-center gap-1 font-semibold text-muted">
@@ -228,6 +236,7 @@ export function CampaignCreatorFilterBox({
           />
           <span>Somente disponíveis para receber amostras</span>
         </label>
+        {showUnbackedFilters && (
         <label className="inline-flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
@@ -237,6 +246,7 @@ export function CampaignCreatorFilterBox({
           />
           <span>Somente com histórico de transmissões ao vivo</span>
         </label>
+        )}
       </div>
 
       {/* Live Preview of Matching Creators from Database */}

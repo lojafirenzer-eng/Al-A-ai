@@ -11,6 +11,7 @@ import type { Session, User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase.ts';
 import { fromDb } from '../lib/rows.ts';
 import { PostalAddress, addressFromRow } from '../lib/address.ts';
+import { CreatorFilterProfile, mergeCreatorFilterProfiles, sanitizeFilterRules } from '../lib/campaignFilterRules.ts';
 import { translateAuthError } from '../lib/supabaseAuthErrors.ts';
 import { validatePassword as validateAdminPassword } from '../lib/supabaseAuthErrors.ts';
 import {
@@ -199,7 +200,8 @@ function mapCreator(
     email: priv?.email || '',
     whatsapp: priv?.whatsapp || '',
     cpf: priv?.cpf || '',
-    uf: priv?.uf || 'SP',
+    // Sem dado: UF vazia (antes virava 'SP' e o filtro por estado errava).
+    uf: priv?.uf || '',
     pixType: priv?.pixType || 'CPF',
     pixKey: priv?.pixKey || '',
     tiktokHandle: String(d.tiktokHandle || '@criador'),
@@ -338,6 +340,9 @@ function mapProduct(id: string, d: Record<string, unknown>): ProductItem {
     acceptsLives: Boolean(d.acceptsLives ?? true),
     samplesAvailable: Number(d.samplesAvailable ?? 0),
     active: Boolean(d.active ?? true),
+    // Produto inativo = aguardando campanha (some para os criadores até o lojista publicar).
+    awaitingCampaign: d.active === false,
+    creatorFilterRules: sanitizeFilterRules(d.creatorFilterRules) ?? undefined,
     isRealImported: true,
     extractionStatus:
       (d.extractionStatus as ProductItem['extractionStatus']) || 'manual',
@@ -579,11 +584,12 @@ interface RawData {
   coupons: Row[];
   samples: Row[];
   extops: Row[];
+  filterProfiles: CreatorFilterProfile[];
 }
 
 const EMPTY_RAW: RawData = {
   creators: [], scores: [], wallets: [], myPrivate: null, stores: [], storePrivate: [], products: [],
-  videos: [], events: [], txs: [], audits: [], commissions: [], coupons: [], samples: [], extops: [],
+  videos: [], events: [], txs: [], audits: [], commissions: [], coupons: [], samples: [], extops: [], filterProfiles: [],
 };
 
 async function rows(q: PromiseLike<{ data: unknown; error: unknown }>): Promise<Row[]> {
@@ -606,7 +612,17 @@ async function loadPlatformData(uid: string, isAdmin: boolean): Promise<RawData>
   };
   const [creators, scores, wallets, myPrivateRows, stores, products, videos, events, txs, audits, commissions, coupons, samples, extops] =
     await Promise.all([
-      scoped('creators', 'user_id', 'created_at', 2000),
+      // Não-admin: o próprio registro + criadores aprovados (a RLS já permite; o lojista precisa da base).
+      isAdmin
+        ? scoped('creators', 'user_id', 'created_at', 2000)
+        : rows(
+            supabase
+              .from('creators')
+              .select('*')
+              .or(`user_id.eq.${uid},verification_status.eq.Aprovado`)
+              .order('created_at', { ascending: false })
+              .limit(2000)
+          ),
       scoped('creator_scores', 'creator_id', null, 2000),
       scoped('creator_wallets', 'creator_id', null, 2000),
       rows(supabase.from('creator_private').select('*').eq('user_id', uid).limit(1)),
@@ -626,9 +642,15 @@ async function loadPlatformData(uid: string, isAdmin: boolean): Promise<RawData>
   const storePrivate = ownStoreIds.length
     ? await rows(supabase.from('store_private').select('*').in('store_id', ownStoreIds))
     : [];
+  // Cidade/UF + indicadores dos criadores aprovados: só para admin e dono de loja aprovada.
+  const hasApprovedStore = stores.some((s) => s.owner_id === uid && s.verification_status === 'Aprovada');
+  const filterProfiles =
+    isAdmin || hasApprovedStore
+      ? ((await rows(supabase.rpc('creator_filter_profiles'))) as unknown as CreatorFilterProfile[])
+      : [];
   return {
     creators, scores, wallets, myPrivate: myPrivateRows[0] || null, stores, storePrivate, products, videos, events, txs,
-    audits, commissions, coupons, samples, extops,
+    audits, commissions, coupons, samples, extops, filterProfiles,
   };
 }
 
@@ -779,13 +801,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       : null;
 
-    const creators = raw.creators
-      .map((r) => {
-        const d = fromDb(r);
-        const id = String(r.user_id);
-        return mapCreator(id, d, scoresByUid[id], id === user?.uid ? myPrivateContact : null);
-      })
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const creators = mergeCreatorFilterProfiles(
+      raw.creators
+        .map((r) => {
+          const d = fromDb(r);
+          const id = String(r.user_id);
+          return mapCreator(id, d, scoresByUid[id], id === user?.uid ? myPrivateContact : null);
+        })
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      raw.filterProfiles,
+      user?.uid
+    );
 
     const storeOwner = new Map<string, string>();
     raw.stores.forEach((s) => storeOwner.set(String(s.id), String(s.owner_id)));

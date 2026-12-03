@@ -51,6 +51,7 @@ import {
 import {
   AppMode,
   AppState,
+  CampaignCreatorFilterRules,
   CommissionCampaign,
   CommissionExternalStatusConfirmed,
   CommissionInternalStatus,
@@ -2748,7 +2749,8 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
         minScoreRequired: effectiveMinScore,
         dailyLimit: input.dailyLimit,
         targetValidVideos: input.targetValidVideos,
-      });
+        creatorFilterRules: input.creatorFilterRules ?? null,
+      }).catch(() => notify('Não foi possível liberar o produto no banco. Tente de novo.', 'error'));
     }
 
     setState((prev) => {
@@ -4752,6 +4754,75 @@ export function CreatorRewardsProvider({ children }: { children: React.ReactNode
       notify(msg, 'error');
       return { ok: false, message: msg };
     }
+  }
+
+  /** Importa várias linhas da planilha pelo mesmo caminho da importação por link (validações e loja aprovada). */
+  async function importProductsBatchFromFile(storeId: string, items: ImportedProductDraft[]): Promise<ActionResult> {
+    if (items.length === 0) {
+      const msg = 'A planilha não tem produtos válidos para importar.';
+      notify(msg, 'error');
+      return { ok: false, message: msg };
+    }
+    let ok = 0;
+    let failed = 0;
+    for (const item of items.slice(0, 200)) {
+      const res = await importRealTikTokProduct({
+        storeId,
+        tiktokUrl: item.tiktokUrl,
+        name: item.name,
+        category: item.category,
+        priceBrl: item.priceBrl,
+        imageUrl: item.imageUrl,
+        description: item.description,
+        baseCommissionPct: item.baseCommissionPct,
+        elevatedCommissionPct: item.elevatedCommissionPct,
+        dailyLimit: item.dailyLimit,
+        targetValidVideos: item.targetValidVideos,
+        minScoreRequired: item.minScoreRequired,
+        samplesAvailable: item.samplesAvailable,
+        acceptsAiVideos: item.acceptsAiVideos,
+        acceptsLives: item.acceptsLives,
+        extractionStatus: 'manual',
+        active: false,
+      });
+      if (res.ok) ok += 1;
+      else failed += 1;
+    }
+    const skippedByLimit = Math.max(0, items.length - 200);
+    const message =
+      `${ok} produto(s) importado(s) e aguardando campanha` +
+      (failed ? ` · ${failed} com erro` : '') +
+      (skippedByLimit ? ` · ${skippedByLimit} acima do limite de 200 por vez` : '') +
+      '.';
+    notify(message, failed && !ok ? 'error' : 'success');
+    return { ok: ok > 0, message };
+  }
+
+  /** Libera o produto para os criadores ao publicar a campanha e guarda as regras de filtro escolhidas. */
+  async function activateProductWithCampaign(
+    productId: string,
+    rules?: CampaignCreatorFilterRules
+  ): Promise<ActionResult> {
+    const target = effectiveState.products.find((p) => p.id === productId);
+    if (isProductionLive && user) {
+      try {
+        await updateRealProduct(productId, { active: true, creatorFilterRules: rules ?? target?.creatorFilterRules ?? null });
+      } catch {
+        const msg = 'Não foi possível liberar o produto para os criadores.';
+        notify(msg, 'error');
+        return { ok: false, message: msg };
+      }
+    }
+    setState((prev) => ({
+      ...prev,
+      products: prev.products.map((p) =>
+        p.id === productId
+          ? { ...p, active: true, awaitingCampaign: false, creatorFilterRules: rules || p.creatorFilterRules }
+          : p
+      ),
+    }));
+    notify(`Produto "${target?.name || ''}" liberado para os criadores.`);
+    return { ok: true, message: 'Produto liberado.' };
   }
 
   async function toggleRealProductActive(

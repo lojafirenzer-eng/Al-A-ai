@@ -6,6 +6,8 @@
  * (only admins change fees/plans/approvals, scores, wallets...). This module
  * only shapes payloads and turns database errors into Portuguese messages.
  */
+import { sanitizeFilterRules } from './campaignFilterRules.ts';
+import type { CampaignCreatorFilterRules } from '../state/types.ts';
 import { PostalAddress, addressFromRow, addressToRow } from './address.ts';
 import { supabase } from './supabase.ts';
 import { normalizeTikTokVideoUrl } from './tiktokLinks.ts';
@@ -194,7 +196,7 @@ const PRODUCT_COLS = [
   'store_id', 'name', 'seller_name', 'category', 'price_brl', 'image_url', 'description', 'tiktok_shop_url',
   'canonical_url', 'tiktok_product_id', 'affiliate_link', 'base_commission_pct', 'elevated_commission_pct',
   'daily_limit', 'target_valid_videos', 'valid_videos_count', 'upgraded_15_confirmed', 'min_score_required',
-  'samples_available', 'accepts_ai_videos', 'accepts_lives', 'extraction_status', 'active',
+  'samples_available', 'accepts_ai_videos', 'accepts_lives', 'extraction_status', 'active', 'creator_filter_rules',
 ] as const;
 const EXTOP_COLS = [
   'owner_id', 'store_id', 'store_name', 'product_id', 'product_name', 'creator_id', 'creator_name', 'operation_type',
@@ -955,6 +957,7 @@ export async function createRealProduct(params: {
   acceptsLives: boolean;
   extractionStatus?: 'extracted' | 'partial' | 'captcha_protected' | 'manual';
   active?: boolean;
+  creatorFilterRules?: CampaignCreatorFilterRules;
 }): Promise<{ productId: string }> {
   const category = clampString(params.category || 'Beleza & Skincare', 80);
   const cleanUrl = clampString(params.tiktokShopUrl, 600);
@@ -981,6 +984,7 @@ export async function createRealProduct(params: {
       acceptsLives: Boolean(params.acceptsLives),
       extractionStatus: params.extractionStatus || 'manual',
       active: params.active ?? false,
+      creatorFilterRules: params.creatorFilterRules ? sanitizeFilterRules(params.creatorFilterRules) : null,
     },
     PRODUCT_COLS
   );
@@ -1008,6 +1012,7 @@ export async function updateRealProduct(
     acceptsAiVideos: boolean;
     acceptsLives: boolean;
     active: boolean;
+    creatorFilterRules: CampaignCreatorFilterRules | null;
   }>
 ): Promise<void> {
   const p: Record<string, unknown> = {};
@@ -1026,6 +1031,7 @@ export async function updateRealProduct(
   if (patch.acceptsAiVideos !== undefined) p.acceptsAiVideos = Boolean(patch.acceptsAiVideos);
   if (patch.acceptsLives !== undefined) p.acceptsLives = Boolean(patch.acceptsLives);
   if (patch.active !== undefined) p.active = Boolean(patch.active);
+  if (patch.creatorFilterRules !== undefined) p.creatorFilterRules = sanitizeFilterRules(patch.creatorFilterRules);
   const row = toDb(p, PRODUCT_COLS);
   if (!Object.keys(row).length) return;
   const { error } = await supabase.from('products').update(row).eq('id', productId);
